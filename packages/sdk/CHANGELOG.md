@@ -1,5 +1,12 @@
 # Changelog: @routerhouse/sdk
 
+## Unreleased (next version)
+
+- `src/contracts.generated.ts`: RouterHouse's own contracts per chain (router v2, executor, Rewards; deployed 2026-12-11 on
+  Robinhood, Kinetiq Elysium, Base, BNB Chain, Arbitrum One, Ethereum), generated from the deploy index by
+  `tools/gen-contracts.mjs`. Exported (`ROUTERHOUSE_CONTRACTS`, `routerHouseContracts(chainId)`) with the next version bump:
+  exporting it now would change the 0.2.0 hosted bytes that are already pinned.
+
 ## 0.2.0 (first upload to npm; 0.1.0 was never published)
 
 - A client method for every path of the live API (34 operations): `tokenFacts`, `prices`, `portfolio`,
