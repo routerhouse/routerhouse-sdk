@@ -96,10 +96,22 @@ async function main() {
     const w = join(tmp, 'nextjs'); rmSync(w, { recursive: true, force: true }); mkdirSync(tmp, { recursive: true }); copyDir(ex('nextjs-swap'), w);
     // A static host runs no server routes: they are left out of the export, and the quote box (which calls the
     // example's own /api/quote) asks the public API for the same quote instead. The page and the widget are unchanged.
+    // The pairs come from the example's own server route, so the static page asks the public API for the same quote.
+    const route = readFileSync(join(w, 'app/api/quote/route.ts'), 'utf8'); const pm = route.match(/const PAIRS[^=]*=\s*(\{[\s\S]*?\n\});/);
+    if (!pm) throw new Error('nextjs-swap/app/api/quote/route.ts has no PAIRS table: update tools/build-demos.mjs');
     rmSync(join(w, 'app/api'), { recursive: true, force: true });
-    const qb = join(w, 'app/quote-box.tsx'); const src = readFileSync(qb, 'utf8'); const call = /fetch\((['"`])\/api\/quote\?amount=(\d+)\1\)/;
-    if (!call.test(src)) throw new Error('nextjs-swap/app/quote-box.tsx no longer calls /api/quote: update tools/build-demos.mjs');
-    writeFileSync(qb, src.replace(call, (_m, _q, amt) => `fetch('https://api.routerhouse.xyz/v1/quote?chainId=8453&inputToken=0x0000000000000000000000000000000000000000&outputToken=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&amount=${amt}')`).replace('(server route)', '(public API; the server route needs a server)'));
+    const qb = join(w, 'app/quote-box.tsx'); let src = readFileSync(qb, 'utf8');
+    const call = 'fetch(`/api/quote?chainId=${chain.id}`)'; const ok = 'if (r.ok) setQ(j);'; const anchor = 'export function QuoteBox()';
+    for (const needle of [call, ok, anchor, '(server route)', 'the server route did not answer']) {
+      if (!src.includes(needle)) throw new Error(`nextjs-swap/app/quote-box.tsx changed (${needle}): update tools/build-demos.mjs`);
+    }
+    const P = 'RH_PAIRS[chain.id]', API = 'https://api.routerhouse.xyz';
+    src = src.replace(anchor, `const RH_PAIRS: Record<string, { buy: string; amount: string }> = ${pm[1]};\n\n${anchor}`)
+      .replace(call, 'fetch(`' + API + '/v1/quote?chainId=${chain.id}&inputToken=0x0000000000000000000000000000000000000000&outputToken=${' + P + '.buy}&amount=${' + P + '.amount}`)')
+      .replace(ok, 'if (r.ok) setQ({ ...j, share: `' + API + '/s/swap?chain=${chain.id}&buy=${' + P + '.buy}` });')
+      .replace('(server route)', '(public API; the server route needs a server)')
+      .replace('the server route did not answer', 'RouterHouse did not answer');
+    writeFileSync(qb, src);
     // next/script does not add basePath to a file from public/
     const pg = join(w, 'app/page.tsx'); const psrc = readFileSync(pg, 'utf8');
     if (!psrc.includes('src="/routerhouse-widget-0.1.0.js"')) throw new Error('nextjs-swap/app/page.tsx no longer loads /routerhouse-widget-0.1.0.js: update tools/build-demos.mjs');
