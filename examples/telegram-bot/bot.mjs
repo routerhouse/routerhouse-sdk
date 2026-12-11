@@ -149,6 +149,8 @@ async function orderText(p, rh) {
   try {
     const o = await rh.order({ ...swapParams(p), taker: p.taker });
     const so = p.symbols[1];
+    // a short taker gets HTTP 200 with code INSUFFICIENT_BALANCE and transaction: null (API funds check, 2026-12-11)
+    if (o.code === 'INSUFFICIENT_BALANCE') return errorText({ code: 'INSUFFICIENT_BALANCE' });
     if (p.chain === 'solana') {
       if (!o.transaction) return 'RouterHouse built no transaction for this swap.';
       return [`Unsigned transaction for ${p.taker} (base64, ${String(o.transaction).length} characters):`, String(o.transaction).slice(0, 80) + '…', `You get at least ${fromUnits(o.otherAmountThreshold ?? '0', p.outDec)} ${so}. Sign it in your own wallet; check it there first.`].join('\n');

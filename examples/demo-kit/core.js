@@ -165,6 +165,9 @@ export async function quote({ chainId, tin, tout, amount, taker, order = false, 
     } else throw toDemoError(e);
   }
   const ms = Math.round(performance.now() - t0);
+  // Since the API's funds check (2026-12-11) a short taker gets HTTP 200 with code INSUFFICIENT_BALANCE, issues and
+  // transaction: null, not a 409. Same plain state as before: nothing can be signed.
+  if (order && raw?.code === 'INSUFFICIENT_BALANCE') throw new DemoError(PLAIN.INSUFFICIENT_BALANCE, 'INSUFFICIENT_BALANCE');
   return sol ? normSolana(raw, { chain, tin, tout, fee, ms, params, taker }) : normEvm(raw, { chain, tin, tout, fee, ms, params, taker });
 }
 
