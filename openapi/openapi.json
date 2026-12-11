@@ -4,7 +4,7 @@
     "title": "RouterHouse Order API",
     "version": "1.0.0",
     "summary": "One swap API for the chains RouterHouse by Gully Core serves.",
-    "description": "Quotes, ready-to-sign swap transactions (with their approval steps) and transaction status. Every quote is judged against an independent price (fairPrice) and carries pre-sign checks (safety); tokenised stocks are quoted with the issuer rules and their orders are judged against the stock's own reference (refused beyond the limit, never without a reference). Free to integrate. Keys are Gully RPC keys (one key, one plan); without a key a small per-IP limit applies. Every quote lists the venues it compared. A key may carry an allowed-origins list (Gully RPC dashboard): browser calls from other sites get 403 ORIGIN_NOT_ALLOWED. Routes at outside venues pass through GullyCoreFillRouter. Integrator fees are not supported yet. Webhooks: signed order.filled / order.failed / order.expired events per key.",
+    "description": "Quotes, ready-to-sign swap transactions (with their approval steps) and transaction status. Every quote is judged against an independent price (fairPrice) and carries pre-sign checks (safety); tokenised stocks are quoted with the issuer rules and their orders are judged against the stock's own reference (refused beyond the limit, never without a reference). Free to integrate. Keys are Gully RPC keys (one key, one plan); without a key a small per-IP limit applies. Every quote lists the venues it compared. A key may carry an allowed-origins list (Gully RPC dashboard): browser calls from other sites get 403 ORIGIN_NOT_ALLOWED. Routes at outside venues pass through GullyCoreFillRouter. Integrator fees are not supported yet. Webhooks: signed order.filled / order.failed / order.expired events per key; the same events (plus order.submitted and quote.expired) over the WebSocket order stream wss://api.routerhouse.xyz/v1/stream. Exact output (amountOut) on EVM chains; several recipients in one wallet batch. Pay per call without a key (x402) is built and switched off: when it opens, $0.00085 a quote, $0.0085 an order, $0.000085 a read, in USDC.",
     "license": {
       "name": "MIT",
       "identifier": "MIT"
@@ -528,13 +528,37 @@
           {
             "name": "amount",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
               "pattern": "^[0-9]+$",
               "description": "Integer in the token's smallest unit, as a decimal string"
             },
-            "description": "Exact input amount, in the input token's smallest unit."
+            "description": "Exact input amount, in the input token's smallest unit. Required unless amountOut is sent (with swapMode=ExactOut, amount is the OUTPUT amount, as in DFlow / Jupiter)."
+          },
+          {
+            "name": "amountOut",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Integer in the token's smallest unit, as a decimal string"
+            },
+            "description": "Exact output (EVM chains): the amount the taker must receive, in the output token's smallest unit (aliases buyAmount, outAmount). RouterHouse finds the input for it with exact-input quotes (at most 6); the order is an exact-input swap whose minOutAmount is at least amountOut, enforced on chain, and any output above it stays with the taker. Not with amount. 422 EXACT_OUT_NOT_REACHED when the routes cannot deliver it; Solana: 422 NOT_SUPPORTED."
+          },
+          {
+            "name": "swapMode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ExactIn",
+                "ExactOut"
+              ]
+            },
+            "description": "ExactOut = amount is the output amount (same as amountOut). Default ExactIn."
           },
           {
             "name": "slippageBps",
@@ -843,13 +867,37 @@
           {
             "name": "amount",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
               "pattern": "^[0-9]+$",
               "description": "Integer in the token's smallest unit, as a decimal string"
             },
-            "description": "Exact input amount, in the input token's smallest unit."
+            "description": "Exact input amount, in the input token's smallest unit. Required unless amountOut is sent (with swapMode=ExactOut, amount is the OUTPUT amount, as in DFlow / Jupiter)."
+          },
+          {
+            "name": "amountOut",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Integer in the token's smallest unit, as a decimal string"
+            },
+            "description": "Exact output (EVM chains): the amount the taker must receive, in the output token's smallest unit (aliases buyAmount, outAmount). RouterHouse finds the input for it with exact-input quotes (at most 6); the order is an exact-input swap whose minOutAmount is at least amountOut, enforced on chain, and any output above it stays with the taker. Not with amount. 422 EXACT_OUT_NOT_REACHED when the routes cannot deliver it; Solana: 422 NOT_SUPPORTED."
+          },
+          {
+            "name": "swapMode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ExactIn",
+                "ExactOut"
+              ]
+            },
+            "description": "ExactOut = amount is the output amount (same as amountOut). Default ExactIn."
           },
           {
             "name": "slippageBps",
@@ -982,6 +1030,16 @@
             "description": "Who receives the output (default: the taker)."
           },
           {
+            "name": "checkFunds",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true
+            },
+            "description": "Before building, RouterHouse reads the taker's balance of the token sold and of the native coin (SOL on Solana). When it is short, the answer has issues.balance / issues.gas with the numbers, code INSUFFICIENT_BALANCE and transaction: null. checkFunds=false skips the check (e.g. a smart account whose gas is sponsored)."
+          },
+          {
             "name": "closeInputAccount",
             "in": "query",
             "required": false,
@@ -995,6 +1053,15 @@
               "default": "false"
             },
             "description": "Solana only. Sell all and reclaim the deposit: when the order sells the WHOLE balance of the taker's input token account, that account is closed in the same transaction and its rent deposit returns to the taker as SOL. Free: no fee on the deposit. auto = add the close only when it is safe and fits, never change the route; true = prefer the close (a simpler route may be picked so it fits). The order is never refused because of it: when the close is left out, closeAccount.reason says why (for example not_full_balance). Token and Token-2022. Alias: closeEmptyAccounts."
+          },
+          {
+            "name": "recipients",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "EVM chains: pay up to 50 recipients from the output in the same wallet batch. A JSON array (URL-encoded) of {\"address\":\"0x…\",\"bps\":2500} (a share of the order's minimum out) or {\"address\":\"0x…\",\"amount\":\"1000000\"} (output token base units). The swap pays the TAKER first; then one plain transfer per recipient from the taker's own account; all calls come back as batch.calls (atomic, EIP-5792 wallet_sendCalls) and are simulated together from the taker before the answer. RouterHouse never holds the output. Payouts above the minimum out: 422 RECIPIENTS_EXCEED_MIN_OUT. Not with recipient. Solana: 422 NOT_SUPPORTED."
           },
           {
             "name": "batch",
@@ -1084,16 +1151,6 @@
           },
           "404": {
             "description": "Unknown chain or no route",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Insufficient balance for the taker",
             "content": {
               "application/json": {
                 "schema": {
@@ -1358,6 +1415,300 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StockQuote"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ORIGIN_NOT_ALLOWED: the key has an allowed-origins list in the Gully RPC dashboard and the browser Origin is not on it. Calls without an Origin header (servers) are not affected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown chain or no route",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit reached (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The router or the chain could not be read; retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-try-it": true
+      }
+    },
+    "/v1/tokens/search": {
+      "get": {
+        "operationId": "searchTokens",
+        "tags": [
+          "tokens"
+        ],
+        "summary": "Find a token by name, symbol or address",
+        "description": "Every RouterHouse chain, Solana included. Names come from public token lists (Base: Optimism superchain + Uniswap default; BNB Chain: PancakeSwap extended + Uniswap default; Solana: Raydium mint list + Uniswap default), the Gully Core reference book and stock list, the DEEP venues on Solana, and the chain itself for a full address. Ranked by how well the query matches, then pool depth in dollars where read for this search (top 5, EVM), then how many sources name the token (said in rankedBy). Gully test tokens are left out. Being listed is not a check of the token.",
+        "parameters": [
+          {
+            "name": "chainId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "enum": [
+                    8453,
+                    56,
+                    4663,
+                    99901,
+                    6714
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "solana"
+                  ]
+                }
+              ]
+            },
+            "description": "Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714, or \"solana\" (alias: chain=solana)."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 64
+            },
+            "description": "A name, symbol or address"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "description": "How many results"
+          },
+          {
+            "name": "depth",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true
+            },
+            "description": "Read pool depth for the top 5 (EVM)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Results",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests per second on your plan (or per IP without a key)"
+              },
+              "X-RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Tier": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "keyless, or the Gully RPC plan tier of your key"
+              },
+              "X-RouterHouse-Private": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "on"
+                  ]
+                },
+                "description": "Present and \"on\" when the request was made in Private mode"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenSearch"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ORIGIN_NOT_ALLOWED: the key has an allowed-origins list in the Gully RPC dashboard and the browser Origin is not on it. Calls without an Origin header (servers) are not affected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown chain or no route",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit reached (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The router or the chain could not be read; retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-try-it": true
+      }
+    },
+    "/v1/tokens/solana/{mint}": {
+      "get": {
+        "operationId": "getSolanaTokenFacts",
+        "tags": [
+          "tokens"
+        ],
+        "summary": "Facts of a Solana token",
+        "description": "From chain through the Solana router: decimals, supply, mint and freeze authority, token program, Token-2022 transfer fee and extensions, name / symbol / image from the RPC's asset index; the USD price where one can be read; the token checks. Pool depth in dollars is not measured on Solana yet (liquidity: null). Cached 30 s.",
+        "parameters": [
+          {
+            "name": "mint",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Token facts",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests per second on your plan (or per IP without a key)"
+              },
+              "X-RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Tier": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "keyless, or the Gully RPC plan tier of your key"
+              },
+              "X-RouterHouse-Private": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "on"
+                  ]
+                },
+                "description": "Present and \"on\" when the request was made in Private mode"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SolanaTokenFacts"
                 }
               }
             }
@@ -3139,6 +3490,70 @@
         "x-try-it": true
       }
     },
+    "/v1/stream": {
+      "get": {
+        "operationId": "orderStream",
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Order stream (WebSocket): your orders' events pushed live",
+        "description": "wss://api.routerhouse.xyz/v1/stream (RFC 6455). API keys only: send the key as Authorization: Bearer / X-API-Key on the upgrade, or from a browser as the first message {\"op\":\"auth\",\"key\":\"…\"} within 10 s. Then {\"op\":\"subscribe\",\"orderId\":\"ord_…\"} | {\"op\":\"subscribe\",\"taker\":\"0x…\"} | {\"op\":\"subscribe\",\"all\":true} (your key's orders only), {\"op\":\"unsubscribe\",…}, {\"op\":\"ping\"}. Server messages: hello, ready, subscribed (an orderId subscription also carries the order), event ({\"type\":\"event\",\"event\":{id,type,createdAt,data}}: the webhook payload unchanged), error, pong. Events: order.submitted (an order was built for your key; data has quoteExpiresAt), order.filled, order.failed, order.expired, quote.expired (the quote ran out before a transaction was seen: ask /v1/order again). Limits: 5 streams per key, 100 subscriptions per stream, 10 messages a second, 16 KB a message; a ping every 30 s. Nothing is stored for the stream: a client that was away reads /v1/orders/{orderId} or the webhook delivery log.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "101": {
+            "description": "Switching Protocols: the stream is open"
+          },
+          "400": {
+            "description": "Not a WebSocket upgrade",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "KEY_REQUIRED or invalid key (sent as an error message, then the stream closes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The stream is switched off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "TOO_MANY_STREAMS or BUSY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-try-it": false
+      }
+    },
     "/v1/orders/{orderId}": {
       "get": {
         "operationId": "getTrackedOrder",
@@ -4735,9 +5150,9 @@
                 },
                 "amount": {
                   "type": "string",
-                  "description": "Price of one call in the asset's base units",
+                  "description": "Price of one call in the asset's base units (USDC: 850 a quote, 8500 an order, 85 a read)",
                   "examples": [
-                    "1000"
+                    "850"
                   ]
                 },
                 "payTo": {
@@ -4873,6 +5288,16 @@
           "routerFee"
         ],
         "properties": {
+          "swapMode": {
+            "type": "string",
+            "enum": [
+              "ExactOut"
+            ],
+            "description": "Only on an exact-output answer"
+          },
+          "exactOut": {
+            "$ref": "#/components/schemas/ExactOut"
+          },
           "chainId": {
             "type": "integer"
           },
@@ -5101,6 +5526,32 @@
           }
         }
       },
+      "ExactOut": {
+        "type": "object",
+        "description": "Only for an exact-output request (amountOut).",
+        "properties": {
+          "amountOut": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Integer in the token's smallest unit, as a decimal string"
+          },
+          "method": {
+            "type": "string",
+            "const": "solved-exact-in"
+          },
+          "targetOutAmount": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "amountOut grossed up by the price protection: the quoted output had to reach this"
+          },
+          "quotesUsed": {
+            "type": "integer"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
       "Order": {
         "allOf": [
           {
@@ -5115,13 +5566,44 @@
               "next"
             ],
             "properties": {
+              "recipients": {
+                "type": "array",
+                "description": "Only with recipients: the payouts, each from the taker's own account after the swap",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "address": {
+                      "type": "string",
+                      "pattern": "^0x[0-9a-fA-F]{40}$"
+                    },
+                    "bps": {
+                      "type": "integer"
+                    },
+                    "amount": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Integer in the token's smallest unit, as a decimal string"
+                    }
+                  }
+                }
+              },
+              "payoutTotal": {
+                "type": "string",
+                "pattern": "^[0-9]+$",
+                "description": "Integer in the token's smallest unit, as a decimal string"
+              },
+              "takerKeepsAtLeast": {
+                "type": "string",
+                "pattern": "^[0-9]+$",
+                "description": "minOutAmount minus the payouts: what the taker keeps at the least"
+              },
               "orderId": {
                 "type": [
                   "string",
                   "null"
                 ],
                 "pattern": "^ord_[0-9a-f]{24}$",
-                "description": "Set when your key has a webhook endpoint: RouterHouse watches this order and sends order.filled, order.failed or order.expired. Pass it to /v1/status/{tx}?orderId= after sending, or read /v1/orders/{orderId}."
+                "description": "Set when your key has a webhook endpoint or an open order stream (/v1/stream): RouterHouse watches this order and sends order.filled, order.failed or order.expired. Pass it to /v1/status/{tx}?orderId= after sending, or read /v1/orders/{orderId}."
               },
               "taker": {
                 "type": "string",
@@ -5146,10 +5628,14 @@
               },
               "batch": {
                 "type": "object",
-                "description": "Only with batch=true when the swap needs approvals: the calls to send from the taker as ONE atomic batch, in order. The swap alone would revert.",
+                "description": "With batch=true when the swap needs approvals, and always with recipients: the calls to send from the taker as ONE atomic batch, in order (approvals, the swap, the payouts). Never send them one by one.",
                 "properties": {
                   "atomicRequired": {
                     "type": "boolean"
+                  },
+                  "simulated": {
+                    "type": "boolean",
+                    "description": "With recipients: the whole batch was simulated from the taker (eth_simulateV1) before this answer"
                   },
                   "calls": {
                     "type": "array",
@@ -5189,6 +5675,35 @@
               },
               "next": {
                 "type": "string"
+              },
+              "code": {
+                "type": "string",
+                "const": "INSUFFICIENT_BALANCE",
+                "description": "Only when the taker is short"
+              },
+              "issues": {
+                "type": "object",
+                "description": "Only when the taker is short. balance = the token sold (on Solana, SOL when SOL is sold); gas = the native coin for the network fee (on Solana also the deposit of each token account the transaction opens). transaction is then null.",
+                "properties": {
+                  "balance": {
+                    "$ref": "#/components/schemas/FundsIssue"
+                  },
+                  "gas": {
+                    "$ref": "#/components/schemas/FundsIssue"
+                  }
+                }
+              },
+              "funds": {
+                "type": "object",
+                "description": "Whether the taker's funds were checked before building",
+                "properties": {
+                  "checked": {
+                    "type": "boolean"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                }
               }
             }
           }
@@ -6189,7 +6704,31 @@
             "type": "integer"
           },
           "priceImpactPct": {
-            "type": "string"
+            "type": "string",
+            "description": "A fraction (0.0012 = 0.12 %), measured against a small reference trade on the same path"
+          },
+          "priceImpactBps": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "venues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SolanaVenueRow"
+            },
+            "description": "Every venue the router asked, each on its own for the full amount, best first"
+          },
+          "ranking": {
+            "type": "object"
+          },
+          "fairPrice": {
+            "$ref": "#/components/schemas/FairPrice"
+          },
+          "safety": {
+            "type": "object",
+            "description": "The token checks (mint and freeze authority, Token-2022 transfer fee and powers, selling straight back) of each side, in the EVM safety shape; a check still running is listed under notChecked"
           },
           "routePlan": {
             "type": "array",
@@ -6373,6 +6912,35 @@
                   "feeLamports": {
                     "type": "integer",
                     "const": 0
+                  }
+                }
+              },
+              "code": {
+                "type": "string",
+                "const": "INSUFFICIENT_BALANCE",
+                "description": "Only when the taker is short"
+              },
+              "issues": {
+                "type": "object",
+                "description": "Only when the taker is short. balance = the token sold (on Solana, SOL when SOL is sold); gas = the native coin for the network fee (on Solana also the deposit of each token account the transaction opens). transaction is then null.",
+                "properties": {
+                  "balance": {
+                    "$ref": "#/components/schemas/FundsIssue"
+                  },
+                  "gas": {
+                    "$ref": "#/components/schemas/FundsIssue"
+                  }
+                }
+              },
+              "funds": {
+                "type": "object",
+                "description": "Whether the taker's funds were checked before building",
+                "properties": {
+                  "checked": {
+                    "type": "boolean"
+                  },
+                  "text": {
+                    "type": "string"
                   }
                 }
               }
@@ -6686,6 +7254,324 @@
           },
           "url": {
             "type": "string"
+          }
+        }
+      },
+      "FundsIssue": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "have": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Integer in the token's smallest unit, as a decimal string"
+          },
+          "need": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Integer in the token's smallest unit, as a decimal string"
+          },
+          "short": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Integer in the token's smallest unit, as a decimal string"
+          },
+          "haveText": {
+            "type": "string"
+          },
+          "needText": {
+            "type": "string"
+          },
+          "gasUnits": {
+            "type": "string"
+          },
+          "gasPriceWei": {
+            "type": "string"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "SolanaVenueRow": {
+        "type": "object",
+        "properties": {
+          "venue": {
+            "type": "string",
+            "description": "Venue id from /v1/chains/solana/venues; a split route is ids joined by +"
+          },
+          "name": {
+            "type": "string"
+          },
+          "via": {
+            "type": "string",
+            "const": "solana-router"
+          },
+          "outAmount": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "That venue alone (direct, or through one hub token), after the router fee; null = no pool of it fills the pair"
+          },
+          "netOutAmount": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hops": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "chosen": {
+            "type": "boolean"
+          },
+          "split": {
+            "type": "boolean"
+          },
+          "vsChosenBps": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        }
+      },
+      "TokenSearch": {
+        "type": "object",
+        "properties": {
+          "chainId": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "const": "solana"
+              }
+            ]
+          },
+          "query": {
+            "type": "string"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "chainId": {},
+                "address": {
+                  "type": "string"
+                },
+                "symbol": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "decimals": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "logo": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "token",
+                    "stock",
+                    "deep"
+                  ]
+                },
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "match": {
+                  "type": "string"
+                },
+                "liquidityUsd": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "thin": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "depthRead": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "indexedAt": {
+            "type": "string"
+          },
+          "tokensIndexed": {
+            "type": "integer"
+          },
+          "rankedBy": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      },
+      "SolanaTokenFacts": {
+        "type": "object",
+        "properties": {
+          "chainId": {
+            "type": "string",
+            "const": "solana"
+          },
+          "address": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "decimals": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "logo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "supply": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "program": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "spl-token",
+              "token-2022",
+              null
+            ]
+          },
+          "mintAuthority": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "freezeAuthority": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "transferFeeBps": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "extensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "priceUsd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "price": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "unpriced": {
+            "type": "boolean"
+          },
+          "marketCapUsd": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "liquidity": {
+            "type": "null"
+          },
+          "checks": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "readAt": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
