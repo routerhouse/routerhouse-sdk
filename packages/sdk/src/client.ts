@@ -188,13 +188,13 @@ export class RouterHouse {
   }
 
   /**
-   * Tokens on one chain whose name, symbol or address matches `q`, best match first (then pool depth where read, then
+   * Tokens on one chain whose name, symbol or address matches `text`, best match first (then pool depth where read, then
    * how many token lists name it). Being listed is not a check of the token. A query with no match gives `results: []`.
    */
-  searchTokens(chainId: number | 'solana', q: string, opts: { limit?: number; depth?: boolean; signal?: AbortSignal } = {}): Promise<TokenSearchResult> {
+  searchTokens(chainId: number | 'solana', text: string, opts: { limit?: number; depth?: boolean; signal?: AbortSignal } = {}): Promise<TokenSearchResult> {
     const q = new URLSearchParams();
     q.set('chainId', String(chainId));
-    q.set('q', q.trim());
+    q.set('q', text.trim());
     if (opts.limit !== undefined) q.set('limit', String(opts.limit));
     if (opts.depth === false) q.set('depth', 'false');
     return this.get<TokenSearchResult>(`/v1/tokens/search?${q.toString()}`, opts.signal);
