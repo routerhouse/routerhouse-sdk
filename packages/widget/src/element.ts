@@ -6,6 +6,7 @@ import {
   type Quote, type TokenInfo, type Address, type ChainIdentity,
 } from '@routerhouse/sdk';
 import { CSS } from './styles.js';
+import { phoneWallets } from './phone.js';
 import { readFacts, factsCard, shareUrl, FACTS_CSS, type CoinFacts } from './facts.js';
 
 interface Eip1193 { request(a: { method: string; params?: unknown[] }): Promise<unknown> }
@@ -399,7 +400,7 @@ export class RouterHouseSwapElement extends Base {
     const box = this.ui.wallets;
     const list = await discoverWallets(window);
     box.replaceChildren();
-    if (!list.length) { this.say('No wallet found in this browser.', 'err'); return; }
+    if (!list.length) this.say('No wallet in this browser.', '');
     for (const w of list) {
       box.append(el('button', { type: 'button', onclick: async () => {
         try {
@@ -408,6 +409,17 @@ export class RouterHouseSwapElement extends Base {
           this.account = acc[0] as Address; this.wallet = w; box.hidden = true; this.say('', ''); this.updateButton();
         } catch (e) { this.say((e as { code?: number }).code === 4001 ? 'You declined in your wallet.' : (e as Error).message, 'err'); }
       } }, w.icon ? el('img', { src: w.icon, alt: '' }) : null, w.rdns === GULLY_RDNS ? 'Gully Wallet' : w.name));
+    }
+    // on a phone, or with no wallet but the Gully Wallet here: open this page in a wallet app's own browser
+    const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+    if (coarse || !list.some((w) => w.rdns !== GULLY_RDNS)) {
+      const url = location.href; const grid = el('div', { class: 'phone-g' });
+      for (const p of phoneWallets(this.chainId, url)) {
+        const img = el('img', { src: p.mark, alt: '' });
+        if (p.href) grid.append(el('a', { class: 'pw', href: p.href, rel: 'noopener' }, img, p.name));
+        else { const t = el('span', {}, `${p.name}: copy link`); grid.append(el('button', { type: 'button', class: 'pw', onclick: async () => { try { await navigator.clipboard.writeText(url); t.textContent = `Copied. Open ${p.name}, then its browser, and paste.`; } catch { t.textContent = `Open ${p.name}'s browser and go to this page.`; } } }, img, t)); }
+      }
+      box.append(el('div', { class: 'phone' }, el('strong', {}, 'Open this swap in your wallet app'), grid));
     }
     box.hidden = false;
   }

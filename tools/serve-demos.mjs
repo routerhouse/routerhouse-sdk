@@ -4,14 +4,14 @@
 // pages to reload. The headers are the ones the edge sends in production (see docs/demos.md), so a CSP problem shows here.
 import http from 'node:http';
 import { watch, readFileSync, existsSync, statSync } from 'node:fs';
-import { join, dirname, extname, normalize } from 'node:path';
+import { join, dirname, extname, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const si = process.argv.indexOf('--static');
 const STATIC = si > 0;
-const dist = STATIC ? normalize(join(process.cwd(), process.argv[si + 1])) : join(root, 'demos-dist');
+const dist = STATIC ? resolve(process.argv[si + 1]) : join(root, 'demos-dist'); // resolve: an absolute --static path stays as given
 const port = Number(/^\d+$/.test(process.argv[2] ?? '') ? process.argv[2] : 4890);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json' };
 const cspFor = (path) => { try { const c = JSON.parse(readFileSync(join(dist, 'csp.json'), 'utf8')); const hit = Object.keys(c.routes).find((r) => path.startsWith(r)); return hit ? c.routes[hit] : c.default; } catch { return "default-src 'self'"; } };

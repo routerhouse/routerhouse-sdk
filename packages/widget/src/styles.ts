@@ -63,6 +63,10 @@ input, button { font: inherit; color: inherit; }
 .wallets { display: grid; gap: 8px; }
 .wallets button { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--rh-line); background: var(--rh-surface-2); cursor: pointer; text-align: left; }
 .wallets img { width: 24px; height: 24px; border-radius: 6px; }
+.phone { display: grid; gap: 8px; margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--rh-line); }
+.phone-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.phone .pw { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--rh-line); background: var(--rh-surface-2); color: inherit; font: inherit; text-decoration: none; cursor: pointer; text-align: left; }
+.phone .pw img { width: 24px; height: 24px; object-fit: contain; border-radius: 0; }
 a { color: var(--rh-accent-text); }
 :focus-visible { outline: 2px solid var(--rh-accent-text); outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) { .go { transition: filter 120ms; } .go:not([disabled]):hover { filter: brightness(1.08); } }
