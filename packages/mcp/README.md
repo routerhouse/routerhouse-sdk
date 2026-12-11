@@ -17,7 +17,8 @@ for AI agents, on Base, BNB Chain, Robinhood Chain, Kinetiq Elysium, Anubis and 
 It never signs, never sends and never takes a private key: every transaction it builds is for the user's own wallet.
 
 <!-- rh:whats-new -->
-**New in 0.2.0:** the first release on npm. See the [changelog](CHANGELOG.md).
+**New in 0.2.0** (the first release on npm): released together with @routerhouse/sdk 0.2.0. Runs on your own
+computer (`routerhouse mcp`); no hosted address is live. See the [changelog](CHANGELOG.md).
 <!-- /rh:whats-new -->
 
 ## Quickstart (30 seconds)

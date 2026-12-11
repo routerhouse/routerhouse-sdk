@@ -6,6 +6,9 @@
 #    repository <org>/routerhouse-sdk, workflow publish.yml, environment npm. A package must exist on npm before a
 #    trusted publisher can be added, so the very first 0.1.0 is published by hand (PUBLISH.md, step 1).
 #  - an npm automation token in the environment secret NPM_TOKEN (environment "npm", with required reviewers).
+#
+# Provenance (--provenance) needs a public repository and GitHub's OIDC token, so it only works from the public repo in
+# the `routerhouse` GitHub organization: the job refuses to run anywhere else. See docs/publishing.md.
 name: publish
 on:
   workflow_dispatch:
@@ -18,7 +21,7 @@ permissions:
   contents: read
 jobs:
   publish:
-    if: vars.PUBLISH_ENABLED == 'true'
+    if: vars.PUBLISH_ENABLED == 'true' && github.repository_owner == 'routerhouse'
     runs-on: ubuntu-latest
     environment: npm
     permissions:
@@ -34,15 +37,20 @@ jobs:
       - run: npm run check:meta
       - run: npm run check:pkg
       - run: npm run check:live
+      - run: npx size-limit
+      - run: node tools/import-check.mjs
       - name: publish (SDK first; the others depend on it)
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
         run: |
-          for w in @routerhouse/sdk @routerhouse/react @routerhouse/widget @routerhouse/react-native routerhouse create-routerhouse; do
-            v=$(npm pkg get version -w "$w" | node -pe 'Object.values(JSON.parse(require("fs").readFileSync(0, "utf8")))[0]')
-            if npm view "$w@$v" version >/dev/null 2>&1; then
-              echo "$w: this version is already on npm, skipped"; continue
+          # order: a later package needs the earlier ones on npm; stealth goes on the experimental tag only.
+          # Folders, not workspace names: mcp and stealth are not npm workspaces.
+          for d in sdk mcp react widget react-native cli create-routerhouse stealth; do
+            name=$(node -p "require('./packages/$d/package.json').name"); v=$(node -p "require('./packages/$d/package.json').version")
+            if npm view "$name@$v" version >/dev/null 2>&1; then
+              echo "$name@$v is already on npm, skipped"; continue
             fi
-            npm publish -w "$w" --access public --provenance $DRY
+            TAG=latest; [ "$d" = "stealth" ] && TAG=experimental
+            npm publish "./packages/$d" --access public --provenance --tag "$TAG" $DRY
           done

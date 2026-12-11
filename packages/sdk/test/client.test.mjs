@@ -151,9 +151,9 @@ test('EVM integrator fee (not open yet) is passed through so the refusal is visi
   await assert.rejects(new RouterHouse({ fetch: f.fetch }).quote({ chainId: 8453, inputToken: NATIVE, outputToken: USDC, amount: '1', platformFeeBps: 25 }), (e) => e.code === 'NOT_OPEN_YET' && e.details.apiCode === 'NOT_SUPPORTED_YET' && e.status === 422 && !e.retryable);
 });
 
-test('integrator fee: integratorFeeBps + integrator go out as the API names platformFeeBps + feeRecipient', async () => {
+test('integrator fee: integratorFeeBps + integrator go out as the API names platformFeeBps + integrator (feeRecipient as given)', async () => {
   const seen = [];
-  const f = fake((u) => { seen.push([u.searchParams.get('platformFeeBps'), u.searchParams.get('feeRecipient')]); return { body: {} }; });
+  const f = fake((u) => { seen.push([u.searchParams.get('platformFeeBps'), u.searchParams.get('integrator') ?? u.searchParams.get('feeRecipient')]); return { body: {} }; });
   const c = new RouterHouse({ fetch: f.fetch });
   const APP = '0x00000000000000000000000000000000000a0a0a';
   await c.quote({ chainId: 8453, inputToken: NATIVE, outputToken: USDC, amount: '1', integratorFeeBps: 30, integrator: APP }).catch(() => {});

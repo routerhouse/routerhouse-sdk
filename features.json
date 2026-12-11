@@ -1,0 +1,189 @@
+{
+  "note": "What @routerhouse/sdk 0.2.0 does today and what is built but not open yet. Data for docs pages and the README table; tools/features.test.mjs keeps it in step with the code (NOT_OPEN_YET, exports, the live spec). Every row must be true today.",
+  "worksToday": [
+    {
+      "feature": "Quotes with the venue comparison",
+      "api": [
+        "quote",
+        "venues",
+        "chains",
+        "getChains"
+      ],
+      "notes": "Every chain GET /v1/chains lists; each quote carries fairPrice and safety."
+    },
+    {
+      "feature": "Ready-to-sign orders, run in the user's own wallet",
+      "api": [
+        "order",
+        "executeOrder",
+        "eip1193Sender",
+        "checkApproval"
+      ],
+      "notes": "Exact-amount approvals, Permit2 allowances end within 1 hour, the swap only to the contract the route names."
+    },
+    {
+      "feature": "Wallet adapters",
+      "api": [
+        "@routerhouse/sdk/viem: viemSender, executeOrderWithViem",
+        "@routerhouse/sdk/ethers: ethersSender, executeOrderWithEthers",
+        "@routerhouse/sdk/solana: executeSolanaOrder"
+      ],
+      "notes": "viem WalletClient (also from wagmi getWalletClient), ethers v6 Signer, Solana Wallet Standard wallets. Optional peer dependencies; nothing is imported unless you use the subpath."
+    },
+    {
+      "feature": "Solana orders and the Solana integrator fee",
+      "api": [
+        "quote",
+        "order"
+      ],
+      "notes": "platformFeeBps + feeAccount on Solana."
+    },
+    {
+      "feature": "Solana: sell all and reclaim the deposit",
+      "api": [
+        "closeInputAccount"
+      ],
+      "notes": "closeInputAccount on a Solana order(): when the order sells the whole input token account, the account is closed in the same transaction and its deposit returns to the taker. The answer's closeAccount says whether it was, or why not."
+    },
+    {
+      "feature": "DEEP markets, token logos and docs search",
+      "api": [
+        "deepMarkets",
+        "solanaTokenMark",
+        "searchDocs"
+      ]
+    },
+    {
+      "feature": "Tokenised stocks",
+      "api": [
+        "stocks",
+        "stockQuote",
+        "order"
+      ],
+      "notes": "Orders where the API marks the stock tradable."
+    },
+    {
+      "feature": "Coin facts, prices, portfolio, token checks, wallet swaps, leaderboard",
+      "api": [
+        "tokenFacts",
+        "prices",
+        "portfolio",
+        "tokenChecks",
+        "walletSwaps",
+        "leaderboard",
+        "publicFigure"
+      ]
+    },
+    {
+      "feature": "Price alerts and followed wallets (server to server, with a key)",
+      "api": [
+        "alerts",
+        "follows"
+      ]
+    },
+    {
+      "feature": "Webhooks and order tracking",
+      "api": [
+        "webhooks",
+        "orderState",
+        "status",
+        "waitForStatus",
+        "verifyWebhook",
+        "parseWebhook"
+      ],
+      "notes": "verifyWebhook in TypeScript, Python (verify_webhook) and Go (VerifyWebhook)."
+    },
+    {
+      "feature": "Typed errors, retries with Retry-After, timeouts, AbortSignal",
+      "api": [
+        "RouterHouseError",
+        "ERROR_CLASSES",
+        "RateLimitedError",
+        "BusyError",
+        "NoRouteError"
+      ]
+    },
+    {
+      "feature": "Token search by name, symbol or address",
+      "api": [
+        "searchTokens",
+        "supports('tokenSearch')"
+      ],
+      "notes": "Every RouterHouse chain, Solana included. Being listed is not a check of the token."
+    },
+    {
+      "feature": "Balance and gas shortfalls on orders",
+      "api": [
+        "orderIssues",
+        "assertNoIssues",
+        "supports('orderIssues')"
+      ],
+      "notes": "order() answers issues.balance / issues.gas with the numbers and transaction: null; executeOrder stops with InsufficientBalanceError / InsufficientGasError before any wallet prompt. checkFunds: false skips the check."
+    },
+    {
+      "feature": "Exact output on EVM chains",
+      "api": [
+        "quote",
+        "order",
+        "supports('exactOut')"
+      ],
+      "notes": "amountOut (or swapMode 'ExactOut'): the order is an exact-input swap whose minOutAmount is at least amountOut, enforced on chain. Not on Solana."
+    },
+    {
+      "feature": "Several recipients in one wallet batch",
+      "api": [
+        "order"
+      ],
+      "notes": "recipients: up to 50 payouts (bps of the minimum out, or amounts) from the taker's own account after the swap, all in batch.calls (EIP-5792). EVM chains only."
+    },
+    {
+      "feature": "Order stream (WebSocket)",
+      "api": [
+        "orderStream",
+        "supports('orderStream')"
+      ],
+      "notes": "Your key's order events pushed live: order.submitted, order.filled, order.failed, order.expired, quote.expired. Needs an API key."
+    },
+    {
+      "feature": "Solana token facts",
+      "api": [
+        "solanaTokenFacts"
+      ],
+      "notes": "Decimals, supply, mint and freeze authority, program, Token-2022 fee, USD price where one can be read."
+    }
+  ],
+  "notOpenYet": [
+    {
+      "key": "signedOrders",
+      "feature": "Signed limit orders and DCA",
+      "api": [
+        "SignedOrders"
+      ],
+      "opensWhen": "The order book opens. Until then: NOT_OPEN_YET."
+    },
+    {
+      "key": "crossChain",
+      "feature": "Cross-chain orders",
+      "api": [
+        "rh.xchain"
+      ],
+      "opensWhen": "RouterHouse switches cross-chain on. Until then: NOT_OPEN_YET."
+    },
+    {
+      "key": "evmIntegratorFee",
+      "feature": "Integrator fees on EVM chains",
+      "api": [
+        "integratorFeeBps"
+      ],
+      "opensWhen": "RouterHouse FillRouter v2 goes live. Until then: NOT_OPEN_YET."
+    },
+    {
+      "key": "stealth",
+      "feature": "Stealth receive addresses",
+      "api": [
+        "@routerhouse/stealth"
+      ],
+      "opensWhen": "Experimental, switched off (npm tag experimental only)."
+    }
+  ]
+}

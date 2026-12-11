@@ -21,7 +21,7 @@ function fake(answer) {
 test('the not-open features are flagged in their types', () => {
   assert.equal(new SignedOrders().notOpenYet, true);
   assert.equal(new RouterHouse({ fetch: fake(() => ({ body: {} })) }).xchain.notOpenYet, true);
-  assert.deepEqual(Object.keys(NOT_OPEN_YET).sort(), ['closeInputAccount', 'crossChain', 'evmIntegratorFee', 'signedOrders', 'stealth']);
+  assert.deepEqual(Object.keys(NOT_OPEN_YET).sort(), ['crossChain', 'evmIntegratorFee', 'signedOrders', 'stealth']);
 });
 
 test('cross-chain: the API 404 becomes NOT_OPEN_YET on every call', async () => {
@@ -49,10 +49,10 @@ test('EVM integrator fee: NOT_SUPPORTED_YET becomes NOT_OPEN_YET (quote and orde
   await assert.rejects(rh.quote({ chainId: 8453, inputToken: NATIVE, outputToken: USDC, amount: 1n }), (e) => e.code === 'NO_ROUTE');
 });
 
-test('Solana closeInputAccount: an answer without closeAccount is NOT_OPEN_YET; with closeAccount it passes', async () => {
+test('Solana closeInputAccount is open: sent as asked, the answer passes through (closeAccount says why when not applied)', async () => {
   const o = { chain: 'solana', transaction: 'AQAB', otherAmountThreshold: '1' };
   const without = new RouterHouse({ fetch: fake(() => ({ body: o })) });
-  await assert.rejects(without.order({ chainId: 'solana', inputMint: SOL_USDC, outputMint: SOL, amount: 1000000n, taker: WALLET, closeInputAccount: 'auto' }), isNotOpen('closeInputAccount'));
+  assert.equal((await without.order({ chainId: 'solana', inputMint: SOL_USDC, outputMint: SOL, amount: 1000000n, taker: WALLET, closeInputAccount: 'auto' })).transaction, 'AQAB');
   assert.equal((await without.order({ chainId: 'solana', inputMint: SOL_USDC, outputMint: SOL, amount: 1000000n, taker: WALLET })).transaction, 'AQAB');
   const withClose = new RouterHouse({ fetch: fake((u) => ({ body: { ...o, closeAccount: { requested: u.searchParams.get('closeInputAccount'), applied: false, reason: 'not_full_balance', rentReclaimLamports: 0, feeLamports: 0 } } })) });
   const r = await withClose.order({ chainId: 'solana', inputMint: SOL_USDC, outputMint: SOL, amount: 1000000n, taker: WALLET, closeInputAccount: 'auto' });
@@ -67,7 +67,4 @@ test('LIVE: today the real API gives the clear not-open error for each feature',
   // signed orders need a key; without one the API says KEY_REQUIRED (clear), with ROUTERHOUSE_KEY it must be NOT_OPEN_YET
   const so = new SignedOrders(process.env.ROUTERHOUSE_KEY ? { apiKey: process.env.ROUTERHOUSE_KEY } : {});
   await assert.rejects(so.typedDataInfo(8453), (e) => process.env.ROUTERHOUSE_KEY ? isNotOpen('signedOrders')(e) : e.code === 'KEY_REQUIRED' || isNotOpen('signedOrders')(e));
-  // closeInputAccount: NOT_OPEN_YET today; once the API closes accounts the answer carries closeAccount and passes
-  const r = await rh.order({ chainId: 'solana', inputMint: SOL_USDC, outputMint: SOL, amount: 1000000n, taker: WALLET, closeInputAccount: 'auto' }).then((x) => ({ ok: x }), (e) => ({ e }));
-  assert.ok(r.e ? isNotOpen('closeInputAccount')(r.e) : r.ok.closeAccount, `closeInputAccount: ${r.e ? `${r.e.code} ${r.e.message}` : 'answer without closeAccount'}`);
 });

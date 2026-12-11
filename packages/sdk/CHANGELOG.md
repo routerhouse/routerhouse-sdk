@@ -1,22 +1,52 @@
 # Changelog: @routerhouse/sdk
 
-## Unreleased (next version)
-
-- `src/contracts.generated.ts`: RouterHouse's own contracts per chain (router v2, executor, Rewards; deployed 2026-12-11 on
-  Robinhood, Kinetiq Elysium, Base, BNB Chain, Arbitrum One, Ethereum), generated from the deploy index by
-  `tools/gen-contracts.mjs`. Exported (`ROUTERHOUSE_CONTRACTS`, `routerHouseContracts(chainId)`) with the next version bump:
-  exporting it now would change the 0.2.0 hosted bytes that are already pinned.
-
 ## 0.2.0 (first upload to npm; 0.1.0 was never published)
 
-- A client method for every path of the live API (34 operations): `tokenFacts`, `prices`, `portfolio`,
+- **Typed errors**: every answer is an instance of its kind (`RateLimitedError`, `BusyError`, `AuthError`,
+  `BadRequestError`, `NoRouteError`, `PriceRefusedError`, `StockClosedError`, `InsufficientBalanceError`,
+  `InsufficientGasError`, `NotFoundError`, `UpstreamError`, `NetworkError`, `NotOpenYetError`, `RefusedBySdkError`,
+  `PaymentRequiredError`), all still `RouterHouseError` with the API's `code`. `ERROR_CLASSES` maps every code the live
+  spec names; a test fails when the spec names a code without a class.
+- **Retries**: reads retry on 429 / 503 / network errors / timeouts, waiting the API's `Retry-After` (seconds or an
+  HTTP date), else 0.5 s, 1 s, 2 s... with jitter; a POST / PATCH / DELETE only after 429 `RATE_LIMITED` (refused at the
+  limiter, so it cannot have taken effect). `onRetry` option; every call takes an `AbortSignal` that also stops the wait.
+- **`verifyWebhook(rawBody, header, secret, { toleranceSec })`**: same check as `verifyWebhookSignature`, takes the raw
+  bytes or text, accepts several `v1=` values (secret rotation), constant-time compare. Shared test vectors in
+  `tools/fixtures/webhook-vectors.json` (also used by the Python and Go clients).
+- **Wallet adapters** on their own subpaths (nothing imported unless used; optional peer dependencies):
+  `@routerhouse/sdk/viem` (`viemSender`, `executeOrderWithViem`: a viem WalletClient, also the one wagmi's
+  `getWalletClient` returns), `@routerhouse/sdk/ethers` (`ethersSender`, `executeOrderWithEthers`: an ethers v6 Signer),
+  `@routerhouse/sdk/solana` (`executeSolanaOrder`: a Wallet Standard wallet signs and sends the Solana transaction).
+- **Order issues**: `Order.issues` / `SolanaOrder.issues` (`balance`, `gas`: token, have, need), `orderIssues()`,
+  `assertNoIssues()`; `executeOrder` and `executeSolanaOrder` stop with `InsufficientBalanceError` /
+  `InsufficientGasError` before any wallet prompt. `checkFunds: false` skips the API's check.
+- **Token search**: `searchTokens(chainId, q, { limit, depth })` (GET /v1/tokens/search, every chain incl. Solana) and
+  `solanaTokenFacts(mint)` (GET /v1/tokens/solana/{mint}).
+- **Exact output** (EVM): `amountOut` / `swapMode: 'ExactOut'` on quote() and order(); `Quote.exactOut`.
+- **Recipients** (EVM): `recipients` on order(): up to 50 payouts in one wallet batch (`Order.recipients`,
+  `payoutTotal`, `takerKeepsAtLeast`).
+- **Order stream**: `orderStream({ subscribe, onEvent, onError, onClose })` over wss://api.routerhouse.xyz/v1/stream
+  (API key, sent as the first message). New error codes `TOO_MANY_STREAMS`, `EXACT_OUT_NOT_REACHED`,
+  `RECIPIENTS_EXCEED_MIN_OUT`, `NOT_SUPPORTED`.
+- **Contracts table**: `ROUTERHOUSE_CONTRACTS`, `routerHouseContracts(chainId)` (router v2, executor, Rewards on Robinhood,
+  Kinetiq Elysium, Base, BNB Chain, Arbitrum One, Ethereum). Deployed does not mean routed: `chains()` says which fill
+  router a chain uses today.
+- `supports('tokenSearch' | 'orderIssues' | 'orderStream' | 'exactOut')` reads the live spec.
+- Size budgets (`.size-limit.cjs`), tree-shaking and ESM / CommonJS checks of every export path in CI; API reference
+  generated with TypeDoc (`npm run docs:api`).
+- `deepMarkets()` (DEEP pools and open curves on Solana), `solanaTokenMark(mint)` (a DEEP token's logo URL) and
+  `searchDocs(q)` (keyword search over the docs). `Chain.integratorFees` (`open`, `maxBps`). The EVM fee recipient is
+  sent as the API's `?integrator` (`feeRecipient` still works).
+- **Solana `closeInputAccount`** (sell all and reclaim the deposit) is open: sent as asked, the answer's `closeAccount`
+  says whether the account was closed, or why not.
+- A client method for every path of the live API (39 operations): `tokenFacts`, `prices`, `portfolio`,
   `tokenChecks`, `walletSwaps`, `leaderboard`, `alerts.*`, `follows.*` join quotes, orders, stocks, status,
   public figures, order tracking and webhooks. `tools/spec.test.mjs` fails when the live spec has a path, parameter,
   field or error code the SDK lacks.
 - Stocks: `tradable` and `risk` as the live API answers them (stock orders open where the API says so).
 - **Not open yet** (built, typed, each call ends in `RouterHouseError` code `NOT_OPEN_YET`): signed limit orders and DCA
-  (`SignedOrders`), cross-chain orders (`rh.xchain`), the EVM integrator fee (`integratorFeeBps`), Solana
-  `closeInputAccount`. See the README section "Not open yet".
+  (`SignedOrders`), cross-chain orders (`rh.xchain`), the EVM integrator fee (`integratorFeeBps`). See the README
+  section "Not open yet".
 
 ## 0.1.0 (never published)
 

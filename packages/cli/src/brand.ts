@@ -1,6 +1,8 @@
 // RouterHouse terminal brand. Colours are the RouterHouse kit tokens (design/routerhouse-brand-2026-12-08/kit/tokens.json,
 // dark theme): ember accent #FD7716, cream ink #FEF4E3, muted #B5AA94. The mark is Roofline (owner pick 2026-12-08): a roof
-// with the route dot branching to venues below, drawn here as text, never as an image.
+// with the route dot branching to venues below. The welcome screen draws it from the kit SVG's geometry (logo.ts): as an
+// image on terminals with an image protocol, in Unicode half blocks on truecolor terminals, as text elsewhere.
+import { logoMode, blocks, logoImage } from './logo.js';
 
 export const TOKENS = { accent: '#FD7716', ink: '#FEF4E3', muted: '#B5AA94', up: '#5BC26A', down: '#FF5C73' } as const;
 
@@ -67,7 +69,8 @@ export const LINKS: ReadonlyArray<readonly [string, string]> = [
  * branches and venue dots in cream, the route dot in ember, as in the kit file), one line on what it does, the links.
  * Plain text with no colour codes on NO_COLOR, pipes and --no-color; never printed with --json.
  */
-export function welcome(st: Style, version: string): string {
+export function welcome(st: Style, version: string, env: Record<string, string | undefined> = typeof process !== 'undefined' ? process.env : {}): string {
+  const mode = logoMode(st.color, env);
   const c = (s: string) => ink(st, s, true);
   const dot = accent(st, '●', true);
   const mark = [
@@ -88,9 +91,18 @@ export function welcome(st: Style, version: string): string {
     muted(st, 'This CLI reads only. It never signs or holds a key.'),
     '',
   ];
-  const w = 16;
   const plainLen = (s: string) => s.replace(/\x1b\[[0-9;]*m/g, '').length;
-  const top = mark.map((m, i) => `${m}${' '.repeat(Math.max(1, w - plainLen(m)))}${side[i]}`.trimEnd());
   const links = LINKS.map(([k, u]) => `  ${muted(st, k.padEnd(9))}${accent(st, u)}`);
+  if (mode === 'kitty' || mode === 'iterm' || mode === 'sixel') {
+    return [`  ${logoImage(mode, 7)}`, ...side.filter((x, i) => x || i === 2).map((x) => (x ? `  ${x}` : '')), '', ...links].join('\n');
+  }
+  const art = mode === 'blocks' ? blocks(20).map((l) => ` ${l}`) : mode === 'off' ? [] : mark;
+  const w = mode === 'blocks' ? 23 : 16;
+  const rows = Math.max(art.length, side.length);
+  const pad = Math.floor((rows - side.length) / 2);
+  const top = Array.from({ length: rows }, (_, i) => {
+    const m = art[i] ?? '', t = side[i - pad] ?? '';
+    return mode === 'off' ? t : `${m}${' '.repeat(Math.max(1, w - plainLen(m)))}${t}`.trimEnd();
+  });
   return [...top, '', ...links].join('\n');
 }

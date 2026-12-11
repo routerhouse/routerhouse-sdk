@@ -22,11 +22,42 @@ jobs:
       - name: hosted builds (released paths unchanged, pins current)
         if: matrix.node == 22
         run: npm run check:hosted
+      - name: size budgets per package + tree-shaking (size-limit)
+        if: matrix.node == 22
+        run: npx size-limit
+      - name: ESM + CommonJS imports of every export path from the packed tarball; npm pack --dry-run entry points
+        run: node tools/import-check.mjs
+      - name: API reference (TypeDoc) builds with no warnings
+        if: matrix.node == 22
+        run: npm run docs:api
+      - name: API reference artifact (for docs.routerhouse.xyz/sdk)
+        if: matrix.node == 22
+        uses: actions/upload-artifact@v4
+        with: { name: sdk-api-reference, path: docs-dist/sdk, retention-days: 30 }
       - name: CLI smoke (no network)
         run: |
           node packages/cli/dist/cli.js --help | grep -q 'RouterHouse'
           NO_COLOR=1 node packages/cli/dist/cli.js --version
           cd "$RUNNER_TEMP" && node "$GITHUB_WORKSPACE/packages/create-routerhouse/bin/create.mjs" smoke-app && test -f smoke-app/quote.mjs
+  clients:
+    # the Python and Go clients: generated part current with the spec (npm test), hand-written webhook check, typed
+    # errors, retries, token search and order issues against a local server
+    # ubuntu-24.04: setup-python has no 3.9 build for the newer ubuntu-latest image, and 3.9 is the oldest we support
+    runs-on: ubuntu-24.04
+    strategy: { matrix: { python: ['3.9', '3.13'], go: ['1.22', 'stable'] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '${{ matrix.python }}' }
+      - run: cd clients/python && python -m unittest discover -s tests -v
+      - uses: actions/setup-go@v5
+        with: { go-version: '${{ matrix.go }}', cache: false }
+      - name: gofmt, vet, test
+        run: |
+          cd clients/go
+          test -z "$(gofmt -l .)" || { gofmt -d .; exit 1; }
+          go vet ./...
+          go test ./...
   examples:
     # every example: offline tests (webhook signature vector, parsers) + one live quote each, and the Next.js build
     runs-on: ubuntu-latest
@@ -45,3 +76,5 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node tools/live-check.mjs
+      - name: live checks that turn on by themselves when the API opens token search / order issues
+        run: npm ci --no-audit --no-fund && npm run build -w @routerhouse/sdk && LIVE=1 node --test packages/sdk/test/features.test.mjs

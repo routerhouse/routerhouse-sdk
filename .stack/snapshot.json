@@ -1,7 +1,7 @@
 {
  "view": "public",
  "schema": 1,
- "registrySha256": "70a08d908868b72f72e2ff6873e0f2ac54aef3c6271eb07ef5dacb4e782379b9",
+ "registrySha256": "656bad8ccacdcc2482b33e20ebd9bbe0601027c2ec7f3a54247ceec5fbb25ac7",
  "stackCheck": {
   "sha256": "5dd83e3959cfd601a4f9246922568ef2db2eac7bcb915285d83ed249dcc761c4"
  },
@@ -750,6 +750,32 @@
     "gully-ops",
     "routerhouse-sdk"
    ],
+   "contracts": {
+    "records": "l3/routerhouse/deployments",
+    "index": "l3/routerhouse/deployments/index.json",
+    "items": [
+     {
+      "id": "fill-router-v2",
+      "name": "RouterHouse FillRouter v2 (+ executor)",
+      "record": "fill-router-v2-{chain}.json",
+      "audited": false
+     },
+     {
+      "id": "rewards",
+      "name": "RouterHouse Rewards",
+      "record": "rewards-{chain}.json",
+      "audited": false
+     }
+    ],
+    "chains": [
+     4663,
+     99901,
+     8453,
+     56,
+     42161,
+     1
+    ]
+   },
    "hosts": [
     {
      "url": "https://routerhouse.xyz/"
@@ -2698,7 +2724,7 @@
   "api": {
    "title": "RouterHouse Order API",
    "version": "1.0.0",
-   "openapiSha256": "04667fbe0e02edb00048d8c5c7f6f778ff66a11d2979f4407750ca75368ecdc4",
+   "openapiSha256": "28f2de2e7ebd2beb097354cc6ed96e6287c93b20dec3768d49ebfdf973e7f814",
    "operations": [
     {
      "op": "DELETE /v1/alerts/{id}",
@@ -2729,12 +2755,24 @@
      "operationId": "getVenues"
     },
     {
+     "op": "GET /v1/chains/solana/venues/deep/markets",
+     "operationId": "getDeepMarkets"
+    },
+    {
+     "op": "GET /v1/docs/search",
+     "operationId": "searchDocs"
+    },
+    {
      "op": "GET /v1/follows",
      "operationId": "listFollows"
     },
     {
      "op": "GET /v1/leaderboard",
      "operationId": "getLeaderboard"
+    },
+    {
+     "op": "GET /v1/marks/solana/{mint}",
+     "operationId": "getSolanaTokenMark"
     },
     {
      "op": "GET /v1/order",
@@ -2777,8 +2815,20 @@
      "operationId": "getStockQuote"
     },
     {
+     "op": "GET /v1/stream",
+     "operationId": "orderStream"
+    },
+    {
      "op": "GET /v1/tokens/{chainId}/{address}",
      "operationId": "getTokenFacts"
+    },
+    {
+     "op": "GET /v1/tokens/search",
+     "operationId": "searchTokens"
+    },
+    {
+     "op": "GET /v1/tokens/solana/{mint}",
+     "operationId": "getSolanaTokenFacts"
     },
     {
      "op": "GET /v1/wallets/{address}/swaps",
@@ -2838,7 +2888,9 @@
     "Chain",
     "ChainList",
     "Error",
+    "ExactOut",
     "FairPrice",
+    "FundsIssue",
     "Order",
     "OrderState",
     "PaymentRequired",
@@ -2851,11 +2903,14 @@
     "Safety",
     "SolanaOrder",
     "SolanaQuote",
+    "SolanaTokenFacts",
+    "SolanaVenueRow",
     "Status",
     "StockList",
     "StockQuote",
     "TokenChecks",
     "TokenFacts",
+    "TokenSearch",
     "Transaction",
     "Venue",
     "VenueList",
@@ -2869,6 +2924,7 @@
    "quoteFields": [
     "blockNumber",
     "chainId",
+    "exactOut",
     "expiresAt",
     "fairPrice",
     "gas",
@@ -2890,24 +2946,31 @@
     "slippageMode",
     "slippageRule",
     "stockLinked",
+    "swapMode",
     "tradable",
     "tradableReason",
     "venues"
    ],
    "orderParams": [
     "amount",
+    "amountOut",
     "batch",
     "chainId",
+    "checkFunds",
+    "closeInputAccount",
     "dexes",
     "excludeVenues",
     "feeAccount",
     "feeRecipient",
     "inputToken",
+    "integrator",
     "outputToken",
     "platformFeeBps",
     "private",
     "recipient",
+    "recipients",
     "slippageBps",
+    "swapMode",
     "taker",
     "venues"
    ]
@@ -2973,6 +3036,11 @@
       "id": "UNISWAP_V3",
       "name": "Uniswap v3",
       "routed": true
+     },
+     {
+      "id": "UNISWAP_V4",
+      "name": "Uniswap v4",
+      "routed": false
      }
     ]
    },
@@ -3069,6 +3137,11 @@
       "id": "UNISWAP_V3",
       "name": "Uniswap v3",
       "routed": true
+     },
+     {
+      "id": "UNISWAP_V4",
+      "name": "Uniswap v4",
+      "routed": false
      }
     ]
    },
@@ -3083,6 +3156,11 @@
     "fillRouter": "0x7577aEcB9862a7a6022Dcf1D3a3623ED91EdD9c6",
     "outsideVenues": 5,
     "venues": [
+     {
+      "id": "AERODROME_SLIPSTREAM",
+      "name": "Aerodrome Slipstream",
+      "routed": false
+     },
      {
       "id": "BOXA_V3",
       "name": "BOXA V3",
@@ -3127,6 +3205,11 @@
       "id": "UNISWAP_V3",
       "name": "Uniswap v3",
       "routed": true
+     },
+     {
+      "id": "UNISWAP_V4",
+      "name": "Uniswap v4",
+      "routed": false
      }
     ]
    },
@@ -3150,6 +3233,26 @@
       "id": "GULLYCORE_INFINITY_CL",
       "name": "Gully Core CL",
       "routed": true
+     },
+     {
+      "id": "PEDDLESWAP_V2",
+      "name": "PeddleSwap V2",
+      "routed": false
+     },
+     {
+      "id": "PEDDLESWAP_V3",
+      "name": "PeddleSwap V3",
+      "routed": false
+     },
+     {
+      "id": "ROCKETSWAP_V2",
+      "name": "RocketSwap V2",
+      "routed": false
+     },
+     {
+      "id": "ROCKETSWAP_V3",
+      "name": "RocketSwap V3",
+      "routed": false
      }
     ]
    },
@@ -3313,6 +3416,11 @@
     }
    },
    {
+    "id": "deep-markets",
+    "title": "DEEP pools and open curves on Solana, read live (with token logos)",
+    "state": "live"
+   },
+   {
     "id": "venue-compare",
     "title": "Every quote lists the venues the router compared",
     "state": "live",
@@ -3348,6 +3456,26 @@
      "sdk-types": "fairPrice",
      "docs-openapi": "fairPrice"
     }
+   },
+   {
+    "id": "token-search",
+    "title": "Find a token by name, symbol or address on every chain, Solana included",
+    "state": "live"
+   },
+   {
+    "id": "order-funds-check",
+    "title": "Orders check the taker's balance and network fee first: issues.balance / issues.gas and no transaction when short",
+    "state": "live"
+   },
+   {
+    "id": "solana-checks",
+    "title": "Solana quotes compare every venue and carry the fair-price check, token checks and a measured price impact",
+    "state": "live"
+   },
+   {
+    "id": "solana-token-facts",
+    "title": "Facts of a Solana token (decimals, supply, authorities, Token-2022 fee, name and logo, price, checks)",
+    "state": "live"
    },
    {
     "id": "batch-order",
@@ -3405,12 +3533,41 @@
    },
    {
     "id": "x402",
-    "title": "Pay per call without a key (x402, $0.001 per quote)",
+    "title": "Pay per call without a key (x402: $0.00085 a quote, $0.0085 an order, $0.000085 a read, USDC)",
     "state": "soon"
+   },
+   {
+    "id": "order-stream",
+    "title": "WebSocket order stream (wss://api.routerhouse.xyz/v1/stream): order.submitted, order.filled, order.failed, order.expired, quote.expired",
+    "state": "live",
+    "surfaces": {
+     "docs-openapi": "/v1/stream"
+    }
+   },
+   {
+    "id": "exact-out",
+    "title": "Exact output (amountOut) on EVM chains: the input is solved, the transaction enforces at least amountOut",
+    "state": "live",
+    "surfaces": {
+     "docs-openapi": "amountOut"
+    }
+   },
+   {
+    "id": "recipients",
+    "title": "Pay up to 50 recipients from the output in one wallet batch (EVM)",
+    "state": "live",
+    "surfaces": {
+     "docs-openapi": "recipients"
+    }
    },
    {
     "id": "alerts-portfolio-follow",
     "title": "Price alerts, portfolio + trade history, token checks, follow a wallet",
+    "state": "live"
+   },
+   {
+    "id": "docs-search",
+    "title": "Docs search for AI agents and tools (GET /v1/docs/search, BM25, no model)",
     "state": "live"
    },
    {
@@ -3431,6 +3588,11 @@
    {
     "id": "plans-checkout",
     "title": "Buy a RouterHouse plan or listing in the app",
+    "state": "soon"
+   },
+   {
+    "id": "telegram-swap",
+    "title": "Swap from @routerhousebot, confirmed in your own wallet (app.routerhouse.xyz/tg/confirm/)",
     "state": "soon"
    }
   ],
@@ -3509,6 +3671,152 @@
     "reason": "same as solana"
    }
   ],
-  "contentSha256": "af0907471e65819d52ca2950968c18751d61c3e391248b7a0a43003b6805ead9"
- }
+  "contentSha256": "b06bff029357434b55945249097cd0639cf0a870497ab2618e21a2984c27895f"
+ },
+ "routerhouseContracts": [
+  {
+   "id": "fill-router-v2",
+   "chainId": 1,
+   "chain": "Ethereum",
+   "address": "0xCAdD4bCB372a721f71244908c0a1DB9F490C5263",
+   "executor": "0x00f103e5b72C1d0E2165F22002364A532ba52919",
+   "feeBps": 15,
+   "maxFeeBps": 50,
+   "owner": "0x779E12e4140FC07888Dc5A460f6a59b09AE2eed9",
+   "audited": false,
+   "deployedAt": "2026-12-11T19:37:16Z",
+   "record": "fill-router-v2-1.json"
+  },
+  {
+   "id": "rewards",
+   "chainId": 1,
+   "chain": "Ethereum",
+   "address": "0x2A08290eCA0DC0Ba6926d7CE751478E7ed2e454D",
+   "poster": "0xdBaE9f1f3Db52BF897c3Fb6250550f210DE3267a",
+   "owner": "0x779E12e4140FC07888Dc5A460f6a59b09AE2eed9",
+   "audited": false,
+   "deployedAt": "2026-12-11T19:38:53Z",
+   "record": "rewards-1.json"
+  },
+  {
+   "id": "fill-router-v2",
+   "chainId": 56,
+   "chain": "BNB Chain",
+   "address": "0xCAdD4bCB372a721f71244908c0a1DB9F490C5263",
+   "executor": "0x00f103e5b72C1d0E2165F22002364A532ba52919",
+   "feeBps": 15,
+   "maxFeeBps": 50,
+   "owner": "0x779E12e4140FC07888Dc5A460f6a59b09AE2eed9",
+   "audited": false,
+   "deployedAt": "2026-12-11T19:22:29Z",
+   "record": "fill-router-v2-56.json"
+  },
+  {
+   "id": "rewards",
+   "chainId": 56,
+   "chain": "BNB Chain",
+   "address": "0x2A08290eCA0DC0Ba6926d7CE751478E7ed2e454D",
+   "poster": "0xdBaE9f1f3Db52BF897c3Fb6250550f210DE3267a",
+   "owner": "0x779E12e4140FC07888Dc5A460f6a59b09AE2eed9",
+   "audited": false,
+   "deployedAt": "2026-12-11T19:24:36Z",
+   "record": "rewards-56.json"
+  },
+  {
+   "id": "fill-router-v2",
+   "chainId": 4663,
+   "chain": "Robinhood Chain",
+   "address": "0xCAdD4bCB372a721f71244908c0a1DB9F490C5263",
+   "executor": "0x00f103e5b72C1d0E2165F22002364A532ba52919",
+   "feeBps": 15,
+   "maxFeeBps": 50,
+   "owner": "0x779E12e4140FC07888Dc5A460f6a59b09AE2eed9",
+   "audited": false,
+   "deployedAt": "2026-12-11T19:10:46Z",
+   "record": "fill-router-v2-4663.json"
+  },
+  {
+   "id": "rewards",
+   "chainId": 4663,
+   "chain": "Robinhood Chain",
+   "address": "0x2A08290eCA0DC0Ba6926d7CE751478E7ed2e454D",
+   "poster": "0xdBaE9f1f3Db52BF897c3Fb6250550f210DE3267a",
+   "owner": "0x779E12e4140FC07888Dc5A460f6a59b09AE2eed9",
+   "audited": false,
+   "deployedAt": "2026-12-11T19:13:43Z",
+   "record": "rewards-4663.json"
+  },
+  {
+   "id": "fill-router-v2",
+   "chainId": 8453,
+   "chain": "Base",
+   "address": "0xCAdD4bCB372a721f71244908c0a1DB9F490C5263",
+   "executor": "0x00f103e5b72C1d0E2165F22002364A532ba52919",
+   "feeBps": 15,
+   "maxFeeBps": 50,
+   "owner": "0x779E12e4140FC07888Dc5A460f6a59b09AE2eed9",
+   "audited": false,
+   "deployedAt": "2026-12-11T19:19:21Z",
+   "record": "fill-router-v2-8453.json"
+  },
+  {
+   "id": "rewards",
+   "chainId": 8453,
+   "chain": "Base",
+   "address": "0x2A08290eCA0DC0Ba6926d7CE751478E7ed2e454D",
+   "poster": "0xdBaE9f1f3Db52BF897c3Fb6250550f210DE3267a",
+   "owner": "0x779E12e4140FC07888Dc5A460f6a59b09AE2eed9",
+   "audited": false,
+   "deployedAt": "2026-12-11T19:20:44Z",
+   "record": "rewards-8453.json"
+  },
+  {
+   "id": "fill-router-v2",
+   "chainId": 42161,
+   "chain": "Arbitrum One",
+   "address": "0xCAdD4bCB372a721f71244908c0a1DB9F490C5263",
+   "executor": "0x00f103e5b72C1d0E2165F22002364A532ba52919",
+   "feeBps": 15,
+   "maxFeeBps": 50,
+   "owner": "0x779E12e4140FC07888Dc5A460f6a59b09AE2eed9",
+   "audited": false,
+   "deployedAt": "2026-12-11T19:31:30Z",
+   "record": "fill-router-v2-42161.json"
+  },
+  {
+   "id": "rewards",
+   "chainId": 42161,
+   "chain": "Arbitrum One",
+   "address": "0x2A08290eCA0DC0Ba6926d7CE751478E7ed2e454D",
+   "poster": "0xdBaE9f1f3Db52BF897c3Fb6250550f210DE3267a",
+   "owner": "0x779E12e4140FC07888Dc5A460f6a59b09AE2eed9",
+   "audited": false,
+   "deployedAt": "2026-12-11T19:33:14Z",
+   "record": "rewards-42161.json"
+  },
+  {
+   "id": "fill-router-v2",
+   "chainId": 99901,
+   "chain": "Kinetiq Elysium",
+   "address": "0xCAdD4bCB372a721f71244908c0a1DB9F490C5263",
+   "executor": "0x00f103e5b72C1d0E2165F22002364A532ba52919",
+   "feeBps": 15,
+   "maxFeeBps": 50,
+   "owner": "0x6d12777f61567F9B828F114A88556A19Eb312a4A",
+   "audited": false,
+   "deployedAt": "2026-12-11T19:15:43Z",
+   "record": "fill-router-v2-99901.json"
+  },
+  {
+   "id": "rewards",
+   "chainId": 99901,
+   "chain": "Kinetiq Elysium",
+   "address": "0x2A08290eCA0DC0Ba6926d7CE751478E7ed2e454D",
+   "poster": "0xdBaE9f1f3Db52BF897c3Fb6250550f210DE3267a",
+   "owner": "0x6d12777f61567F9B828F114A88556A19Eb312a4A",
+   "audited": false,
+   "deployedAt": "2026-12-11T19:17:48Z",
+   "record": "rewards-99901.json"
+  }
+ ]
 }

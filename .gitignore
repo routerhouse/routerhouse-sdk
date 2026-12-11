@@ -12,3 +12,5 @@ demos-dist
 .demos-cache
 .demos-check
 .demos-serve.log
+docs-dist
+.size-limit-cache

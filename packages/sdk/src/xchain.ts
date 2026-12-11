@@ -3,7 +3,7 @@
 // the exact fill on the other, a Hyperlane proof repays the solver, and a lock with no fill can be refunded after its
 // deadline by anyone, to the refund address only. RouterHouse never signs; executeXchainOrder asks the user's own wallet
 // to sign each step after checking it.
-import { RouterHouseError } from './errors.js';
+import { RouterHouseError, routerHouseError } from './errors.js';
 import type { RouterHouse, TransactionSender, WalletCall } from './client.js';
 import type { Address, Hex, Quote, Transaction } from './types.js';
 
@@ -146,9 +146,9 @@ const wNum = (w: string) => BigInt('0x' + w);
  */
 export function decodeOpenCalldata(data: Hex): { fillDeadline: number; orderDataType: Hex; orderData: GullyOrderData } {
   const d = lc(data);
-  if (!d.startsWith(XCHAIN_SELECTORS.open)) throw new RouterHouseError('Not an open() call', 'UNSAFE_ORDER', 0);
+  if (!d.startsWith(XCHAIN_SELECTORS.open)) throw routerHouseError('Not an open() call', 'UNSAFE_ORDER', 0);
   const w = words(d);
-  if (w.length !== 13 || wNum(w[0]) !== 32n || wNum(w[3]) !== 96n || wNum(w[4]) !== 256n) throw new RouterHouseError('open() calldata has an unexpected shape', 'UNSAFE_ORDER', 0);
+  if (w.length !== 13 || wNum(w[0]) !== 32n || wNum(w[3]) !== 96n || wNum(w[4]) !== 256n) throw routerHouseError('open() calldata has an unexpected shape', 'UNSAFE_ORDER', 0);
   return {
     fillDeadline: Number(wNum(w[1])),
     orderDataType: ('0x' + w[2]) as Hex,
@@ -161,7 +161,7 @@ export function decodeOpenCalldata(data: Hex): { fillDeadline: number; orderData
 
 /** Checks a built cross-chain order against what the caller asked for. Throws UNSAFE_ORDER / UNSAFE_APPROVAL. */
 export function checkXchainOrder(o: XchainOrder, p: XchainOrderParams, opts: { allowOtherRecipient?: boolean } = {}): void {
-  const bad = (why: string, code = 'UNSAFE_ORDER') => new RouterHouseError(`RouterHouse returned a cross-chain order this SDK will not send: ${why}`, code, 0);
+  const bad = (why: string, code = 'UNSAFE_ORDER') => routerHouseError(`RouterHouse returned a cross-chain order this SDK will not send: ${why}`, code, 0);
   const from = Number(p.from);
   const sender = lc(p.sender);
   for (const st of o.steps) {
@@ -229,7 +229,7 @@ export async function executeXchainOrder(client: RouterHouse, sender: Transactio
       const hash = await sender.sendTransaction({ ...c, chainId: from, account: params.sender });
       opts.onSent?.({ kind: steps[i].step, hash });
       const st = await client.waitForStatus(hash, from, { signal: opts.signal });
-      if (st.status !== 'success') throw new RouterHouseError(`The ${steps[i].step} transaction failed`, 'SIMULATION_FAILED', 0, { hash });
+      if (st.status !== 'success') throw routerHouseError(`The ${steps[i].step} transaction failed`, 'SIMULATION_FAILED', 0, { hash });
       out.push(hash);
     }
     return out;
@@ -238,11 +238,11 @@ export async function executeXchainOrder(client: RouterHouse, sender: Transactio
   checkXchainOrder(order, params, opts);
   const hashes: Hex[] = [];
   if (order.state === 'approve-first') {
-    if (!order.steps.length || order.steps.some((x) => x.step !== 'origin-approval')) throw new RouterHouseError('The order asked for approvals but sent other steps', 'UNSAFE_ORDER', 0);
+    if (!order.steps.length || order.steps.some((x) => x.step !== 'origin-approval')) throw routerHouseError('The order asked for approvals but sent other steps', 'UNSAFE_ORDER', 0);
     hashes.push(...await send(order.steps));
     order = await client.xchain.order(params, opts.signal);
     checkXchainOrder(order, params, opts);
-    if (order.state !== 'ready') throw new RouterHouseError(order.next || 'The origin swap still needs an approval', 'APPROVAL_PENDING', 0);
+    if (order.state !== 'ready') throw routerHouseError(order.next || 'The origin swap still needs an approval', 'APPROVAL_PENDING', 0);
   }
   hashes.push(...await send(order.steps));
   return { order, orderId: order.orderId as Hex, hashes };
@@ -254,7 +254,7 @@ export async function waitForXchain(client: RouterHouse, orderId: Hex, from: Xch
   for (;;) {
     const st = await client.xchain.status(orderId, from, to, signal).catch((e) => { if (e instanceof RouterHouseError && e.retryable && e.code !== 'XCHAIN_NOT_DEPLOYED') return null; throw e; });
     if (st && until.includes(st.state)) return st;
-    if (Date.now() > end) throw new RouterHouseError('The cross-chain order did not reach the expected state in time', 'TIMEOUT', 0, { orderId });
+    if (Date.now() > end) throw routerHouseError('The cross-chain order did not reach the expected state in time', 'TIMEOUT', 0, { orderId });
     await new Promise((r) => setTimeout(r, intervalMs));
   }
 }

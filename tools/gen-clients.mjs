@@ -41,7 +41,10 @@ function pyType(s) {
 
 function python() {
   const L = [`"""RouterHouse Order API client for Python (standard library only). ${HEADER}`, '', spec.info.description, '"""', 'from __future__ import annotations', '',
-    'import json', 'import urllib.error', 'import urllib.parse', 'import urllib.request', 'from typing import Any, Dict, List, Optional, TypedDict, Union', '',
+    'import json', 'import random', 'import time', 'import urllib.error', 'import urllib.parse', 'import urllib.request', 'from typing import Any, Callable, Dict, List, Optional, TypedDict, Union', '',
+    'from ._errors import (  # noqa: F401  (hand-written: error classes, order issues)', '    ERROR_CLASSES, NOT_OPEN_YET, AuthError, BadRequestError, BusyError, InsufficientBalanceError, InsufficientGasError, NetworkError, NoRouteError,',
+    '    NotFoundError, NotOpenYetError, PaymentRequiredError, PriceRefusedError, RateLimitedError, RouterHouseError, StockClosedError, UpstreamError,', '    assert_no_issues, error_for, order_issues,', ')',
+    'from .webhook import parse_webhook, verify_webhook  # noqa: F401  (hand-written)', '',
     `DEFAULT_BASE_URL = "${spec.servers[0].url}"`, `API_VERSION = "${spec.info.version}"`, ''];
   const fieldsOf = (s) => s.allOf ? Object.assign({}, ...s.allOf.map((x) => (x.$ref ? spec.components.schemas[refName(x.$ref)].properties : x.properties) ?? {})) : s.properties;
   for (const [name, s] of Object.entries(spec.components.schemas)) {
@@ -51,15 +54,22 @@ function python() {
     for (const [k, v] of Object.entries(fieldsOf(s))) L.push(`    "${k}": ${pyType(v)},`);
     L.push('}, total=False)', '');
   }
-  L.push('', 'class RouterHouseError(Exception):', '    """Any non-2xx answer: .code is the API\'s error code, .status the HTTP status."""', '',
-    '    def __init__(self, message: str, code: str, status: int, details: Optional[Dict[str, Any]] = None, retry_after: Optional[float] = None):',
-    '        super().__init__(message)', '        self.code = code', '        self.status = status', '        self.details = details or {}', '        self.retry_after = retry_after', '',
-    '    @property', '    def retryable(self) -> bool:', '        return self.status in (429, 503) or self.code in ("NETWORK", "TIMEOUT")', '', '',
-    'class RouterHouse:', '    """RouterHouse by Gully Core. api_key = a Gully RPC key (optional; without one a small per-IP limit applies).', '    The client never signs: an order\'s transaction goes to the user\'s own wallet."""', '',
-    '    def __init__(self, api_key: Optional[str] = None, base_url: str = DEFAULT_BASE_URL, timeout: float = 20.0):',
-    '        self.api_key = api_key', '        self.base_url = base_url.rstrip("/")', '        self.timeout = timeout', '        self.last_rate_limit: Dict[str, Optional[str]] = {}', '',
+  L.push('',
+    'class RouterHouse:', '    """RouterHouse by Gully Core. api_key = a Gully RPC key (optional; without one a small per-IP limit applies).', '    The client never signs: an order\'s transaction goes to the user\'s own wallet.', '',
+    '    timeout = seconds per request. retries = how often a read is retried after 429 / 503 / a network error (a POST, PATCH',
+    '    or DELETE only after 429 RATE_LIMITED), waiting Retry-After when the API sends it, else 0.5 s, 1 s, 2 s... with jitter;',
+    '    a wait longer than max_retry_delay seconds is not waited for."""', '',
+    '    def __init__(self, api_key: Optional[str] = None, base_url: str = DEFAULT_BASE_URL, timeout: float = 20.0, retries: int = 2, max_retry_delay: float = 10.0,',
+    '                 on_retry: Optional[Callable[[int, float, RouterHouseError], None]] = None):',
+    '        self.api_key = api_key', '        self.base_url = base_url.rstrip("/")', '        self.timeout = timeout', '        self.retries = max(0, int(retries))',
+    '        self.max_retry_delay = max_retry_delay', '        self.on_retry = on_retry', '        self.last_rate_limit: Dict[str, Optional[str]] = {}', '',
     '    def _get(self, path: str, query: Dict[str, Any], method: str = "GET", body: Any = None) -> Any:',
-    '        q = {k: (",".join(v) if isinstance(v, (list, tuple)) else str(v)) for k, v in query.items() if v is not None}',
+    '        attempt = 0', '        while True:', '            try:', '                return self._once(path, query, method, body)', '            except RouterHouseError as e:',
+    '                if not e.retryable or attempt >= self.retries or (method != "GET" and not (e.status == 429 and e.code == "RATE_LIMITED")):', '                    raise',
+    '                wait = e.retry_after if e.retry_after is not None else 0.5 * (2 ** attempt) * (0.75 + random.random() * 0.5)',
+    '                if wait > self.max_retry_delay:', '                    raise', '                attempt += 1', '                if self.on_retry:', '                    self.on_retry(attempt, wait, e)', '                time.sleep(wait)', '',
+    '    def _once(self, path: str, query: Dict[str, Any], method: str = "GET", body: Any = None) -> Any:',
+    '        q = {k: (",".join(v) if isinstance(v, (list, tuple)) else ("true" if v is True else "false" if v is False else str(v))) for k, v in query.items() if v is not None}',
     '        url = self.base_url + path + ("?" + urllib.parse.urlencode(q) if q else "")',
     '        headers = {"accept": "application/json", "user-agent": "routerhouse-python/" + API_VERSION}',
     '        if self.api_key:', '            headers["x-api-key"] = self.api_key',
@@ -71,8 +81,20 @@ function python() {
     '        except urllib.error.HTTPError as e:',
     '            try:', '                body = json.loads(e.read().decode("utf-8"))', '            except Exception:', '                body = {}',
     '            err = body.get("error") or {}', '            ra = e.headers.get("retry-after")',
-    '            raise RouterHouseError(err.get("message") or "HTTP %d" % e.code, err.get("code") or "INTERNAL", e.code, err.get("details"), float(ra) if ra else None) from None',
-    '        except (urllib.error.URLError, TimeoutError) as e:', '            raise RouterHouseError("Could not reach RouterHouse: %s" % e, "NETWORK", 0) from None', '');
+    '            try:', '                retry_after = float(ra) if ra else None', '            except ValueError:', '                retry_after = None',
+    '            raise error_for(err.get("message") or "HTTP %d" % e.code, err.get("code") or ("RATE_LIMITED" if e.code == 429 else "INTERNAL"), e.code, err.get("details"), retry_after) from None',
+    '        except TimeoutError:', '            raise error_for("RouterHouse did not answer in time", "TIMEOUT", 0) from None',
+    '        except urllib.error.URLError as e:', '            if isinstance(e.reason, TimeoutError):', '                raise error_for("RouterHouse did not answer in time", "TIMEOUT", 0) from None',
+    '            raise error_for("Could not reach RouterHouse: %s" % e, "NETWORK", 0) from None', '');
+  // Hand-written until the API lists /v1/tokens/search; once the spec has it, the generated method takes its place.
+  if (!spec.paths['/v1/tokens/search']) L.push(
+    '    def search_tokens(self, chain_id: Union[int, str], q: str, limit: Optional[int] = None) -> Any:',
+    '        """Tokens on one chain whose name or symbol matches q, ranked by pool liquidity. NOT OPEN YET: until the API serves',
+    '        GET /v1/tokens/search this raises NotOpenYetError (code NOT_OPEN_YET)."""',
+    '        try:', '            return self._get("/v1/tokens/search", {"chainId": chain_id, "q": q.strip(), "limit": limit})', '        except RouterHouseError as e:',
+    '            if e.status == 404 or e.code in ("NOT_FOUND", "NOT_OPEN", "NOT_OPEN_YET", "NOT_SUPPORTED_YET"):',
+    '                raise NotOpenYetError(NOT_OPEN_YET["token_search"] + " The API answered: %s (%s)" % (e.code, e), "NOT_OPEN_YET", e.status, {"feature": "tokenSearch", "apiCode": e.code}) from None',
+    '            raise', '');
   for (const o of ops()) {
     const path = o.params.filter((p) => p.in === 'path');
     const query = o.params.filter((p) => p.in === 'query');
@@ -89,7 +111,7 @@ function python() {
     L.push(`        return self._get(${p}, {${query.filter((q) => !path.find((x) => x.name === q.name)).map((q) => `"${q.name}": ${snake(q.name)}`).join(', ')}}${o.method !== 'GET' || o.body ? `, "${o.method}"${o.body ? ', body' : ''}` : ''})`);
     L.push('');
   }
-  L.push('', '__all__ = ["RouterHouse", "RouterHouseError", "DEFAULT_BASE_URL"' + Object.keys(spec.components.schemas).filter((k) => k !== 'Error' && (spec.components.schemas[k].properties || spec.components.schemas[k].allOf)).map((k) => `, "${k}"`).join('') + ']', '');
+  L.push('', '__all__ = ["RouterHouse", "RouterHouseError", "DEFAULT_BASE_URL", "ERROR_CLASSES", "error_for", "verify_webhook", "parse_webhook", "order_issues", "assert_no_issues", "RateLimitedError", "BusyError", "AuthError", "BadRequestError", "NoRouteError", "PriceRefusedError", "StockClosedError", "InsufficientBalanceError", "InsufficientGasError", "NotFoundError", "UpstreamError", "NetworkError", "NotOpenYetError", "PaymentRequiredError"' + Object.keys(spec.components.schemas).filter((k) => k !== 'Error' && (spec.components.schemas[k].properties || spec.components.schemas[k].allOf)).map((k) => `, "${k}"`).join('') + ']', '');
   return L.join('\n');
 }
 
@@ -126,22 +148,19 @@ function goStruct(name, s) {
 
 function go() {
   const L = [`// Package routerhouse is the RouterHouse Order API client for Go (standard library only).`, `// ${HEADER}`, '//', `// ${spec.info.description}`, 'package routerhouse', '', 'import (',
-    '\t"bytes"', '\t"context"', '\t"encoding/json"', '\t"fmt"', '\t"io"', '\t"net/http"', '\t"net/url"', '\t"strconv"', '\t"strings"', '\t"time"', ')', '',
+    '\t"bytes"', '\t"context"', '\t"encoding/json"', '\t"fmt"', '\t"io"', '\t"math/rand"', '\t"net/http"', '\t"net/url"', '\t"strconv"', '\t"strings"', '\t"time"', ')', '',
     `// DefaultBaseURL is the public RouterHouse Order API.`, `const DefaultBaseURL = "${spec.servers[0].url}"`, '', `// APIVersion is the spec version this client was generated from.`, `const APIVersion = "${spec.info.version}"`, ''];
   for (const [name, s] of Object.entries(spec.components.schemas)) if (name !== 'Error' && (s.properties || s.allOf)) L.push(goStruct(name, s));
   L.push('// Error is any non-2xx answer. Code is the API\'s error code.', 'type Error struct {', '\tStatus     int', '\tCode       string', '\tMessage    string', '\tDetails    map[string]json.RawMessage', '\tRetryAfter time.Duration', '}', '',
     'func (e *Error) Error() string {', '	return fmt.Sprintf("routerhouse: %s (%d): %s", e.Code, e.Status, e.Message)', '}', '',
-    '// Retryable is true for rate limits, busy answers and network failures.', 'func (e *Error) Retryable() bool { return e.Status == 429 || e.Status == 503 || e.Code == "NETWORK" }', '',
-    '// Client calls the RouterHouse Order API. APIKey is a Gully RPC key (optional). It never signs anything.', 'type Client struct {', '\tBaseURL    string', '\tAPIKey     string', '\tHTTPClient *http.Client', '}', '',
-    '// New returns a client for the public API.', 'func New(apiKey string) *Client {', '\treturn &Client{BaseURL: DefaultBaseURL, APIKey: apiKey, HTTPClient: &http.Client{Timeout: 20 * time.Second}}', '}', '',
-    'func (c *Client) get(ctx context.Context, path string, q url.Values, out any) error {', '\treturn c.do(ctx, http.MethodGet, path, q, nil, out)', '}', '',
-    '// do sends one request; body (when not nil) goes as JSON.', 'func (c *Client) do(ctx context.Context, method, path string, q url.Values, body any, out any) error {', '\tu := strings.TrimRight(c.BaseURL, "/") + path', '\tif len(q) > 0 {', '\t\tu += "?" + q.Encode()', '\t}',
+    ...["// Retryable is true for rate limits, busy answers, network failures and timeouts.","func (e *Error) Retryable() bool {","\treturn e.Status == 429 || e.Status == 503 || e.Code == \"NETWORK\" || e.Code == \"TIMEOUT\"","}","","// Client calls the RouterHouse Order API. APIKey is a Gully RPC key (optional). It never signs anything.","//","// Retries is how often a read is retried after a 429, a 503, a network error or a timeout (a POST, PATCH or DELETE","// only after 429 RATE_LIMITED, which cannot have taken effect). The wait is the API's Retry-After when it sends one,","// else 0.5 s, 1 s, 2 s... with jitter; a wait longer than MaxRetryDelay (default 10 s) is not waited for. The context","// cancels the request and every wait. OnRetry, when set, is called before each wait.","type Client struct {","\tBaseURL       string","\tAPIKey        string","\tHTTPClient    *http.Client","\tRetries       int","\tMaxRetryDelay time.Duration","\tOnRetry       func(attempt int, wait time.Duration, err *Error)","}","","// New returns a client for the public API (20 s timeout per request, 2 retries).","func New(apiKey string) *Client {","\treturn &Client{BaseURL: DefaultBaseURL, APIKey: apiKey, HTTPClient: &http.Client{Timeout: 20 * time.Second}, Retries: 2}","}","","func (c *Client) get(ctx context.Context, path string, q url.Values, out any) error {","\treturn c.do(ctx, http.MethodGet, path, q, nil, out)","}","","// do sends a request with the retries described on Client.","func (c *Client) do(ctx context.Context, method, path string, q url.Values, body any, out any) error {","\tfor attempt := 0; ; attempt++ {","\t\terr := c.doOnce(ctx, method, path, q, body, out)","\t\te, ok := err.(*Error)","\t\tif err == nil || !ok || !e.Retryable() || attempt >= c.Retries {","\t\t\treturn err","\t\t}","\t\tif method != http.MethodGet && !(e.Status == 429 && e.Code == \"RATE_LIMITED\") {","\t\t\treturn err","\t\t}","\t\twait := e.RetryAfter","\t\tif wait <= 0 {","\t\t\twait = time.Duration(float64(500*time.Millisecond) * float64(int64(1)<<attempt) * (0.75 + rand.Float64()*0.5))","\t\t}","\t\tlimit := c.MaxRetryDelay","\t\tif limit <= 0 {","\t\t\tlimit = 10 * time.Second","\t\t}","\t\tif wait > limit {","\t\t\treturn err","\t\t}","\t\tif c.OnRetry != nil {","\t\t\tc.OnRetry(attempt+1, wait, e)","\t\t}","\t\tt := time.NewTimer(wait)","\t\tselect {","\t\tcase <-ctx.Done():","\t\t\tt.Stop()","\t\t\treturn ctx.Err()","\t\tcase <-t.C:","\t\t}","\t}","}","","// doOnce sends one request; body (when not nil) goes as JSON."],
+    'func (c *Client) doOnce(ctx context.Context, method, path string, q url.Values, body any, out any) error {', '\tu := strings.TrimRight(c.BaseURL, "/") + path', '\tif len(q) > 0 {', '\t\tu += "?" + q.Encode()', '\t}',
     '\tvar rd io.Reader', '\tif body != nil {', '\t\tb, err := json.Marshal(body)', '\t\tif err != nil {', '\t\t\treturn err', '\t\t}', '\t\trd = bytes.NewReader(b)', '\t}',
     '\treq, err := http.NewRequestWithContext(ctx, method, u, rd)', '\tif err != nil {', '\t\treturn err', '\t}', '\treq.Header.Set("Accept", "application/json")', '\tif body != nil {', '\t\treq.Header.Set("Content-Type", "application/json")', '\t}', '\treq.Header.Set("User-Agent", "routerhouse-go/"+APIVersion)',
     '\tif c.APIKey != "" {', '\t\treq.Header.Set("X-API-Key", c.APIKey)', '\t}', '\thc := c.HTTPClient', '\tif hc == nil {', '\t\thc = http.DefaultClient', '\t}',
-    '\tres, err := hc.Do(req)', '\tif err != nil {', '\t\treturn &Error{Code: "NETWORK", Message: err.Error()}', '\t}', '\tdefer res.Body.Close()',
+    '\tres, err := hc.Do(req)', '\tif err != nil {', '\t\tif ctx.Err() != nil {', '\t\t\treturn ctx.Err()', '\t\t}', '\t\tif ue, ok := err.(*url.Error); ok && ue.Timeout() {', '\t\t\treturn &Error{Code: "TIMEOUT", Message: err.Error()}', '\t\t}', '\t\treturn &Error{Code: "NETWORK", Message: err.Error()}', '\t}', '\tdefer res.Body.Close()',
     '\tif res.StatusCode >= 300 {', '\t\tvar body struct {', '\t\t\tError struct {', '\t\t\t\tCode    string                     `json:"code"`', '\t\t\t\tMessage string                     `json:"message"`', '\t\t\t\tDetails map[string]json.RawMessage `json:"details"`', '\t\t\t} `json:"error"`', '\t\t}',
-    '\t\t_ = json.NewDecoder(res.Body).Decode(&body)', '\t\te := &Error{Status: res.StatusCode, Code: body.Error.Code, Message: body.Error.Message, Details: body.Error.Details}', '\t\tif e.Code == "" {', '\t\t\te.Code = "INTERNAL"', '\t\t\te.Message = res.Status', '\t\t}',
+    '\t\t_ = json.NewDecoder(res.Body).Decode(&body)', '\t\te := &Error{Status: res.StatusCode, Code: body.Error.Code, Message: body.Error.Message, Details: body.Error.Details}', '\t\tif e.Code == "" {', '\t\t\te.Code = "INTERNAL"', '\t\t\tif res.StatusCode == 429 {', '\t\t\t\te.Code = "RATE_LIMITED"', '\t\t\t}', '\t\t\te.Message = res.Status', '\t\t}',
     '\t\tif s, err := strconv.Atoi(res.Header.Get("Retry-After")); err == nil {', '\t\t\te.RetryAfter = time.Duration(s) * time.Second', '\t\t}', '\t\treturn e', '\t}', '\treturn json.NewDecoder(res.Body).Decode(out)', '}', '');
   for (const o of ops()) {
     const path = o.params.filter((p) => p.in === 'path');

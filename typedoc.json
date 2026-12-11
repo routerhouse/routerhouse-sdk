@@ -1,0 +1,17 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "@routerhouse/sdk",
+  "entryPoints": ["packages/sdk/src/index.ts", "packages/sdk/src/viem.ts", "packages/sdk/src/ethers.ts", "packages/sdk/src/solana.ts"],
+  "tsconfig": "packages/sdk/tsconfig.json",
+  "out": "docs-dist/sdk",
+  "readme": "none",
+  "hostedBaseUrl": "https://docs.routerhouse.xyz/sdk/",
+  "disableSources": true,
+  "excludePrivate": true,
+  "excludeInternal": true,
+  "githubPages": false,
+  "includeVersion": true,
+  "navigationLinks": { "Docs": "https://docs.routerhouse.xyz/", "API": "https://api.routerhouse.xyz/openapi.json" },
+  "validation": { "notExported": true, "invalidLink": true, "notDocumented": false },
+  "treatWarningsAsErrors": true
+}

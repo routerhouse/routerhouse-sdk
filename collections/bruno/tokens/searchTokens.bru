@@ -1,0 +1,22 @@
+meta {
+  name: Find a token by name, symbol or address
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/v1/tokens/search?chainId=8453&q=
+  body: none
+  auth: none
+}
+
+params:query {
+  chainId: 8453
+  q: 
+  ~limit: 20
+  ~depth: true
+}
+
+headers {
+  Accept: application/json
+}

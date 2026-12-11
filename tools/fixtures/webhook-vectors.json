@@ -1,0 +1,127 @@
+{
+  "note": "RouterHouse-Signature test vectors shared by the TypeScript, Python and Go webhook checks. Made-up secret.",
+  "scheme": "t=<unix seconds>,v1=<hex HMAC-SHA256(secret, \"<t>.<raw body>\")>",
+  "secret": "whsec_vectors_made_up_do_not_use",
+  "cases": [
+    {
+      "name": "valid",
+      "body": "{\"id\":\"evt_vec\",\"type\":\"order.filled\",\"data\":{\"orderId\":\"ord_vec\",\"chainId\":8453}}",
+      "header": "t=1796774400,v1=55444a355cd4c774b53deb4cc56864c18172ab8a1e9938ca84840e855bcc301c",
+      "now": 1796774405,
+      "valid": true
+    },
+    {
+      "name": "valid at the tolerance edge (300 s old)",
+      "body": "{\"id\":\"evt_vec\",\"type\":\"order.filled\",\"data\":{\"orderId\":\"ord_vec\",\"chainId\":8453}}",
+      "header": "t=1796774400,v1=55444a355cd4c774b53deb4cc56864c18172ab8a1e9938ca84840e855bcc301c",
+      "now": 1796774700,
+      "valid": true
+    },
+    {
+      "name": "replay: 301 s old",
+      "body": "{\"id\":\"evt_vec\",\"type\":\"order.filled\",\"data\":{\"orderId\":\"ord_vec\",\"chainId\":8453}}",
+      "header": "t=1796774400,v1=55444a355cd4c774b53deb4cc56864c18172ab8a1e9938ca84840e855bcc301c",
+      "now": 1796774701,
+      "valid": false
+    },
+    {
+      "name": "timestamp 301 s in the future",
+      "body": "{\"id\":\"evt_vec\",\"type\":\"order.filled\",\"data\":{\"orderId\":\"ord_vec\",\"chainId\":8453}}",
+      "header": "t=1796774400,v1=55444a355cd4c774b53deb4cc56864c18172ab8a1e9938ca84840e855bcc301c",
+      "now": 1796774099,
+      "valid": false
+    },
+    {
+      "name": "custom tolerance 60 s: 61 s old",
+      "body": "{\"id\":\"evt_vec\",\"type\":\"order.filled\",\"data\":{\"orderId\":\"ord_vec\",\"chainId\":8453}}",
+      "header": "t=1796774400,v1=55444a355cd4c774b53deb4cc56864c18172ab8a1e9938ca84840e855bcc301c",
+      "now": 1796774461,
+      "toleranceSec": 60,
+      "valid": false
+    },
+    {
+      "name": "body changed by one byte",
+      "body": "{\"id\":\"evt_vec\",\"type\":\"order.filled\",\"data\":{\"orderId\":\"ord_vec\",\"chainId\":8454}}",
+      "header": "t=1796774400,v1=55444a355cd4c774b53deb4cc56864c18172ab8a1e9938ca84840e855bcc301c",
+      "now": 1796774400,
+      "valid": false
+    },
+    {
+      "name": "timestamp changed (signature bound to t)",
+      "body": "{\"id\":\"evt_vec\",\"type\":\"order.filled\",\"data\":{\"orderId\":\"ord_vec\",\"chainId\":8453}}",
+      "header": "t=1796774401,v1=55444a355cd4c774b53deb4cc56864c18172ab8a1e9938ca84840e855bcc301c",
+      "now": 1796774400,
+      "valid": false
+    },
+    {
+      "name": "other secret",
+      "body": "{\"id\":\"evt_vec\",\"type\":\"order.filled\",\"data\":{\"orderId\":\"ord_vec\",\"chainId\":8453}}",
+      "header": "t=1796774400,v1=89332d482742c1f4bf7047d0ec2750243c50a786f4b730ab92a62753a90eec62",
+      "now": 1796774400,
+      "valid": false
+    },
+    {
+      "name": "uppercase hex",
+      "body": "{\"id\":\"evt_vec\",\"type\":\"order.filled\",\"data\":{\"orderId\":\"ord_vec\",\"chainId\":8453}}",
+      "header": "t=1796774400,v1=55444A355CD4C774B53DEB4CC56864C18172AB8A1E9938CA84840E855BCC301C",
+      "now": 1796774400,
+      "valid": true
+    },
+    {
+      "name": "spaces around parts",
+      "body": "{\"id\":\"evt_vec\",\"type\":\"order.filled\",\"data\":{\"orderId\":\"ord_vec\",\"chainId\":8453}}",
+      "header": " t=1796774400 , v1=55444a355cd4c774b53deb4cc56864c18172ab8a1e9938ca84840e855bcc301c ",
+      "now": 1796774400,
+      "valid": true
+    },
+    {
+      "name": "two v1 values, second one right (secret rotation)",
+      "body": "{\"id\":\"evt_vec\",\"type\":\"order.filled\",\"data\":{\"orderId\":\"ord_vec\",\"chainId\":8453}}",
+      "header": "t=1796774400,v1=afea843b23e11bbeaeb79ef30e7e8a9557e710beaafaff86729ab1309bb0f9b7,v1=55444a355cd4c774b53deb4cc56864c18172ab8a1e9938ca84840e855bcc301c",
+      "now": 1796774400,
+      "valid": true
+    },
+    {
+      "name": "no t",
+      "body": "{\"id\":\"evt_vec\",\"type\":\"order.filled\",\"data\":{\"orderId\":\"ord_vec\",\"chainId\":8453}}",
+      "header": "v1=55444a355cd4c774b53deb4cc56864c18172ab8a1e9938ca84840e855bcc301c",
+      "now": 1796774400,
+      "valid": false
+    },
+    {
+      "name": "no v1",
+      "body": "{\"id\":\"evt_vec\",\"type\":\"order.filled\",\"data\":{\"orderId\":\"ord_vec\",\"chainId\":8453}}",
+      "header": "t=1796774400",
+      "now": 1796774400,
+      "valid": false
+    },
+    {
+      "name": "t not a number",
+      "body": "{\"id\":\"evt_vec\",\"type\":\"order.filled\",\"data\":{\"orderId\":\"ord_vec\",\"chainId\":8453}}",
+      "header": "t=abc,v1=55444a355cd4c774b53deb4cc56864c18172ab8a1e9938ca84840e855bcc301c",
+      "now": 1796774400,
+      "valid": false
+    },
+    {
+      "name": "v1 too short",
+      "body": "{\"id\":\"evt_vec\",\"type\":\"order.filled\",\"data\":{\"orderId\":\"ord_vec\",\"chainId\":8453}}",
+      "header": "t=1796774400,v1=55444a355cd4c774b53deb4cc56864c18172ab8a1e9938ca84840e855bcc30",
+      "now": 1796774400,
+      "valid": false
+    },
+    {
+      "name": "empty header",
+      "body": "{\"id\":\"evt_vec\",\"type\":\"order.filled\",\"data\":{\"orderId\":\"ord_vec\",\"chainId\":8453}}",
+      "header": "",
+      "now": 1796774400,
+      "valid": false
+    },
+    {
+      "name": "non-ASCII body (UTF-8 bytes signed)",
+      "body": "{\"id\":\"evt_uni\",\"note\":\"café ✓\"}",
+      "header": "t=1796774400,v1=7e139bf4e203bf10af8cdc2db20c8b64de4f2d3b37f5140ba3f92d78bb802c6f",
+      "now": 1796774400,
+      "valid": true
+    }
+  ]
+}

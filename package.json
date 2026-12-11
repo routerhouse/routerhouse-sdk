@@ -30,17 +30,24 @@
     "demos:build": "node tools/build-demos.mjs",
     "demos:serve": "node tools/serve-demos.mjs",
     "demos:check": "node tools/demos-check.mjs",
-    "demos:prove-fee": "node examples/demos/prove-solana-fee.mjs"
+    "demos:prove-fee": "node examples/demos/prove-solana-fee.mjs",
+    "docs:api": "typedoc",
+    "size": "size-limit",
+    "check:imports": "node tools/import-check.mjs",
+    "test:clients": "cd clients/python && python -m unittest discover -s tests"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
+    "@size-limit/preset-small-lib": "^11.2.0",
     "@types/node": "^22.20.7",
     "@types/react": "19.2.7",
     "esbuild": "0.25.12",
     "publint": "^0.3.25",
     "react": "19.2.1",
     "react-test-renderer": "^19.2.1",
+    "size-limit": "^11.2.0",
     "tsup": "^8.5.1",
+    "typedoc": "^0.28.0",
     "typescript": "5.9.3"
   }
 }

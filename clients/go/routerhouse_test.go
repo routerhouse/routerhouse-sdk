@@ -26,6 +26,7 @@ func TestQuoteAndErrors(t *testing.T) {
 	defer srv.Close()
 	c := New("rk_x")
 	c.BaseURL = srv.URL
+	c.Retries = 0
 	raw, err := c.GetQuote(context.Background(), QuoteParams{ChainID: "8453", InputToken: "0x0000000000000000000000000000000000000000", OutputToken: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", Amount: "10000000000000000", ExcludeVenues: []string{"A", "B"}})
 	if err != nil {
 		t.Fatal(err)

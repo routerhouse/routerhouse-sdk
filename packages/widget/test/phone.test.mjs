@@ -22,6 +22,7 @@ test('marks are the files in assets/wallets, byte for byte, and match SHA256SUMS
   for (const w of phoneWallets(8453, u)) {
     const bytes = fs.readFileSync(new URL(file[w.id], dir));
     assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), sums[file[w.id]], w.id);
-    assert.equal(w.mark, `data:image/svg+xml;base64,${bytes.toString('base64')}`, w.id);
+    assert.ok(w.mark.startsWith('data:image/svg+xml,'), w.id);
+    assert.deepEqual(Buffer.from(decodeURIComponent(w.mark.slice('data:image/svg+xml,'.length)), 'utf8'), bytes, w.id);
   }
 });

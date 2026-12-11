@@ -15,7 +15,8 @@
 The RouterHouse SDK plus a native swap sheet for React Native apps (Modal, View, TextInput: no web view).
 
 <!-- rh:whats-new -->
-**New in 0.2.0:** the first release on npm. See the [changelog](CHANGELOG.md).
+**New in 0.2.0** (the first release on npm): built on @routerhouse/sdk 0.2.0, with its typed errors and retries.
+See the [changelog](CHANGELOG.md).
 <!-- /rh:whats-new -->
 
 ## Quickstart

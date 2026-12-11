@@ -13,7 +13,8 @@
 # @routerhouse/stealth (experimental, off, NOT OPEN YET)
 
 <!-- rh:whats-new -->
-**New in 0.2.0-experimental.0:** the first upload, on the npm dist-tag `experimental` only. See the [changelog](CHANGELOG.md).
+**New in 0.2.0-experimental.0:** first upload, on the npm dist-tag `experimental` only. Switched off
+(`STEALTH_ENABLED = false`): not open yet on RouterHouse. See the [changelog](CHANGELOG.md).
 <!-- /rh:whats-new -->
 
 Published under the npm dist-tag `experimental` only (`npm i @routerhouse/stealth@experimental`); `npm i @routerhouse/stealth`

@@ -15,7 +15,8 @@
 A swap box for any page: one script tag (or a React component), every venue compared, and the visitor's own wallet signs.
 
 <!-- rh:whats-new -->
-**New in 0.2.0:** `<routerhouse-buy>`, a locked coin swap box with coin facts, themes and the Kit parts. See the [changelog](CHANGELOG.md).
+**New in 0.2.0** (the first release on npm): `lock="buy"` / `lock="pair"`, the `<routerhouse-buy>` button, a coin
+facts card, any token address for `sell` / `buy`, and venue rows after network fee. See the [changelog](CHANGELOG.md).
 <!-- /rh:whats-new -->
 
 ## Quickstart (30 seconds)

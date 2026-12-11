@@ -25,7 +25,7 @@ function fields(name) {
 }
 const props = (schema) => new Set(Object.keys((schema.allOf ? schema.allOf.at(-1) : schema).properties ?? {}));
 
-const MAP = { TokenFacts: 'TokenFacts', Price: 'Price', Portfolio: 'Portfolio', TokenChecks: 'TokenChecks', PriceAlert: 'PriceAlert', PriceAlertInput: 'PriceAlertInput', WebhookEndpoint: 'WebhookEndpoint', WebhookDelivery: 'WebhookDelivery', WebhookEvent: 'WebhookEvent', OrderState: 'OrderState', Quote: 'Quote', Order: 'Order', Chain: 'Chain', Venue: 'Venue', VenueList: 'VenueList', Status: 'TxStatus', Transaction: 'Transaction', Approval: 'ApprovalStep', VenueQuote: 'VenueQuote', FairPrice: 'FairPrice', ReferenceSide: 'ReferenceSide', Safety: 'Safety', WrapperFacts: 'WrapperFacts', StockList: 'StockList', StockQuote: 'StockQuote' };
+const MAP = { TokenFacts: 'TokenFacts', Price: 'Price', Portfolio: 'Portfolio', TokenChecks: 'TokenChecks', PriceAlert: 'PriceAlert', PriceAlertInput: 'PriceAlertInput', WebhookEndpoint: 'WebhookEndpoint', WebhookDelivery: 'WebhookDelivery', WebhookEvent: 'WebhookEvent', OrderState: 'OrderState', Quote: 'Quote', Order: 'Order', Chain: 'Chain', Venue: 'Venue', VenueList: 'VenueList', Status: 'TxStatus', Transaction: 'Transaction', Approval: 'ApprovalStep', VenueQuote: 'VenueQuote', FairPrice: 'FairPrice', ReferenceSide: 'ReferenceSide', Safety: 'Safety', WrapperFacts: 'WrapperFacts', StockList: 'StockList', StockQuote: 'StockQuote', ExactOut: 'ExactOut', FundsIssue: 'FundsIssue', SolanaVenueRow: 'SolanaVenueRow', TokenSearch: 'TokenSearchResult', SolanaTokenFacts: 'SolanaTokenFacts' };
 
 test('every response field in the spec is typed in the SDK', () => {
   for (const [schema, iface] of Object.entries(MAP)) {
@@ -49,12 +49,14 @@ const OPS = {
   listWebhooks: "'/v1/webhooks'", createWebhook: "'/v1/webhooks'", getWebhook: 'update:', updateWebhook: 'update:', deleteWebhook: 'update:',
   rotateWebhookSecret: 'rotate-secret', testWebhook: '/test`', listWebhookDeliveries: '/deliveries$', listAllWebhookDeliveries: '/v1/webhooks/deliveries$',
   resendWebhookDelivery: '/resend`',
+  getDeepMarkets: 'deepMarkets(', getSolanaTokenMark: 'solanaTokenMark(', searchDocs: 'searchDocs(',
+  searchTokens: 'searchTokens(', getSolanaTokenFacts: 'solanaTokenFacts(', orderStream: 'orderStream(',
 };
 
 // Built but NOT OPEN YET: paths the SDK calls that the live spec does not list (yet). Each must still be ABSENT from the
 // spec: when the API opens one, this test fails so the feature moves out of "not open yet" (README, types, errors).
 const NOT_OPEN_PATHS = ['/v1/xchain/pairs', '/v1/xchain/quote', '/v1/xchain/order', '/v1/xchain/orders/', '/v1/orders/limit', '/v1/orders/dca', '/v1/orders/typed-data'];
-const NOT_OPEN_PARAMS = ['closeInputAccount'];
+const NOT_OPEN_PARAMS = [];
 const signedOrders = readFileSync(new URL('../packages/sdk/src/signedOrders.ts', import.meta.url), 'utf8');
 
 test('every operation in the spec has a client method', () => {
@@ -79,7 +81,7 @@ test('the client calls no path the spec lacks, except the features that are not 
   for (const n of NOT_OPEN_PATHS) assert.ok(!known.some((k) => k.startsWith(n)), `${n} is in the live spec now: the feature opened, move it out of NOT_OPEN_PATHS and "Not open yet"`);
   const params = new Set(Object.values(spec.paths).flatMap((o) => Object.values(o).flatMap((x) => x.parameters ?? []).map((x) => x.name)));
   for (const n of NOT_OPEN_PARAMS) assert.ok(!params.has(n), `?${n} is in the live spec now: it opened, move it out of NOT_OPEN_PARAMS and "Not open yet"`);
-  assert.ok(errors.includes("'NOT_OPEN_YET'") && signedOrders.includes("rethrowNotOpenYet('signedOrders'") && client.includes("rethrowNotOpenYet('crossChain'") && client.includes("rethrowNotOpenYet('evmIntegratorFee'") && client.includes("notOpenYet('closeInputAccount')"), 'every not-open feature maps to NOT_OPEN_YET');
+  assert.ok(errors.includes("'NOT_OPEN_YET'") && signedOrders.includes("rethrowNotOpenYet('signedOrders'") && client.includes("rethrowNotOpenYet('crossChain'") && client.includes("rethrowNotOpenYet('evmIntegratorFee'"), 'every not-open feature maps to NOT_OPEN_YET');
 });
 
 test('every query parameter of every operation is sent by the SDK', () => {
@@ -123,7 +125,8 @@ test('every query parameter in the spec is sent by the SDK', () => {
   const webhookParams = Object.entries(spec.paths).filter(([k]) => k.startsWith('/v1/webhooks')).flatMap(([, o]) => Object.values(o).flatMap((x) => x.parameters ?? []));
   const readParams = ['/v1/prices', '/v1/portfolio/{address}', '/v1/wallets/{address}/swaps', '/v1/leaderboard'].flatMap((p) => spec.paths[p].get.parameters ?? []);
   for (const par of readParams.filter((x) => x.in === 'query')) assert.ok(all.has(par.name), `?${par.name} is not sent by the SDK`);
-  for (const s of sent) assert.ok([...webhookParams, ...readParams, ...spec.paths['/v1/order'].get.parameters, ...spec.paths['/v1/stocks/quote'].get.parameters].some((x) => x.name === s), `client.ts sends ?${s}, which the spec does not list`);
+  const docsParams = [...spec.paths['/v1/docs/search'].get.parameters, ...spec.paths['/v1/tokens/search'].get.parameters];
+  for (const s of sent) assert.ok([...webhookParams, ...readParams, ...docsParams, ...spec.paths['/v1/order'].get.parameters, ...spec.paths['/v1/stocks/quote'].get.parameters].some((x) => x.name === s), `client.ts sends ?${s}, which the spec does not list`);
 });
 
 test('the API key header matches the spec', () => {
@@ -137,4 +140,18 @@ test('error codes the spec names are typed', () => {
   for (const path of Object.values(spec.paths)) for (const op of Object.values(path)) for (const r of Object.values(op.responses ?? {})) for (const m of String(r.description ?? '').matchAll(/\b([A-Z][A-Z_]{4,})\b/g)) named.add(m[1]);
   assert.ok(named.has('FAIR_PRICE_REFUSED'), 'the scan found the codes');
   for (const c of named) if (!['CORS'].includes(c)) assert.ok(errors.includes(`'${c}'`), `error code ${c} (named by the spec) is not in RouterHouseErrorCode`);
+});
+
+test('every error code the spec names has an error class (ERROR_CLASSES), in TypeScript, Python and Go', async () => {
+  const named = new Set(spec.components.schemas.Error.properties.error.properties.code.examples ?? []);
+  for (const path of Object.values(spec.paths)) for (const op of Object.values(path)) for (const r of Object.values(op.responses ?? {})) for (const m of String(r.description ?? '').matchAll(/\b([A-Z][A-Z_]{4,})\b/g)) named.add(m[1]);
+  const { ERROR_CLASSES } = await import('../packages/sdk/dist/index.js');
+  const py = readFileSync(new URL('../clients/python/routerhouse/_errors.py', import.meta.url), 'utf8');
+  const go = readFileSync(new URL('../clients/go/errors.go', import.meta.url), 'utf8');
+  for (const c of named) {
+    if (['CORS'].includes(c)) continue;
+    assert.ok(ERROR_CLASSES[c], `error code ${c} (named by the spec) has no class in ERROR_CLASSES`);
+    assert.ok(py.includes(`"${c}"`), `error code ${c} has no class in clients/python/routerhouse/_errors.py`);
+    assert.ok(go.includes(`"${c}"`), `error code ${c} has no kind in clients/go/errors.go`);
+  }
 });

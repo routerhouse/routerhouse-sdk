@@ -1,0 +1,21 @@
+meta {
+  name: Order stream (WebSocket): your orders' events pushed live
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/v1/stream
+  body: none
+  auth: apikey
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:apikey {
+  key: X-API-Key
+  value: {{apiKey}}
+  placement: header
+}

@@ -16,7 +16,9 @@ One swap API for Base, BNB Chain, Robinhood Chain, Kinetiq Elysium, Anubis and S
 compared, then an order for your user's own wallet to sign.
 
 <!-- rh:whats-new -->
-**New in 0.2.0:** the first release on npm. See the [changelog](CHANGELOG.md).
+**New in 0.2.0** (the first release on npm): a client method for every live API path, wallet adapters
+(`@routerhouse/sdk/viem`, `/ethers`, `/solana`), typed error classes, retries that follow `Retry-After`,
+`verifyWebhook()`, Solana `closeInputAccount`, DEEP markets and docs search. See the [changelog](CHANGELOG.md).
 <!-- /rh:whats-new -->
 
 ## Quickstart (30 seconds)
@@ -84,6 +86,17 @@ Any other wallet works through a `TransactionSender` (`sendTransaction({ to, dat
 - **Coin facts and more reads:** `tokenFacts(chainId, address)` (USD price, market cap, pool depth with `thin` under $500,
   a 24 h series), `prices()`, `portfolio()`, `tokenChecks()`, `walletSwaps()`, `leaderboard()`; with your key on a
   server: `alerts.*` and `follows.*`.
+- **Exact output (EVM):** `amountOut` instead of `amount`: the order delivers at least that amount, enforced on chain
+  (`EXACT_OUT_NOT_REACHED` when no route can). The answer carries `exactOut`.
+- **Several recipients (EVM):** `recipients: [{ address, bps }, { address, amount }]` on `order()`: up to 50 payouts from
+  the taker's own account after the swap, all in `order.batch.calls` (one EIP-5792 batch; RouterHouse never holds the output).
+- **Balance check:** `order()` answers `issues.balance` / `issues.gas` with `transaction: null` when the taker is short;
+  `executeOrder` stops before any wallet prompt. `checkFunds: false` skips it (e.g. a sponsored smart account).
+- **Token search:** `searchTokens(chainId, 'usdc')` by name, symbol or address on every chain, Solana included. Being
+  listed is not a check of the token. `solanaTokenFacts(mint)` reads a Solana token from chain.
+- **Order stream:** `rh.orderStream({ subscribe: { all: true }, onEvent })` pushes your key's order events over a
+  WebSocket (needs an API key; the key goes in the first message, never in the URL).
+- **Contracts:** `routerHouseContracts(chainId)` lists RouterHouse's own router, executor and Rewards per chain.
 - **Private mode:** `private: true` on a quote or order (the call is counted with no chain or dollar figure, never cached).
 - **Integrator fees:** on Solana, `platformFeeBps` + `feeAccount` work today. On EVM chains they are **not open yet** (they
   need RouterHouse FillRouter v2): the SDK throws `NOT_OPEN_YET` rather than dropping the field. See "Not open yet".
@@ -101,8 +114,7 @@ silent failure. Nothing here works today; the starters and the widget do not sho
 |---|---|---|
 | Signed limit orders and DCA | `SignedOrders` (`notOpenYet: true`), CLI `routerhouse orders` | the order book is not live: `NOT_OPEN_YET` (or `KEY_REQUIRED` without a key) |
 | Cross-chain orders | `rh.xchain.*` (`notOpenYet: true`), `executeXchainOrder` | cross-chain is switched off: `NOT_OPEN_YET` |
-| Integrator fee on EVM chains | `integratorFeeBps` / `integrator` (sent as the API's `platformFeeBps` / `feeRecipient`) | needs RouterHouse FillRouter v2, not live: `NOT_OPEN_YET`. Solana integrator fees (`platformFeeBps` + `feeAccount`) work today |
-| Solana sell all and reclaim the deposit | `closeInputAccount` on a Solana `order()` | the API does not close the account yet: `NOT_OPEN_YET` when the answer has no `closeAccount`; leave it out to get the order |
+| Integrator fee on EVM chains | `integratorFeeBps` / `integrator` (sent as the API's `platformFeeBps` / `integrator`) | needs RouterHouse FillRouter v2, not live: `NOT_OPEN_YET`. Solana integrator fees (`platformFeeBps` + `feeAccount`) work today |
 | Stealth receive addresses | `@routerhouse/stealth` (npm tag `experimental` only) | experimental, switched off (`STEALTH_ENABLED = false`) |
 
 `NOT_OPEN_YET` lists the exact wording per feature: `import { NOT_OPEN_YET } from '@routerhouse/sdk'`.

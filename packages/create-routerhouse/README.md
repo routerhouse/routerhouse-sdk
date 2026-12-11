@@ -15,7 +15,8 @@
 Start a RouterHouse app in one command: a quote script, a swap page, a backend, a bot or a Next.js app.
 
 <!-- rh:whats-new -->
-**New in 0.2.0:** the first release on npm. See the [changelog](CHANGELOG.md).
+**New in 0.2.0** (the first release on npm): new projects ask `@routerhouse/sdk ^0.2.0` and widget `0.2`.
+See the [changelog](CHANGELOG.md).
 <!-- /rh:whats-new -->
 
 ## Quickstart (30 seconds)

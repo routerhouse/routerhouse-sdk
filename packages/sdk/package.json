@@ -58,6 +58,36 @@
         "default": "./dist/index.cjs"
       }
     },
+    "./viem": {
+      "import": {
+        "types": "./dist/viem.d.ts",
+        "default": "./dist/viem.js"
+      },
+      "require": {
+        "types": "./dist/viem.d.cts",
+        "default": "./dist/viem.cjs"
+      }
+    },
+    "./ethers": {
+      "import": {
+        "types": "./dist/ethers.d.ts",
+        "default": "./dist/ethers.js"
+      },
+      "require": {
+        "types": "./dist/ethers.d.cts",
+        "default": "./dist/ethers.cjs"
+      }
+    },
+    "./solana": {
+      "import": {
+        "types": "./dist/solana.d.ts",
+        "default": "./dist/solana.js"
+      },
+      "require": {
+        "types": "./dist/solana.d.cts",
+        "default": "./dist/solana.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -68,8 +98,24 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsup --format esm,cjs --dts --clean --target es2020 src/index.ts",
+    "build": "tsup --format esm,cjs --dts --clean --splitting --target es2020 src/index.ts src/viem.ts src/ethers.ts src/solana.ts",
     "test": "node --test test/*.test.mjs"
+  },
+  "peerDependencies": {
+    "viem": "^2.0.0",
+    "ethers": "^6.0.0",
+    "@wallet-standard/base": "^1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "viem": {
+      "optional": true
+    },
+    "ethers": {
+      "optional": true
+    },
+    "@wallet-standard/base": {
+      "optional": true
+    }
   },
   "engines": {
     "node": ">=18"

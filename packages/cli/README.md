@@ -16,7 +16,8 @@ The RouterHouse command line (commands `routerhouse` and `rh`): quotes with ever
 unsigned orders, from your terminal. It reads only: it never signs, sends or holds a private key.
 
 <!-- rh:whats-new -->
-**New in 0.2.0:** the first release on npm. See the [changelog](CHANGELOG.md).
+**New in 0.2.0** (the first release on npm): a welcome screen with links on `routerhouse`, `init` and `doctor`,
+every live API path through @routerhouse/sdk 0.2.0. See the [changelog](CHANGELOG.md).
 <!-- /rh:whats-new -->
 
 ## Quickstart (30 seconds)

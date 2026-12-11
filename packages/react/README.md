@@ -15,7 +15,8 @@
 React hooks for RouterHouse: live swap quotes with every venue compared, and orders for the user's own wallet.
 
 <!-- rh:whats-new -->
-**New in 0.2.0:** the first release on npm. See the [changelog](CHANGELOG.md).
+**New in 0.2.0** (the first release on npm): built on @routerhouse/sdk 0.2.0, with its typed errors and retries.
+See the [changelog](CHANGELOG.md).
 <!-- /rh:whats-new -->
 
 ## Quickstart (30 seconds)

@@ -21,7 +21,7 @@ class T(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.s = HTTPServer(("127.0.0.1", 0), H); threading.Thread(target=cls.s.serve_forever, daemon=True).start()
-        cls.rh = RouterHouse(api_key="rk_x", base_url="http://127.0.0.1:%d" % cls.s.server_port)
+        cls.rh = RouterHouse(api_key="rk_x", base_url="http://127.0.0.1:%d" % cls.s.server_port, retries=0)
     @classmethod
     def tearDownClass(cls): cls.s.shutdown()
     def test_quote(self):

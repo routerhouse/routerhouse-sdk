@@ -1,0 +1,20 @@
+meta {
+  name: Search the RouterHouse docs (for AI agents and tools)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/v1/docs/search?q=
+  body: none
+  auth: none
+}
+
+params:query {
+  q: 
+  ~limit: 20
+}
+
+headers {
+  Accept: application/json
+}
