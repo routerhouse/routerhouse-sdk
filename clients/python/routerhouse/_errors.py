@@ -81,12 +81,14 @@ class PaymentRequiredError(RouterHouseError):
 
 ERROR_CLASSES: Dict[str, Type[RouterHouseError]] = {
     "RATE_LIMITED": RateLimitedError,
+    "TOO_MANY_STREAMS": RateLimitedError,
     "BUSY": BusyError,
     **{c: AuthError for c in ("INVALID_KEY", "KEY_REQUIRED", "ORIGIN_NOT_ALLOWED", "SERVER_ONLY")},
     **{c: BadRequestError for c in ("BAD_REQUEST", "METHOD_NOT_ALLOWED", "SLIPPAGE_TOO_HIGH", "APPROVAL_REQUIRED", "TOO_MANY_ALERTS", "TOO_MANY_FOLLOWS",
                                     "TOO_MANY_WALLETS", "TOO_MANY_ENDPOINTS", "DUPLICATE_ENDPOINT", "ALERTS_OFF", "FOLLOWS_OFF", "XCHAIN_OVER_LIMIT",
-                                    "XCHAIN_HYPE_ONLY", "XCHAIN_ASSET_NOT_ACCEPTED", "XCHAIN_AMOUNT_TOO_SMALL", "XCHAIN_LEG_REFUSED")},
-    **{c: NoRouteError for c in ("NO_ROUTE", "VENUE_NOT_AVAILABLE", "VENUE_FILTER_NOT_BUILDABLE", "NO_STOCKS", "NO_PRICE")},
+                                    "XCHAIN_HYPE_ONLY", "XCHAIN_ASSET_NOT_ACCEPTED", "XCHAIN_AMOUNT_TOO_SMALL", "XCHAIN_LEG_REFUSED",
+                                    "RECIPIENTS_EXCEED_MIN_OUT", "NOT_SUPPORTED")},
+    **{c: NoRouteError for c in ("NO_ROUTE", "EXACT_OUT_NOT_REACHED", "VENUE_NOT_AVAILABLE", "VENUE_FILTER_NOT_BUILDABLE", "NO_STOCKS", "NO_PRICE")},
     **{c: PriceRefusedError for c in ("FAIR_PRICE_REFUSED", "PRICE_IMPACT_TOO_HIGH", "XCHAIN_PRICE_STALE", "XCHAIN_PRICE_UNAVAILABLE")},
     **{c: StockClosedError for c in ("STOCK_TRADING_CLOSED", "MARKET_CLOSED", "STOCK_EXCLUDED", "STOCK_CHECK_UNAVAILABLE")},
     "INSUFFICIENT_BALANCE": InsufficientBalanceError,
@@ -106,7 +108,6 @@ def error_for(message: str, code: str, status: int, details: Optional[Dict[str, 
 
 
 NOT_OPEN_YET = {
-    "token_search": "Token search by name or symbol is not open yet on RouterHouse (GET /v1/tokens/search). Pass the token address, or use get_token_facts() for one address.",
 }
 
 

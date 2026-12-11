@@ -21,7 +21,7 @@ function fake(answer) {
 test('the not-open features are flagged in their types', () => {
   assert.equal(new SignedOrders().notOpenYet, true);
   assert.equal(new RouterHouse({ fetch: fake(() => ({ body: {} })) }).xchain.notOpenYet, true);
-  assert.deepEqual(Object.keys(NOT_OPEN_YET).sort(), ['crossChain', 'evmIntegratorFee', 'signedOrders', 'stealth', 'tokenSearch']);
+  assert.deepEqual(Object.keys(NOT_OPEN_YET).sort(), ['crossChain', 'evmIntegratorFee', 'signedOrders', 'stealth']);
 });
 
 test('cross-chain: the API 404 becomes NOT_OPEN_YET on every call', async () => {

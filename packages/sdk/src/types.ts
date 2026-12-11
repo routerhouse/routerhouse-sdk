@@ -23,8 +23,17 @@ export interface QuoteParams {
   chainId: ChainId;
   inputToken: Address;
   outputToken: Address;
-  /** Exact input, smallest unit (bigint or decimal string). */
-  amount: bigint | string;
+  /** Exact input, smallest unit (bigint or decimal string). Leave it out when you set amountOut. */
+  amount?: bigint | string;
+  /**
+   * Exact output (EVM chains): the amount the taker must receive, in the output token's smallest unit. RouterHouse
+   * finds the input for it; the order is an exact-input swap whose minOutAmount is at least amountOut, enforced on
+   * chain, and any output above it stays with the taker. Not with `amount`. 422 EXACT_OUT_NOT_REACHED when the routes
+   * cannot deliver it. The answer carries `exactOut`.
+   */
+  amountOut?: bigint | string;
+  /** 'ExactOut' = `amount` is the output amount (the same as amountOut). Default 'ExactIn'. */
+  swapMode?: 'ExactIn' | 'ExactOut';
   /** Basis points, or "auto" (default: 2 x price impact + 30 bps, 30..300). */
   slippageBps?: number | 'auto';
   /** Venue ids to allow (see venues()). */
@@ -56,6 +65,18 @@ export interface OrderParams extends QuoteParams {
   recipient?: Address;
   /** The taker is a smart account that confirms several calls at once (EIP-5792): approvals and the swap come back together. */
   batch?: boolean;
+  /**
+   * EVM chains: pay up to 50 recipients from the output in the same wallet batch. The swap pays the taker first, then
+   * one plain transfer per recipient from the taker's own account; all calls come back as `batch.calls` (send them with
+   * wallet_sendCalls). RouterHouse never holds the output. Not with `recipient`. 422 RECIPIENTS_EXCEED_MIN_OUT when the
+   * payouts are above the minimum out.
+   */
+  recipients?: OrderRecipient[];
+  /**
+   * Default true: RouterHouse reads the taker's balance of the token sold and of the native coin first; when short the
+   * answer has `issues` and `transaction: null`. false skips it (e.g. a smart account whose gas is sponsored).
+   */
+  checkFunds?: boolean;
 }
 
 /** chain "solana": base58 mints, answered by the RouterHouse Solana router. */
@@ -83,11 +104,6 @@ export interface SolanaOrderParams extends SolanaQuoteParams {
   /** The base58 wallet that signs and sends. */
   taker: string;
   /**
-   * NOT OPEN YET: the live API does not close the account yet. With this option set, order() throws a RouterHouseError
-   * with code 'NOT_OPEN_YET' when the answer carries no `closeAccount`, so an order built without the close never
-   * passes as "deposit reclaimed". Leave it out to get the order.
-   * @experimental
-   *
    * Sell all and reclaim the deposit. When the order sells the WHOLE balance of the taker's input token account,
    * that account is closed in the same transaction and its rent deposit returns to the taker as SOL. Free: no fee on
    * the deposit. 'auto' adds the close only when it is safe and fits (the route never changes); true prefers the close
@@ -136,6 +152,16 @@ export interface SolanaQuote {
   otherAmountThreshold: string;
   slippageBps: number;
   priceImpactPct?: string;
+  /** Price impact in basis points (null when the router could not say). */
+  priceImpactBps?: number | null;
+  /** Every venue the router asked, each on its own for the full amount, best first. */
+  venues?: SolanaVenueRow[];
+  /** How the venues were ranked (net output after fees), in words. */
+  ranking?: { basis?: string; text?: string; [k: string]: unknown };
+  /** The independent price check, same shape as on EVM. */
+  fairPrice?: FairPrice;
+  /** The token checks of each side, in the EVM safety shape (a check still running is under notChecked). */
+  safety?: Safety;
   routePlan: Array<{ venue?: string; marketKey?: string; inAmount?: string; outAmount?: string; swapInfo?: { label?: string; ammKey?: string; [k: string]: unknown }; [k: string]: unknown }>;
   /** The router fee (0.15 % on legs outside Gully Core pools). */
   gullyFee: SolanaFee | null;
@@ -152,6 +178,10 @@ export interface SolanaOrder extends SolanaQuote {
   closeAccount?: SolanaCloseAccount;
   /** Shortfalls found for this taker (not enough of the input token, or of SOL for fees), when RouterHouse checked. */
   issues?: OrderIssues | null;
+  /** 'INSUFFICIENT_BALANCE' only when the taker is short. */
+  code?: 'INSUFFICIENT_BALANCE';
+  /** Whether the taker's funds were checked before building. */
+  funds?: { checked: boolean; text?: string };
 }
 
 export interface VenueQuote {
@@ -171,6 +201,10 @@ export interface Quote {
   chainId: number;
   inputToken: Address;
   outputToken: Address;
+  /** 'ExactOut' only on an exact-output answer (amountOut). */
+  swapMode?: 'ExactOut';
+  /** Only on an exact-output answer: what was asked and how the input was found. */
+  exactOut?: ExactOut;
   inAmount: string;
   outAmount: string;
   minOutAmount: string;
@@ -363,14 +397,27 @@ export interface Order extends Quote {
   next: string;
   /** Your order id (with an API key): webhooks and orderState() use it. */
   orderId?: string;
-  /** With batch=true: the calls to send as one atomic wallet batch. */
-  batch?: { calls: { to: Address; data: Hex; value: string }[] } | null;
+  /**
+   * With batch=true when the swap needs approvals, and always with recipients: the calls to send from the taker as ONE
+   * atomic batch, in order (approvals, the swap, the payouts). Never send them one by one.
+   */
+  batch?: { atomicRequired?: boolean; simulated?: boolean; calls: { chainId?: number; to: Address; data: Hex; value: string }[] } | null;
+  /** Only with recipients: the payouts, each from the taker's own account after the swap. */
+  recipients?: Array<{ address: Address; bps?: number; amount?: string }>;
+  /** Only with recipients: the sum of the payouts, base units. */
+  payoutTotal?: string;
+  /** Only with recipients: minOutAmount minus the payouts, what the taker keeps at the least. */
+  takerKeepsAtLeast?: string;
+  /** Whether the taker's funds were checked before building (checkFunds). */
+  funds?: { checked: boolean; text?: string };
   /**
    * What stops this order from running for this taker, when RouterHouse checked it: not enough of the input token
    * (`balance`) or not enough native coin for the network fee (`gas`). When set, `transaction` is null.
    * Older API answers carry no `issues`; executeOrder() then relies on the wallet's own check.
    */
   issues?: OrderIssues | null;
+  /** 'INSUFFICIENT_BALANCE' only when the taker is short (then `issues` says by how much). */
+  code?: 'INSUFFICIENT_BALANCE';
 }
 
 /** One shortfall: the token, what the taker holds and what the order needs (base units, as strings). */
@@ -390,29 +437,116 @@ export interface OrderIssues {
   [k: string]: unknown;
 }
 
-/** One hit of searchTokens(): ranked by pool liquidity. */
+/** One hit of searchTokens(). Being listed is not a check of the token: read tokenChecks() before buying. */
 export interface TokenSearchHit {
   chainId: number | SolanaChainId;
   address: string;
-  symbol: string;
-  name: string;
-  decimals: number;
+  symbol: string | null;
+  name: string | null;
+  decimals: number | null;
   logo?: string | null;
-  /** USD in the deepest pool RouterHouse reads for this token, when known. */
+  /** token, a tokenised stock, or a DEEP market on Solana. */
+  kind?: 'token' | 'stock' | 'deep';
+  /** Ids of the token lists that name it (see TokenSearchResult.sources). */
+  sources?: string[];
+  /** What matched: address, symbol, name... */
+  match?: string;
+  /** USD in the pools RouterHouse read for this search (top 5, EVM), else null. */
   liquidityUsd?: number | null;
-  /** Pool depth under $500. */
-  thin?: boolean;
-  /** Listed in the RouterHouse venue registry / Gully Core records. */
-  listed?: boolean;
+  /** Pool depth under $500 (null when not read). */
+  thin?: boolean | null;
+  /** Whether pool depth was read for this hit. */
+  depthRead?: boolean;
   [k: string]: unknown;
 }
 
+/** GET /v1/tokens/search: tokens on one chain whose name, symbol or address matches the query, best match first. */
 export interface TokenSearchResult {
   chainId: number | SolanaChainId;
-  q: string;
-  tokens: TokenSearchHit[];
+  query: string;
+  results: TokenSearchHit[];
+  /** The token lists searched, with how many tokens each holds. */
+  sources: Array<{ id: string; name: string; tokens: number; [k: string]: unknown }>;
+  indexedAt: string;
+  tokensIndexed: number;
+  /** The ranking rule, in words. */
+  rankedBy: string;
+  note: string;
   [k: string]: unknown;
 }
+
+/** GET /v1/tokens/solana/{mint}: facts of a Solana token read from chain. A field that could not be read is null. */
+export interface SolanaTokenFacts {
+  chainId: SolanaChainId;
+  address: string;
+  symbol: string | null;
+  name: string | null;
+  decimals: number | null;
+  logo: string | null;
+  /** Total supply, base units as a decimal string. */
+  supply: string | null;
+  program: 'spl-token' | 'token-2022' | null;
+  mintAuthority: string | null;
+  freezeAuthority: string | null;
+  /** Token-2022 transfer fee, basis points. */
+  transferFeeBps: number | null;
+  extensions: string[];
+  priceUsd: number | null;
+  price: Record<string, unknown> | null;
+  unpriced: boolean;
+  marketCapUsd: number | null;
+  /** Pool depth in dollars is not measured on Solana yet: always null. */
+  liquidity: null;
+  checks: Record<string, unknown> | null;
+  readAt: string;
+  notes: string[];
+  [k: string]: unknown;
+}
+
+/** One shortfall (spec FundsIssue): base units as decimal strings, with the same numbers in words. */
+export interface FundsIssue {
+  token: string;
+  symbol: string | null;
+  have: string;
+  need: string;
+  short: string;
+  haveText: string;
+  needText: string;
+  /** Gas shortfall only. */
+  gasUnits: string;
+  gasPriceWei: string;
+  parts: string[];
+  text: string;
+}
+
+/** One row of a Solana quote's venue comparison. */
+export interface SolanaVenueRow {
+  /** Venue id from venues('solana'); a split route is ids joined by +. */
+  venue: string;
+  name: string;
+  via: 'solana-router';
+  /** That venue alone, after the router fee; null = no pool of it fills the pair. */
+  outAmount: string | null;
+  netOutAmount: string | null;
+  hops: number | null;
+  chosen: boolean;
+  split: boolean;
+  vsChosenBps: number | null;
+}
+
+/** Only on an exact-output answer (amountOut). */
+export interface ExactOut {
+  /** The output asked for, base units. */
+  amountOut: string;
+  method: 'solved-exact-in';
+  /** amountOut grossed up by the price protection: the quoted output had to reach this. */
+  targetOutAmount: string;
+  quotesUsed: number;
+  text: string;
+}
+
+/** One payout of OrderParams.recipients: a share of the order's minimum out (bps) or a fixed amount (base units). */
+export type OrderRecipient = { address: Address; bps: number; amount?: never } | { address: Address; amount: bigint | string; bps?: never };
 
 export interface Chain {
   /** A number for EVM chains; "solana" for Solana. */

@@ -12,3 +12,5 @@ export * from './chains.generated.js';
 export * from './webhook.js';
 export * from './signedOrders.js';
 export * from './xchain.js';
+export * from './stream.js';
+export * from './contracts.generated.js';

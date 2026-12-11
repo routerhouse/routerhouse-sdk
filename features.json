@@ -102,28 +102,57 @@
         "BusyError",
         "NoRouteError"
       ]
-    }
-  ],
-  "notOpenYet": [
+    },
     {
-      "key": "tokenSearch",
-      "feature": "Token search by name or symbol",
+      "feature": "Token search by name, symbol or address",
       "api": [
         "searchTokens",
         "supports('tokenSearch')"
       ],
-      "opensWhen": "The API serves GET /v1/tokens/search. Until then: NOT_OPEN_YET."
+      "notes": "Every RouterHouse chain, Solana included. Being listed is not a check of the token."
     },
     {
-      "key": "orderIssues",
       "feature": "Balance and gas shortfalls on orders",
       "api": [
         "orderIssues",
         "assertNoIssues",
         "supports('orderIssues')"
       ],
-      "opensWhen": "The API sends issues on /v1/order. The SDK reads them and executeOrder stops with InsufficientBalanceError / InsufficientGasError as soon as it does; until then the wallet's own check applies."
+      "notes": "order() answers issues.balance / issues.gas with the numbers and transaction: null; executeOrder stops with InsufficientBalanceError / InsufficientGasError before any wallet prompt. checkFunds: false skips the check."
     },
+    {
+      "feature": "Exact output on EVM chains",
+      "api": [
+        "quote",
+        "order",
+        "supports('exactOut')"
+      ],
+      "notes": "amountOut (or swapMode 'ExactOut'): the order is an exact-input swap whose minOutAmount is at least amountOut, enforced on chain. Not on Solana."
+    },
+    {
+      "feature": "Several recipients in one wallet batch",
+      "api": [
+        "order"
+      ],
+      "notes": "recipients: up to 50 payouts (bps of the minimum out, or amounts) from the taker's own account after the swap, all in batch.calls (EIP-5792). EVM chains only."
+    },
+    {
+      "feature": "Order stream (WebSocket)",
+      "api": [
+        "orderStream",
+        "supports('orderStream')"
+      ],
+      "notes": "Your key's order events pushed live: order.submitted, order.filled, order.failed, order.expired, quote.expired. Needs an API key."
+    },
+    {
+      "feature": "Solana token facts",
+      "api": [
+        "solanaTokenFacts"
+      ],
+      "notes": "Decimals, supply, mint and freeze authority, program, Token-2022 fee, USD price where one can be read."
+    }
+  ],
+  "notOpenYet": [
     {
       "key": "signedOrders",
       "feature": "Signed limit orders and DCA",

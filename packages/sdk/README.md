@@ -86,6 +86,17 @@ Any other wallet works through a `TransactionSender` (`sendTransaction({ to, dat
 - **Coin facts and more reads:** `tokenFacts(chainId, address)` (USD price, market cap, pool depth with `thin` under $500,
   a 24 h series), `prices()`, `portfolio()`, `tokenChecks()`, `walletSwaps()`, `leaderboard()`; with your key on a
   server: `alerts.*` and `follows.*`.
+- **Exact output (EVM):** `amountOut` instead of `amount`: the order delivers at least that amount, enforced on chain
+  (`EXACT_OUT_NOT_REACHED` when no route can). The answer carries `exactOut`.
+- **Several recipients (EVM):** `recipients: [{ address, bps }, { address, amount }]` on `order()`: up to 50 payouts from
+  the taker's own account after the swap, all in `order.batch.calls` (one EIP-5792 batch; RouterHouse never holds the output).
+- **Balance check:** `order()` answers `issues.balance` / `issues.gas` with `transaction: null` when the taker is short;
+  `executeOrder` stops before any wallet prompt. `checkFunds: false` skips it (e.g. a sponsored smart account).
+- **Token search:** `searchTokens(chainId, 'usdc')` by name, symbol or address on every chain, Solana included. Being
+  listed is not a check of the token. `solanaTokenFacts(mint)` reads a Solana token from chain.
+- **Order stream:** `rh.orderStream({ subscribe: { all: true }, onEvent })` pushes your key's order events over a
+  WebSocket (needs an API key; the key goes in the first message, never in the URL).
+- **Contracts:** `routerHouseContracts(chainId)` lists RouterHouse's own router, executor and Rewards per chain.
 - **Private mode:** `private: true` on a quote or order (the call is counted with no chain or dollar figure, never cached).
 - **Integrator fees:** on Solana, `platformFeeBps` + `feeAccount` work today. On EVM chains they are **not open yet** (they
   need RouterHouse FillRouter v2): the SDK throws `NOT_OPEN_YET` rather than dropping the field. See "Not open yet".

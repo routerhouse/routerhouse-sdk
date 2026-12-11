@@ -69,7 +69,7 @@ function python() {
     '                wait = e.retry_after if e.retry_after is not None else 0.5 * (2 ** attempt) * (0.75 + random.random() * 0.5)',
     '                if wait > self.max_retry_delay:', '                    raise', '                attempt += 1', '                if self.on_retry:', '                    self.on_retry(attempt, wait, e)', '                time.sleep(wait)', '',
     '    def _once(self, path: str, query: Dict[str, Any], method: str = "GET", body: Any = None) -> Any:',
-    '        q = {k: (",".join(v) if isinstance(v, (list, tuple)) else str(v)) for k, v in query.items() if v is not None}',
+    '        q = {k: (",".join(v) if isinstance(v, (list, tuple)) else ("true" if v is True else "false" if v is False else str(v))) for k, v in query.items() if v is not None}',
     '        url = self.base_url + path + ("?" + urllib.parse.urlencode(q) if q else "")',
     '        headers = {"accept": "application/json", "user-agent": "routerhouse-python/" + API_VERSION}',
     '        if self.api_key:', '            headers["x-api-key"] = self.api_key',

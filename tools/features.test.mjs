@@ -11,7 +11,7 @@ test('every NOT_OPEN_YET feature of the SDK is in features.json notOpenYet, and 
   const { NOT_OPEN_YET } = await import('../packages/sdk/dist/index.js');
   const keys = data.notOpenYet.map((x) => x.key);
   for (const k of Object.keys(NOT_OPEN_YET)) assert.ok(keys.includes(k), `NOT_OPEN_YET.${k} is not in features.json notOpenYet`);
-  for (const k of keys) assert.ok(k in NOT_OPEN_YET || k === 'orderIssues', `features.json lists ${k} as not open, the SDK has no such feature`);
+  for (const k of keys) assert.ok(k in NOT_OPEN_YET, `features.json lists ${k} as not open, the SDK has no such feature`);
 });
 
 test('every API name in features.json is exported by the SDK or names an option / package', async () => {
@@ -28,5 +28,6 @@ test('every API name in features.json is exported by the SDK or names an option 
 });
 
 test('not-open routes are absent from the spec this SDK ships with (when one appears, move the row to worksToday)', () => {
-  assert.ok(!spec.paths['/v1/tokens/search'], '/v1/tokens/search is in the spec now: token search opened, update features.json and NOT_OPEN_YET');
+  const routes = { signedOrders: '/v1/orders/limit', crossChain: '/v1/xchain/quote' };
+  for (const row of data.notOpenYet) if (routes[row.key]) assert.ok(!spec.paths[routes[row.key]], `${routes[row.key]} is in the spec now: ${row.key} opened, move the row to worksToday`);
 });

@@ -1,8 +1,10 @@
 import { RouterHouseError, routerHouseError, rethrowNotOpenYet } from './errors.js';
 import { FALLBACK_CHAINS } from './chains.generated.js';
 import { xchainQuery, xchainBody } from './xchain.js';
+import { openOrderStream } from './stream.js';
+import type { OrderStream, OrderStreamOptions, WebSocketCtor } from './stream.js';
 import type { XchainPairs, XchainQuote, XchainQuoteParams, XchainOrder, XchainOrderParams, XchainStatus, XchainChainId } from './xchain.js';
-import type { SolanaOrder, SolanaOrderParams, SolanaQuote, SolanaQuoteParams, Chain, Order, OrderParams, Quote, QuoteParams, StockList, StockQuote, StockQuoteParams, TokenFacts, TokenChecks, Price, Portfolio, PriceAlert, PriceAlertInput, RateLimitInfo, TxStatus, VenueList, Hex, Transaction, Address, ApprovalStep, OrderState, OrderIssue, TokenSearchResult, DeepMarkets, DocsSearch, SolanaOrder as SolanaOrderT, WebhookEndpoint, WebhookEndpointWithSecret, WebhookDelivery, WebhookEventType } from './types.js';
+import type { SolanaOrder, SolanaOrderParams, SolanaQuote, SolanaQuoteParams, Chain, Order, OrderParams, Quote, QuoteParams, StockList, StockQuote, StockQuoteParams, TokenFacts, TokenChecks, Price, Portfolio, PriceAlert, PriceAlertInput, RateLimitInfo, TxStatus, VenueList, Hex, Transaction, Address, ApprovalStep, OrderState, OrderIssue, TokenSearchResult, SolanaTokenFacts, DeepMarkets, DocsSearch, SolanaOrder as SolanaOrderT, WebhookEndpoint, WebhookEndpointWithSecret, WebhookDelivery, WebhookEventType } from './types.js';
 
 export const DEFAULT_BASE_URL = 'https://api.routerhouse.xyz';
 
@@ -29,7 +31,12 @@ function query(p: QuoteParams & Partial<OrderParams>): string {
   q.set('chainId', String(p.chainId));
   q.set('inputToken', p.inputToken);
   q.set('outputToken', p.outputToken);
-  q.set('amount', typeof p.amount === 'bigint' ? p.amount.toString() : String(p.amount));
+  const big = (v: bigint | string) => (typeof v === 'bigint' ? v.toString() : String(v));
+  if (p.amount !== undefined && p.amountOut !== undefined) throw new Error('RouterHouse: set amount OR amountOut, not both');
+  if (p.amount === undefined && p.amountOut === undefined) throw new Error('RouterHouse: amount (exact input) or amountOut (exact output) is required');
+  if (p.amount !== undefined) q.set('amount', big(p.amount));
+  if (p.amountOut !== undefined) q.set('amountOut', big(p.amountOut));
+  if (p.swapMode) q.set('swapMode', p.swapMode);
   if (p.slippageBps !== undefined) q.set('slippageBps', String(p.slippageBps));
   if (p.venues?.length) q.set('venues', p.venues.join(','));
   if (p.excludeVenues?.length) q.set('excludeVenues', p.excludeVenues.join(','));
@@ -41,9 +48,12 @@ function query(p: QuoteParams & Partial<OrderParams>): string {
   if (p.integrator) q.set('integrator', p.integrator);
   else if (p.feeRecipient) q.set('feeRecipient', p.feeRecipient);
   if (p.taker) q.set('taker', p.taker);
+  if (p.recipient && p.recipients?.length) throw new Error('RouterHouse: set recipient OR recipients, not both');
   if (p.recipient) q.set('recipient', p.recipient);
+  if (p.recipients?.length) q.set('recipients', JSON.stringify(p.recipients.map((r) => (r.amount !== undefined ? { address: r.address, amount: typeof r.amount === 'bigint' ? r.amount.toString() : String(r.amount) } : { address: r.address, bps: r.bps }))));
+  if (p.checkFunds === false) q.set('checkFunds', 'false');
   if (p.private) q.set('private', '1');
-  if (p.batch) q.set('batch', 'true');
+  if (p.batch || p.recipients?.length) q.set('batch', 'true');
   return q.toString();
 }
 
@@ -178,30 +188,53 @@ export class RouterHouse {
   }
 
   /**
-   * Tokens on one chain whose name or symbol matches `q` (or whose address starts with it), ranked by pool liquidity.
-   * NOT OPEN YET until the API serves GET /v1/tokens/search: until then every call ends in a RouterHouseError with code
-   * 'NOT_OPEN_YET' (check `rh.supports('tokenSearch')` first). It never throws for a query with no match: `tokens` is [].
+   * Tokens on one chain whose name, symbol or address matches `q`, best match first (then pool depth where read, then
+   * how many token lists name it). Being listed is not a check of the token. A query with no match gives `results: []`.
    */
-  searchTokens(chainId: number | 'solana', q: string, opts: { limit?: number; signal?: AbortSignal } = {}): Promise<TokenSearchResult> {
-    const p = new URLSearchParams({ chainId: String(chainId), q: q.trim() });
-    if (opts.limit !== undefined) p.set('limit', String(opts.limit));
-    return this.get<TokenSearchResult>(`/v1/tokens/search?${p.toString()}`, opts.signal).catch((e) => rethrowNotOpenYet('tokenSearch', e));
+  searchTokens(chainId: number | 'solana', q: string, opts: { limit?: number; depth?: boolean; signal?: AbortSignal } = {}): Promise<TokenSearchResult> {
+    const q = new URLSearchParams();
+    q.set('chainId', String(chainId));
+    q.set('q', q.trim());
+    if (opts.limit !== undefined) q.set('limit', String(opts.limit));
+    if (opts.depth === false) q.set('depth', 'false');
+    return this.get<TokenSearchResult>(`/v1/tokens/search?${q.toString()}`, opts.signal);
   }
 
   /**
    * Whether the API serves a feature right now (read once from its OpenAPI document, cached 10 min). Use it to show or
-   * hide UI for features that open later; the calls themselves still end in NOT_OPEN_YET when a feature is closed.
+   * hide UI for features that open later.
    */
-  async supports(feature: 'tokenSearch' | 'orderIssues', signal?: AbortSignal): Promise<boolean> {
+  async supports(feature: 'tokenSearch' | 'orderIssues' | 'orderStream' | 'exactOut', signal?: AbortSignal): Promise<boolean> {
     if (!this.specCache || Date.now() - this.specCache.at > 600000) {
       const spec = await this.get<{ paths?: Record<string, unknown>; components?: { schemas?: Record<string, { properties?: Record<string, unknown> }> } }>('/openapi.json', signal);
       this.specCache = { at: Date.now(), spec: spec ?? {} };
     }
     const spec = this.specCache.spec;
     if (feature === 'tokenSearch') return !!spec.paths?.['/v1/tokens/search'];
+    if (feature === 'orderStream') return !!spec.paths?.['/v1/stream'];
+    if (feature === 'exactOut') return !!spec.components?.schemas?.ExactOut;
     return !!spec.components?.schemas?.Order && 'issues' in ((spec.components.schemas.Order as { allOf?: Array<{ properties?: object }>; properties?: object }).properties ?? (spec.components.schemas.Order as { allOf?: Array<{ properties?: object }> }).allOf?.at(-1)?.properties ?? {});
   }
   private specCache: { at: number; spec: { paths?: Record<string, unknown>; components?: { schemas?: Record<string, { properties?: Record<string, unknown> }> } } } | null = null;
+
+  /** Facts of a Solana token read from chain: decimals, supply, authorities, program, Token-2022 fee, USD price. */
+  solanaTokenFacts(mint: string, signal?: AbortSignal): Promise<SolanaTokenFacts> {
+    return this.get(`/v1/tokens/solana/${encodeURIComponent(mint)}`, signal);
+  }
+
+  /**
+   * Open the order stream (WebSocket, wss://api.routerhouse.xyz/v1/stream): your key's order events pushed live
+   * (order.submitted, order.filled, order.failed, order.expired, quote.expired; the webhook payload unchanged). Needs
+   * an API key. The key is sent as the first message, never in the URL. Nothing is stored for the stream: after a gap,
+   * read orderState() or the webhook delivery log. Uses the global WebSocket (browsers, Node 22+, Deno, Bun); pass
+   * `WebSocket` for older Node (e.g. the `ws` package).
+   */
+  orderStream(opts: OrderStreamOptions): OrderStream {
+    if (!this.apiKey) throw routerHouseError('The order stream needs an API key', 'KEY_REQUIRED', 401);
+    const WS = opts.WebSocket ?? (globalThis as { WebSocket?: WebSocketCtor }).WebSocket;
+    if (!WS) throw new Error('RouterHouse: no WebSocket available; pass options.WebSocket (e.g. from the ws package)');
+    return openOrderStream(WS, this.baseUrl.replace(/^http/i, 'ws') + '/v1/stream', this.apiKey, opts);
+  }
 
   /**
    * Every DeepSwap pool and every open DEEP Curve on Solana, read live (cached up to two minutes by the API). One row

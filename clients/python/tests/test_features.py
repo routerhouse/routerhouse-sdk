@@ -93,12 +93,6 @@ class T(unittest.TestCase):
             c.create_webhook({"url": "https://example.com/h"})
         self.assertEqual(STATE["post"], 1, "a POST after 503 is not retried")
 
-    def test_search_not_open_yet(self):
-        c = RouterHouse(base_url=self.base, retries=0)
-        with self.assertRaises(rh.NotOpenYetError) as e:
-            c.search_tokens(8453, "degen")
-        self.assertEqual(e.exception.code, "NOT_OPEN_YET")
-
     def test_order_issues(self):
         c = RouterHouse(base_url=self.base, retries=0)
         o = c.get_order(chain_id=8453, input_token="0x" + "0" * 40, output_token="0x" + "1" * 40, amount=1, taker="0x" + "2" * 40)

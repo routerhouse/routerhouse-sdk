@@ -1,12 +1,5 @@
 # Changelog: @routerhouse/sdk
 
-## Unreleased (next version)
-
-- `src/contracts.generated.ts`: RouterHouse's own contracts per chain (router v2, executor, Rewards; deployed 2026-12-11 on
-  Robinhood, Kinetiq Elysium, Base, BNB Chain, Arbitrum One, Ethereum), generated from the deploy index by
-  `tools/gen-contracts.mjs`. Exported (`ROUTERHOUSE_CONTRACTS`, `routerHouseContracts(chainId)`) with the next version bump:
-  exporting it now would change the 0.2.0 hosted bytes that are already pinned.
-
 ## 0.2.0 (first upload to npm; 0.1.0 was never published)
 
 - **Typed errors**: every answer is an instance of its kind (`RateLimitedError`, `BusyError`, `AuthError`,
@@ -26,10 +19,19 @@
   `@routerhouse/sdk/solana` (`executeSolanaOrder`: a Wallet Standard wallet signs and sends the Solana transaction).
 - **Order issues**: `Order.issues` / `SolanaOrder.issues` (`balance`, `gas`: token, have, need), `orderIssues()`,
   `assertNoIssues()`; `executeOrder` and `executeSolanaOrder` stop with `InsufficientBalanceError` /
-  `InsufficientGasError` before any wallet prompt. The live API does not send `issues` yet; until it does, the
-  wallet's own check applies.
-- **Not open yet**: `searchTokens(chainId, q)` (GET /v1/tokens/search) ends in `NOT_OPEN_YET` until the API serves it.
-  `supports('tokenSearch' | 'orderIssues')` reads the live spec, so an app can show the feature the day it opens.
+  `InsufficientGasError` before any wallet prompt. `checkFunds: false` skips the API's check.
+- **Token search**: `searchTokens(chainId, q, { limit, depth })` (GET /v1/tokens/search, every chain incl. Solana) and
+  `solanaTokenFacts(mint)` (GET /v1/tokens/solana/{mint}).
+- **Exact output** (EVM): `amountOut` / `swapMode: 'ExactOut'` on quote() and order(); `Quote.exactOut`.
+- **Recipients** (EVM): `recipients` on order(): up to 50 payouts in one wallet batch (`Order.recipients`,
+  `payoutTotal`, `takerKeepsAtLeast`).
+- **Order stream**: `orderStream({ subscribe, onEvent, onError, onClose })` over wss://api.routerhouse.xyz/v1/stream
+  (API key, sent as the first message). New error codes `TOO_MANY_STREAMS`, `EXACT_OUT_NOT_REACHED`,
+  `RECIPIENTS_EXCEED_MIN_OUT`, `NOT_SUPPORTED`.
+- **Contracts table**: `ROUTERHOUSE_CONTRACTS`, `routerHouseContracts(chainId)` (router v2, executor, Rewards on Robinhood,
+  Kinetiq Elysium, Base, BNB Chain, Arbitrum One, Ethereum). Deployed does not mean routed: `chains()` says which fill
+  router a chain uses today.
+- `supports('tokenSearch' | 'orderIssues' | 'orderStream' | 'exactOut')` reads the live spec.
 - Size budgets (`.size-limit.cjs`), tree-shaking and ESM / CommonJS checks of every export path in CI; API reference
   generated with TypeDoc (`npm run docs:api`).
 - `deepMarkets()` (DEEP pools and open curves on Solana), `solanaTokenMark(mint)` (a DEEP token's logo URL) and
@@ -37,7 +39,7 @@
   sent as the API's `?integrator` (`feeRecipient` still works).
 - **Solana `closeInputAccount`** (sell all and reclaim the deposit) is open: sent as asked, the answer's `closeAccount`
   says whether the account was closed, or why not.
-- A client method for every path of the live API (37 operations): `tokenFacts`, `prices`, `portfolio`,
+- A client method for every path of the live API (39 operations): `tokenFacts`, `prices`, `portfolio`,
   `tokenChecks`, `walletSwaps`, `leaderboard`, `alerts.*`, `follows.*` join quotes, orders, stocks, status,
   public figures, order tracking and webhooks. `tools/spec.test.mjs` fails when the live spec has a path, parameter,
   field or error code the SDK lacks.

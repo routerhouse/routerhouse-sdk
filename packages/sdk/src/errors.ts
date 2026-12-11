@@ -5,7 +5,7 @@ export type RouterHouseErrorCode =
   | 'UPSTREAM_UNAVAILABLE' | 'KEYCHECK_DOWN' | 'RPC_UNAVAILABLE' | 'METHOD_NOT_ALLOWED' | 'FAIR_PRICE_REFUSED' | 'STOCK_TRADING_CLOSED' | 'NO_STOCKS' | 'ORIGIN_NOT_ALLOWED'
   | 'STOCK_EXCLUDED' | 'MARKET_CLOSED' | 'STOCK_CHECK_UNAVAILABLE' | 'VENUE_NOT_AVAILABLE' | 'PRICE_IMPACT_TOO_HIGH' | 'PAYMENT' | 'NO_PRICE' | 'TOKEN_NOT_FOUND'
   | 'TOO_MANY_ALERTS' | 'TOO_MANY_FOLLOWS' | 'TOO_MANY_WALLETS' | 'ALERTS_OFF' | 'FOLLOWS_OFF' | 'UPSTREAM_ERROR'
-  | 'APPROVAL_REQUIRED' | 'SLIPPAGE_TOO_HIGH' | 'KEY_REQUIRED' | 'SERVER_ONLY' | 'TOO_MANY_ENDPOINTS' | 'DUPLICATE_ENDPOINT' | 'NETWORK' | 'TIMEOUT' | 'INTERNAL'
+  | 'APPROVAL_REQUIRED' | 'SLIPPAGE_TOO_HIGH' | 'KEY_REQUIRED' | 'SERVER_ONLY' | 'TOO_MANY_ENDPOINTS' | 'DUPLICATE_ENDPOINT' | 'TOO_MANY_STREAMS' | 'EXACT_OUT_NOT_REACHED' | 'RECIPIENTS_EXCEED_MIN_OUT' | 'NOT_SUPPORTED' | 'NETWORK' | 'TIMEOUT' | 'INTERNAL'
   | 'XCHAIN_NOT_DEPLOYED' | 'XCHAIN_PRICE_STALE' | 'XCHAIN_PRICE_UNAVAILABLE' | 'XCHAIN_FEE_UNKNOWN' | 'XCHAIN_OVER_LIMIT' | 'XCHAIN_HYPE_ONLY' | 'XCHAIN_ASSET_NOT_ACCEPTED' | 'XCHAIN_AMOUNT_TOO_SMALL' | 'XCHAIN_LEG_REFUSED'
   // raised by this SDK before anything is signed
   | 'NOT_OPEN_YET' | 'UNSAFE_APPROVAL' | 'UNSAFE_ORDER' | 'PRICE_MOVED' | 'APPROVAL_PENDING' | 'INSUFFICIENT_GAS' | (string & {});
@@ -69,14 +69,14 @@ export type ErrorClass = new (message: string, code: RouterHouseErrorCode, statu
 
 /** Every code the API (and this SDK) uses, and the class its errors carry. A code not listed here gets the base class. */
 export const ERROR_CLASSES: Readonly<Record<string, ErrorClass>> = {
-  RATE_LIMITED: RateLimitedError,
+  RATE_LIMITED: RateLimitedError, TOO_MANY_STREAMS: RateLimitedError,
   BUSY: BusyError,
   INVALID_KEY: AuthError, KEY_REQUIRED: AuthError, ORIGIN_NOT_ALLOWED: AuthError, SERVER_ONLY: AuthError,
   BAD_REQUEST: BadRequestError, METHOD_NOT_ALLOWED: BadRequestError, SLIPPAGE_TOO_HIGH: BadRequestError, APPROVAL_REQUIRED: BadRequestError,
   TOO_MANY_ALERTS: BadRequestError, TOO_MANY_FOLLOWS: BadRequestError, TOO_MANY_WALLETS: BadRequestError, TOO_MANY_ENDPOINTS: BadRequestError,
-  DUPLICATE_ENDPOINT: BadRequestError, ALERTS_OFF: BadRequestError, FOLLOWS_OFF: BadRequestError,
+  DUPLICATE_ENDPOINT: BadRequestError, RECIPIENTS_EXCEED_MIN_OUT: BadRequestError, NOT_SUPPORTED: BadRequestError, ALERTS_OFF: BadRequestError, FOLLOWS_OFF: BadRequestError,
   XCHAIN_OVER_LIMIT: BadRequestError, XCHAIN_HYPE_ONLY: BadRequestError, XCHAIN_ASSET_NOT_ACCEPTED: BadRequestError, XCHAIN_AMOUNT_TOO_SMALL: BadRequestError, XCHAIN_LEG_REFUSED: BadRequestError,
-  NO_ROUTE: NoRouteError, VENUE_NOT_AVAILABLE: NoRouteError, VENUE_FILTER_NOT_BUILDABLE: NoRouteError, NO_STOCKS: NoRouteError, NO_PRICE: NoRouteError,
+  NO_ROUTE: NoRouteError, EXACT_OUT_NOT_REACHED: NoRouteError, VENUE_NOT_AVAILABLE: NoRouteError, VENUE_FILTER_NOT_BUILDABLE: NoRouteError, NO_STOCKS: NoRouteError, NO_PRICE: NoRouteError,
   FAIR_PRICE_REFUSED: PriceRefusedError, PRICE_IMPACT_TOO_HIGH: PriceRefusedError, XCHAIN_PRICE_STALE: PriceRefusedError, XCHAIN_PRICE_UNAVAILABLE: PriceRefusedError,
   STOCK_TRADING_CLOSED: StockClosedError, MARKET_CLOSED: StockClosedError, STOCK_EXCLUDED: StockClosedError, STOCK_CHECK_UNAVAILABLE: StockClosedError,
   INSUFFICIENT_BALANCE: InsufficientBalanceError,
@@ -113,7 +113,6 @@ export const NOT_OPEN_YET = {
   crossChain: 'Cross-chain orders are not open yet on RouterHouse.',
   evmIntegratorFee: 'Integrator fees on EVM chains are not open yet: they need RouterHouse FillRouter v2, which is not live. Solana integrator fees (platformFeeBps + feeAccount) work today.',
   stealth: 'Stealth receive addresses are experimental and switched off.',
-  tokenSearch: 'Token search by name or symbol is not open yet on RouterHouse (GET /v1/tokens/search). Pass the token address, or use tokenFacts() for one address.',
 } as const;
 export type NotOpenYetFeature = keyof typeof NOT_OPEN_YET;
 

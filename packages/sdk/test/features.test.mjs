@@ -72,20 +72,64 @@ test('a request that does not answer in time is a NetworkError TIMEOUT; an Abort
   await assert.rejects(p, /user left/);
 });
 
-test('searchTokens: NOT_OPEN_YET while the API lacks the route; the answer as-is once it serves it; supports() reads the spec', async () => {
-  const closed = new RouterHouse({ retries: 0, fetch: async (u) => (String(u).includes('/openapi.json') ? json({ paths: { '/v1/quote': {} }, components: { schemas: { Order: { properties: {} } } } }) : json({ error: { code: 'NOT_FOUND', message: 'Unknown path' } }, 404)) });
-  await assert.rejects(closed.searchTokens(8453, 'degen'), (e) => e instanceof NotOpenYetError && e.code === 'NOT_OPEN_YET' && e.details.feature === 'tokenSearch');
-  assert.equal(await closed.supports('tokenSearch'), false);
-  assert.equal(await closed.supports('orderIssues'), false);
+test('searchTokens sends q, limit and depth and returns the answer as-is; supports() reads the spec', async () => {
   let url;
-  const open = new RouterHouse({ fetch: async (u) => { url = new URL(u); return String(u).includes('/openapi.json') ? json({ paths: { '/v1/tokens/search': {} }, components: { schemas: { Order: { allOf: [{}, { properties: { issues: {} } }] } } } }) : json({ chainId: 8453, q: 'degen', tokens: [{ chainId: 8453, address: '0x4ed4', symbol: 'DEGEN', name: 'Degen', decimals: 18, liquidityUsd: 1e6, thin: false }] }); } });
-  const r = await open.searchTokens(8453, ' degen ', { limit: 5 });
-  assert.equal(r.tokens[0].symbol, 'DEGEN');
+  const open = new RouterHouse({ fetch: async (u) => { url = new URL(u); return String(u).includes('/openapi.json') ? json({ paths: { '/v1/tokens/search': {}, '/v1/stream': {} }, components: { schemas: { ExactOut: {}, Order: { allOf: [{}, { properties: { issues: {} } }] } } } }) : json({ chainId: 8453, query: 'degen', results: [{ chainId: 8453, address: '0x4ed4', symbol: 'DEGEN', name: 'Degen', decimals: 18, kind: 'token', liquidityUsd: 1e6, thin: false, depthRead: true }], sources: [], indexedAt: '', tokensIndexed: 1, rankedBy: '', note: '' }); } });
+  const r = await open.searchTokens(8453, ' degen ', { limit: 5, depth: false });
+  assert.equal(r.results[0].symbol, 'DEGEN');
   assert.equal(url.pathname, '/v1/tokens/search');
   assert.equal(url.searchParams.get('q'), 'degen');
   assert.equal(url.searchParams.get('limit'), '5');
-  assert.equal(await open.supports('tokenSearch'), true);
-  assert.equal(await open.supports('orderIssues'), true);
+  assert.equal(url.searchParams.get('depth'), 'false');
+  for (const f of ['tokenSearch', 'orderIssues', 'orderStream', 'exactOut']) assert.equal(await open.supports(f), true);
+  const closed = new RouterHouse({ retries: 0, fetch: async () => json({ paths: {}, components: { schemas: { Order: { properties: {} } } } }) });
+  assert.equal(await closed.supports('tokenSearch'), false);
+});
+
+test('exact output, recipients and checkFunds go on the query; amount and amountOut are exclusive', async () => {
+  let url;
+  const rh = new RouterHouse({ fetch: async (u) => { url = new URL(u); return json({}); } });
+  await rh.quote({ chainId: 8453, inputToken: NATIVE, outputToken: USDC, amountOut: 5000000n });
+  assert.equal(url.searchParams.get('amountOut'), '5000000');
+  assert.equal(url.searchParams.get('amount'), null);
+  assert.throws(() => rh.quote({ chainId: 8453, inputToken: NATIVE, outputToken: USDC, amount: '1', amountOut: '1' }), /amount OR amountOut/);
+  await rh.order({ chainId: 8453, inputToken: NATIVE, outputToken: USDC, amount: '1000', taker: TAKER, recipients: [{ address: TAKER, bps: 2500 }, { address: USDC, amount: 7n }], checkFunds: false });
+  assert.deepEqual(JSON.parse(url.searchParams.get('recipients')), [{ address: TAKER, bps: 2500 }, { address: USDC, amount: '7' }]);
+  assert.equal(url.searchParams.get('batch'), 'true');
+  assert.equal(url.searchParams.get('checkFunds'), 'false');
+  await rh.solanaTokenFacts('DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263');
+  assert.equal(url.pathname, '/v1/tokens/solana/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263');
+});
+
+test('orderStream: key sent as the first message (never in the URL), subscriptions after ready, events and errors passed on', async () => {
+  const sockets = [];
+  class FakeWS {
+    constructor(url) { this.url = url; this.readyState = 0; this.sent = []; this.l = {}; sockets.push(this); queueMicrotask(() => { this.readyState = 1; this.emit('open', {}); }); }
+    addEventListener(t, f) { (this.l[t] ??= []).push(f); }
+    emit(t, ev) { for (const f of this.l[t] ?? []) f(ev); }
+    send(d) { this.sent.push(JSON.parse(d)); }
+    close() { this.readyState = 3; this.emit('close', { code: 1000 }); }
+  }
+  assert.throws(() => new RouterHouse({ fetch: async () => json({}) }).orderStream({ onEvent() {}, WebSocket: FakeWS }), (e) => e.code === 'KEY_REQUIRED');
+  const events = []; const errors = []; let ready = 0;
+  const rh = new RouterHouse({ apiKey: 'rk_test', fetch: async () => json({}) });
+  const s = rh.orderStream({ WebSocket: FakeWS, pingMs: 0, subscribe: { all: true }, onEvent: (e) => events.push(e), onError: (e) => errors.push(e), onReady: () => ready++ });
+  await new Promise((r) => setTimeout(r, 5));
+  const ws = sockets[0];
+  assert.equal(ws.url, 'wss://api.routerhouse.xyz/v1/stream');
+  assert.ok(!ws.url.includes('rk_test'));
+  assert.deepEqual(ws.sent[0], { op: 'auth', key: 'rk_test' });
+  assert.equal(ws.sent.length, 1, 'no subscription before ready');
+  ws.emit('message', { data: JSON.stringify({ type: 'ready' }) });
+  assert.deepEqual(ws.sent[1], { op: 'subscribe', all: true });
+  s.subscribe({ orderId: 'ord_1' });
+  assert.deepEqual(ws.sent[2], { op: 'subscribe', orderId: 'ord_1' });
+  ws.emit('message', { data: JSON.stringify({ type: 'event', event: { id: 'evt_1', type: 'order.filled', createdAt: 'x', data: {} } }) });
+  ws.emit('message', { data: JSON.stringify({ type: 'error', error: { code: 'TOO_MANY_STREAMS', message: 'At most 5' } }) });
+  assert.equal(ready, 1);
+  assert.equal(events[0].type, 'order.filled');
+  assert.equal(errors[0].code, 'TOO_MANY_STREAMS');
+  s.close();
 });
 
 test('order issues: typed on the order, and executeOrder stops before any wallet prompt', async () => {
@@ -181,16 +225,11 @@ test('Solana Wallet Standard: the order built for the wallet account goes to the
 
 // ----------------------------------------------------------------------------------- live: turns on with the API
 const LIVE = !!process.env.LIVE;
-test('LIVE: token search answers (or is reported not open yet)', { skip: !LIVE }, async (t) => {
+test('LIVE: token search finds USDC on Base by its symbol', { skip: !LIVE }, async () => {
   const rh = new RouterHouse({ retries: 2 });
-  if (!(await rh.supports('tokenSearch'))) {
-    await assert.rejects(rh.searchTokens(8453, 'usdc'), (e) => e.code === 'NOT_OPEN_YET');
-    t.diagnostic('GET /v1/tokens/search is not served yet: NOT_OPEN_YET checked');
-    return;
-  }
   const r = await rh.searchTokens(8453, 'usdc', { limit: 5 });
-  assert.ok(Array.isArray(r.tokens) && r.tokens.length > 0, 'search returns tokens');
-  assert.ok(r.tokens.some((x) => x.address.toLowerCase() === USDC.toLowerCase()), 'USDC on Base is found by its symbol');
+  assert.ok(Array.isArray(r.results) && r.results.length > 0, 'search returns tokens');
+  assert.ok(r.results.some((x) => x.address.toLowerCase() === USDC.toLowerCase()), 'USDC on Base is found by its symbol');
 });
 
 test('LIVE: an order for an empty wallet carries issues once the API checks balances', { skip: !LIVE }, async (t) => {

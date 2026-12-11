@@ -3,14 +3,9 @@
 package routerhouse
 
 import (
-	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"net/http"
-	"net/url"
-	"strconv"
-	"strings"
 )
 
 // Kinds of answers. Every *Error matches one of these with errors.Is (for example errors.Is(err, ErrRateLimited)), so
@@ -42,13 +37,13 @@ func buildErrorKinds() map[string]error {
 			m[c] = kind
 		}
 	}
-	add(ErrRateLimited, "RATE_LIMITED")
+	add(ErrRateLimited, "RATE_LIMITED", "TOO_MANY_STREAMS")
 	add(ErrBusy, "BUSY")
 	add(ErrAuth, "INVALID_KEY", "KEY_REQUIRED", "ORIGIN_NOT_ALLOWED", "SERVER_ONLY")
 	add(ErrBadRequest, "BAD_REQUEST", "METHOD_NOT_ALLOWED", "SLIPPAGE_TOO_HIGH", "APPROVAL_REQUIRED", "TOO_MANY_ALERTS", "TOO_MANY_FOLLOWS",
 		"TOO_MANY_WALLETS", "TOO_MANY_ENDPOINTS", "DUPLICATE_ENDPOINT", "ALERTS_OFF", "FOLLOWS_OFF", "XCHAIN_OVER_LIMIT", "XCHAIN_HYPE_ONLY",
-		"XCHAIN_ASSET_NOT_ACCEPTED", "XCHAIN_AMOUNT_TOO_SMALL", "XCHAIN_LEG_REFUSED")
-	add(ErrNoRoute, "NO_ROUTE", "VENUE_NOT_AVAILABLE", "VENUE_FILTER_NOT_BUILDABLE", "NO_STOCKS", "NO_PRICE")
+		"XCHAIN_ASSET_NOT_ACCEPTED", "XCHAIN_AMOUNT_TOO_SMALL", "XCHAIN_LEG_REFUSED", "RECIPIENTS_EXCEED_MIN_OUT", "NOT_SUPPORTED")
+	add(ErrNoRoute, "NO_ROUTE", "EXACT_OUT_NOT_REACHED", "VENUE_NOT_AVAILABLE", "VENUE_FILTER_NOT_BUILDABLE", "NO_STOCKS", "NO_PRICE")
 	add(ErrPriceRefused, "FAIR_PRICE_REFUSED", "PRICE_IMPACT_TOO_HIGH", "XCHAIN_PRICE_STALE", "XCHAIN_PRICE_UNAVAILABLE")
 	add(ErrStockClosed, "STOCK_TRADING_CLOSED", "MARKET_CLOSED", "STOCK_EXCLUDED", "STOCK_CHECK_UNAVAILABLE")
 	add(ErrInsufficientBalance, "INSUFFICIENT_BALANCE")
@@ -122,28 +117,4 @@ func CheckOrderIssues(order json.RawMessage) error {
 		return &Error{Code: code, Message: msg}
 	}
 	return nil
-}
-
-// TokenSearchNotOpenYet is the message of the NOT_OPEN_YET error SearchTokens returns while the API lacks the route.
-const TokenSearchNotOpenYet = "Token search by name or symbol is not open yet on RouterHouse (GET /v1/tokens/search). Pass the token address, or use GetTokenFacts for one address."
-
-// SearchTokens finds tokens on one chain whose name or symbol matches q, ranked by pool liquidity (limit 0 = the API
-// default). NOT OPEN YET: until the API serves GET /v1/tokens/search it returns an *Error with Code "NOT_OPEN_YET"
-// (errors.Is(err, ErrNotOpenYet)). Hand-written until the spec lists the route; the generated method replaces it then.
-func (c *Client) SearchTokens(ctx context.Context, chainID string, q string, limit int) (*json.RawMessage, error) {
-	v := url.Values{}
-	v.Set("chainId", chainID)
-	v.Set("q", strings.TrimSpace(q))
-	if limit > 0 {
-		v.Set("limit", strconv.Itoa(limit))
-	}
-	var out json.RawMessage
-	if err := c.do(ctx, http.MethodGet, "/v1/tokens/search", v, nil, &out); err != nil {
-		var e *Error
-		if errors.As(err, &e) && (e.Status == 404 || e.Code == "NOT_FOUND" || e.Code == "NOT_OPEN" || e.Code == "NOT_SUPPORTED_YET") {
-			return nil, &Error{Status: e.Status, Code: "NOT_OPEN_YET", Message: TokenSearchNotOpenYet + " The API answered: " + e.Code}
-		}
-		return nil, err
-	}
-	return &out, nil
 }

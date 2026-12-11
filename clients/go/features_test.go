@@ -114,11 +114,6 @@ func TestRetriesAndKinds(t *testing.T) {
 	if !errors.Is(err, ErrPriceRefused) || errors.Is(err, ErrNoRoute) {
 		t.Fatalf("FAIR_PRICE_REFUSED is a price-refused error: %v", err)
 	}
-	_, err = c.SearchTokens(context.Background(), "8453", "degen", 5)
-	var e *Error
-	if !errors.As(err, &e) || e.Code != "NOT_OPEN_YET" || !errors.Is(err, ErrNotOpenYet) {
-		t.Fatalf("search while not open: %v", err)
-	}
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	if _, err := c.GetChains(ctx); !errors.Is(err, context.Canceled) {
