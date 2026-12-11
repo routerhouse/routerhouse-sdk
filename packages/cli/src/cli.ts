@@ -169,7 +169,7 @@ export async function run(argv: string[], outOrEnv?: ((s: string) => void) | Run
   if (cmd === 'help' || f.help) {
     if (json) { out(JSON.stringify({ version: VERSION, docs: 'https://docs.routerhouse.xyz' })); return 0; }
     // bare `routerhouse`: the welcome screen and the first steps; `--help` / `help`: the compact command list
-    if (argv.length === 0) { out(`${welcome(st, VERSION)}\n\n${firstSteps(st)}`); return 0; }
+    if (argv.length === 0) { out(`${welcome(st, VERSION, env)}\n\n${firstSteps(st)}`); return 0; }
     out(`${header(st)} ${muted(st, `v${VERSION}`)}\n\n${usage()}`);
     return 0;
   }
@@ -300,7 +300,7 @@ export async function run(argv: string[], outOrEnv?: ((s: string) => void) | Run
       }
       writeSettings(cfgPath, n);
       if (json) return out(JSON.stringify({ settingsFile: cfgPath, chain: n.chain ?? null, baseUrl: n.baseUrl ?? DEFAULT_BASE_URL, key: n.apiKey ? 'saved' : source ? source : 'not set' })), 0;
-      out(welcome(st, VERSION) + '\n');
+      out(welcome(st, VERSION, env) + '\n');
       out(`settings saved: ${cfgPath}`);
       out(`default chain ${n.chain ?? 'none (pass --chain)'}; API ${n.baseUrl ?? DEFAULT_BASE_URL}; key ${n.apiKey ? 'saved' : source ? `from ${source}` : 'not set (a small per-IP limit applies)'}`);
       next(n.apiKey || source ? 'routerhouse doctor' : 'routerhouse keys set < key.txt   (a Gully RPC key from https://app.gullyrpc.xyz/dashboard/keys)');
@@ -360,7 +360,7 @@ export async function run(argv: string[], outOrEnv?: ((s: string) => void) | Run
       }
       const ok = checks.every((c) => c.ok);
       if (json) return out(JSON.stringify({ ok, version: VERSION, checks })), ok ? 0 : 1;
-      out(welcome(st, VERSION) + '\n');
+      out(welcome(st, VERSION, env) + '\n');
       for (const c of checks) out(`${c.ok ? accent(st, 'ok ') : 'NO '} ${c.name.padEnd(13)} ${c.detail}`);
       out(ok ? 'all good' : 'something needs a look (see NO above)');
       if (ok) next('routerhouse quote --chain base --in ETH --out USDC --amount 0.01');
