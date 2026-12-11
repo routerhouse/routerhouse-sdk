@@ -2724,7 +2724,7 @@
   "api": {
    "title": "RouterHouse Order API",
    "version": "1.0.0",
-   "openapiSha256": "1474135b35f1066f332e5ba063fc1b805ca73222db895fee34fc9ce90e8d845b",
+   "openapiSha256": "28f2de2e7ebd2beb097354cc6ed96e6287c93b20dec3768d49ebfdf973e7f814",
    "operations": [
     {
      "op": "DELETE /v1/alerts/{id}",
@@ -2815,8 +2815,20 @@
      "operationId": "getStockQuote"
     },
     {
+     "op": "GET /v1/stream",
+     "operationId": "orderStream"
+    },
+    {
      "op": "GET /v1/tokens/{chainId}/{address}",
      "operationId": "getTokenFacts"
+    },
+    {
+     "op": "GET /v1/tokens/search",
+     "operationId": "searchTokens"
+    },
+    {
+     "op": "GET /v1/tokens/solana/{mint}",
+     "operationId": "getSolanaTokenFacts"
     },
     {
      "op": "GET /v1/wallets/{address}/swaps",
@@ -2876,7 +2888,9 @@
     "Chain",
     "ChainList",
     "Error",
+    "ExactOut",
     "FairPrice",
+    "FundsIssue",
     "Order",
     "OrderState",
     "PaymentRequired",
@@ -2889,11 +2903,14 @@
     "Safety",
     "SolanaOrder",
     "SolanaQuote",
+    "SolanaTokenFacts",
+    "SolanaVenueRow",
     "Status",
     "StockList",
     "StockQuote",
     "TokenChecks",
     "TokenFacts",
+    "TokenSearch",
     "Transaction",
     "Venue",
     "VenueList",
@@ -2907,6 +2924,7 @@
    "quoteFields": [
     "blockNumber",
     "chainId",
+    "exactOut",
     "expiresAt",
     "fairPrice",
     "gas",
@@ -2928,14 +2946,17 @@
     "slippageMode",
     "slippageRule",
     "stockLinked",
+    "swapMode",
     "tradable",
     "tradableReason",
     "venues"
    ],
    "orderParams": [
     "amount",
+    "amountOut",
     "batch",
     "chainId",
+    "checkFunds",
     "closeInputAccount",
     "dexes",
     "excludeVenues",
@@ -2947,7 +2968,9 @@
     "platformFeeBps",
     "private",
     "recipient",
+    "recipients",
     "slippageBps",
+    "swapMode",
     "taker",
     "venues"
    ]
@@ -3435,6 +3458,26 @@
     }
    },
    {
+    "id": "token-search",
+    "title": "Find a token by name, symbol or address on every chain, Solana included",
+    "state": "live"
+   },
+   {
+    "id": "order-funds-check",
+    "title": "Orders check the taker's balance and network fee first: issues.balance / issues.gas and no transaction when short",
+    "state": "live"
+   },
+   {
+    "id": "solana-checks",
+    "title": "Solana quotes compare every venue and carry the fair-price check, token checks and a measured price impact",
+    "state": "live"
+   },
+   {
+    "id": "solana-token-facts",
+    "title": "Facts of a Solana token (decimals, supply, authorities, Token-2022 fee, name and logo, price, checks)",
+    "state": "live"
+   },
+   {
     "id": "batch-order",
     "title": "batch=true answers approvals and swap as one wallet batch",
     "state": "live",
@@ -3496,17 +3539,26 @@
    {
     "id": "order-stream",
     "title": "WebSocket order stream (wss://api.routerhouse.xyz/v1/stream): order.submitted, order.filled, order.failed, order.expired, quote.expired",
-    "state": "soon"
+    "state": "live",
+    "surfaces": {
+     "docs-openapi": "/v1/stream"
+    }
    },
    {
     "id": "exact-out",
     "title": "Exact output (amountOut) on EVM chains: the input is solved, the transaction enforces at least amountOut",
-    "state": "soon"
+    "state": "live",
+    "surfaces": {
+     "docs-openapi": "amountOut"
+    }
    },
    {
     "id": "recipients",
     "title": "Pay up to 50 recipients from the output in one wallet batch (EVM)",
-    "state": "soon"
+    "state": "live",
+    "surfaces": {
+     "docs-openapi": "recipients"
+    }
    },
    {
     "id": "alerts-portfolio-follow",
@@ -3619,7 +3671,7 @@
     "reason": "same as solana"
    }
   ],
-  "contentSha256": "e363a7f17098194a1438d965bfe8e2bade2d57f2bcd3014038c8d778adad4483"
+  "contentSha256": "b06bff029357434b55945249097cd0639cf0a870497ab2618e21a2984c27895f"
  },
  "routerhouseContracts": [
   {

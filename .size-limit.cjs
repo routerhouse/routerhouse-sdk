@@ -10,6 +10,8 @@ module.exports = [
   { name: '@routerhouse/sdk/ethers', path: 'packages/sdk/dist/ethers.js', import: '{ executeOrderWithEthers }', limit: '4.5 kB', gzip: true },
   { name: '@routerhouse/sdk/solana', path: 'packages/sdk/dist/solana.js', import: '{ executeSolanaOrder }', limit: '2.5 kB', gzip: true },
   { name: '@routerhouse/react', path: 'packages/react/dist/index.js', import: '*', ignore: ['react', 'react/jsx-runtime'], limit: '6.5 kB', gzip: true },
-  { name: '@routerhouse/widget <routerhouse-swap> script', path: 'packages/widget/dist/routerhouse-widget.js', limit: '21 kB', gzip: true },
+  // 24 kB on purpose (owner-approved 2026-12-11): the official wallet marks for phone wallets are inlined (percent-encoded
+  // data URLs, byte-identical when decoded), so no request goes to another host. It was 21 kB before the phone wallets.
+  { name: '@routerhouse/widget <routerhouse-swap> script', path: 'packages/widget/dist/routerhouse-widget.js', limit: '24 kB', gzip: true },
   { name: '@routerhouse/widget kit script', path: 'packages/widget/dist/routerhouse-kit.js', limit: '16 kB', gzip: true },
 ];

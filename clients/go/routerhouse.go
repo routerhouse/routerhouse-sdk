@@ -694,7 +694,7 @@ func (c *Client) GetVenues(ctx context.Context, chainId string) (*VenueList, err
 	return &out, nil
 }
 
-// GetDeepMarkets: DEEP pools and open curves on Solana, read live. Every DeepSwap pool and every open DEEP Curve, read from Solana mainnet (cached up to two minutes). One row per token: an open curve (progress, quote raised, quote at completion), else its DeepSwap pools added up. USD = price in SOL x SOL/USD (solUsdSource names it). Rows with no tokens sold go to noTradesYet. A field that could not be read is null.
+// GetDeepMarkets: DEEP pools and open curves on Solana, read live. Every DeepSwap pool and every open DEEP Curve, read from Solana mainnet (cached up to two minutes). One row per token: an open curve (progress, quote raised, quote at completion), else its DeepSwap pools added up. USD = price in SOL x SOL/USD (solUsdSource names it). Rows with no tokens sold go to noTradesYet. Test launches (a name or symbol like TEST, TST, PROBE, Smoke Test, Deep Live, or a listed test mint) are left out; hidden says how many. A field that could not be read is null.
 func (c *Client) GetDeepMarkets(ctx context.Context) (*json.RawMessage, error) {
 	var out json.RawMessage
 	if err := c.do(ctx, http.MethodGet, "/v1/chains/solana/venues/deep/markets", nil, nil, &out); err != nil {

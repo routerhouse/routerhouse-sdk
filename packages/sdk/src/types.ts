@@ -792,6 +792,8 @@ export interface DeepMarkets {
   markets: Record<string, unknown>[];
   /** Tokens with no tokens sold yet. */
   noTradesYet: Record<string, unknown>[];
+  /** How many test launches were left out of the lists (DEEP test tokens are never listed). */
+  hidden?: number;
   /** SOL in USD used for the USD figures; null when it could not be read. */
   solUsd: number | null;
   solUsdSource: string | null;

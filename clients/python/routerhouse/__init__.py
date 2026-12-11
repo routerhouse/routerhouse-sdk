@@ -624,7 +624,7 @@ class RouterHouse:
         return self._get("/v1/chains/" + urllib.parse.quote(str(chain_id), safe="") + "/venues", {})
 
     def get_deep_markets(self) -> Any:
-        """DEEP pools and open curves on Solana, read live. Every DeepSwap pool and every open DEEP Curve, read from Solana mainnet (cached up to two minutes). One row per token: an open curve (progress, quote raised, quote at completion), else its DeepSwap pools added up. USD = price in SOL x SOL/USD (solUsdSource names it). Rows with no tokens sold go to noTradesYet. A field that could not be read is null."""
+        """DEEP pools and open curves on Solana, read live. Every DeepSwap pool and every open DEEP Curve, read from Solana mainnet (cached up to two minutes). One row per token: an open curve (progress, quote raised, quote at completion), else its DeepSwap pools added up. USD = price in SOL x SOL/USD (solUsdSource names it). Rows with no tokens sold go to noTradesYet. Test launches (a name or symbol like TEST, TST, PROBE, Smoke Test, Deep Live, or a listed test mint) are left out; hidden says how many. A field that could not be read is null."""
         return self._get("/v1/chains/solana/venues/deep/markets", {})
 
     def get_solana_token_mark(self, mint: str) -> Any:
