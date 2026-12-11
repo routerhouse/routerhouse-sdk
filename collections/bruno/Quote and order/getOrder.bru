@@ -5,7 +5,7 @@ meta {
 }
 
 get {
-  url: {{baseUrl}}/v1/order?chainId=8453&inputToken=0x0000000000000000000000000000000000000000&outputToken=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&amount=1000000000000000&taker={{taker}}
+  url: {{baseUrl}}/v1/order?chainId=8453&inputToken=0x0000000000000000000000000000000000000000&outputToken=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&taker={{taker}}
   body: none
   auth: none
 }
@@ -14,7 +14,9 @@ params:query {
   chainId: 8453
   inputToken: 0x0000000000000000000000000000000000000000
   outputToken: 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
-  amount: 1000000000000000
+  ~amount: 1000000000000000
+  ~amountOut: 
+  ~swapMode: ExactIn
   ~slippageBps: auto
   ~venues: 
   ~dexes: 
@@ -26,7 +28,9 @@ params:query {
   ~private: 1
   taker: {{taker}}
   ~recipient: 
+  ~checkFunds: true
   ~closeInputAccount: false
+  ~recipients: 
   ~batch: true
 }
 
