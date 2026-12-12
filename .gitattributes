@@ -1,0 +1,2 @@
+# Brand marks and checksum files are byte-exact: never convert line endings (a Windows clone with autocrlf broke SHA256SUMS).
+* -text
