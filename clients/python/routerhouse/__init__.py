@@ -785,8 +785,8 @@ class RouterHouse:
         """Public figures behind routerhouse.xyz (no key). Aggregates from quotes this API answered, never per caller: improvement (how much more the picked route returned than the best single venue and than the lowest venue, per chain and day), routes (the last routes, anonymised: chain, token symbols, venues, an amount band, the minute), venues (how often each venue was quoted and picked), pairs (the most-quoted pairs of well-known tokens), proof (uptime and check times from status.routerhouse.xyz, live chains and venues). Quotes in Private mode, cached answers and filtered routes are not counted. Its own small per-address limit; cached up to a minute."""
         return self._get("/v1/public/" + urllib.parse.quote(str(figure), safe="") + "", {"days": days})
 
-    def get_status(self, tx: str, chain_id: int, order_id: Optional[str] = None) -> "Status":
-        """Status of a sent transaction."""
+    def get_status(self, tx: Union[str, str], chain_id: Optional[Union[int, str]] = None, order_id: Optional[str] = None) -> "Status":
+        """Status of a sent transaction. EVM: the transaction hash (0x) and chainId. Solana: the transaction signature (base58, 64 to 90 characters; chainId=solana is optional): success, failed (with the program error), pending or not_found, with the slot and confirmation status, read on RouterHouse's own Solana RPC so the browser never calls a public node."""
         return self._get("/v1/status/" + urllib.parse.quote(str(tx), safe="") + "", {"chainId": chain_id, "orderId": order_id})
 
     def get_prices(self, chain_id: Union[int, str], tokens: str) -> Any:

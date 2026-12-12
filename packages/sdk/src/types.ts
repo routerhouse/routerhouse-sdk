@@ -685,9 +685,11 @@ export interface VenueList {
 }
 
 export interface TxStatus {
-  chainId: number;
-  tx: Hex;
-  status: 'pending' | 'success' | 'reverted' | 'not_found';
+  chainId: number | 'solana';
+  /** An EVM hash, or a Solana signature. */
+  tx: Hex | string;
+  /** 'failed' is Solana (see error); 'reverted' is EVM. */
+  status: 'pending' | 'success' | 'reverted' | 'failed' | 'not_found';
   blockNumber: number | null;
   confirmations: number;
   from: Address | null;
@@ -697,6 +699,10 @@ export interface TxStatus {
   gasUsed?: string;
   effectiveGasPriceWei?: string | null;
   explorerUrl: string | null;
+  /** Solana only: slot, confirmation status and the program error of a failed transaction. */
+  slot?: number | null;
+  confirmationStatus?: string | null;
+  error?: unknown;
   /** Only with ?orderId= and your key. */
   order?: OrderState | null;
 }

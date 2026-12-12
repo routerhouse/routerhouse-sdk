@@ -887,7 +887,7 @@
           "name": "Status of a sent transaction",
           "request": {
             "method": "GET",
-            "description": "",
+            "description": "EVM: the transaction hash (0x) and chainId. Solana: the transaction signature (base58, 64 to 90 characters; chainId=solana is optional): success, failed (with the program error), pending or not_found, with the slot and confirmation status, read on RouterHouse's own Solana RPC so the browser never calls a public node.",
             "header": [
               {
                 "key": "Accept",
@@ -898,7 +898,7 @@
               "type": "noauth"
             },
             "url": {
-              "raw": "{{baseUrl}}/v1/status/:tx?chainId=8453",
+              "raw": "{{baseUrl}}/v1/status/:tx",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -911,7 +911,8 @@
                 {
                   "key": "chainId",
                   "value": "8453",
-                  "description": "Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714 (Gully Core pools only)"
+                  "description": "Required for an EVM hash (Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714); not needed for a Solana signature.",
+                  "disabled": true
                 },
                 {
                   "key": "orderId",

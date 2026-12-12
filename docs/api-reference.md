@@ -277,18 +277,18 @@ curl -s "https://api.routerhouse.xyz/v1/public/{figure}"
 
 ## GET /v1/status/{tx}
 
-**Status of a sent transaction.**
+**Status of a sent transaction.** EVM: the transaction hash (0x) and chainId. Solana: the transaction signature (base58, 64 to 90 characters; chainId=solana is optional): success, failed (with the program error), pending or not_found, with the slot and confirmation status, read on RouterHouse's own Solana RPC so the browser never calls a public node.
 
 | parameter | in | type | required | description |
 |---|---|---|---|---|
-| `tx` | path | string | yes |  |
-| `chainId` | query | `8453`, `56`, `4663`, `99901`, `6714` | yes | Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714 (Gully Core pools only) |
+| `tx` | path | string or string | yes |  |
+| `chainId` | query | `8453`, `56`, `4663`, `99901`, `6714` or `solana` |  | Required for an EVM hash (Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714); not needed for a Solana signature. |
 | `orderId` | query | string |  | With your key: the order this transaction belongs to. When the transaction is the order's own swap, the order closes now (filled or failed) and its webhooks fire; the answer then carries order. |
 
 Answer: [`Status`](#status).
 
 ```sh
-curl -s "https://api.routerhouse.xyz/v1/status/0x<hash>?chainId=8453"
+curl -s "https://api.routerhouse.xyz/v1/status/0x<hash>"
 ```
 
 ## GET /v1/prices

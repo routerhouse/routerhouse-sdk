@@ -5,13 +5,13 @@ meta {
 }
 
 get {
-  url: {{baseUrl}}/v1/status/:tx?chainId=8453
+  url: {{baseUrl}}/v1/status/:tx
   body: none
   auth: none
 }
 
 params:query {
-  chainId: 8453
+  ~chainId: 8453
   ~orderId: {{orderId}}
 }
 

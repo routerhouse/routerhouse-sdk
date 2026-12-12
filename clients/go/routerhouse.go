@@ -1258,7 +1258,7 @@ func (c *Client) GetPublicFigure(ctx context.Context, figure string, p PublicFig
 
 // StatusParams are the query parameters of GET /v1/status/{tx}.
 type StatusParams struct {
-	// Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714 (Gully Core pools only)
+	// Required for an EVM hash (Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714); not needed for a Solana signature.
 	ChainID string
 	// With your key: the order this transaction belongs to. When the transaction is the order's own swap, the order closes now (filled or failed) and its webhooks fire; the answer then carries order.
 	OrderID string
@@ -1275,7 +1275,7 @@ func (p StatusParams) values() url.Values {
 	return q
 }
 
-// GetStatus: Status of a sent transaction.
+// GetStatus: Status of a sent transaction. EVM: the transaction hash (0x) and chainId. Solana: the transaction signature (base58, 64 to 90 characters; chainId=solana is optional): success, failed (with the program error), pending or not_found, with the slot and confirmation status, read on RouterHouse's own Solana RPC so the browser never calls a public node.
 func (c *Client) GetStatus(ctx context.Context, tx string, p StatusParams) (*Status, error) {
 	var out Status
 	if err := c.do(ctx, http.MethodGet, "/v1/status/"+url.PathEscape(tx), p.values(), nil, &out); err != nil {

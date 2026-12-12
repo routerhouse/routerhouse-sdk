@@ -345,8 +345,8 @@ export class RouterHouse {
     delete: (id: string, signal?: AbortSignal): Promise<{ deleted: boolean }> => this.get(`/v1/follows/${encodeURIComponent(id)}`, signal, 'DELETE'),
   };
 
-  /** Status of a sent transaction. With your orderId (and API key) the answer also carries the order's state. */
-  status(tx: Hex, chainId: number, signal?: AbortSignal, orderId?: string): Promise<TxStatus> {
+  /** Status of a sent transaction: an EVM hash with its chainId, or a Solana signature with 'solana'. With your orderId (and API key) the answer also carries the order's state. */
+  status(tx: Hex | string, chainId: number | 'solana', signal?: AbortSignal, orderId?: string): Promise<TxStatus> {
     const o = orderId ? `&orderId=${encodeURIComponent(orderId)}` : '';
     return this.get(`/v1/status/${encodeURIComponent(tx)}?chainId=${encodeURIComponent(String(chainId))}${o}`, signal);
   }
