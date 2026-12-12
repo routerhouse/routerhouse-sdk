@@ -21,10 +21,17 @@ they would call ours).
 reports the average and the slowest. It fails a chain whose average is 1 second or more. Paste the output in the
 form. Send only the chains that pass.
 
+## Measured so far
+
+2026-12-12 about 03:02 UTC, from a server in Europe, keyless: **Kinetiq Elysium averaged 1,627 ms (slowest 2,020 ms) and 1 of 10
+quotes was not answered**, so Elysium does not meet the bar today. Base, BNB Chain and Robinhood Chain were not
+captured in that run; measure them on the day (the day before, single quotes took about 0.2 to 0.5 s on those three).
+So: lead with Robinhood Chain, and name Elysium only after its quotes are under 1 second.
+
 ## What to tell them honestly
 
 - RouterHouse is new: about $1.51 of routed volume so far (one fill, 2026-12-09). Their priority is customer demand,
-  so lead with what they do not have: venues on Robinhood Chain and Kinetiq Elysium.
+  so lead with a chain where they have few sources: Robinhood Chain.
 - The router contract has had no outside audit.
 - Rate limit without a key: 2 requests per second (burst 6) per address; a partner key lifts it.
 
@@ -34,7 +41,7 @@ form. Send only the chains that pass.
 > returns a quote with every venue it compared; a second returns an unsigned transaction for the user's wallet.
 > OpenAPI: https://api.routerhouse.xyz/openapi.json. Docs: https://docs.routerhouse.xyz. Status:
 > https://status.routerhouse.xyz. We would like to be added as an exchange for same-chain swaps, starting with
-> Robinhood Chain and Kinetiq Elysium, where we route venues such as Uniswap v3, Ramses CL, BOXA V3 and ElysPump V3.
+> Robinhood Chain, where we route Uniswap v3, Uniswap v2 and Ramses CL (Kinetiq Elysium to follow).
 > Measured today, keyless, 1 request per second: <paste api-bar output>. API changes get 3 weeks' notice in the
 > changelog; breaking changes only under a new version path. Support: https://t.me/Router_House, X @RouterHouse,
 > <owner's email>. We are new (little routed volume so far) and the router contract has had no outside audit; the fee
