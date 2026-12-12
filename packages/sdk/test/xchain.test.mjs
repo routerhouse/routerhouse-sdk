@@ -160,7 +160,7 @@ const chk = (ord, opts = {}) => checkXchainOrder(ord, SWAP_PARAMS, { routers: [R
 
 test('checkXchainOrder: origin swap only to a RouterHouse router; origin approvals exact, to the router or Permit2', () => {
   assert.doesNotThrow(() => chk(SWAP_ORDER()));
-  assert.throws(() => checkXchainOrder(SWAP_ORDER(), SWAP_PARAMS), /without the chain's router contracts/);
+  assert.throws(() => checkXchainOrder(SWAP_ORDER(), SWAP_PARAMS), /no router list/);
   assert.throws(() => chk(SWAP_ORDER({ swapTo: '0x7777777777777777777777777777777777777777' })), /not sent to a RouterHouse router/);
   assert.throws(() => chk(SWAP_ORDER({ swapValue: '1' })), /wrong value/);
   assert.throws(() => chk(SWAP_ORDER({ amount: (1n << 256n) - 1n })), (e) => e.code === 'UNSAFE_APPROVAL' && /exact amount/.test(e.message));
@@ -171,7 +171,7 @@ test('checkXchainOrder: origin swap only to a RouterHouse router; origin approva
   assert.doesNotThrow(() => chk(p2(ROUTER, SWAP_PARAMS.amountIn, NOW + 1800)));
   assert.throws(() => chk(p2(ROUTER, SWAP_PARAMS.amountIn, NOW + 30 * 86400)), /more than 1 hour/);
   assert.throws(() => chk(p2(ROUTER, (1n << 160n) - 1n, NOW + 1800)), /exact amount/);
-  assert.throws(() => chk(p2('0x7777777777777777777777777777777777777777', SWAP_PARAMS.amountIn, NOW + 1800)), /not a RouterHouse router/);
+  assert.throws(() => chk(p2('0x7777777777777777777777777777777777777777', SWAP_PARAMS.amountIn, NOW + 1800)), /not for a RouterHouse router/);
 });
 
 test('executeXchainOrder reads the origin chain routers before signing an origin swap, and refuses one aimed elsewhere', async () => {

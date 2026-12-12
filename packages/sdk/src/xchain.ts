@@ -186,7 +186,7 @@ export function checkXchainOrder(o: XchainOrder, p: XchainOrderParams, opts: { a
   const nowSec = Math.floor((opts.now ?? (() => Date.now() / 1000))());
   for (const st of o.steps) {
     if (st.step !== 'origin-approval' && st.step !== 'origin-swap') continue;
-    if (!routers.size) throw bad(`the ${st.step} step cannot be checked without the chain's router contracts`);
+    if (!routers.size) throw bad(`no router list to check ${st.step}`);
     const t = st.transaction; const d = lc(t.data); const w = words(d);
     if (st.step === 'origin-swap') {
       if (!routers.has(lc(t.to))) throw bad('the origin swap is not sent to a RouterHouse router contract');
@@ -197,20 +197,20 @@ export function checkXchainOrder(o: XchainOrder, p: XchainOrderParams, opts: { a
     if (d.startsWith(XCHAIN_SELECTORS.approve) && w.length === 2) {
       if (lc(t.to) !== tokenIn) throw bad('an origin approval is not for the token you pay with', 'UNSAFE_APPROVAL');
       const sp = lc(wAddr(w[0]));
-      if (sp !== PERMIT2 && !routers.has(sp)) throw bad('an origin approval is for a contract that is not a RouterHouse router or Permit2', 'UNSAFE_APPROVAL');
+      if (sp !== PERMIT2 && !routers.has(sp)) throw bad('an origin approval is not for a RouterHouse router', 'UNSAFE_APPROVAL');
       if (wNum(w[1]) !== amountIn) throw bad('an origin approval is not for the exact amount', 'UNSAFE_APPROVAL');
       continue;
     }
     if (d.startsWith(PERMIT2_APPROVE) && w.length === 4) {
       if (lc(t.to) !== PERMIT2) throw bad('a Permit2 approval is not sent to Permit2', 'UNSAFE_APPROVAL');
       if (lc(wAddr(w[0])) !== tokenIn) throw bad('a Permit2 approval is for another token', 'UNSAFE_APPROVAL');
-      if (!routers.has(lc(wAddr(w[1])))) throw bad('a Permit2 approval is for a contract that is not a RouterHouse router', 'UNSAFE_APPROVAL');
+      if (!routers.has(lc(wAddr(w[1])))) throw bad('a Permit2 approval is not for a RouterHouse router', 'UNSAFE_APPROVAL');
       if (wNum(w[2]) !== amountIn) throw bad('a Permit2 approval is not for the exact amount', 'UNSAFE_APPROVAL');
       const exp = wNum(w[3]);
-      if (exp <= BigInt(nowSec) || exp > BigInt(nowSec + (opts.maxPermit2Seconds ?? 3600))) throw bad('a Permit2 approval does not end with the swap (more than 1 hour, or already past)', 'UNSAFE_APPROVAL');
+      if (exp <= BigInt(nowSec) || exp > BigInt(nowSec + (opts.maxPermit2Seconds ?? 3600))) throw bad('a Permit2 approval runs more than 1 hour', 'UNSAFE_APPROVAL');
       continue;
     }
-    throw bad('an origin approval is neither an exact ERC-20 approve nor a Permit2 approve', 'UNSAFE_APPROVAL');
+    throw bad('an origin approval of an unknown kind', 'UNSAFE_APPROVAL');
   }
   if (o.state !== 'ready') return;
   if (!o.order || !o.orderId) throw bad('it has no order');
