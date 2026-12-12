@@ -447,16 +447,23 @@ export class RouterHouse {
         signal: ac.signal,
       });
     } catch (e) {
+      clearTimeout(t);
+      signal?.removeEventListener('abort', onAbort);
       if (signal?.aborted) throw e;
       throw routerHouseError(ac.signal.aborted ? 'RouterHouse did not answer in time' : 'Could not reach RouterHouse', ac.signal.aborted ? 'TIMEOUT' : 'NETWORK', 0);
+    }
+    const num = (h: string) => { const v = res.headers.get(h); return v === null ? null : Number(v); };
+    this.lastRateLimit = { limit: num('x-ratelimit-limit'), remaining: num('x-ratelimit-remaining'), tier: res.headers.get('x-ratelimit-tier') };
+    // the timeout and the caller's signal also cover reading the body (a stalled body used to hang forever)
+    let body: unknown = null;
+    try { body = await res.json(); } catch {
+      if (signal?.aborted) throw signal.reason ?? new Error('aborted');
+      if (ac.signal.aborted) throw routerHouseError('RouterHouse did not answer in time', 'TIMEOUT', 0);
+      /* not json */
     } finally {
       clearTimeout(t);
       signal?.removeEventListener('abort', onAbort);
     }
-    const num = (h: string) => { const v = res.headers.get(h); return v === null ? null : Number(v); };
-    this.lastRateLimit = { limit: num('x-ratelimit-limit'), remaining: num('x-ratelimit-remaining'), tier: res.headers.get('x-ratelimit-tier') };
-    let body: unknown = null;
-    try { body = await res.json(); } catch { /* not json */ }
     if (res.ok) return body as T;
     const err = (body as { error?: { code?: string; message?: string; details?: Record<string, unknown> } } | null)?.error;
     const ra = res.headers.get('retry-after');
@@ -517,12 +524,16 @@ function unsupported(e: unknown): boolean {
 export function eip1193Sender(provider: Eip1193, { callsTimeoutMs = 180000, pollMs = 1500 } = {}): TransactionSender {
   const ensureChain = async (chainId: number) => {
     const current = Number(await provider.request({ method: 'eth_chainId' }));
-    if (current !== chainId) await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x' + chainId.toString(16) }] });
+    if (current === chainId) return;
+    await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x' + chainId.toString(16) }] });
+    // some wallets resolve the switch request without switching: never send to another chain
+    const after = Number(await provider.request({ method: 'eth_chainId' }));
+    if (after !== chainId) throw routerHouseError(`The wallet did not switch to chain ${chainId}`, 'UNSAFE_ORDER', 0, { walletChainId: after, orderChainId: chainId });
   };
   return {
     async sendTransaction(tx) {
       await ensureChain(tx.chainId);
-      return (await provider.request({ method: 'eth_sendTransaction', params: [{ from: tx.account, to: tx.to, data: tx.data, value: '0x' + tx.value.toString(16) }] })) as Hex;
+      return (await provider.request({ method: 'eth_sendTransaction', params: [{ from: tx.account, to: tx.to, data: tx.data, value: '0x' + tx.value.toString(16), chainId: '0x' + tx.chainId.toString(16) }] })) as Hex;
     },
     async sendCalls(calls, { chainId, account }) {
       await ensureChain(chainId);
@@ -654,7 +665,7 @@ export async function executeOrder(client: RouterHouse, sender: TransactionSende
   // Two rounds at most: the route can move to another contract while the first approvals are being mined. An approval
   // already sent is never asked for twice (the API may simply not have seen it yet: APPROVAL_PENDING below).
   const sentApprovals = new Set<string>();
-  const keyOf = (a: ApprovalStep) => `${a.transaction.to}|${a.spender}`.toLowerCase();
+  const keyOf = (a: ApprovalStep) => `${a.transaction.to}|${a.spender}|${a.transaction.data}`.toLowerCase();
   for (let round = 0; round < 2 && order.approvals.length && !order.transaction; round++) {
     if (order.approvals.every((a) => sentApprovals.has(keyOf(a)))) break;
     const calls = order.approvals.map((a) => checkApproval(a, order, now(), opts.maxPermit2Seconds ?? 3600));

@@ -50,7 +50,9 @@ function useAsk<P extends object, T>(params: P | null | undefined, ask: (c: Rout
   const askedKey = useRef<string | null>(null);
   const enabled = opts.enabled !== false && !!params;
   useEffect(() => {
-    if (!enabled) { setLoading(false); return; }
+    // an answer for other parameters (or for none) is never shown: a stale order could be signed for the wrong amount
+    if (askedKey.current !== key || !enabled) { setData(null); setError(null); }
+    if (!enabled) { askedKey.current = null; setLoading(false); return; }
     const ac = new AbortController();
     const t = setTimeout(() => {
       setLoading(true);
