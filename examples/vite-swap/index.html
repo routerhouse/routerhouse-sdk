@@ -6,10 +6,22 @@
   <title>RouterHouse + Vite</title>
   <script src="/routerhouse-widget.js" defer></script>
   <style>
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; align-content: center; gap: 16px; padding: 24px 16px; box-sizing: border-box; background: #0b0b0c; color: #e8e6e1; font-family: system-ui, sans-serif; }
-    table { border-collapse: collapse; font-size: 13px; } td, th { padding: 4px 12px; text-align: left; } caption { caption-side: top; text-align: left; padding: 0 12px 8px; opacity: .75; max-width: 60ch; }
-    ul { margin: 0; padding: 0 12px; list-style: none; font-size: 13px; max-width: 60ch; display: grid; gap: 4px; } a { color: inherit; }
-    label { font-size: 13px; display: flex; gap: 8px; align-items: center; } select { min-height: 44px; padding: 0 12px; font: inherit; }
+    /* RouterHouse direction B "Plan view" tokens (dark default), trimmed for this page. Change them to your own brand. */
+    :root { color-scheme: dark; --rh-bg: #0F0E0B; --rh-surface: #181611; --rh-surface-2: #211E17; --rh-line: #332F25; --rh-line-2: #48422F; --rh-ink: #FEF4E3; --rh-muted: #B5AA94; --rh-accent-text: #FF8A3D; --rh-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; justify-items: center; align-content: start; gap: 16px; padding: 24px 16px 48px; background: var(--rh-bg); color: var(--rh-ink); font: 400 14px/20px "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+      background-image: linear-gradient(color-mix(in srgb, var(--rh-line) 32%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--rh-line) 32%, transparent) 1px, transparent 1px); background-size: 16px 16px; background-attachment: fixed; }
+    a { color: var(--rh-accent-text); }
+    label { font-size: 12px; color: var(--rh-muted); display: grid; gap: 4px; width: 100%; max-width: 400px; }
+    select { min-height: 44px; padding: 0 12px; font: 600 14px/20px inherit; border-radius: 8px; border: 1px solid var(--rh-line-2); background: var(--rh-surface-2); color: var(--rh-ink); }
+    routerhouse-swap { width: 100%; max-width: 400px; }
+    table { width: 100%; max-width: 400px; border-collapse: collapse; font-size: 13px; background: var(--rh-surface); border: 1px solid var(--rh-line); border-radius: 12px; }
+    caption { caption-side: top; text-align: left; padding: 0 4px 8px; color: var(--rh-muted); font-size: 12px; }
+    td { padding: 8px 12px; border-top: 1px solid var(--rh-line); white-space: nowrap; } tr:first-child td { border-top: 0; }
+    td.n { display: flex; align-items: center; gap: 8px; white-space: normal; }
+    td.n img, td.n .g { width: 20px; height: 20px; border-radius: 999px; object-fit: contain; flex: none; } td.n .g { border: 1.5px solid var(--rh-line-2); }
+    td.a { font-family: var(--rh-mono); text-align: right; } td.t { color: var(--rh-accent-text); font-size: 11px; }
+    ul { margin: 0; padding: 0; list-style: none; font-size: 13px; width: 100%; max-width: 400px; display: grid; gap: 4px; color: var(--rh-muted); }
   </style>
 </head>
 <body>

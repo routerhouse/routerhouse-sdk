@@ -1,0 +1,27 @@
+/* RouterHouse direction B "Plan view" tokens (dark default), trimmed for this page. Change them to your own brand. */
+:root { color-scheme: dark; --rh-bg: #0F0E0B; --rh-surface: #181611; --rh-surface-2: #211E17; --rh-line: #332F25; --rh-line-2: #48422F;
+  --rh-ink: #FEF4E3; --rh-ink-2: #E6DAC3; --rh-muted: #B5AA94; --rh-accent: #FD7716; --rh-on-accent: #0F0E0B; --rh-accent-text: #FF8A3D;
+  --rh-text: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif; --rh-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--rh-bg); color: var(--rh-ink); font: 400 14px/20px var(--rh-text); }
+body { background-image: linear-gradient(color-mix(in srgb, var(--rh-line) 32%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--rh-line) 32%, transparent) 1px, transparent 1px); background-size: 16px 16px; background-attachment: fixed; }
+a { color: var(--rh-accent-text); }
+main { max-width: 520px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 16px; }
+.qb { background: var(--rh-surface); border: 1px solid var(--rh-line); border-radius: 12px; padding: 16px; display: grid; gap: 12px; }
+.qb h2 { margin: 0; font-size: 16px; line-height: 24px; }
+.qb label { display: grid; gap: 4px; font-size: 12px; color: var(--rh-muted); }
+.qb select, .qb button { min-height: 44px; border-radius: 8px; border: 1px solid var(--rh-line-2); background: var(--rh-surface-2); color: var(--rh-ink); font: 600 14px/20px var(--rh-text); padding: 0 12px; }
+.qb button { background: var(--rh-accent); border-color: var(--rh-accent); color: var(--rh-on-accent); cursor: pointer; }
+.qb button[disabled] { opacity: .6; cursor: default; }
+.qb p { margin: 0; }
+.qb .big { font: 500 18px/28px var(--rh-mono); }
+.qb .muted { color: var(--rh-muted); font-size: 12px; line-height: 16px; }
+.vt { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.vt li { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 8px; border-radius: 8px; font-size: 13px; }
+.vt li.on { background: var(--rh-surface-2); }
+.vt img, .vt .g { width: 20px; height: 20px; border-radius: 999px; flex: none; object-fit: contain; }
+.vt .g { border: 1.5px solid var(--rh-line-2); }
+.vt .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vt .a { font-family: var(--rh-mono); white-space: nowrap; }
+.vt .t { font-size: 11px; color: var(--rh-accent-text); }
+.vh { display: flex; justify-content: space-between; font-size: 12px; color: var(--rh-muted); }

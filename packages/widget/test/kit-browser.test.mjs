@@ -119,7 +119,9 @@ window.ready = true;
     assert.equal(await rt.locator('svg.arcs path').count(), 2);
     assert.match(await rt.locator('svg.arcs').textContent(), /70% PancakeSwap v3/);
     assert.equal(await rt.locator('[data-venue="UNISWAP_V3"] .n').textContent(), '<img src=x onerror=alert(1)>');
-    assert.equal(await rt.locator('[data-venue] img').count(), 0);
+    // venue marks: only routerhouse.xyz's official files (or the glyph when one does not load), never anything else
+    const vsrc = await rt.locator('[data-venue] img').evaluateAll((a) => a.map((i) => i.src));
+    assert.ok(vsrc.every((u) => u.startsWith('https://routerhouse.xyz/marks/venues/')), vsrc.join(' '));
     assert.match(await rt.locator('[data-fact="fee"]').textContent(), /0\.15/);
     assert.match(await rt.locator('[data-fact="out"]').textContent(), /1,?411\.861848 THIN/);
     assert.match(await rt.locator('[data-check="fair-price"]').textContent(), /Price warning/);

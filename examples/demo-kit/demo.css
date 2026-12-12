@@ -190,8 +190,36 @@ body{background-image:linear-gradient(color-mix(in srgb,var(--rh-line) 32%,trans
 .inp.choice{display:flex;align-items:center;gap:8px;cursor:pointer;text-align:left;font-family:var(--rh-text);font-weight:600}
 .inp.choice span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inp.choice .ic{color:var(--rh-muted);flex:none}
 .inc{display:grid;gap:16px;container-type:inline-size}.inc-a,.inc-b{min-width:0}
-@media (min-width:960px){.full>.inc,.incwrap>.inc{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:24px;align-items:start}}
+/* one column at every width (the words then the code), so neither column ends early and leaves a blank band; the points
+   run in columns on wide screens */
+@media (min-width:960px){.inc .ticks{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 24px}.inc-b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}.inc-b>.codebox:only-child{grid-column:1/-1}}
 /* phones: the wallet button keeps its icon (and the wallet's own icon once connected), so the demo switcher keeps its name */
 @media (max-width:440px){.top .hb.p span{display:none}.top .hb.p{padding:0 12px}}
 @media (max-width:520px){.recent .rv{display:none}}
 .incwrap{padding-top:0}
+
+/* ---- direction B "Plan view" chrome (same as routerhouse.xyz): 56 px header over the 16 px plan grid, wordmark per theme ---- */
+body{background-attachment:fixed}
+.top{height:56px;background:color-mix(in srgb,var(--rh-bg) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.brand-t{display:flex;gap:8px;align-items:center}
+.brand-t .wm{height:15px;width:auto;display:block}
+html[data-theme="dark"] .on-light,html[data-theme="light"] .on-dark{display:none!important}
+@media (max-width:520px){.brand-t{display:none}}
+/* the scrim never covers the header: header controls stay at full contrast; a tap there closes the sheet and reaches the
+   control (ui.js sheet()) */
+dialog.sheet::backdrop{background:linear-gradient(transparent 0 56px,rgba(0,0,0,.55) 56px)}
+html[data-theme="light"] dialog.sheet::backdrop{background:linear-gradient(transparent 0 56px,rgba(15,14,11,.38) 56px)}
+@media (max-width:700px){dialog.sheet,dialog.sheet.wide{max-height:calc(100dvh - 64px)}}
+/* "Open in <wallet>" rows on a phone */
+.phonew h3{font:600 13px/20px var(--rh-text);color:var(--rh-ink-2)}
+.pick.pw a,.pick.pw button{min-height:48px}
+.pick.pw a .im,.pick.pw button .im{border-radius:8px}
+.pick.pw a .ic:last-child,.pick.pw button .ic:last-child{color:var(--rh-muted)}
+/* Plan view bar on the demo host (>= 1100 px) */
+.rhnav{display:none;align-items:center;gap:0;margin-left:8px;min-width:0}
+@media (min-width:1100px){.rhnav{display:flex}}
+.rhml{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 10px;border-radius:8px;color:var(--rh-muted);font:500 14px/20px var(--rh-text);white-space:nowrap}
+.rhml:hover{color:var(--rh-ink);text-decoration:none;background:var(--rh-surface-2)}
+/* 44 px targets on phones and tablets (pointer or not) */
+@media (max-width:1099px){.btn.s,button.chip,.maxb,.codebox .btn.s,.foot a{min-height:44px;height:44px}}
+@media (max-width:1099px){.tok{height:44px}}

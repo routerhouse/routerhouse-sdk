@@ -21,14 +21,17 @@ input, button { font: inherit; color: inherit; }
 .pick span { overflow: hidden; text-overflow: ellipsis; }
 .pick svg { color: var(--rh-muted); flex: none; }
 .pick.tok { background: var(--rh-surface); border-radius: 999px; }
-.sheet { position: absolute; inset: 0; z-index: 2; background: var(--rh-surface); border-radius: 16px; padding: 12px; display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 8px; }
+/* a bottom sheet over the card, as tall as its rows (never the whole card with empty space under a short list) */
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 100%; z-index: 2; background: var(--rh-surface); border-radius: 16px; border: 1px solid var(--rh-line-2); padding: 12px; display: grid; grid-template-rows: auto auto minmax(0, auto); align-content: start; gap: 8px; }
 .sheet[hidden] { display: none; }
 .sh { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .sheet .x { width: 44px; height: 44px; border: 0; background: none; border-radius: 8px; cursor: pointer; display: grid; place-items: center; color: var(--rh-muted); }
 .sheet input { height: 44px; border-radius: 8px; border: 1px solid var(--rh-line); background: var(--rh-surface-2); padding: 0 12px; font-size: 16px; width: 100%; outline-offset: 2px; }
 .rows { display: grid; align-content: start; gap: 4px; overflow: auto; min-height: 0; }
-.rows button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid transparent; border-radius: 8px; background: none; cursor: pointer; text-align: left; }
-.rows button:hover, .rows button.on { background: var(--rh-surface-2); border-color: var(--rh-line); }
+.rows button, .rows .rowl { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid transparent; border-radius: 8px; background: none; cursor: pointer; text-align: left; color: inherit; text-decoration: none; }
+.rows button:hover, .rows button.on, .rows .rowl:hover { background: var(--rh-surface-2); border-color: var(--rh-line); }
+.mk { border-radius: 999px; object-fit: contain; flex: none; }
+.rows .sub { font-size: 12px; color: var(--rh-muted); }
 .rows .lb { font-weight: 600; flex: 1; min-width: 0; }
 .rows .muted { font-family: var(--rh-mono); font-size: 12px; }
 .rows svg { color: var(--rh-accent-text); }

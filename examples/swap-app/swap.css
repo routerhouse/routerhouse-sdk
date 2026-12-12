@@ -11,7 +11,8 @@
 #chart{position:absolute;inset:0}
 .cnote{padding:0 12px 12px}
 .wbox{display:grid;gap:12px;min-width:0;justify-items:stretch}
-.wbox routerhouse-swap{max-width:none;min-height:420px;display:block}
+/* the widget's own height (824 px with its quote lines and venues reserved): the lines under it never move when it draws */
+.wbox routerhouse-swap{max-width:none;min-height:824px;display:block}
 .wbox .feesum{margin:0}
 .lay>.full{grid-column:1/-1;min-width:0}
 #hint{min-height:40px}@media (min-width:960px){#hint{min-height:20px}}
