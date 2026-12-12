@@ -1,7 +1,7 @@
 {
  "view": "public",
  "schema": 1,
- "registrySha256": "86dbe9ea002fa3270dbebf10a85c69c5dda65a98c548c36c618639020401b6ff",
+ "registrySha256": "1ba9ac4cf76656a7464d207cbc50a632405b31566565bd24c59d217e7c88414a",
  "stackCheck": {
   "sha256": "5dd83e3959cfd601a4f9246922568ef2db2eac7bcb915285d83ed249dcc761c4"
  },
@@ -787,6 +787,9 @@
     },
     {
      "url": "https://api.routerhouse.xyz/healthz"
+    },
+    {
+     "url": "https://demo.routerhouse.xyz/"
     }
    ],
    "bots": [
@@ -1834,12 +1837,12 @@
   },
   {
    "id": "gully-wallet-sdk",
-   "version": "1.3.0",
+   "version": "1.4.0",
    "live": {
     "manifest": "https://gullyid.xyz/wallet-sdk/manifest.json",
     "latestKey": "latest"
    },
-   "integrity": "sha384-0R2MxJ4PRGqoKUj3BT0B6R3+VNyU901LkOOFdTBFEp6PNIAzUDv4SuKOE3ixLw7B",
+   "integrity": "sha384-Ozxz7ZyrqX12XSnALeCZnHFiiogtvGdx3JehMROIzJ66lS5baBa2UYYnrGYdkWe/",
    "consumers": []
   },
   {
@@ -1940,6 +1943,61 @@
     "vendor/swagger-ui-bundle.js.LICENSE.txt": "37eb6e7e59aed57b2c1acf076574b818ea07b74265717e0bd67b59e0baf9abbb",
     "vendor/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "vendor/NOTICE": "0d20d1adef18aee3f40dd258172155521ce702ac445cb5f7b7d60ed32dad2fb2"
+   },
+   "canonicalVersion": "1.0.0",
+   "consumers": []
+  },
+  {
+   "id": "unslop",
+   "version": "1.0.0",
+   "match": "folder",
+   "files": [
+    "check.mjs",
+    "rules.mjs",
+    "RULES.md",
+    "SOURCE.json",
+    "CREDITS.md",
+    "LICENSE",
+    "package.json",
+    "taste/routerhouse.md",
+    "taste/gully-core.md",
+    "upstream/SKILL.md",
+    "upstream/README.md",
+    "upstream/references/examples.md",
+    "upstream/references/surface.md",
+    "upstream/references/taste.md"
+   ],
+   "blobs": {
+    "check.mjs": "e7294c838944a1d46df1a57c0e907c91ee5a8767",
+    "rules.mjs": "9d0142f1e37a704ad919c608a2f070ff73e1d67f",
+    "RULES.md": "ae7bd9b40739e54d1db7f2e69356e3fbbe341f85",
+    "SOURCE.json": "48c26e11778694107299b9d49673f0f96e9dcc15",
+    "CREDITS.md": "43081cffc9fc9b48fc7fa1eaba9314bdedf3e897",
+    "LICENSE": "0f03880056657c57faf1d0b430f032cf99919571",
+    "package.json": "c1fdfb86f8f5e4b283ea69eeb8e5539bcaaa2ca7",
+    "taste/routerhouse.md": "70fc05379860cda6fcae8986fb4bbd1387579be7",
+    "taste/gully-core.md": "31175a6fa400b1e4580803a98875e28b2534a902",
+    "upstream/SKILL.md": "3b74102e919b435dcac0b3ecb0c101c145532bc7",
+    "upstream/README.md": "845be2ea5b28d6ad33af503ff6443be487ece6ad",
+    "upstream/references/examples.md": "79647af629dec58b5c8c9cac59a144d64ffdd282",
+    "upstream/references/surface.md": "c1af82b95d10807bcedcd2cfb3dbfc72995864fb",
+    "upstream/references/taste.md": "d20d9079a3c9517ea71f3a3363f090455a3e03a3"
+   },
+   "sha256": {
+    "check.mjs": "082ffe36fc8d8b7b86f11ee74946833e8b16d533f82c9bea0799225423b51397",
+    "rules.mjs": "89f8178ba5a2e38637bffa19f529fb985913eb9e902ef21e04bf5bcf11939bdd",
+    "RULES.md": "8a63ad48405004a46c36d2743846f7c09a80074b5ba39f24f622dd6a84504681",
+    "SOURCE.json": "ca19e4166b6cebb2b1a29e3b6f73dd5c63fc638122ea2a4bd5ea98864de635df",
+    "CREDITS.md": "0810abc4269406051c77a67f1cd2271c5e081c888f4885504648a9747a6f2d5e",
+    "LICENSE": "ee0800c063ca6c7ee4a60f08b05715a3f6560bebbdfe271b6574b134cb41a1fa",
+    "package.json": "3041aed476442d24a820bcd1ce5f90e2a625e016fa1ec68c499d3324d8a1ee2a",
+    "taste/routerhouse.md": "14c2eb7386925353b87c82ae733eb82b724d66422323b423b10aae994d842f5b",
+    "taste/gully-core.md": "915b4745987dede970654a13568b3df019c92b596fec00cb16e94c1936cbbd1f",
+    "upstream/SKILL.md": "65718e0202be0247c2b145cd8954de0174a4b594f15f49f2af629214584dae51",
+    "upstream/README.md": "1df7b1430643035699a3b1bf4d83c1a5da57b32dc8cbd15295950dc73541f0ec",
+    "upstream/references/examples.md": "44bd9d4967f3f8791be3e3588ee12dfd2e4423e11cb233e48480ed88f87a3e9a",
+    "upstream/references/surface.md": "a75a6d8059974ee4e5a2f8025021bf5454b12e31eb309a4a2db1425366ea75bd",
+    "upstream/references/taste.md": "ffa0449829d568100c45d41e6b9007ffdf1392563da64d64e083d15bb2e1cbc0"
    },
    "canonicalVersion": "1.0.0",
    "consumers": []
@@ -2766,7 +2824,7 @@
   "api": {
    "title": "RouterHouse Order API",
    "version": "1.0.0",
-   "openapiSha256": "8a0cdb21a228c52e72a8dda25ae536b4ec53a371b84acdd95929ff8d87d79ebb",
+   "openapiSha256": "59b914dc4af996f8bee41fc0b0d998b71b32d3ef26e484a212cf1446ec9ae702",
    "operations": [
     {
      "op": "DELETE /v1/alerts/{id}",
@@ -3575,7 +3633,7 @@
    },
    {
     "id": "stocks-quote-only",
-    "title": "RouterHouse Stocks: quotes only; /v1/order refuses tokenised stocks on mainnets",
+    "title": "RouterHouse Stocks: tokenised-stock orders on Robinhood, BNB and Base checked against the stock's reference; Sunrise stocks on Solana ordered only with a fresh same-ticker Cairn price",
     "state": "live",
     "surfaces": {
      "skill": "/v1/stocks",
@@ -3665,6 +3723,11 @@
     "id": "telegram-swap",
     "title": "Swap from @routerhousebot, confirmed in your own wallet (app.routerhouse.xyz/tg/confirm/)",
     "state": "soon"
+   },
+   {
+    "id": "discord",
+    "title": "RouterHouse on Discord: server set-up from the admin console, slash commands (/quote, /chains, /venues, /status, /docs, /link, /founding), the news mirror in #announcements, status notices in #status",
+    "state": "soon"
    }
   ],
   "stale": [
@@ -3742,7 +3805,7 @@
     "reason": "same as solana"
    }
   ],
-  "contentSha256": "1004fa9f380c239a7d3ea7d56f4387fc8e58eefdac3077b573644a2aa6e13c0c"
+  "contentSha256": "ffcc3db9ebcab3394dd739961ce375d8f61383346fad3a57204708558e624cde"
  },
  "routerhouseContracts": [
   {
