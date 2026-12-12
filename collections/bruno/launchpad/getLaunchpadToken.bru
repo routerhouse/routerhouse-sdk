@@ -1,0 +1,20 @@
+meta {
+  name: Launchpad kit: token page data
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/v1/launchpad/tokens/:chain/:address
+  body: none
+  auth: none
+}
+
+params:path {
+  chain: 
+  address: 
+}
+
+headers {
+  Accept: application/json
+}

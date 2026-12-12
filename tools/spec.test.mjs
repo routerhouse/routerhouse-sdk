@@ -9,6 +9,7 @@ const spec = JSON.parse(readFileSync(new URL('../openapi/openapi.json', import.m
 const types = readFileSync(new URL('../packages/sdk/src/types.ts', import.meta.url), 'utf8');
 const client = readFileSync(new URL('../packages/sdk/src/client.ts', import.meta.url), 'utf8');
 const errors = readFileSync(new URL('../packages/sdk/src/errors.ts', import.meta.url), 'utf8');
+const xchainTs = readFileSync(new URL('../packages/sdk/src/xchain.ts', import.meta.url), 'utf8');
 
 /** The field names of `export interface Name ... { }` in types.ts (top level only). */
 function fields(name) {
@@ -25,7 +26,31 @@ function fields(name) {
 }
 const props = (schema) => new Set(Object.keys((schema.allOf ? schema.allOf.at(-1) : schema).properties ?? {}));
 
-const MAP = { TokenFacts: 'TokenFacts', Price: 'Price', Portfolio: 'Portfolio', TokenChecks: 'TokenChecks', PriceAlert: 'PriceAlert', PriceAlertInput: 'PriceAlertInput', WebhookEndpoint: 'WebhookEndpoint', WebhookDelivery: 'WebhookDelivery', WebhookEvent: 'WebhookEvent', OrderState: 'OrderState', Quote: 'Quote', Order: 'Order', Chain: 'Chain', Venue: 'Venue', VenueList: 'VenueList', Status: 'TxStatus', Transaction: 'Transaction', Approval: 'ApprovalStep', VenueQuote: 'VenueQuote', FairPrice: 'FairPrice', ReferenceSide: 'ReferenceSide', Safety: 'Safety', WrapperFacts: 'WrapperFacts', StockList: 'StockList', StockQuote: 'StockQuote', ExactOut: 'ExactOut', FundsIssue: 'FundsIssue', SolanaVenueRow: 'SolanaVenueRow', TokenSearch: 'TokenSearchResult', SolanaTokenFacts: 'SolanaTokenFacts' };
+const MAP = { TokenFacts: 'TokenFacts', Price: 'Price', Portfolio: 'Portfolio', TokenChecks: 'TokenChecks', PriceAlert: 'PriceAlert', PriceAlertInput: 'PriceAlertInput', WebhookEndpoint: 'WebhookEndpoint', WebhookDelivery: 'WebhookDelivery', WebhookEvent: 'WebhookEvent', OrderState: 'OrderState', Quote: 'Quote', Order: 'Order', Chain: 'Chain', Venue: 'Venue', VenueList: 'VenueList', Status: 'TxStatus', Transaction: 'Transaction', Approval: 'ApprovalStep', VenueQuote: 'VenueQuote', FairPrice: 'FairPrice', ReferenceSide: 'ReferenceSide', Safety: 'Safety', WrapperFacts: 'WrapperFacts', StockList: 'StockList', StockQuote: 'StockQuote', ExactOut: 'ExactOut', FundsIssue: 'FundsIssue', SolanaVenueRow: 'SolanaVenueRow', TokenSearch: 'TokenSearchResult', SolanaTokenFacts: 'SolanaTokenFacts', LaunchpadCoverage: 'LaunchpadCoverage', LaunchpadToken: 'LaunchpadToken', LaunchpadTrades: 'LaunchpadTrades', LaunchpadCandles: 'LaunchpadCandles' };
+
+// Cross-chain (not open yet: the spec names its schemas, no paths): typed in xchain.ts. Every field the API names
+// must be there, so the day the paths open the SDK already reads them.
+const XCHAIN_MAP = { XchainQuote: ['XchainQuote'], XchainOrder: ['XchainOrder'], XchainStatus: ['XchainStatus'], XchainOrderRequest: ['XchainOrderParams', 'XchainQuoteParams'] };
+function xfields(name) {
+  const m = xchainTs.match(new RegExp(`export interface ${name}(?: extends [^{]+)? \\{([\\s\\S]*?)\\n\\}`));
+  assert.ok(m, `xchain.ts has no interface ${name}`);
+  const out = new Set();
+  let depth = 0;
+  for (const line of m[1].split('\n')) {
+    if (depth === 0) for (const k of line.matchAll(/(?:^\s{2}|;\s*)([A-Za-z]\w*)\??:/g)) out.add(k[1]);
+    depth += (line.match(/[{(]/g) ?? []).length - (line.match(/[})]/g) ?? []).length;
+  }
+  return out;
+}
+
+test('cross-chain schemas of the spec are typed in xchain.ts', () => {
+  for (const [schema, ifaces] of Object.entries(XCHAIN_MAP)) {
+    const s = spec.components.schemas[schema];
+    if (!s) continue;
+    const have = new Set(ifaces.flatMap((i) => [...xfields(i)]));
+    for (const p of props(s)) assert.ok(have.has(p), `${schema}.${p} is in the spec but not in xchain.ts ${ifaces.join('/')}`);
+  }
+});
 
 test('every response field in the spec is typed in the SDK', () => {
   for (const [schema, iface] of Object.entries(MAP)) {
@@ -51,6 +76,7 @@ const OPS = {
   resendWebhookDelivery: '/resend`',
   getDeepMarkets: 'deepMarkets(', getSolanaTokenMark: 'solanaTokenMark(', searchDocs: 'searchDocs(',
   searchTokens: 'searchTokens(', getSolanaTokenFacts: 'solanaTokenFacts(', orderStream: 'orderStream(',
+  getLaunchpadCoverage: 'launchpadCoverage(', getLaunchpadToken: 'launchpadToken(', getLaunchpadTrades: 'launchpadTrades(', getLaunchpadCandles: 'launchpadCandles(',
 };
 
 // Built but NOT OPEN YET: paths the SDK calls that the live spec does not list (yet). Each must still be ABSENT from the
@@ -97,7 +123,7 @@ test('every query parameter of every operation is sent by the SDK', () => {
 
 test('every component schema of the spec is typed (or listed here with the reason it is not)', () => {
   const NOT_TYPED = { Error: 'RouterHouseError carries it', PaymentRequired: 'x402: surfaced as RouterHouseError PAYMENT', ChainList: 'wrapper { chains: Chain[] }, read by chains()', WebhookEndpointWithSecret: 'interface extends WebhookEndpoint (checked via WebhookEndpoint)' };
-  const checked = new Set([...Object.keys(MAP), 'SolanaQuote', 'SolanaOrder']);
+  const checked = new Set([...Object.keys(MAP), ...Object.keys(XCHAIN_MAP), 'SolanaQuote', 'SolanaOrder']);
   for (const name of Object.keys(spec.components.schemas)) assert.ok(checked.has(name) || NOT_TYPED[name], `schema ${name} is in the spec but the SDK does not type it`);
   for (const name of ['SolanaQuote', 'SolanaOrder']) {
     const have = new Set([...fields(name), ...(name === 'SolanaOrder' ? fields('SolanaQuote') : [])]);
@@ -125,7 +151,7 @@ test('every query parameter in the spec is sent by the SDK', () => {
   const webhookParams = Object.entries(spec.paths).filter(([k]) => k.startsWith('/v1/webhooks')).flatMap(([, o]) => Object.values(o).flatMap((x) => x.parameters ?? []));
   const readParams = ['/v1/prices', '/v1/portfolio/{address}', '/v1/wallets/{address}/swaps', '/v1/leaderboard'].flatMap((p) => spec.paths[p].get.parameters ?? []);
   for (const par of readParams.filter((x) => x.in === 'query')) assert.ok(all.has(par.name), `?${par.name} is not sent by the SDK`);
-  const docsParams = [...spec.paths['/v1/docs/search'].get.parameters, ...spec.paths['/v1/tokens/search'].get.parameters];
+  const docsParams = [...spec.paths['/v1/docs/search'].get.parameters, ...spec.paths['/v1/tokens/search'].get.parameters, ...Object.entries(spec.paths).filter(([k]) => k.startsWith('/v1/launchpad/')).flatMap(([, o]) => o.get.parameters ?? [])];
   for (const s of sent) assert.ok([...webhookParams, ...readParams, ...docsParams, ...spec.paths['/v1/order'].get.parameters, ...spec.paths['/v1/stocks/quote'].get.parameters].some((x) => x.name === s), `client.ts sends ?${s}, which the spec does not list`);
 });
 

@@ -4,7 +4,7 @@
 // `gullycore router swap` from @gullylabs/core-cli).
 import { readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { RouterHouse, RouterHouseError, SignedOrders, type Quote, resolveSolanaToken, SOLANA_TOKENS, resolveToken, tokensFor, chainName, parseUnits, formatUnits, bps, FALLBACK_CHAINS, DEFAULT_BASE_URL, type Address, type Hex, type ChainIdentity } from '@routerhouse/sdk';
+import { RouterHouse, RouterHouseError, SignedOrders, type Quote, resolveSolanaToken, SOLANA_TOKENS, resolveToken, tokensFor, chainName, parseUnits, formatUnits, bps, FALLBACK_CHAINS, DEFAULT_BASE_URL, type Address, type Hex, type ChainIdentity, type LaunchpadChain, type LaunchpadInterval } from '@routerhouse/sdk';
 import { styleFor, header, hint, accent, muted, welcome, type Style } from './brand.js';
 import { configPath, readSettings, writeSettings, removeSettingsFile, resolveKey, scrub, type Settings } from './config.js';
 
@@ -53,6 +53,10 @@ const usage = () => `Usage: routerhouse <command> [options]   (short name: rh)
   doctor                                       check Node, the API, your key and your settings
   stocks  list --chain robinhood                tokenised stocks with the issuer's rules; says if stock orders are open
   stocks  quote --chain robinhood --token NVDA [--side buy|sell] [--usd 100]
+  launchpad coverage                           what the launchpad data API reads on each chain
+  launchpad token   --chain base --token 0x... token page: price, market cap, liquidity, 24h volume (USD)
+  launchpad trades  --chain base --token 0x... [--limit 20] [--before <next>]
+  launchpad candles --chain base --token 0x... [--interval 15m] [--limit 100]
   venue check --chain elysium --address 0x...  NOT OPEN YET: venue checks (open with the venue registry)
   mcp     [--http [--port 3333]]               the RouterHouse MCP server for AI agents, on this computer (stdio)
   orders  status <lim_...|dca_...>             NOT OPEN YET: a signed limit order or DCA schedule (status, fills, cancel tx)
@@ -365,6 +369,60 @@ export async function run(argv: string[], outOrEnv?: ((s: string) => void) | Run
       out(ok ? 'all good' : 'something needs a look (see NO above)');
       if (ok) next('routerhouse quote --chain base --in ETH --out USDC --amount 0.01');
       return ok ? 0 : 1;
+    }
+    if (cmd === 'launchpad') {
+      const sub = pos[0] ?? 'coverage';
+      if (sub === 'coverage') {
+        const c = await rh.launchpadCoverage();
+        if (json) return out(JSON.stringify(c, null, 2)), 0;
+        head();
+        for (const ch of c.chains ?? []) {
+          const label = String((ch as { name?: unknown }).name ?? (ch as { chainId?: unknown }).chainId ?? '?');
+          const rest = Object.entries(ch).filter(([k]) => k !== 'name' && k !== 'chainId').map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : String(v)}`).join('; ');
+          out(`${label.padEnd(18)} ${muted(st, rest.slice(0, 160))}`);
+        }
+        if (c.intervals?.length) out(`candle sizes: ${c.intervals.join(', ')}`);
+        for (const n of c.notes ?? []) out(muted(st, n));
+        return 0;
+      }
+      if (sub !== 'token' && sub !== 'trades' && sub !== 'candles') throw new Usage(`unknown launchpad command "${sub}" (coverage, token, trades, candles)`);
+      const chain: LaunchpadChain = typeof f.chain === 'string' && f.chain.toLowerCase().trim() === 'solana' ? 'solana' : ((await chainOfLive(f.chain)) as LaunchpadChain);
+      const chainArg = typeof f.chain === 'string' ? f.chain : String(chain);
+      const token = s(f.token, 'token');
+      const num = (k: string) => (typeof f[k] === 'string' ? Number(f[k]) : undefined);
+      const usd = (v: unknown) => {
+        const n = typeof v === 'number' ? v : typeof v === 'object' && v ? Number((v as { usd?: unknown }).usd) : NaN;
+        return Number.isFinite(n) ? `$${n.toLocaleString('en-US', { maximumFractionDigits: n < 1 ? 8 : 2 })}` : 'not read';
+      };
+      if (sub === 'token') {
+        const t = await rh.launchpadToken(chain, token);
+        if (json) return out(JSON.stringify(t, null, 2)), 0;
+        head();
+        out(`${accent(st, t.symbol ?? token, true)}${t.name ? ` ${t.name}` : ''}`);
+        out(`price ${usd(t.price)}  market cap ${usd(t.marketCap)}  liquidity ${usd(t.liquidity)}  24h volume ${usd(t.volume24h)}${t.change24hPct == null ? '' : `  24h ${t.change24hPct.toFixed(2)}%`}`);
+        for (const n of t.notes ?? []) out(muted(st, n));
+        next(`routerhouse launchpad trades --chain ${chainArg} --token ${token}`);
+        return 0;
+      }
+      if (sub === 'trades') {
+        const r = await rh.launchpadTrades(chain, token, { limit: num('limit'), before: typeof f.before === 'string' ? f.before : undefined });
+        if (json) return out(JSON.stringify(r, null, 2)), 0;
+        head();
+        for (const x of r.trades ?? []) out(`${new Date(x.time ?? 0).toISOString().slice(0, 19).replace('T', ' ')}  ${(x.side ?? '').padEnd(4)} ${(x.usd == null ? 'not priced' : '$' + x.usd.toFixed(2)).padStart(12)}  ${muted(st, x.tx ?? '')}`);
+        if (!(r.trades ?? []).length) out('no trades read for this token');
+        if (r.next) next(`routerhouse launchpad trades --chain ${chainArg} --token ${token} --before ${r.next}`);
+        return 0;
+      }
+      const r = await rh.launchpadCandles(chain, token, { interval: typeof f.interval === 'string' ? (f.interval as LaunchpadInterval) : undefined, limit: num('limit') });
+      if (json) return out(JSON.stringify(r, null, 2)), 0;
+      head();
+      out(`${(r.candles ?? []).length} ${r.interval ?? ''} candles in USD (source: ${r.source ?? 'n/a'})`);
+      for (const c of (r.candles ?? []).slice(-10)) {
+        const t0 = Number(c[0]);
+        out(`${new Date(t0 < 1e12 ? t0 * 1000 : t0).toISOString().slice(0, 16).replace('T', ' ')}  o ${c[1] ?? '-'}  h ${c[2] ?? '-'}  l ${c[3] ?? '-'}  c ${c[4] ?? '-'}`);
+      }
+      for (const n of r.notes ?? []) out(muted(st, n));
+      return 0;
     }
     if (cmd === 'stocks') {
       const sub = pos[0] ?? 'list';

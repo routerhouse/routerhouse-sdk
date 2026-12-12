@@ -53,7 +53,7 @@ No key is needed to try it. Run `npx routerhouse` with no command for the welcom
 
 - `quote`: every venue compared, the chosen route, the fair-price verdict and the safety checks.
 - `order --dry-run`: the unsigned transaction for your wallet to sign (approvals first when needed).
-- `chains`, `venues`, `status`, `stocks`, `doctor`, `init`, `keys`.
+- `chains`, `venues`, `status`, `stocks`, `launchpad`, `doctor`, `init`, `keys`.
 - `--json` on every command (plain, no colour), exit codes for scripts.
 - `mcp`: the RouterHouse MCP server for AI agents, on your computer (stdio).
 
@@ -70,6 +70,7 @@ npx routerhouse order --chain base --in USDC --out ETH --amount 5 --taker 0xYou 
 npx routerhouse status --chain base --tx 0x...
 npx routerhouse stocks list --chain robinhood          # tokenised stocks; whether stock orders are open
 npx routerhouse stocks quote --chain robinhood --token NVDA --usd 100
+npx routerhouse launchpad token --chain base --token 0x...   # a token's price, market cap, liquidity, volume (USD)
 npx routerhouse init --chain elysium
 npx routerhouse keys set < key.txt   # Gully RPC key from stdin, never printed
 ```

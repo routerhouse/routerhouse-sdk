@@ -475,6 +475,83 @@ export interface TokenSearchResult {
   [k: string]: unknown;
 }
 
+/** A chain the launchpad data API reads: an EVM chain id or 'solana'. */
+export type LaunchpadChain = 8453 | 56 | 4663 | 99901 | 6714 | 'solana';
+
+/** GET /v1/launchpad/coverage: what the launchpad data API reads on each chain, and what it does not. */
+export interface LaunchpadCoverage {
+  chains?: Array<Record<string, unknown>>;
+  intervals?: string[];
+  history?: Record<string, unknown>;
+  limits?: Record<string, unknown>;
+  notes?: string[];
+}
+
+/** GET /v1/launchpad/tokens/{chain}/{address}: token page data read from chain. A field that could not be read is null. */
+export interface LaunchpadToken {
+  chainId?: number | string;
+  address?: string;
+  symbol?: string | null;
+  name?: string | null;
+  decimals?: number | null;
+  logo?: string | null;
+  price?: Record<string, unknown> | null;
+  marketCap?: Record<string, unknown> | null;
+  liquidity?: Record<string, unknown> | null;
+  volume24h?: Record<string, unknown> | null;
+  change24hPct?: number | null;
+  market?: Record<string, unknown> | null;
+  curve?: Record<string, unknown>;
+  holders?: Record<string, unknown> | null;
+  coverage?: Record<string, unknown>;
+  swap?: Record<string, unknown>;
+  links?: Record<string, unknown>;
+  updatedAt?: string;
+  notes?: string[];
+}
+
+/** One trade of a token (GET /v1/launchpad/tokens/{chain}/{address}/trades). */
+export interface LaunchpadTrade {
+  id?: string;
+  /** Milliseconds. */
+  time?: number;
+  side?: 'buy' | 'sell';
+  priceUsd?: number | null;
+  amountToken?: string;
+  amountQuote?: string;
+  quoteSymbol?: string | null;
+  usd?: number | null;
+  maker?: string | null;
+  tx?: string;
+  explorerUrl?: string | null;
+}
+
+/** GET /v1/launchpad/tokens/{chain}/{address}/trades: newest first; pass `next` as `before` for the page before. */
+export interface LaunchpadTrades {
+  chainId?: number | string;
+  address?: string;
+  trades?: LaunchpadTrade[];
+  next?: string | null;
+  source?: string;
+  market?: Record<string, unknown> | null;
+  historyFrom?: string | null;
+  notes?: string[];
+}
+
+export type LaunchpadInterval = '1m' | '5m' | '15m' | '1h' | '4h' | '1d';
+
+/** GET /v1/launchpad/tokens/{chain}/{address}/candles: USD candles as [time, open, high, low, close, volume] rows. */
+export interface LaunchpadCandles {
+  chainId?: number | string;
+  address?: string;
+  interval?: string;
+  priceIn?: 'usd';
+  candles?: Array<Array<number | null>>;
+  source?: 'trades' | 'samples' | 'none';
+  historyFrom?: string | null;
+  notes?: string[];
+}
+
 /** GET /v1/tokens/solana/{mint}: facts of a Solana token read from chain. A field that could not be read is null. */
 export interface SolanaTokenFacts {
   chainId: SolanaChainId;

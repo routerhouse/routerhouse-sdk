@@ -656,6 +656,185 @@
       ]
     },
     {
+      "name": "launchpad",
+      "item": [
+        {
+          "name": "Launchpad kit: what is read on each chain, and what is not",
+          "request": {
+            "method": "GET",
+            "description": "Per chain: the kinds of market the kit reads trades and candles from (Uniswap v2 / v3 style pools, Gully Core pools, DEEP on Solana), what is not covered yet, the candle intervals and the history rule.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/launchpad/coverage",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "launchpad",
+                "coverage"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Launchpad kit: token page data",
+          "request": {
+            "method": "GET",
+            "description": "What a token page shows, from one call: name, symbol, logo, USD price, market cap, liquidity (thin = under $500), 24 h volume and trade count from the trades read, 24 h change, the market the trades come from, launchpad curve state, and coverage (historyFrom says where the trade data starts). Trades are read from the chain on the first ask for a token and extended while it keeps being asked for; holders are not read yet (null). A value that cannot be read is null.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/launchpad/tokens/:chain/:address",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "launchpad",
+                "tokens",
+                ":chain",
+                ":address"
+              ],
+              "variable": [
+                {
+                  "key": "chain",
+                  "value": ""
+                },
+                {
+                  "key": "address",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Launchpad kit: trades feed of a token",
+          "request": {
+            "method": "GET",
+            "description": "Newest first. side is from the token's point of view. usd and priceUsd are null when the quote token has no reference price. Page with before = the next value of the page before.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/launchpad/tokens/:chain/:address/trades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "launchpad",
+                "tokens",
+                ":chain",
+                ":address",
+                "trades"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Trades per page",
+                  "disabled": true
+                },
+                {
+                  "key": "before",
+                  "value": "",
+                  "description": "next of the page before",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "chain",
+                  "value": ""
+                },
+                {
+                  "key": "address",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Launchpad kit: price candles of a token",
+          "request": {
+            "method": "GET",
+            "description": "Candles in US dollars built from the trades read: [bucket start (unix seconds), open, high, low, close, volumeUsd], oldest first; a bucket with no trade is left out. source = trades, or samples (RouterHouse price samples when no trades are read: volume null), or none.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/launchpad/tokens/:chain/:address/candles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "launchpad",
+                "tokens",
+                ":chain",
+                ":address",
+                "candles"
+              ],
+              "query": [
+                {
+                  "key": "interval",
+                  "value": "15m",
+                  "description": "Candle size",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Candles",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "chain",
+                  "value": ""
+                },
+                {
+                  "key": "address",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "Public figures",
       "item": [
         {

@@ -348,6 +348,64 @@ type SolanaOrder struct {
 	Funds                map[string]json.RawMessage `json:"funds,omitempty"`
 }
 
+// XchainQuote is the XchainQuote schema of the RouterHouse Order API.
+type XchainQuote struct {
+	From            map[string]json.RawMessage   `json:"from,omitempty"`
+	To              map[string]json.RawMessage   `json:"to,omitempty"`
+	OriginSwap      json.RawMessage              `json:"originSwap,omitempty"`
+	Lock            json.RawMessage              `json:"lock,omitempty"`
+	Fill            json.RawMessage              `json:"fill,omitempty"`
+	DestinationSwap json.RawMessage              `json:"destinationSwap,omitempty"`
+	YouGetAtLeast   map[string]json.RawMessage   `json:"youGetAtLeast,omitempty"`
+	Fees            map[string]json.RawMessage   `json:"fees,omitempty"`
+	PriceSources    []map[string]json.RawMessage `json:"priceSources,omitempty"`
+	Refund          map[string]json.RawMessage   `json:"refund,omitempty"`
+	FillDeadline    string                       `json:"fillDeadline,omitempty"`
+	ExpiresAt       string                       `json:"expiresAt,omitempty"`
+	Limits          map[string]json.RawMessage   `json:"limits,omitempty"`
+	Deployed        bool                         `json:"deployed,omitempty"`
+}
+
+// XchainOrder is the XchainOrder schema of the RouterHouse Order API.
+type XchainOrder struct {
+	State           string                       `json:"state,omitempty"`
+	OrderID         string                       `json:"orderId,omitempty"`
+	Order           map[string]json.RawMessage   `json:"order,omitempty"`
+	Steps           []map[string]json.RawMessage `json:"steps,omitempty"`
+	Fill            map[string]json.RawMessage   `json:"fill,omitempty"`
+	DestinationSwap map[string]json.RawMessage   `json:"destinationSwap,omitempty"`
+	Fees            map[string]json.RawMessage   `json:"fees,omitempty"`
+	Refund          map[string]json.RawMessage   `json:"refund,omitempty"`
+	Status          string                       `json:"status,omitempty"`
+	Next            string                       `json:"next,omitempty"`
+}
+
+// XchainOrderRequest is the XchainOrderRequest schema of the RouterHouse Order API.
+type XchainOrderRequest struct {
+	From        int64           `json:"from,omitempty"`
+	To          int64           `json:"to,omitempty"`
+	TokenIn     string          `json:"tokenIn,omitempty"`
+	AmountIn    string          `json:"amountIn,omitempty"`
+	TokenOut    string          `json:"tokenOut,omitempty"`
+	Sender      string          `json:"sender,omitempty"`
+	Recipient   string          `json:"recipient,omitempty"`
+	RefundTo    string          `json:"refundTo,omitempty"`
+	LockToken   string          `json:"lockToken,omitempty"`
+	FillToken   string          `json:"fillToken,omitempty"`
+	SlippageBps json.RawMessage `json:"slippageBps,omitempty"`
+}
+
+// XchainStatus is the XchainStatus schema of the RouterHouse Order API.
+type XchainStatus struct {
+	OrderID     string                     `json:"orderId,omitempty"`
+	From        int64                      `json:"from,omitempty"`
+	To          int64                      `json:"to,omitempty"`
+	State       string                     `json:"state,omitempty"`
+	Origin      map[string]json.RawMessage `json:"origin,omitempty"`
+	Destination map[string]json.RawMessage `json:"destination,omitempty"`
+	Text        string                     `json:"text,omitempty"`
+}
+
 // Price is the Price schema of the RouterHouse Order API.
 type Price struct {
 	Token        string          `json:"token,omitempty"`
@@ -457,6 +515,62 @@ type TokenSearch struct {
 	TokensIndexed int64                        `json:"tokensIndexed,omitempty"`
 	RankedBy      string                       `json:"rankedBy,omitempty"`
 	Note          string                       `json:"note,omitempty"`
+}
+
+// LaunchpadCoverage is the LaunchpadCoverage schema of the RouterHouse Order API.
+type LaunchpadCoverage struct {
+	Chains    []map[string]json.RawMessage `json:"chains,omitempty"`
+	Intervals []string                     `json:"intervals,omitempty"`
+	History   map[string]json.RawMessage   `json:"history,omitempty"`
+	Limits    map[string]json.RawMessage   `json:"limits,omitempty"`
+	Notes     []string                     `json:"notes,omitempty"`
+}
+
+// LaunchpadToken is the LaunchpadToken schema of the RouterHouse Order API.
+type LaunchpadToken struct {
+	ChainID      json.RawMessage            `json:"chainId,omitempty"`
+	Address      string                     `json:"address,omitempty"`
+	Symbol       *string                    `json:"symbol,omitempty"`
+	Name         *string                    `json:"name,omitempty"`
+	Decimals     *int64                     `json:"decimals,omitempty"`
+	Logo         *string                    `json:"logo,omitempty"`
+	Price        map[string]json.RawMessage `json:"price,omitempty"`
+	MarketCap    map[string]json.RawMessage `json:"marketCap,omitempty"`
+	Liquidity    map[string]json.RawMessage `json:"liquidity,omitempty"`
+	Volume24h    map[string]json.RawMessage `json:"volume24h,omitempty"`
+	Change24hPct json.RawMessage            `json:"change24hPct,omitempty"`
+	Market       map[string]json.RawMessage `json:"market,omitempty"`
+	Curve        map[string]json.RawMessage `json:"curve,omitempty"`
+	Holders      map[string]json.RawMessage `json:"holders,omitempty"`
+	Coverage     map[string]json.RawMessage `json:"coverage,omitempty"`
+	Swap         map[string]json.RawMessage `json:"swap,omitempty"`
+	Links        map[string]json.RawMessage `json:"links,omitempty"`
+	UpdatedAt    string                     `json:"updatedAt,omitempty"`
+	Notes        []string                   `json:"notes,omitempty"`
+}
+
+// LaunchpadTrades is the LaunchpadTrades schema of the RouterHouse Order API.
+type LaunchpadTrades struct {
+	ChainID     json.RawMessage              `json:"chainId,omitempty"`
+	Address     string                       `json:"address,omitempty"`
+	Trades      []map[string]json.RawMessage `json:"trades,omitempty"`
+	Next        *string                      `json:"next,omitempty"`
+	Source      string                       `json:"source,omitempty"`
+	Market      map[string]json.RawMessage   `json:"market,omitempty"`
+	HistoryFrom *string                      `json:"historyFrom,omitempty"`
+	Notes       []string                     `json:"notes,omitempty"`
+}
+
+// LaunchpadCandles is the LaunchpadCandles schema of the RouterHouse Order API.
+type LaunchpadCandles struct {
+	ChainID     json.RawMessage     `json:"chainId,omitempty"`
+	Address     string              `json:"address,omitempty"`
+	Interval    string              `json:"interval,omitempty"`
+	PriceIn     string              `json:"priceIn,omitempty"`
+	Candles     [][]json.RawMessage `json:"candles,omitempty"`
+	Source      string              `json:"source,omitempty"`
+	HistoryFrom *string             `json:"historyFrom,omitempty"`
+	Notes       []string            `json:"notes,omitempty"`
 }
 
 // SolanaTokenFacts is the SolanaTokenFacts schema of the RouterHouse Order API.
@@ -1040,6 +1154,80 @@ func (c *Client) GetSolanaTokenFacts(ctx context.Context, mint string) (*SolanaT
 func (c *Client) GetTokenFacts(ctx context.Context, chainId string, address string) (*TokenFacts, error) {
 	var out TokenFacts
 	if err := c.do(ctx, http.MethodGet, "/v1/tokens/"+url.PathEscape(chainId)+"/"+url.PathEscape(address), nil, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetLaunchpadCoverage: Launchpad kit: what is read on each chain, and what is not. Per chain: the kinds of market the kit reads trades and candles from (Uniswap v2 / v3 style pools, Gully Core pools, DEEP on Solana), what is not covered yet, the candle intervals and the history rule.
+func (c *Client) GetLaunchpadCoverage(ctx context.Context) (*LaunchpadCoverage, error) {
+	var out LaunchpadCoverage
+	if err := c.do(ctx, http.MethodGet, "/v1/launchpad/coverage", nil, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetLaunchpadToken: Launchpad kit: token page data. What a token page shows, from one call: name, symbol, logo, USD price, market cap, liquidity (thin = under $500), 24 h volume and trade count from the trades read, 24 h change, the market the trades come from, launchpad curve state, and coverage (historyFrom says where the trade data starts). Trades are read from the chain on the first ask for a token and extended while it keeps being asked for; holders are not read yet (null). A value that cannot be read is null.
+func (c *Client) GetLaunchpadToken(ctx context.Context, chain string, address string) (*LaunchpadToken, error) {
+	var out LaunchpadToken
+	if err := c.do(ctx, http.MethodGet, "/v1/launchpad/tokens/"+url.PathEscape(chain)+"/"+url.PathEscape(address), nil, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// LaunchpadTradesParams are the query parameters of GET /v1/launchpad/tokens/{chain}/{address}/trades.
+type LaunchpadTradesParams struct {
+	// Trades per page
+	Limit string
+	// next of the page before
+	Before string
+}
+
+func (p LaunchpadTradesParams) values() url.Values {
+	q := url.Values{}
+	if p.Limit != "" {
+		q.Set("limit", p.Limit)
+	}
+	if p.Before != "" {
+		q.Set("before", p.Before)
+	}
+	return q
+}
+
+// GetLaunchpadTrades: Launchpad kit: trades feed of a token. Newest first. side is from the token's point of view. usd and priceUsd are null when the quote token has no reference price. Page with before = the next value of the page before.
+func (c *Client) GetLaunchpadTrades(ctx context.Context, chain string, address string, p LaunchpadTradesParams) (*LaunchpadTrades, error) {
+	var out LaunchpadTrades
+	if err := c.do(ctx, http.MethodGet, "/v1/launchpad/tokens/"+url.PathEscape(chain)+"/"+url.PathEscape(address)+"/trades", p.values(), nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// LaunchpadCandlesParams are the query parameters of GET /v1/launchpad/tokens/{chain}/{address}/candles.
+type LaunchpadCandlesParams struct {
+	// Candle size
+	Interval string
+	// Candles
+	Limit string
+}
+
+func (p LaunchpadCandlesParams) values() url.Values {
+	q := url.Values{}
+	if p.Interval != "" {
+		q.Set("interval", p.Interval)
+	}
+	if p.Limit != "" {
+		q.Set("limit", p.Limit)
+	}
+	return q
+}
+
+// GetLaunchpadCandles: Launchpad kit: price candles of a token. Candles in US dollars built from the trades read: [bucket start (unix seconds), open, high, low, close, volumeUsd], oldest first; a bucket with no trade is left out. source = trades, or samples (RouterHouse price samples when no trades are read: volume null), or none.
+func (c *Client) GetLaunchpadCandles(ctx context.Context, chain string, address string, p LaunchpadCandlesParams) (*LaunchpadCandles, error) {
+	var out LaunchpadCandles
+	if err := c.do(ctx, http.MethodGet, "/v1/launchpad/tokens/"+url.PathEscape(chain)+"/"+url.PathEscape(address)+"/candles", p.values(), nil, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil

@@ -39,8 +39,8 @@
   sent as the API's `?integrator` (`feeRecipient` still works).
 - **Solana `closeInputAccount`** (sell all and reclaim the deposit) is open: sent as asked, the answer's `closeAccount`
   says whether the account was closed, or why not.
-- A client method for every path of the live API (39 operations): `tokenFacts`, `prices`, `portfolio`,
-  `tokenChecks`, `walletSwaps`, `leaderboard`, `alerts.*`, `follows.*` join quotes, orders, stocks, status,
+- A client method for every path of the live API (43 operations): `tokenFacts`, `prices`, `portfolio`,
+  `tokenChecks`, `walletSwaps`, `leaderboard`, `alerts.*`, `follows.*`, `launchpadToken`, `launchpadTrades`, `launchpadCandles`, `launchpadCoverage` join quotes, orders, stocks, status,
   public figures, order tracking and webhooks. `tools/spec.test.mjs` fails when the live spec has a path, parameter,
   field or error code the SDK lacks.
 - Stocks: `tradable` and `risk` as the live API answers them (stock orders open where the API says so).

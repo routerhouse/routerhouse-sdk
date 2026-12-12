@@ -150,6 +150,16 @@
         "solanaTokenFacts"
       ],
       "notes": "Decimals, supply, mint and freeze authority, program, Token-2022 fee, USD price where one can be read."
+    },
+    {
+      "feature": "Launchpad kit data",
+      "api": [
+        "launchpadCoverage",
+        "launchpadToken",
+        "launchpadTrades",
+        "launchpadCandles"
+      ],
+      "notes": "Token page data, trades and USD candles read from chain on Base, BNB, Robinhood, Elysium, Anubis and Solana; coverage says what each chain reads and what it does not."
     }
   ],
   "notOpenYet": [
