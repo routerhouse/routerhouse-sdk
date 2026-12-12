@@ -15,7 +15,7 @@ put($('sugg'), ...['/start', '/quote 0.1 ETH USDC base', '/quote 0.5 BNB USDT bn
 put($('side'), 
   h('h3', {}, 'What you are looking at'),
   h('p', { class: 'muted' }, 'Every reply is produced by the bot\'s own file, the one you deploy: it quotes, and it builds an unsigned order for an address you give it. It holds no key and sends nothing.'),
-  h('div', { class: 'panel pb stack' }, h('div', { class: 'row' }, h('b', {}, 'RouterHouse bot on Telegram'), h('span', { class: 'sp' }), tag('soon', 'Soon')), h('p', { class: 'muted' }, 'RouterHouse\'s own bot is not open to the public yet. This demo is the starter for yours.')),
+  h('div', { class: 'panel pb stack' }, h('div', { class: 'row' }, h('b', {}, 'RouterHouse bot on Telegram'), h('span', { class: 'sp' }), tag('live', 'Live')), h('p', { class: 'muted' }, 'RouterHouse\'s own bot, ', h('a', { href: 'https://t.me/routerhousebot', target: '_blank', rel: 'noopener' }, '@routerhousebot'), ', is live on Telegram for quotes. This demo is the starter for your own bot.')),
   h('a', { class: 'btn', href: `${REPO}/tree/main/examples/telegram-bot`, target: '_blank', rel: 'noopener' }, icon('code'), 'The bot\'s code'),
   h('p', { class: 'risk' }, 'A real bot must never ask for a private key or a seed phrase. Swaps can lose money.'));
 
