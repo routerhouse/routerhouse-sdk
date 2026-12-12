@@ -1,6 +1,6 @@
 // Real-browser check of the demos build:  node tools/demos-check.mjs [--base http://127.0.0.1:4890] [--live] [--shots <dir>]
-// Every route at 390 and 1440 px, dark and light: no console error, no refused request (CSP), no sideways scroll,
-// layout shift <= 0.02 after first paint, tap targets >= 44 px on the phone, and each demo's main flow clicked through
+// Every route on phones (360, 390, 412 px) and at 1440 px, dark and light: no console error, no refused request (CSP), no
+// sideways scroll, layout shift <= 0.01 after first paint, never two sheets open at once, tap targets >= 44 px on the phone, and each demo's main flow clicked through
 // to the review sheet with a stub wallet that declines to sign (nothing is ever sent).
 // Default: the Order API is answered from tools/fixtures/demos-api.json (recorded live answers, test only), plus one
 // pass with the API unreachable (the page must say so and show no number). --live lets the pages reach the real API.
@@ -15,6 +15,13 @@ const BASE = opt('base', 'http://127.0.0.1:4890'); const LIVE = args.includes('-
 let chromium;
 for (const p of [process.env.PLAYWRIGHT_PATH, root, process.env.USERPROFILE, process.env.HOME].filter(Boolean)) { try { ({ chromium } = createRequire(pathToFileURL(join(p, 'x.js')))('playwright-core')); break; } catch { /* next */ } }
 if (!chromium) { console.error('playwright-core not found (npm i -D playwright-core, or set PLAYWRIGHT_PATH)'); process.exit(2); }
+const MARKS = join(root, 'examples/demo-kit/marks');
+// routerhouse.xyz's chain and venue marks: the same bytes as examples/demo-kit/marks (served from there in this check)
+async function marks(route) {
+  const p = new URL(route.request().url()).pathname; const m = p.match(/^\/(chains|marks\/venues)\/([a-z0-9-]+\.(svg|png))$/);
+  if (!m) return route.abort('connectionrefused');
+  try { return route.fulfill({ status: 200, contentType: m[3] === 'svg' ? 'image/svg+xml' : 'image/png', body: readFileSync(join(MARKS, m[1] === 'chains' ? 'chains' : 'venues', m[2])) }); } catch { return route.fulfill({ status: 404, body: '' }); }
+}
 const fx = JSON.parse(readFileSync(join(root, 'tools/fixtures/demos-api.json'), 'utf8'));
 const json = (route, status, body) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
 async function api(route, mode) {
@@ -43,7 +50,7 @@ const STUB = `(() => { const p = { request: async ({ method }) => { if (method =
   const reg = (api) => api.register(sw);
   window.addEventListener('wallet-standard:app-ready', (e) => reg(e.detail));
   try { window.dispatchEvent(new CustomEvent('wallet-standard:register-wallet', { detail: reg })); } catch {}
-  window.__cls = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); } catch {} })();`;
+  window.__cls = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) { window.__cls += e.value; (window.__clsSrc ??= []).push(e.value.toFixed(3) + ' ' + e.sources.map((x) => (x.node?.id ? '#' + x.node.id : (x.node?.nodeName ?? '?').toLowerCase() + (typeof x.node?.className === 'string' && x.node.className ? '.' + x.node.className.split(' ')[0] : '')) + ' y' + Math.round(x.previousRect.y) + '>' + Math.round(x.currentRect.y)).join(', ')); } }).observe({ type: 'layout-shift', buffered: true }); } catch {} })();`;
 
 const built = await fetch(BASE + '/build.json').then((r) => r.json());
 const fails = []; const fail = (where, what) => { fails.push(`${where}: ${what}`); console.log(`FAIL ${where}: ${what}`); };
@@ -58,14 +65,32 @@ const FLOWS = {
   async telegram(page, w) { await page.fill('#in', '/quote 0.1 ETH USDC base'); await page.click('#f button'); await page.waitForSelector('.msg.b .kb .btn', { timeout: 15000 }); if (!/routes? compared/i.test(await page.locator('#log').innerText())) fail(w, 'the bot reply has no route count'); await page.locator('.msg.b .kb .btn').last().click(); await review(page, w); },
   async discord(page, w) { await page.click('#f button[type=submit]'); await page.waitForSelector('.msg.b .kb .btn', { timeout: 15000 }); if (!(await page.locator('.embed .fields div').count())) fail(w, 'no embed fields'); await page.locator('.msg.b .kb button.btn').last().click(); await review(page, w); },
 };
-const widgetFlow = async (page, w) => { await page.waitForSelector('#venues table.t tbody tr', { timeout: 15000 }).catch(() => fail(w, 'no venue rows beside the widget')); if (!(await page.locator('#route .route').count())) fail(w, 'no route picture'); if (await page.locator('routerhouse-swap').evaluate((e) => e.shadowRoot.querySelectorAll('select').length)) fail(w, 'the widget draws a native select'); await page.locator('routerhouse-swap').evaluate((e) => e.shadowRoot.querySelector('.pick.tok').click()); if (!(await page.locator('routerhouse-swap').evaluate((e) => !e.shadowRoot.querySelector('.sheet').hidden && e.shadowRoot.querySelectorAll('.sheet .rows button').length > 1))) fail(w, 'the widget token picker did not open'); await page.locator('routerhouse-swap').evaluate((e) => e.shadowRoot.querySelector('.sheet .x').click()); };
+// the widget's chain sheet: official chain marks (no grey placeholder), Solana listed, a bottom sheet as tall as its rows
+async function widgetChainSheet(page, w) {
+  await page.locator('routerhouse-swap').evaluate((e) => e.shadowRoot.querySelector('.top .pick').click());
+  await page.waitForTimeout(600);
+  const st = await page.locator('routerhouse-swap').evaluate((e) => { const s = e.shadowRoot.querySelector('.sheet'); const rows = [...s.querySelectorAll('.rows > *')]; const card = e.shadowRoot.querySelector('.card').getBoundingClientRect();
+    return { open: !s.hidden, rows: rows.length, imgs: [...s.querySelectorAll('.rows img.mk')].filter((i) => i.complete && i.naturalWidth > 0).length, dots: s.querySelectorAll('.rows .dot').length,
+      solana: rows.some((r) => /Solana/.test(r.textContent) && r.tagName === 'A' && /app\.routerhouse\.xyz/.test(r.href)), gap: s.getBoundingClientRect().bottom - (rows.at(-1)?.getBoundingClientRect().bottom ?? 0), h: s.getBoundingClientRect().height, cardH: card.height }; });
+  if (!st.open) { fail(w, 'the widget chain picker did not open'); return; }
+  if (st.dots) fail(w, `widget chain picker: ${st.dots} row(s) with a grey placeholder instead of the chain's mark`);
+  if (st.imgs < st.rows) fail(w, `widget chain picker: ${st.imgs} of ${st.rows} chain marks loaded`);
+  if (!st.solana) fail(w, 'widget chain picker: no Solana row (to the RouterHouse app)');
+  if (st.gap > 24) fail(w, `widget chain sheet: ${Math.round(st.gap)}px of empty space under the last row (the sheet must be as tall as its rows)`);
+  await page.locator('routerhouse-swap').evaluate((e) => e.shadowRoot.querySelector('.sheet .x').click());
+}
+const widgetFlow = async (page, w) => { await page.waitForSelector('#venues table.t tbody tr', { timeout: 15000 }).catch(() => fail(w, 'no venue rows beside the widget')); if (!(await page.locator('#route .route').count())) fail(w, 'no route picture'); if (await page.locator('routerhouse-swap').evaluate((e) => e.shadowRoot.querySelectorAll('select').length)) fail(w, 'the widget draws a native select'); await page.locator('routerhouse-swap').evaluate((e) => e.shadowRoot.querySelector('.pick.tok').click()); if (!(await page.locator('routerhouse-swap').evaluate((e) => !e.shadowRoot.querySelector('.sheet').hidden && e.shadowRoot.querySelectorAll('.sheet .rows button').length > 1))) fail(w, 'the widget token picker did not open'); await page.locator('routerhouse-swap').evaluate((e) => e.shadowRoot.querySelector('.sheet .x').click());
+  // the venue comparison beside the widget carries each venue's mark (the shared demo-kit table)
+  const vm = await page.evaluate(() => ({ rows: document.querySelectorAll('#venues table.t tbody tr').length, marks: [...document.querySelectorAll('#venues table.t tbody tr img')].filter((i) => i.complete && i.naturalWidth > 0).length }));
+  if (vm.rows && vm.marks < vm.rows) fail(w, `the venue comparison shows ${vm.marks} venue marks for ${vm.rows} venues`);
+  await widgetChainSheet(page, w); };
 for (const r of ['html', 'html-widget', 'vite', 'nextjs']) FLOWS[r] = widgetFlow;
 async function review(page, w, needs = ['Router fee', 'Demo fee', 'Network fee', 'Fair price', 'You get', 'At least']) {
   const d = sheetOpen(page); await d.waitFor({ timeout: 10000 });
   await d.locator('.btn.big').waitFor({ timeout: 15000 });
   const text = await d.innerText();
   for (const need of needs) if (!text.includes(need)) fail(w, `review sheet lacks "${need}"`);
-  let b = d.locator('.btn.big'); if (/Connect/.test(await b.innerText())) { await b.click(); await page.locator('dialog.sheet[open] .pick button').last().click(); b = sheetOpen(page).locator('.btn.big'); await page.waitForFunction(() => /Sign in my wallet|does not hold enough/.test(document.querySelector('dialog.sheet[open]')?.textContent ?? ''), null, { timeout: 15000 }); }
+  let b = d.locator('.btn.big'); if (/Connect/.test(await b.innerText())) { await b.click(); if ((await page.locator('dialog.sheet[open]').count()) !== 1) fail(w, 'the review and the wallet sheet are open at the same time'); await page.locator('dialog.sheet[open] .pick.wl button').last().click(); b = sheetOpen(page).locator('.btn.big'); await page.waitForFunction(() => /Sign in my wallet|does not hold enough/.test(document.querySelector('dialog.sheet[open]')?.textContent ?? ''), null, { timeout: 15000 }); }
   // against the live API the test wallet holds nothing: the order is refused before signing, in plain words. That is the end state.
   if (LIVE && /does not hold enough/.test(await sheetOpen(page).innerText())) { await sheetOpen(page).locator('.sheet-h .ib').click(); return; }
   await sheetOpen(page).locator('.btn.big').click();
@@ -77,14 +102,14 @@ async function review(page, w, needs = ['Router fee', 'Demo fee', 'Network fee',
 }
 
 const browser = await chromium.launch();
-const ONLY = opt('only', null); const WIDTHS = opt('widths', '390,1440').split(',').map(Number); const MODES = LIVE ? ['live'] : opt('modes', 'fixtures,down').split(',');
+const ONLY = opt('only', null); const WIDTHS = opt('widths', '360,390,412,1440').split(',').map(Number); const PHONE = (x) => x < 700; const MODES = LIVE ? ['live'] : opt('modes', 'fixtures,down').split(',');
 const routes = ['', ...built.routes, 'swap-solana'].filter((r) => !ONLY || ONLY.split(',').includes(r || 'gallery'));
 for (const mode of MODES) for (const width of WIDTHS) for (const theme of mode === 'down' ? ['dark'] : ['dark', 'light']) {
-  const ctx = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 900 }, hasTouch: width === 390, isMobile: width === 390, reducedMotion: 'reduce' });
+  const ctx = await browser.newContext({ viewport: { width, height: PHONE(width) ? (width === 412 ? 915 : 800) : 900 }, hasTouch: PHONE(width), isMobile: PHONE(width), reducedMotion: 'reduce' });
   await ctx.addInitScript(STUB);
   await ctx.route('**/__events', (r) => r.abort()); // the preview server's live reload must not reload a page under test
   if (mode !== 'live') await ctx.route('https://api.routerhouse.xyz/**', (r) => api(r, mode));
-  if (mode !== 'live') await ctx.route('https://routerhouse.xyz/**', (r) => r.abort('connectionrefused')); // hosted builds: not part of this check
+  if (mode !== 'live') await ctx.route('https://routerhouse.xyz/**', (r) => marks(r)); // chain + venue marks from the repo; hosted builds: not part of this check
   for (const route of routes) {
     const w = `/${route}${route ? '/' : ''} ${width} ${theme} ${mode}`;
     const hosted = route === 'html' || route === 'html-widget' || route === 'vite' || route === 'nextjs';
@@ -106,16 +131,53 @@ for (const mode of MODES) for (const width of WIDTHS) for (const theme of mode =
         if (FLOWS[route] && theme === 'dark') await FLOWS[route](page, w);
       }
       await page.waitForTimeout(400);
-      const m = await page.evaluate((phone) => ({ sx: document.documentElement.scrollWidth - window.innerWidth, cls: window.__cls ?? 0,
-        small: phone ? [...document.querySelectorAll('button,a.btn,select,input')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.height < 43.5 && !e.closest('dialog:not([open])'); }).map((e) => `${e.tagName.toLowerCase()}.${e.className || e.id} ${Math.round(e.getBoundingClientRect().height)}px`).slice(0, 6) : [] }), width === 390);
+      const m = await page.evaluate((phone) => ({ sx: document.documentElement.scrollWidth - window.innerWidth, cls: window.__cls ?? 0, clsSrc: (window.__clsSrc ?? []).slice(0, 4).join(' | '),
+        sheets: document.querySelectorAll('dialog.sheet[open]').length, small: phone ? [...document.querySelectorAll('button,a.btn,select,input')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.height < 43.5 && !e.closest('dialog:not([open])'); }).map((e) => `${e.tagName.toLowerCase()}.${e.className || e.id} ${Math.round(e.getBoundingClientRect().height)}px`).slice(0, 6) : [] }), PHONE(width));
       if (m.sx > 1) fail(w, `sideways scroll ${m.sx}px`);
-      if (m.cls > 0.02) fail(w, `layout shift ${m.cls.toFixed(3)}`);
+      if (m.cls > 0.01) fail(w, `layout shift ${m.cls.toFixed(3)} (${m.clsSrc})`);
+      if (m.sheets > 1) fail(w, `${m.sheets} sheets open at once`);
       if (m.small.length) fail(w, `tap targets under 44px: ${m.small.join(', ')}`);
       for (const e of errs) fail(w, `console: ${e}`);
       if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `${route || 'gallery'}-${width}-${theme}-${mode}.png`), fullPage: false }); }
     } catch (e) { fail(w, String(e).split('\n').slice(0, 3).join(' ').slice(0, 400)); for (const x of errs) fail(w, `console: ${x}`); if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `FAIL-${route || 'gallery'}-${width}-${theme}-${mode}.png`) }).catch(() => {}); } }
     await page.close();
   }
+  await ctx.close();
+}
+// ---- the home page links every built demo (Demo + Code), the demo switcher is real links ----
+if (!ONLY || ONLY.split(',').includes('gallery')) {
+  const page = await browser.newPage();
+  await page.route('https://api.routerhouse.xyz/**', (r) => (LIVE ? r.continue() : api(r, 'fixtures'))); await page.route('**/__events', (r) => r.abort());
+  await page.goto(`${BASE}/`, { waitUntil: 'load' }); await page.waitForTimeout(800);
+  const links = await page.evaluate(() => ({ demo: [...document.querySelectorAll('a[data-demo]')].map((a) => new URL(a.href).pathname), code: [...document.querySelectorAll('a[data-code]')].map((a) => a.href) }));
+  for (const r of built.routes) {
+    if (!links.demo.includes(`/${r}/`)) fail('/ home', `demo /${r}/ is built but the home page does not link it (Demo)`);
+    if (!links.code.some((u) => u.includes('/tree/main/examples/'))) fail('/ home', 'no Code links on the home page');
+  }
+  await page.locator('header .hb.sw').click(); await page.waitForTimeout(300);
+  const sw = await page.evaluate(() => [...document.querySelectorAll('dialog.sheet[open] .pick.demos a[href]')].map((a) => new URL(a.href).pathname));
+  for (const r of built.routes) if (!sw.includes(`/${r}/`)) fail('/ switcher', `the demo switcher has no link to /${r}/`);
+  await page.close();
+}
+// ---- phones with no wallet in the browser: "Open in <wallet>" links that open THIS page (same query) in the wallet ----
+if (!LIVE && (!ONLY || ONLY.split(',').includes('swap'))) for (const fam of ['evm', 'solana']) for (const width of [360, 390, 412]) {
+  const ctx = await browser.newContext({ viewport: { width, height: 800 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+  await ctx.route('https://api.routerhouse.xyz/**', (r) => api(r, 'fixtures')); await ctx.route('https://routerhouse.xyz/**', (r) => marks(r)); await ctx.route('**/__events', (r) => r.abort());
+  const page = await ctx.newPage(); const w = `/swap/ ${width} phone, no wallet, ${fam}`;
+  const url = `${BASE}/swap/?chain=${fam === 'solana' ? 'solana' : 'base'}`;
+  await page.goto(url, { waitUntil: 'load' }); await page.waitForTimeout(800);
+  await page.locator('header .hb:not(.sw):not(.chainb)').click(); await page.waitForTimeout(400);
+  const got = await page.evaluate(() => ({ links: [...document.querySelectorAll('dialog.sheet[open] .pick.pw a')].map((a) => ({ w: a.dataset.wallet, href: a.href, img: a.querySelector('img')?.naturalWidth ?? 0 })), dead: /No wallet found/.test(document.querySelector('dialog.sheet[open]')?.textContent ?? '') }));
+  const want = fam === 'solana' ? ['phantom', 'solflare', 'backpack'] : ['metamask', 'coinbase', 'trust'];
+  for (const id of want) { const l = got.links.find((x) => x.w === id); if (!l) fail(w, `no "Open in ${id}" link`); else { if (!l.img) fail(w, `${id}: the wallet's mark did not load`); const inner = decodeURIComponent(l.href); if (!inner.includes(new URL(url).host + '/swap/?chain=')) fail(w, `${id}: the link does not carry this page's URL: ${l.href.slice(0, 120)}`); } }
+  if (got.dead) fail(w, 'the old dead-end "No wallet found" text is back');
+  // the header stays live over the scrim: a tap on the theme button closes the sheet and changes the theme
+  const before = await page.evaluate(() => document.documentElement.dataset.themePref);
+  const tb = await page.locator('header .ib').last().boundingBox();
+  await page.mouse.click(tb.x + tb.width / 2, tb.y + tb.height / 2); await page.waitForTimeout(300);
+  const after = await page.evaluate(() => ({ pref: document.documentElement.dataset.themePref, open: document.querySelectorAll('dialog.sheet[open]').length }));
+  if (after.open) fail(w, 'a tap on the header left the sheet open');
+  if (after.pref === before) fail(w, 'a tap on the header theme button under an open sheet did nothing');
   await ctx.close();
 }
 await browser.close();

@@ -11,6 +11,14 @@ const CHAINS = [
   { id: '99901', name: 'Kinetiq Elysium', label: '0.01 HYPE', symbol: 'USDC', decimals: 6 },
 ];
 const net = (v: Venue) => BigInt(v.netOutAmount ?? v.outAmount);
+// Each venue's own logo, the unchanged file RouterHouse serves (routerhouse.xyz/marks/venues, SOURCES.md there). A venue
+// with no official file gets a plain ring, never a drawn logo.
+const VENUE_MARKS: Array<[RegExp, string]> = [[/uniswap/i, 'uniswap.svg'], [/pancake/i, 'pancakeswap.svg'], [/aerodrome|slipstream/i, 'aerodrome.png'], [/ramses/i, 'ramses.png'], [/gully/i, 'gully-core.svg'], [/peddle/i, 'peddleswap.png'], [/elyspump/i, 'elyspump.svg'], [/deep/i, 'deep.png'], [/raydium/i, 'raydium.png'], [/meteora/i, 'meteora.svg']];
+const venueMark = (name: string) => { const f = VENUE_MARKS.find(([re]) => re.test(name)); return f ? `https://routerhouse.xyz/marks/venues/${f[1]}` : null; };
+function Mark({ name }: { name: string }) {
+  const src = venueMark(name);
+  return src ? <img src={src} alt="" width={20} height={20} referrerPolicy="no-referrer" /> : <span className="g" aria-hidden="true" />;
+}
 
 export function QuoteBox() {
   const [chain, setChain] = useState(CHAINS[0]);
@@ -31,21 +39,24 @@ export function QuoteBox() {
   // The router ranks on netOutAmount (amount out minus that route's network fee): sort and show that figure.
   const rows = q ? [...q.venues].sort((a, b) => (net(b) > net(a) ? 1 : net(b) < net(a) ? -1 : 0)) : [];
   return (
-    <section style={{ display: 'grid', gap: 12 }}>
-      <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>Chain
-        <select value={chain.id} onChange={(e) => { setChain(CHAINS.find((c) => c.id === e.target.value) ?? CHAINS[0]); setQ(null); setErr(''); }} style={{ minHeight: 44, padding: '0 12px' }}>
+    <section className="qb" aria-label="Quote box">
+      <h2>Every route compared</h2>
+      <label>Chain
+        <select value={chain.id} onChange={(e) => { setChain(CHAINS.find((c) => c.id === e.target.value) ?? CHAINS[0]); setQ(null); setErr(''); }}>
           {CHAINS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
       </label>
-      <button onClick={run} disabled={busy} style={{ minHeight: 44, padding: '10px 16px' }}>{busy ? 'Asking…' : `Quote ${chain.label} → ${chain.symbol} on ${chain.name} (server route)`}</button>
+      <button onClick={run} disabled={busy}>{busy ? 'Asking…' : `Quote ${chain.label} → ${chain.symbol} on ${chain.name} (server route)`}</button>
       {err && <p role="alert">{err}</p>}
       {q && (<>
-        <p>{chain.label} → {u(q.outAmount)} {chain.symbol} via {q.route.venue} (at least {u(q.minOutAmount)})</p>
-        <ul>{rows.map((v) => <li key={v.name}>{v.chosen ? '✅ ' : ''}{v.name}: {u(net(v))} {chain.symbol} after network fee</li>)}</ul>
-        {q.ranking && <p style={{ fontSize: 12, opacity: 0.75 }}>{q.ranking.text}</p>}
-        {q.fairPrice && <p style={{ fontSize: 13 }}>Fair price: {q.fairPrice.verdict}. {q.fairPrice.text}</p>}
-        {q.safety && <p style={{ fontSize: 13 }}>Checks: {q.safety.summary}. {q.safety.summaryText}</p>}
-        {q.tradable === false && <p style={{ fontSize: 13 }}>No order can be built: {q.tradableReason}</p>}
+        <p className="big">{chain.label} → {u(q.outAmount)} {chain.symbol}</p>
+        <p className="muted">via {q.route.venue}, at least {u(q.minOutAmount)} {chain.symbol}</p>
+        <div className="vh"><span>{q.venues.length} routes compared</span><span>after network fee</span></div>
+        <ul className="vt">{rows.map((v) => <li key={v.name} className={v.chosen ? 'on' : ''}><Mark name={v.name} /><span className="n">{v.name}</span><span className="a">{u(net(v))} {chain.symbol}</span>{v.chosen && <span className="t">picked</span>}</li>)}</ul>
+        {q.ranking && <p className="muted">{q.ranking.text}</p>}
+        {q.fairPrice && <p className="muted">Fair price: {q.fairPrice.verdict}. {q.fairPrice.text}</p>}
+        {q.safety && <p className="muted">Checks: {q.safety.summary}. {q.safety.summaryText}</p>}
+        {q.tradable === false && <p className="muted">No order can be built: {q.tradableReason}</p>}
         <p><a href={q.share} target="_blank" rel="noopener">Share card</a></p>
       </>)}
     </section>

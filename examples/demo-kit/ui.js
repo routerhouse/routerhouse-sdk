@@ -4,6 +4,7 @@
 import { CHAINS, KIT, REPO, chainOf, tokensOf, tokenByAddress, fmt, pct, short, txUrl, shareLink, toDemoError, liveChains, rh } from './core.js';
 import { discover, listWallets, connect, disconnect, connection, onWallets, send } from './wallet.js';
 import { DEMOS } from './demos.js';
+import { ICON_PATHS } from './icons.js';
 
 // ---------- DOM ----------
 export function h(tag, attrs = {}, ...kids) {
@@ -18,16 +19,7 @@ export function h(tag, attrs = {}, ...kids) {
 /** replaceChildren that skips null, false and '' (the native one would print "null"). */
 export const put = (el, ...kids) => el.replaceChildren(...kids.flat(Infinity).filter((k) => k !== null && k !== undefined && k !== false && k !== ''));
 // Icons: Lucide (ISC licence, lucide.dev), the paths of the icons these pages use.
-const P = {
-  swap: 'M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4', route: 'M6 17V9a4 4 0 0 1 4-4h6M18 7v8a4 4 0 0 1-4 4H8|c6,19,2|c18,5,2', wallet: 'M19 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1M3 6v12a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-2',
-  sun: 'M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4|c12,12,4', moon: 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z', code: 'm16 18 6-6-6-6M8 6l-6 6 6 6', copy: 'M4 16V5a1 1 0 0 1 1-1h11|r8,8,13,13,2',
-  check: 'm5 12 5 5L20 7', x: 'M18 6 6 18M6 6l12 12', shield: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10M9 12l2 2 4-4', alert: 'm21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3M12 9v4M12 17h.01',
-  ext: 'M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6', down: 'm6 9 6 6 6-6', send: 'm22 2-7 20-4-9-9-4zM22 2 11 13', bot: 'M12 8V4H8M2 14h2M20 14h2M15 13v2M9 13v2|r4,8,16,12,2',
-  chart: 'M3 3v18h18M7 15l4-4 3 3 5-6', clock: 'M12 7v5l3 2|c12,12,9', layers: 'm12 2 9 5-9 5-9-5zM3 12l9 5 9-5M3 17l9 5 9-5', refresh: 'M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5',
-  share: 'M8.6 13.5l6.8 4M15.4 6.5l-6.8 4|c18,5,3|c6,12,3|c18,19,3', info: 'M12 16v-4M12 8h.01|c12,12,9', terminal: 'm4 17 6-6-6-6M12 19h8', repeat: 'm17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3',
-  chat: 'M7.9 20A9 9 0 1 0 4 16.1L2 22Z', hash: 'M4 9h16M4 15h16M10 3 8 21M16 3l-2 18', play: 'm7 4 13 8-13 8z', grid: 'r3,3,7,7,1|r14,3,7,7,1|r3,14,7,7,1|r14,14,7,7,1', search: 'm21 21-4.3-4.3|c11,11,7', plus: 'M12 5v14M5 12h14', trash: 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6',
-  sparkle: 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6', flip: 'm3 16 4 4 4-4M7 20V4M21 8l-4-4-4 4M17 4v16', arrow: 'M5 12h14M13 6l6 6-6 6', pie: 'M21 12A9 9 0 1 1 12 3v9zM15 3.5A9 9 0 0 1 20.5 9H15z', zap: 'M13 2 4 14h7l-1 8 9-12h-7z', lock: 'M7 11V7a5 5 0 0 1 10 0v4|r4,11,16,10,2', file: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6', home: 'M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',
-};
+const P = ICON_PATHS;
 const NS = 'http://www.w3.org/2000/svg';
 export function icon(name, size = 16) {
   const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ic'); s.setAttribute('width', size); s.setAttribute('height', size); s.setAttribute('aria-hidden', 'true');
@@ -57,7 +49,14 @@ export const venueMark = (name, size = 16) => img(`${KIT}marks/venues/${(VENUE_M
 // ---------- theme, toast, dialog ----------
 const root = document.documentElement;
 const qs = new URLSearchParams(location.search);
-root.dataset.theme = qs.get('theme') === 'light' || (!qs.get('theme') && localStorage.getItem('rh-demo-theme') === 'light') ? 'light' : 'dark';
+// Theme (same rule as every RouterHouse host): Dark, Light or System; no saved choice = Dark whatever the OS says;
+// System follows the OS. ?theme=light|dark|system overrides for one visit (shots, links).
+const THEME_KEY = 'rh-demo-theme';
+const osLight = matchMedia('(prefers-color-scheme: light)');
+const themePref = () => { const q = qs.get('theme'); if (['dark', 'light', 'system'].includes(q)) return q; const v = localStorage.getItem(THEME_KEY); return ['dark', 'light', 'system'].includes(v) ? v : 'dark'; };
+const applyTheme = (pref) => { root.dataset.themePref = pref; root.dataset.theme = pref === 'system' ? (osLight.matches ? 'light' : 'dark') : pref; };
+applyTheme(themePref());
+osLight.addEventListener('change', () => { if (root.dataset.themePref === 'system') applyTheme('system'); });
 export function toast(text, kind = '') {
   let box = document.getElementById('toasts');
   if (!box) { box = h('div', { id: 'toasts', class: 'toasts', role: 'status', 'aria-live': 'polite' }); document.body.append(box); }
@@ -65,13 +64,26 @@ export function toast(text, kind = '') {
   box.append(t); while (box.children.length > 3) box.firstChild.remove();
   setTimeout(() => t.remove(), 6000);
 }
+/**
+ * A dialog: centred on wide screens, a bottom sheet (as tall as its content) on phones. ONE at a time: opening a sheet
+ * closes the one already open, so two never stack. The page header stays above the scrim: a tap on it closes the
+ * sheet and reaches the header control under the finger.
+ */
 export function sheet(title, body, { wide = false } = {}) {
+  for (const open of document.querySelectorAll('dialog.sheet[open]')) open.close();
   const d = h('dialog', { class: `sheet${wide ? ' wide' : ''}`, 'aria-label': title });
   const close = () => { d.close(); };
   d.append(h('div', { class: 'sheet-h' }, h('h2', {}, title), h('button', { class: 'ib', type: 'button', 'aria-label': 'Close', onclick: close }, icon('x', 20))), h('div', { class: 'sheet-b' }, body));
-  d.addEventListener('close', () => d.remove());
-  d.addEventListener('click', (e) => { if (e.target === d) close(); });
-  document.body.append(d); d.showModal();
+  d.addEventListener('close', () => { d.remove(); document.body.classList.toggle('has-sheet', Boolean(document.querySelector('dialog.sheet[open]'))); });
+  d.addEventListener('click', (e) => {
+    if (e.target !== d) return;
+    const r = d.getBoundingClientRect(); const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    if (inside) return;
+    close();
+    const top = document.querySelector('header.top'); const tb = top?.getBoundingClientRect();
+    if (tb && e.clientY <= tb.bottom) { const t = document.elementFromPoint(e.clientX, e.clientY)?.closest('button,a'); if (t && top.contains(t)) t.click(); }
+  });
+  document.body.append(d); d.showModal(); document.body.classList.add('has-sheet');
   return { el: d, close };
 }
 export async function copy(text, label = 'Copied') {
@@ -87,7 +99,10 @@ export function setChain(id) {
   state.chain = c; const u = new URL(location.href); u.searchParams.set('chain', c.key); history.replaceState(null, '', u);
   state.subs.forEach((f) => f(c));
 }
-const THEMES = ['dark', 'light'];
+const THEMES = ['dark', 'light', 'system'];
+const THEME_ICON = { dark: 'moon', light: 'sun', system: 'monitor' };
+const THEME_NAME = { dark: 'Dark', light: 'Light', system: 'System' };
+const wordmark = () => [h('img', { class: 'wm on-dark', src: `${KIT}marks/brand/wordmark-on-dark.svg`, width: 120, height: 15, alt: 'RouterHouse' }), h('img', { class: 'wm on-light', src: `${KIT}marks/brand/wordmark-on-light.svg`, width: 120, height: 15, alt: 'RouterHouse' })];
 
 /**
  * The app shell of every demo: header (Roofline mark, "RouterHouse demo", demo switcher, chain, wallet, theme),
@@ -110,11 +125,13 @@ export function shell(demo) {
     walletBtn.setAttribute('aria-label', c ? `Wallet ${short(c.address)}` : 'Connect wallet');
   };
   onChain(paint); onWallets(paint); paint();
-  const themeIcon = () => icon(root.dataset.theme === 'light' ? 'sun' : 'moon', 20);
-  const themeBtn = h('button', { class: 'ib', type: 'button', 'aria-label': 'Theme: dark or light', onclick: () => { root.dataset.theme = THEMES[(THEMES.indexOf(root.dataset.theme) + 1) % 2]; localStorage.setItem('rh-demo-theme', root.dataset.theme); put(themeBtn, themeIcon()); } }, themeIcon());
+  const themeBtn = h('button', { class: 'ib', type: 'button' });
+  const paintTheme = () => { const p = root.dataset.themePref; put(themeBtn, icon(THEME_ICON[p], 20)); themeBtn.setAttribute('aria-label', `Theme: ${THEME_NAME[p]}. Change`); themeBtn.title = `Theme: ${THEME_NAME[p]}`; };
+  themeBtn.onclick = () => { const next = THEMES[(THEMES.indexOf(root.dataset.themePref) + 1) % 3]; localStorage.setItem(THEME_KEY, next); applyTheme(next); paintTheme(); };
+  paintTheme();
   const switchBtn = h('button', { class: 'hb sw', type: 'button', 'aria-haspopup': 'dialog', 'aria-label': `Demo: ${demo.name}. Switch demo`, onclick: () => pickDemo(demo, home) }, icon(demo.icon ?? 'grid', 18), h('span', {}, demo.name), icon('down', 14));
   const top = h('header', { class: 'top' },
-    h('a', { class: 'brand', href: home, 'aria-label': 'RouterHouse demo: all demos' }, mark(32), h('span', { class: 'brand-t' }, h('b', {}, 'RouterHouse'), h('i', {}, 'demo'))),
+    h('a', { class: 'brand', href: home, 'aria-label': 'RouterHouse demos: all demos' }, mark(32), h('span', { class: 'brand-t' }, wordmark(), h('i', {}, 'demo'))),
     switchBtn, h('span', { class: 'sp' }),
     offered.length > 1 || demo.showChain ? chainBtn : null, demo.wallet === false ? null : walletBtn, themeBtn);
   const down = h('div', { class: 'apidown', hidden: true, role: 'alert' }, icon('alert', 20), h('span', {}, h('b', {}, 'API not reachable. '), 'The RouterHouse servers do not answer right now. Live quotes come back by themselves; until then a quote is shown only where one was recorded, and it is labelled Recorded.'), h('button', { class: 'btn s', type: 'button', onclick: () => checkApi(true) }, icon('refresh'), 'Try again'));
@@ -178,6 +195,39 @@ export function codeBox(text, label = 'Code') {
   return h('div', { class: 'codebox' }, h('div', { class: 'codebox-h' }, h('span', {}, label), h('button', { class: 'btn s g', type: 'button', onclick: () => copy(text, `${label} copied`) }, icon('copy'), 'Copy')), h('pre', { class: 'code', tabindex: '0' }, h('code', {}, text)));
 }
 
+/**
+ * "Open in <wallet>" for a phone: each wallet's own documented link that opens THIS page (same chain, pair and amount in
+ * the query) inside its in-app browser, where the wallet is injected. Marks are each wallet's own file
+ * (marks/wallets/SOURCES.md). Rabby documents no link: copy the address instead. No WalletConnect (Reown AppKit is under
+ * a custom licence and needs a projectId).
+ */
+export function phoneWallets(family, url = location.href, chainId = currentChain()?.id) {
+  const enc = encodeURIComponent(url); const ref = encodeURIComponent(new URL(url).origin);
+  const M = (f) => `${KIT}marks/wallets/${f}`;
+  if (family === 'solana') return [
+    { id: 'phantom', name: 'Phantom', mark: M('phantom.svg'), href: `https://phantom.com/ul/browse/${enc}?ref=${ref}` },
+    { id: 'solflare', name: 'Solflare', mark: M('solflare.svg'), href: `https://solflare.com/ul/v1/browse/${enc}?ref=${ref}` },
+    { id: 'backpack', name: 'Backpack', mark: M('backpack.svg'), href: `https://backpack.app/ul/v1/browse/${enc}?ref=${ref}` },
+    { id: 'trust', name: 'Trust Wallet', mark: M('trust.svg'), href: `https://link.trustwallet.com/open_url?coin_id=501&url=${enc}` },
+  ];
+  return [
+    { id: 'metamask', name: 'MetaMask', mark: M('metamask.svg'), href: `https://metamask.app.link/dapp/${url.replace(/^https?:\/\//, '')}` },
+    { id: 'coinbase', name: 'Coinbase Wallet', mark: M('coinbase-wallet.svg'), href: `https://go.cb-w.com/dapp?cb_url=${enc}` },
+    { id: 'trust', name: 'Trust Wallet', mark: M('trust.svg'), href: `https://link.trustwallet.com/open_url?coin_id=60&url=${enc}` },
+    ...([1, 8453, 4663].includes(chainId) ? [{ id: 'phantom', name: 'Phantom', mark: M('phantom.svg'), href: `https://phantom.com/ul/browse/${enc}?ref=${ref}` }] : []),
+    { id: 'rabby', name: 'Rabby', mark: M('rabby.svg'), href: null },
+  ];
+}
+function phoneBlock(family, lead) {
+  const msg = h('p', { class: 'risk', 'aria-live': 'polite' });
+  return h('div', { class: 'stack phonew' }, h('h3', {}, lead),
+    h('ul', { class: 'pick pw' }, phoneWallets(family).map((w) => h('li', {}, w.href
+      ? h('a', { href: w.href, rel: 'noopener', 'data-wallet': w.id }, img(w.mark, 28, ''), h('span', {}, `Open in ${w.name}`), icon('ext'))
+      : h('button', { type: 'button', 'data-wallet': w.id, onclick: async () => { try { await navigator.clipboard.writeText(location.href); msg.textContent = `Link copied. Open ${w.name}, then its browser, and paste it.`; } catch { msg.textContent = `Open ${w.name}, then its browser, and go to this page.`; } } }, img(w.mark, 28, ''), h('span', {}, `${w.name}: copy this page's link`), icon('copy'))))),
+    msg);
+}
+const isPhone = () => matchMedia('(pointer: coarse)').matches;
+
 /** Wallet picker for one chain family. Resolves with the connection, or null when closed. */
 export function walletSheet(family) {
   return new Promise((resolve) => {
@@ -187,8 +237,10 @@ export function walletSheet(family) {
       const c = connection(family); const list = listWallets(family);
       put(body, 
         c ? h('div', { class: 'conn' }, c.icon ? img(c.icon, 24) : icon('wallet', 20), h('span', { class: 'mono' }, short(c.address)), h('span', { class: 'muted' }, c.name), h('span', { class: 'sp' }), h('button', { class: 'btn s', type: 'button', onclick: () => { disconnect(family); } }, 'Disconnect')) : null,
-        list.length ? h('ul', { class: 'pick' }, list.map((w) => h('li', {}, h('button', { type: 'button', onclick: async () => { try { const r = await connect(family, w.id); s.close(); resolve(r); } catch (e) { toast(toDemoError(e).message, 'bad'); } } }, w.icon ? img(w.icon, 24) : icon('wallet', 20), h('span', {}, w.name), icon('arrow')))))
-          : h('p', { class: 'muted' }, family === 'solana' ? 'No Solana wallet found in this browser. Install one (Phantom, Solflare or Backpack), then open this page again. On a phone, open this page in your wallet app\'s browser.' : 'No wallet found in this browser. Install one (any EIP-6963 wallet: MetaMask, Rabby, Coinbase Wallet and others), then open this page again. On a phone, open this page in your wallet app\'s browser.'),
+        list.length ? h('ul', { class: 'pick wl' }, list.map((w) => h('li', {}, h('button', { type: 'button', onclick: async () => { try { const r = await connect(family, w.id); s.close(); resolve(r); } catch (e) { toast(toDemoError(e).message, 'bad'); } } }, w.icon ? img(w.icon, 24) : icon('wallet', 20), h('span', {}, w.name), icon('arrow')))))
+          : null,
+        !list.length || isPhone() ? phoneBlock(family, list.length ? 'Or open this page in your wallet app' : isPhone() ? 'Open this page in your wallet app' : (family === 'solana' ? 'No Solana wallet in this browser. On a phone, open this page in your wallet app' : 'No wallet in this browser. On a phone, open this page in your wallet app')) : null,
+        !list.length && !isPhone() ? h('p', { class: 'muted' }, family === 'solana' ? 'On a computer: install Phantom, Solflare or Backpack, then reload this page.' : 'On a computer: install an EIP-6963 wallet (MetaMask, Rabby, Coinbase Wallet and others), then reload this page.') : null,
         h('p', { class: 'risk' }, 'The page asks the wallet for your address only. Every swap opens in the wallet for you to check and sign.'));
     };
     const off = onWallets(paint); paint();
@@ -359,7 +411,7 @@ export function review(getQuote, { title = 'Review the swap' } = {}) {
     const c = connection(q.chain.family);
     const share = shareLink(q);
     const action = result ? null
-      : !c ? h('button', { class: 'btn p big', type: 'button', onclick: async () => { await walletSheet(q.chain.family); if (connection(q.chain.family)) load(); } }, icon('wallet'), q.chain.family === 'solana' ? 'Connect a Solana wallet' : 'Connect a wallet')
+      : !c ? h('button', { class: 'btn p big', type: 'button', onclick: async () => { s.close(); await walletSheet(q.chain.family); if (connection(q.chain.family)) review(getQuote, { title }); } }, icon('wallet'), q.chain.family === 'solana' ? 'Connect a Solana wallet' : 'Connect a wallet')
         : h('button', { class: 'btn p big', type: 'button', disabled: !q.tradable || busy, onclick: sign }, icon('lock'), busy ? 'Waiting for your wallet…' : 'Sign in my wallet');
     put(body, 
       h('div', { class: 'rv-g' },

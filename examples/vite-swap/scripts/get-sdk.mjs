@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 
 const FILES = [
   ['https://routerhouse.xyz/sdk/0.2.0/routerhouse-sdk.mjs', 'sha384-wApDLGo6eysFZFr5Oeww9evSGsoK1fMlLqisXc+7+t/2Jz6BkwwIBOpv/1YnLlHv', 'src/vendor/routerhouse-sdk.mjs'],
-  ['https://routerhouse.xyz/sdk/0.2.0/routerhouse-widget.js', 'sha384-uDOIixIVaZu3rT2fDVnyZqFc3j4sWQMG5EMmo2rbOTpYhs/jT9TUMbphfcV4lAwg', 'public/routerhouse-widget.js'],
+  ['https://routerhouse.xyz/sdk/0.2.0/routerhouse-widget.js', 'sha384-3mJtNzQczLwRPoN0G91ROb6h44ncOo3FziFygj7JqLfrMjKr1dQuiLFwQ7OVZlqY', 'public/routerhouse-widget.js'],
 ];
 for (const [url, integrity, to] of FILES) {
   if (existsSync(to)) continue;

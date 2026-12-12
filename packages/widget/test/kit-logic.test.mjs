@@ -64,6 +64,11 @@ test('route arcs: one per leg, thickness by share, finite paths', () => {
 
 test('icon seam: one resolver for every component, unsafe URLs dropped', () => {
   resetIcons();
+  // defaults: chains and venues use their official files on routerhouse.xyz, tokens the glyph
+  assert.equal(chainIconUrl(8453), 'https://routerhouse.xyz/chains/base.svg');
+  assert.equal(chainIconUrl(424242), null);
+  assert.equal(venueIconUrl(8453, 'UNISWAP_V3'), 'https://routerhouse.xyz/marks/venues/uniswap.svg');
+  assert.equal(venueIconUrl(99901, 'BOXA_V3'), null, 'a venue with no official file gets the glyph');
   assert.equal(tokenIconUrl(8453, USDC), null);
   assert.equal(tokenIconUrl(8453, USDC, 'https://x.example/u.png'), 'https://x.example/u.png');
   assert.equal(tokenIconUrl(8453, USDC, 'javascript:alert(1)'), null);
