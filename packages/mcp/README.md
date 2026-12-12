@@ -1,6 +1,24 @@
 <!-- rh:head (shared: edit tools/readmes.mjs, then node tools/readmes.mjs) -->
+<a href="https://routerhouse.xyz">
+  <picture>
+    <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/banner/mcp-dark-narrow.svg">
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/banner/mcp-light-narrow.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/banner/mcp-dark.svg">
+    <img alt="RouterHouse by Gully Core: @routerhouse/mcp. Quotes and unsigned orders for AI agents." src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/banner/mcp-light.svg" width="100%">
+  </picture>
+</a>
+
 <p align="center">
-  <a href="https://routerhouse.xyz"><img src="https://routerhouse.xyz/brand/npm/mcp.gif" width="960" alt="RouterHouse by Gully Core: @routerhouse/mcp. Quotes and unsigned orders for AI agents."></a>
+  <a href="https://routerhouse.xyz"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/website-dark.svg"><img alt="Website: routerhouse.xyz" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/website-light.svg" height="40"></picture></a>
+  <a href="https://app.routerhouse.xyz"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/app-dark.svg"><img alt="Open the app" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/app-light.svg" height="40"></picture></a>
+  <a href="https://docs.routerhouse.xyz/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/docs-dark.svg"><img alt="Docs" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/docs-light.svg" height="40"></picture></a>
+  <a href="https://docs.routerhouse.xyz/api-reference/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/api-dark.svg"><img alt="API reference" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/api-light.svg" height="40"></picture></a>
+  <a href="https://status.routerhouse.xyz"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/status-dark.svg"><img alt="Status" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/status-light.svg" height="40"></picture></a>
+  <a href="https://x.com/RouterHouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/x-dark.svg"><img alt="RouterHouse on X" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/x-light.svg" height="40"></picture></a>
+  <a href="https://t.me/Router_House"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/telegram-dark.svg"><img alt="Telegram channel" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/telegram-light.svg" height="40"></picture></a>
+  <a href="https://t.me/routerhousebot"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/bot-dark.svg"><img alt="Telegram bot" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/bot-light.svg" height="40"></picture></a>
+  <a href="https://github.com/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/github-dark.svg"><img alt="RouterHouse on GitHub" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/github-light.svg" height="40"></picture></a>
+  <a href="https://www.npmjs.com/org/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-dark.svg"><img alt="npm: soon, nothing is published yet" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-light.svg" height="40"></picture></a>
 </p>
 <p align="center">
   <a href="https://www.npmjs.com/package/@routerhouse/mcp"><img alt="npm" src="https://img.shields.io/npm/v/%40routerhouse%2Fmcp?label=npm&color=FD7716"></a>
@@ -66,19 +84,6 @@ financial advice. Docs for agents: https://docs.routerhouse.xyz/ai-agents/
 - Agent skill: `npx skills add docs.routerhouse.xyz` (the same file is in the repo: [`skills/routerhouse`](https://github.com/routerhouse/routerhouse-sdk/tree/main/skills/routerhouse)).
 - Rules for agents in this repo: [AGENTS.md](https://github.com/routerhouse/routerhouse-sdk/blob/main/AGENTS.md). Plain-text docs for models: https://docs.routerhouse.xyz/llms.txt
 - MCP server on your own computer (stdio): `npx routerhouse mcp` ([`@routerhouse/mcp`](https://www.npmjs.com/package/@routerhouse/mcp)).
-
-## Links
-
-<p>
-  <a href="https://routerhouse.xyz"><img src="https://routerhouse.xyz/kit/mark/mark-roofline-on-light.svg" height="16" alt=""> Website</a> ·
-  <a href="https://docs.routerhouse.xyz/sdks/">Docs</a> ·
-  <a href="https://docs.routerhouse.xyz/api-reference/">API reference</a> ·
-  <a href="https://status.routerhouse.xyz">Status</a> ·
-  <a href="https://x.com/RouterHouse"><img src="https://routerhouse.xyz/marks/social/x-black.png" height="14" alt=""> X</a> ·
-  <a href="https://t.me/Router_House"><img src="https://routerhouse.xyz/marks/social/telegram.svg" height="14" alt=""> Telegram</a> ·
-  <a href="https://t.me/routerhousebot"><img src="https://routerhouse.xyz/marks/social/telegram.svg" height="14" alt=""> Bot</a> ·
-  <a href="https://github.com/routerhouse"><img src="https://routerhouse.xyz/marks/social/github-black.svg" height="14" alt=""> GitHub</a>
-</p>
 
 ## Support and security
 

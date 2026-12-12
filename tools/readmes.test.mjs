@@ -1,5 +1,5 @@
 // Every package README carries the shared banner/badges and the agents/links/support sections (tools/readmes.mjs),
-// a "What's new" slot, a banner file in brand/npm, and no false or stale claims.
+// a "What's new" slot, its banner files in brand/github/banner, and no false or stale claims.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -11,11 +11,12 @@ const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').re
 for (const p of PAGES) test(`${p.file}: shared parts current, banner present, true claims`, () => {
   const s = read(p.file);
   assert.equal(s, render(p, s), 'run node tools/readmes.mjs');
-  for (const ext of ['gif', 'png']) {
-    const f = new URL(`../brand/npm/${p.id}.${ext}`, import.meta.url);
-    assert.ok(existsSync(f), `brand/npm/${p.id}.${ext}`);
-    assert.ok(statSync(f).size < 300 * 1024, `brand/npm/${p.id}.${ext} under 300 KB`);
+  for (const v of ['dark', 'light', 'dark-narrow', 'light-narrow']) {
+    const f = new URL(`../brand/github/banner/${p.id}-${v}.svg`, import.meta.url);
+    assert.ok(existsSync(f), `brand/github/banner/${p.id}-${v}.svg`);
+    assert.ok(statSync(f).size < 300 * 1024, `brand/github/banner/${p.id}-${v}.svg under 300 KB`);
   }
+  assert.doesNotMatch(s, /routerhouse\.xyz\/brand\/npm\//, 'old GIF banners are gone');
   if (p.npm) assert.match(s, /<!-- rh:whats-new -->[\s\S]+?<!-- \/rh:whats-new -->/, 'a What\'s new slot');
   assert.doesNotMatch(s, /mcp\.routerhouse\.xyz/, 'no hosted MCP address until it is deployed');
   assert.doesNotMatch(s, /docs\.routerhouse\.xyz\/mcp\//, 'docs.routerhouse.xyz/mcp/ does not exist');

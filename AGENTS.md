@@ -47,7 +47,7 @@ raises the limits; keep it on a server, never in a web page or a prompt.
   gully-labs/gully-agent-skills: change the pack, then `node tools/sync-skill.mjs --from <checkout>`
   (`tools/skill.test.mjs` fails on a local edit).
 - Package READMEs share a banner, badges and the agents/links/support sections: edit `tools/readmes.mjs`, then
-  `node tools/readmes.mjs`. Banners: `tools/brand/banners.mjs` (brand/npm/).
+  `node tools/readmes.mjs`. README art (banners, buttons, diagrams): `node tools/brand/github.mjs` (brand/github/).
 - Package metadata (keywords, homepage, repository): `tools/package-meta.json`, then `node tools/sync-meta.mjs`.
 - Every sentence must be true today: an install line only for a published version, no hosted address that does not
   answer, no audit claim.

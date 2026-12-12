@@ -1,18 +1,63 @@
 // The shared parts of every package README: the banner + badges at the top (<!-- rh:head -->), and the "For AI
 // agents", links and support sections at the bottom (<!-- rh:foot -->). Edit them here, then run
 // `node tools/readmes.mjs`; tools/readmes.test.mjs fails when a README differs (`--check` prints which).
-// Images are absolute https URLs (npm shows READMEs from the registry, not from GitHub): the banners are served at
-// https://routerhouse.xyz/brand/npm/<id>.gif (gully-ops sites/routerhouse/src/brand/npm, same bytes as brand/npm/ here)
-// and the social marks at https://routerhouse.xyz/marks/social/ (the official files, byte-identical).
+// Images are absolute https URLs (npm shows READMEs from the registry, not from GitHub): the art in brand/github/
+// (made by tools/brand/github.mjs) is served from raw.githubusercontent.com on main. Each picture has a dark and a
+// light file and a narrow file for phones, picked with <picture> media queries; npm shows the <img> fallback.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = new URL('../', import.meta.url);
 const REPO = 'https://github.com/routerhouse/routerhouse-sdk';
-export const BANNER_BASE = 'https://routerhouse.xyz/brand/npm/';
+export const ART = 'https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/';
+
+/** A <picture> with dark/light and phone variants of brand/github/<base>-{dark,light}[-narrow].svg. */
+export function picture(base, alt, { narrow = true, attrs = 'width="100%"', indent = '' } = {}) {
+  const u = (m, n) => `${ART}${base}-${m}${n ? '-narrow' : ''}.svg`;
+  return [
+    `${indent}<picture>`,
+    ...(narrow ? [
+      `${indent}  <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="${u('dark', true)}">`,
+      `${indent}  <source media="(max-width: 600px)" srcset="${u('light', true)}">`,
+    ] : []),
+    `${indent}  <source media="(prefers-color-scheme: dark)" srcset="${u('dark')}">`,
+    `${indent}  <img alt="${alt}" src="${u('light')}" ${attrs}>`,
+    `${indent}</picture>`,
+  ].join('\n');
+}
+
+/** Link buttons (brand/github/buttons). */
+export const LINKS = [
+  ['website', 'https://routerhouse.xyz', 'Website: routerhouse.xyz'],
+  ['app', 'https://app.routerhouse.xyz', 'Open the app'],
+  ['docs', 'https://docs.routerhouse.xyz/', 'Docs'],
+  ['api', 'https://docs.routerhouse.xyz/api-reference/', 'API reference'],
+  ['status', 'https://status.routerhouse.xyz', 'Status'],
+  ['x', 'https://x.com/RouterHouse', 'RouterHouse on X'],
+  ['telegram', 'https://t.me/Router_House', 'Telegram channel'],
+  ['bot', 'https://t.me/routerhousebot', 'Telegram bot'],
+  ['github', 'https://github.com/routerhouse', 'RouterHouse on GitHub'],
+  ['npm', 'https://www.npmjs.com/org/routerhouse', 'npm: soon, nothing is published yet'],
+];
+export function buttons(indent = '') {
+  return [`${indent}<p align="center">`, ...LINKS.map(([id, href, alt]) =>
+    `${indent}  <a href="${href}">${picture(`buttons/${id}`, alt, { narrow: false, attrs: 'height="40"' }).split('\n').map((x) => x.trim()).join('')}</a>`), `${indent}</p>`].join('\n');
+}
+
+/** How it works, chains and features (repo and organization READMEs). */
+export function art() {
+  return [
+    picture('how-it-works', 'How RouterHouse works: 1 your app asks for a quote, 2 RouterHouse compares every venue on the chain ranked after fees, 3 you get one unsigned order simulated first, 4 your user signs in their own wallet.'),
+    '',
+    picture('chains', 'Live on six chains: Base, BNB Chain, Robinhood Chain, Kinetiq Elysium, Solana, Anubis.'),
+    '',
+    picture('features', 'What RouterHouse does today: every venue compared, ranked on what you receive after fees, price and token checks, your user signs, webhooks, free to integrate.'),
+  ].join('\n');
+}
 
 /** One row per README. `npm` = the npm name (null: not an npm package), `tag` = npm dist-tag for the badge. */
 export const PAGES = [
+  { file: 'README.md', id: 'repo', npm: null, name: 'routerhouse-sdk', line: 'SDKs, CLI, widget and starters for the RouterHouse swap API', art: true },
   { file: 'packages/sdk/README.md', id: 'sdk', npm: '@routerhouse/sdk', line: 'TypeScript client for the RouterHouse swap API', skillInPackage: true },
   { file: 'packages/react/README.md', id: 'react', npm: '@routerhouse/react', line: 'React hooks for quotes and orders' },
   { file: 'packages/widget/README.md', id: 'widget', npm: '@routerhouse/widget', line: 'A swap box for any page: one script tag or React' },
@@ -25,12 +70,11 @@ export const PAGES = [
   { file: 'clients/go/README.md', id: 'go', npm: null, line: 'Go client for the RouterHouse swap API' },
 ];
 
-const SOCIAL = 'https://routerhouse.xyz/marks/social/';
 const enc = encodeURIComponent;
 const badge = (alt, img, href) => `<a href="${href}"><img alt="${alt}" src="${img}"></a>`;
 
 export function head(p) {
-  const name = p.npm ?? p.file.split('/')[1];
+  const name = p.name ?? p.npm ?? p.file.split('/')[1];
   const b = [];
   if (p.npm) {
     const tag = p.tag ? `/${p.tag}` : '';
@@ -43,9 +87,11 @@ export function head(p) {
   b.push(badge('Status page', 'https://img.shields.io/badge/status-status.routerhouse.xyz-0F0E0B', 'https://status.routerhouse.xyz'));
   return [
     '<!-- rh:head (shared: edit tools/readmes.mjs, then node tools/readmes.mjs) -->',
-    '<p align="center">',
-    `  <a href="https://routerhouse.xyz"><img src="${BANNER_BASE}${p.id}.gif" width="960" alt="RouterHouse by Gully Core: ${name}. ${p.line}."></a>`,
-    '</p>',
+    '<a href="https://routerhouse.xyz">',
+    picture(`banner/${p.id}`, `RouterHouse by Gully Core: ${name}. ${p.line}.`, { indent: '  ' }),
+    '</a>',
+    '',
+    buttons(),
     '<p align="center">',
     ...b.map((x) => `  ${x}`),
     '</p>',
@@ -70,19 +116,6 @@ export function foot(p) {
     `- Rules for agents in this repo: [AGENTS.md](${REPO}/blob/main/AGENTS.md). Plain-text docs for models: https://docs.routerhouse.xyz/llms.txt`,
     '- MCP server on your own computer (stdio): `npx routerhouse mcp` ([`@routerhouse/mcp`](https://www.npmjs.com/package/@routerhouse/mcp)).',
     '',
-    '## Links',
-    '',
-    '<p>',
-    '  <a href="https://routerhouse.xyz"><img src="https://routerhouse.xyz/kit/mark/mark-roofline-on-light.svg" height="16" alt=""> Website</a> ·',
-    '  <a href="https://docs.routerhouse.xyz/sdks/">Docs</a> ·',
-    '  <a href="https://docs.routerhouse.xyz/api-reference/">API reference</a> ·',
-    '  <a href="https://status.routerhouse.xyz">Status</a> ·',
-    `  <a href="https://x.com/RouterHouse"><img src="${SOCIAL}x-black.png" height="14" alt=""> X</a> ·`,
-    `  <a href="https://t.me/Router_House"><img src="${SOCIAL}telegram.svg" height="14" alt=""> Telegram</a> ·`,
-    `  <a href="https://t.me/routerhousebot"><img src="${SOCIAL}telegram.svg" height="14" alt=""> Bot</a> ·`,
-    `  <a href="https://github.com/routerhouse"><img src="${SOCIAL}github-black.svg" height="14" alt=""> GitHub</a>`,
-    '</p>',
-    '',
     '## Support and security',
     '',
     `Questions: the [Telegram channel](https://t.me/Router_House) or a [GitHub issue](${REPO}/issues). Security problems:`,
@@ -100,7 +133,9 @@ const block = (s, tag, body) => {
 };
 
 export function render(p, s) {
-  return block(block(s.replace(/\r\n/g, '\n'), 'head', head(p)), 'foot', foot(p));
+  let out = block(block(s.replace(/\r\n/g, '\n'), 'head', head(p)), 'foot', foot(p));
+  if (p.art) out = block(out, 'art', ['<!-- rh:art (shared: tools/readmes.mjs) -->', art(), '<!-- /rh:art -->'].join('\n'));
+  return out;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
