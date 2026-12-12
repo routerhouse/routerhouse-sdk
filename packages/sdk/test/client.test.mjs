@@ -73,11 +73,46 @@ test('executeOrder: approvals first, waits for them, then the swap; the wallet s
 
 test('eip1193Sender switches chain when needed and sends hex value', async () => {
   const reqs = [];
-  const provider = { async request(a) { reqs.push(a); if (a.method === 'eth_chainId') return '0x1'; return '0xhash'; } };
+  let chain = '0x1';
+  const provider = { async request(a) { reqs.push(a); if (a.method === 'eth_chainId') return chain; if (a.method === 'wallet_switchEthereumChain') { chain = a.params[0].chainId; return null; } return '0xhash'; } };
   const h = await eip1193Sender(provider).sendTransaction({ to: USDC, data: '0x', value: 16n, chainId: 8453, account: TAKER });
   assert.equal(h, '0xhash');
   assert.deepEqual(reqs[1], { method: 'wallet_switchEthereumChain', params: [{ chainId: '0x2105' }] });
-  assert.equal(reqs[2].params[0].value, '0x10');
+  const sent = reqs.find((r) => r.method === 'eth_sendTransaction');
+  assert.equal(sent.params[0].value, '0x10');
+  assert.equal(sent.params[0].chainId, '0x2105', 'the chain is named on the transaction');
+});
+
+test('eip1193Sender refuses to send when the wallet did not really switch chain', async () => {
+  const reqs = [];
+  const provider = { async request(a) { reqs.push(a); if (a.method === 'eth_chainId') return '0x38'; return null; } };
+  await assert.rejects(eip1193Sender(provider).sendTransaction({ to: USDC, data: '0x', value: 0n, chainId: 8453, account: TAKER }), (e) => e.code === 'UNSAFE_ORDER');
+  assert.equal(reqs.filter((r) => r.method === 'eth_sendTransaction').length, 0);
+});
+
+test('timeoutMs also covers a body that never ends', async () => {
+  const { createServer } = await import('node:http');
+  const srv = createServer((_q, res) => { res.writeHead(200, { 'content-type': 'application/json' }); res.write('{"chains":'); });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  try {
+    const rh = new RouterHouse({ baseUrl: `http://127.0.0.1:${srv.address().port}`, timeoutMs: 200, retries: 0 });
+    await assert.rejects(rh.chains(), (e) => e.code === 'TIMEOUT');
+  } finally { srv.closeAllConnections(); srv.close(); }
+});
+
+test('executeOrder: an exact-output order re-solved to a slightly larger input gets its new approval', async () => {
+  const R = '0x7577aecb9862a7a6022dcf1d3a3623ed91edd9c6';
+  let approved = 0n; let n = 0;
+  const ap = (amt) => ({ token: USDC, spender: R, transaction: { to: USDC, value: '0', chainId: 8453, data: '0x095ea7b3' + R.slice(2).padStart(64, '0') + amt.toString(16).padStart(64, '0') } });
+  const client = {
+    order: async () => { const need = 146878n + (n++ ? 3n : 0n); const ok = approved >= need;
+      return { chainId: 8453, inputToken: USDC, inAmount: String(need), outAmount: '1000', minOutAmount: '1000', taker: TAKER, recipient: TAKER, route: { contract: R }, approvals: ok ? [] : [ap(need)], transaction: ok ? { to: R, data: '0x', value: '0', chainId: 8453 } : null, next: 'approve first' }; },
+    waitForStatus: async () => ({ status: 'success' }), quote: async () => ({ outAmount: '1000' }),
+  };
+  const sender = { sendTransaction: async (tx) => { if (tx.to.toLowerCase() === USDC.toLowerCase()) approved = BigInt('0x' + tx.data.slice(74)); return '0x' + 'ab'.repeat(32); } };
+  const r = await executeOrder(client, sender, { chainId: 8453, inputToken: USDC, outputToken: NATIVE, amountOut: 10n ** 14n, taker: TAKER });
+  assert.match(r.hash, /^0x(ab){32}$/);
+  assert.equal(approved, 146881n);
 });
 
 test('units', () => {

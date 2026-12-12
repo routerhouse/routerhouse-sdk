@@ -110,3 +110,19 @@ test('useOrder asks /v1/order with the taker; useChains reads /v1/chains', async
 });
 
 test.after(() => { const left = process.getActiveResourcesInfo().filter((x) => x !== 'TTYWrap' && x !== 'PipeWrap'); if (left.length) console.log('still open after the tests:', left.join(', ')); });
+
+test('useOrder: an order for other parameters is never shown (no stale transaction to sign)', async () => {
+  const { client } = fake((u) => ({ body: { inAmount: u.searchParams.get('amount'), transaction: { to: '0x1', data: '0x', value: '0', chainId: 8453 } } }));
+  const T = '0x1111111111111111111111111111111111111111';
+  const h = await mount(client, (p) => useOrder(p.params ?? null, { debounceMs: 300 }));
+  await h.set({ params: { ...Q(8453, 1n), taker: T } });
+  await h.wait(500);
+  assert.equal(h.state.current.data.inAmount, '1');
+  await h.set({ params: { ...Q(8453, 2n), taker: T } });
+  assert.equal(h.state.current.data, null, 'the amount-1 order is gone as soon as the amount changes');
+  await h.wait(500);
+  assert.equal(h.state.current.data.inAmount, '2');
+  await h.set({ params: null });
+  assert.equal(h.state.current.data, null, 'paused (wallet disconnected): no order shown');
+  await h.unmount();
+});

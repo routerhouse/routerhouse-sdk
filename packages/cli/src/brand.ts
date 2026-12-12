@@ -1,5 +1,5 @@
-// RouterHouse terminal brand. Colours are the RouterHouse kit tokens (design/routerhouse-brand-2026-12-08/kit/tokens.json,
-// dark theme): ember accent #FD7716, cream ink #FEF4E3, muted #B5AA94. The mark is Roofline (owner pick 2026-12-08): a roof
+// RouterHouse terminal brand. Colours are the RouterHouse brand kit tokens
+// (dark theme): ember accent #FD7716, cream ink #FEF4E3, muted #B5AA94. The mark is Roofline (owner pick 2026-12-08): a roof
 // with the route dot branching to venues below. The welcome screen draws it from the kit SVG's geometry (logo.ts): as an
 // image on terminals with an image protocol, in Unicode half blocks on truecolor terminals, as text elsewhere.
 import { logoMode, blocks, logoImage } from './logo.js';

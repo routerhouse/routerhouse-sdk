@@ -102,7 +102,7 @@ export const PAGES = [
   { file: 'packages/cli/README.md', id: 'cli', npm: 'routerhouse', line: 'Quotes, venues and unsigned orders from your terminal' },
   { file: 'packages/create-routerhouse/README.md', id: 'create-routerhouse', npm: 'create-routerhouse', line: 'Start a RouterHouse app in one command' },
   { file: 'packages/mcp/README.md', id: 'mcp', npm: '@routerhouse/mcp', line: 'Quotes and unsigned orders for AI agents' },
-  { file: 'packages/stealth/README.md', id: 'stealth', npm: '@routerhouse/stealth', tag: 'experimental', line: 'Experimental, switched off: stealth addresses' },
+  { file: 'packages/stealth/README.md', id: 'stealth', npm: null, name: '@routerhouse/stealth', line: 'Experimental, switched off, not published: stealth addresses' },
   { file: 'clients/python/README.md', id: 'python', npm: null, line: 'Python client for the RouterHouse swap API' },
   { file: 'clients/go/README.md', id: 'go', npm: null, line: 'Go client for the RouterHouse swap API' },
 ];

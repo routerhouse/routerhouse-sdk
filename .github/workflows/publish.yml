@@ -44,13 +44,12 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
         run: |
-          # order: a later package needs the earlier ones on npm; stealth goes on the experimental tag only.
-          # Folders, not workspace names: mcp and stealth are not npm workspaces.
-          for d in sdk mcp react widget react-native cli create-routerhouse stealth; do
+          # order: a later package needs the earlier ones on npm. @routerhouse/stealth is private (not published).
+          # Folders, not workspace names: mcp is not an npm workspace.
+          for d in sdk mcp react widget react-native cli create-routerhouse; do
             name=$(node -p "require('./packages/$d/package.json').name"); v=$(node -p "require('./packages/$d/package.json').version")
             if npm view "$name@$v" version >/dev/null 2>&1; then
               echo "$name@$v is already on npm, skipped"; continue
             fi
-            TAG=latest; [ "$d" = "stealth" ] && TAG=experimental
-            npm publish "./packages/$d" --access public --provenance --tag "$TAG" $DRY
+            npm publish "./packages/$d" --access public --provenance --tag latest $DRY
           done

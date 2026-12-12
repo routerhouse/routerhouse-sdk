@@ -13,8 +13,8 @@ npm shows a "Built and signed on GitHub Actions" badge that links each version t
 
 Before uploading it runs the build, every test, the metadata, package, live-spec, size and import checks. A version that
 is already on npm is skipped. Order: `@routerhouse/sdk`, `@routerhouse/mcp`, `@routerhouse/react`,
-`@routerhouse/widget`, `@routerhouse/react-native`, `routerhouse`, `create-routerhouse`, then `@routerhouse/stealth` on
-the `experimental` dist-tag only.
+`@routerhouse/widget`, `@routerhouse/react-native`, `routerhouse`, `create-routerhouse`. `@routerhouse/stealth` is private
+and is not published.
 
 ## Authentication (the owner sets one of these)
 

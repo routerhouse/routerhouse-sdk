@@ -10,7 +10,7 @@ taken as input. (The older `router_*` tools in the Gully MCP server, `@gullylabs
 
 Owner steps, in order:
 
-1. The hosted URL needs DNS: A `mcp` -> 57.129.137.57, proxied (Cloudflare), Origin Rule to port 2053 like the other
+1. The hosted URL needs DNS: `mcp` pointed at the RouterHouse origin, proxied (Cloudflare), like the other
    routerhouse.xyz hosts.
 2. Publish `@routerhouse/mcp` (then `routerhouse`, which depends on it) to npm (2FA).
 3. Official MCP registry (`registry.modelcontextprotocol.io`): `server.json` (beside this file) goes in the repo root
