@@ -39,6 +39,23 @@ jobs:
           node packages/cli/dist/cli.js --help | grep -q 'RouterHouse'
           NO_COLOR=1 node packages/cli/dist/cli.js --version
           cd "$RUNNER_TEMP" && node "$GITHUB_WORKSPACE/packages/create-routerhouse/bin/create.mjs" smoke-app && test -f smoke-app/quote.mjs
+  browser:
+    # the real-browser widget tests (swap, embed/lock, Kit). They skip without playwright, so this job installs it.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: playwright + chromium (outside the workspace)
+        run: npm i --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" playwright@1.63.0 && "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+      - name: widget browser tests (must run, never skip)
+        working-directory: packages/widget
+        env: { PW_FROM: '${{ runner.temp }}/pw' }
+        run: |
+          node --test test/browser.test.mjs test/embed-browser.test.mjs test/kit-browser.test.mjs 2>&1 | tee "$RUNNER_TEMP/b.log"
+          ! grep -E '^# skipped [1-9]|^ℹ skipped [1-9]' "$RUNNER_TEMP/b.log"
   clients:
     # the Python and Go clients: generated part current with the spec (npm test), hand-written webhook check, typed
     # errors, retries, token search and order issues against a local server

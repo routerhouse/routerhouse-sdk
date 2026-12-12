@@ -129,7 +129,7 @@ fi
 
 # ----------------------------------------------------------------------------------------------------- 3. checks
 say "3. Install, build and test (a few minutes)"
-npm ci --no-audit --no-fund >/dev/null
+npm ci --no-audit --no-fund >"$TMP/npm-ci.log" 2>&1 || { tail -20 "$TMP/npm-ci.log"; die "npm ci failed (full log $TMP/npm-ci.log)"; }; ok "npm ci"
 npm run build >/dev/null; ok "build"
 npm test >"$TMP/test.log" 2>&1 || { tail -40 "$TMP/test.log"; die "npm test failed (full log $TMP/test.log)"; }; ok "npm test"
 npm run check:meta >/dev/null; ok "package metadata"
