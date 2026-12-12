@@ -80,10 +80,9 @@ async function widgetChainSheet(page, w) {
   await page.locator('routerhouse-swap').evaluate((e) => e.shadowRoot.querySelector('.sheet .x').click());
 }
 const widgetFlow = async (page, w) => { await page.waitForSelector('#venues table.t tbody tr', { timeout: 15000 }).catch(() => fail(w, 'no venue rows beside the widget')); if (!(await page.locator('#route .route').count())) fail(w, 'no route picture'); if (await page.locator('routerhouse-swap').evaluate((e) => e.shadowRoot.querySelectorAll('select').length)) fail(w, 'the widget draws a native select'); await page.locator('routerhouse-swap').evaluate((e) => e.shadowRoot.querySelector('.pick.tok').click()); if (!(await page.locator('routerhouse-swap').evaluate((e) => !e.shadowRoot.querySelector('.sheet').hidden && e.shadowRoot.querySelectorAll('.sheet .rows button').length > 1))) fail(w, 'the widget token picker did not open'); await page.locator('routerhouse-swap').evaluate((e) => e.shadowRoot.querySelector('.sheet .x').click());
-  // the widget's own venue list carries each venue's mark
-  await page.waitForFunction(() => document.querySelector('routerhouse-swap').shadowRoot.querySelectorAll('.venues .v:not(.head)').length > 0, null, { timeout: 15000 }).catch(() => {});
-  const vm = await page.locator('routerhouse-swap').evaluate((e) => ({ rows: e.shadowRoot.querySelectorAll('.venues .v:not(.head)').length, marks: [...e.shadowRoot.querySelectorAll('.venues .v:not(.head) img.vm')].filter((i) => i.complete && i.naturalWidth > 0).length }));
-  if (vm.rows && !vm.marks) fail(w, 'the widget venue comparison shows no venue marks');
+  // the venue comparison beside the widget carries each venue's mark (the shared demo-kit table)
+  const vm = await page.evaluate(() => ({ rows: document.querySelectorAll('#venues table.t tbody tr').length, marks: [...document.querySelectorAll('#venues table.t tbody tr img')].filter((i) => i.complete && i.naturalWidth > 0).length }));
+  if (vm.rows && vm.marks < vm.rows) fail(w, `the venue comparison shows ${vm.marks} venue marks for ${vm.rows} venues`);
   await widgetChainSheet(page, w); };
 for (const r of ['html', 'html-widget', 'vite', 'nextjs']) FLOWS[r] = widgetFlow;
 async function review(page, w, needs = ['Router fee', 'Demo fee', 'Network fee', 'Fair price', 'You get', 'At least']) {
