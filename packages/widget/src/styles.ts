@@ -46,6 +46,7 @@ input, button { font: inherit; color: inherit; }
 .row .pick { flex: none; }
 .flip { justify-self: center; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--rh-line); background: var(--rh-surface); cursor: pointer; margin: -14px 0; display: grid; place-items: center; position: relative; z-index: 1; color: var(--rh-ink-2); }
 .flip:hover { color: var(--rh-accent-text); border-color: var(--rh-line-2); }
+.flip[hidden] { display: none; }
 .facts { display: grid; gap: 4px; font-size: 12px; line-height: 16px; color: var(--rh-ink-2); align-content: start; min-height: 208px; }
 .facts div { display: flex; justify-content: space-between; gap: 8px; }
 .facts span:last-child { font-family: var(--rh-mono); text-align: right; }

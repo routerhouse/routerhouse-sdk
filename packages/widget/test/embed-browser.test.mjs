@@ -70,9 +70,9 @@ test('embed: lock, coin facts, site fee coming soon, curve note, buy button shee
     // lock="buy": the bought token is a fixed label (no picker), the chain is fixed, no flip; the sold token can change
     await w.locator('[data-locked="buy"]').waitFor();
     assert.match(await w.locator('[data-locked="buy"]').textContent(), /MOON/);
-    assert.equal(await w.locator('select[aria-label="Token you buy"]').count(), 0);
-    assert.equal(await w.locator('select[aria-label="Token you sell"]').count(), 1);
-    assert.equal(await w.locator('select[aria-label="Chain"]').isDisabled(), true);
+    assert.equal(await w.locator('button.pick[aria-label^="Token you buy:"]').count(), 0);
+    assert.equal(await w.locator('button.pick[aria-label^="Token you sell:"]').count(), 1);
+    assert.equal(await w.locator('button.pick[aria-label^="Chain:"]').isDisabled(), true);
     assert.equal(await w.locator('.flip').isHidden(), true);
     // coin facts: USD price, 24 h change, market cap, liquidity with Thin, a drawn mini chart
     const coin = w.locator('.coin');
@@ -93,7 +93,7 @@ test('embed: lock, coin facts, site fee coming soon, curve note, buy button shee
     const p2 = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await p2.goto(base + '?lock=pair');
     await p2.locator('routerhouse-swap [data-locked="sell"]').waitFor();
-    assert.equal(await p2.locator('routerhouse-swap select[aria-label="Token you sell"]').count(), 0);
+    assert.equal(await p2.locator('routerhouse-swap button.pick[aria-label^="Token you sell:"]').count(), 0);
     await p2.close();
     // an unpriced coin with no route: "Unpriced", never $0, and the honest launchpad note
     const p3 = await browser.newPage({ viewport: { width: 390, height: 900 } });
@@ -115,7 +115,7 @@ test('embed: lock, coin facts, site fee coming soon, curve note, buy button shee
     const inner = b.locator('dialog routerhouse-swap');
     await inner.locator('[data-locked="buy"]').waitFor();
     assert.equal(await inner.getAttribute('lock'), 'pair');
-    assert.equal(await inner.locator('select[aria-label="Token you sell"]').count(), 0);
+    assert.equal(await inner.locator('button.pick[aria-label^="Token you sell:"]').count(), 0);
     await p4.keyboard.press('Escape');
     await b.locator('dialog').waitFor({ state: 'hidden' });
     assert.deepEqual(e4, []);
