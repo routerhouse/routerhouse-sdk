@@ -1,7 +1,7 @@
 {
  "view": "public",
  "schema": 1,
- "registrySha256": "1ba9ac4cf76656a7464d207cbc50a632405b31566565bd24c59d217e7c88414a",
+ "registrySha256": "d209d01f67ecb1e470bec129609909fd0661a80d4f67661a7019481940c3913c",
  "stackCheck": {
   "sha256": "5dd83e3959cfd601a4f9246922568ef2db2eac7bcb915285d83ed249dcc761c4"
  },
@@ -1493,13 +1493,13 @@
    "blobs": {
     "gc-kit.css": "396fc809b6425a686d42f6d920c120b54179e4bf",
     "gc-kit-button.css": "d5ef31d703fc0bff633daf68fb236df443efa3b3",
-    "kit.mjs": "a60dc4a9e029fef98a2f9095f00c01c2d54b7ab9",
+    "kit.mjs": "85eb3c7606196b585ce06ea928c774fb12559fcc",
     "react.js": "8abbbebe6e29b7de2283bde82dade88a6329e8e8"
    },
    "sha256": {
     "gc-kit.css": "407170a5feaaf4cdd9d1769400770c99257680513a7b560171b26c7b1140406e",
     "gc-kit-button.css": "1915f059b7f4c70d2b2918a08d3d1b07be53a27ce8d15a8c1200b3e0fdcbb70a",
-    "kit.mjs": "006a526d4f22bdfbdbe36228bd9cc87bf405594b95c7fce70204e11b5c8314a5",
+    "kit.mjs": "447708f116304ad0e1c9c62bbb2888fa29786730a557d5256c7c2a803b15e0da",
     "react.js": "51d3cff16f502331fb875a9df8ea19e499e25b77e955f70c268bcac1051624c4"
    },
    "canonicalVersion": "1.0.0",
@@ -1511,17 +1511,20 @@
    "files": [
     "gc-theme.css",
     "theme-toggle.js",
+    "mode-toggle.js",
     "tokens.mjs"
    ],
    "blobs": {
-    "gc-theme.css": "038d89b67246b2feed748ac3726c8ddccf11c856",
+    "gc-theme.css": "98280605eb7f82a6d1d4f1f2b69430a3ebde4b74",
     "theme-toggle.js": "9fd6ad91607c472563076df81336d60437f3163b",
-    "tokens.mjs": "ed05f7d46ccc807ec65fbae53bab0b742a2b9eed"
+    "mode-toggle.js": "d9876f429876614760bca67c05043ef70a2b88fd",
+    "tokens.mjs": "8ffcfe2eefe9406ec550bdf9546e026b52bf8a67"
    },
    "sha256": {
-    "gc-theme.css": "ac02b147984ba15b3d750422dce0565de9351ecda83bc91a1451b2a1895f0942",
+    "gc-theme.css": "378095be6e4c46a32d5bec8e70b6f702aa7d981c28805a736ad673bf194f038c",
     "theme-toggle.js": "d3e5132cb0a0dcc848fb9227279adfa9ec3dde05b16dd777d17a5a75f3e55c5e",
-    "tokens.mjs": "d2b35df0393406aa565c25714b219817c2cf28721e23a4749b344cf465425f4d"
+    "mode-toggle.js": "be3c62028e3c2fd02a42f847c9e1d3b901b4a3d2a1b25c6502148d6fc7d3c334",
+    "tokens.mjs": "5703c28bb923259336286f6110acbee64781eedcfd2bcfe29dced737dc33fdf5"
    },
    "consumers": []
   },
@@ -3720,8 +3723,18 @@
     "state": "soon"
    },
    {
+    "id": "quote-stream",
+    "title": "Quote streams (GET /v1/quote/stream, Server-Sent Events: one router quote per new block)",
+    "state": "soon"
+   },
+   {
     "id": "telegram-swap",
     "title": "Swap from @routerhousebot, confirmed in your own wallet (app.routerhouse.xyz/tg/confirm/)",
+    "state": "soon"
+   },
+   {
+    "id": "hosted-mcp",
+    "title": "Hosted MCP server for AI agents (https://mcp.routerhouse.xyz/mcp, Streamable HTTP): chains, venues, quote, explain_route, build_order (unsigned), order_status, parse_order",
     "state": "soon"
    },
    {
@@ -3805,7 +3818,7 @@
     "reason": "same as solana"
    }
   ],
-  "contentSha256": "ffcc3db9ebcab3394dd739961ce375d8f61383346fad3a57204708558e624cde"
+  "contentSha256": "1e911b9241561e2f8d70f8512e10d73c89a7d7564eec2cce950e77031a3a1030"
  },
  "routerhouseContracts": [
   {

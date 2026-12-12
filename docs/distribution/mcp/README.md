@@ -1,6 +1,6 @@
 # MCP registry listing drafts (not submitted)
 
-> **Hold (2026-12-11):** `mcp.routerhouse.xyz` is not deployed yet (no answer). Do not submit this listing, and do not
+> **Hold (2026-12-12):** the server runs at the RouterHouse origin, but `mcp.routerhouse.xyz` has no DNS record yet (no answer). Do not submit this listing, and do not
 > name the hosted address anywhere public, until `https://mcp.routerhouse.xyz/mcp` answers. Local stdio works today.
 
 RouterHouse has its own MCP server (`@routerhouse/mcp`, `packages/mcp` in this repo; also `npx routerhouse mcp`), hosted

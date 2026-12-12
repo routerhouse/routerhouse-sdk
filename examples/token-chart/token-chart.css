@@ -50,7 +50,7 @@ span.tok{cursor:default}
 .tape-lg{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px solid var(--rh-line);border-radius:999px;background:none;color:var(--rh-ink-2);font:500 12px/16px var(--rh-text);white-space:nowrap;cursor:pointer}
 .tape-lg[aria-pressed="false"]{opacity:.45}
 .tape-lg b{font:500 12px/16px var(--rh-mono);color:var(--rh-ink)}
-@media (pointer:coarse){.tape-lg{height:44px}}
+@media (pointer:coarse),(max-width:1099px){.tape-lg{height:44px}}
 .tape-sw{width:10px;height:10px;border-radius:50%}
 .tape-tip{position:absolute;z-index:3;max-width:240px;padding:8px 10px;border-radius:8px;background:var(--rh-surface-3);color:var(--rh-ink);font-size:12px;line-height:16px;pointer-events:none}
 .tape-empty{display:grid;place-items:center;height:100%;margin:0;color:var(--rh-muted)}
