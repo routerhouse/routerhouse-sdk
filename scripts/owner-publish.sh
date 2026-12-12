@@ -116,7 +116,7 @@ JS
 
 # ------------------------------------------------------------------------------------------------ 2. clean clone + CI
 say "2. Fresh clone of main"
-git clone --quiet --depth 50 "$REPO" "$TMP/sdk"
+git clone --quiet -c core.autocrlf=false --depth 50 "$REPO" "$TMP/sdk"
 cd "$TMP/sdk"
 HEAD=$(git rev-parse HEAD); ok "main = $HEAD"
 if command -v gh >/dev/null 2>&1; then
