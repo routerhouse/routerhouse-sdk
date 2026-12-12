@@ -29,7 +29,10 @@ never sign.
   `outAmount`. A venue can show a higher `outAmount` and still lose; say so with `ranking.text` from the answer.
 - Tokens are risky. Do not give investment advice. Never say a token is safe.
 - Slippage above 1000 bps is refused by the API (`SLIPPAGE_TOO_HIGH`). Do not ask for more.
-- Tokenised stocks: quotes only (`/v1/stocks`, `/v1/stocks/quote`). `/v1/order` refuses them on mainnets.
+- Tokenised stocks (`/v1/stocks?chainId=`, `/v1/stocks/quote`): read `tradable` in the answer. Where it is `true`,
+  `/v1/order` builds a stock order, checked against the stock's own reference price; with no reference, or a price
+  too far from it, the order is refused: do not work around it. Show the `risk` line from the answer. A stock token
+  is the issuer's token, not the share.
 - Orca is not available on Solana. Do not name it in `dexes`.
 
 ## Chains
@@ -44,10 +47,13 @@ Read the live list first: `GET https://api.routerhouse.xyz/v1/chains`. Today it 
 |---|---|
 | `/v1/chains` | chains served |
 | `/v1/chains/{chainId}/venues` | venues on one chain, with `enabled` |
-| `/v1/quote?chainId=&inputToken=&outputToken=&amount=` | quote an exact-input swap |
+| `/v1/quote?chainId=&inputToken=&outputToken=&amount=` | quote an exact-input swap (`amountOut=` instead of `amount=` asks for an exact output; EVM only) |
 | `/v1/order?...&taker=0x...` | the same quote plus the unsigned transaction |
 | `/v1/status/{tx}?chainId=` | `pending`, `success`, `reverted` or `not_found` |
-| `/v1/stocks?chainId=`, `/v1/stocks/quote` | tokenised stocks, quote only |
+| `/v1/stocks?chainId=`, `/v1/stocks/quote` | tokenised stocks: list (with `tradable`) and quote |
+| `/v1/tokens/search?chainId=&q=` | find a token by name, symbol or address |
+| `/v1/safety/{chainId}/{token}` | automatic checks of one token (never a statement that it is safe) |
+| `/v1/prices?chainId=&tokens=` | prices from RouterHouse's references |
 | `/openapi.json` | OpenAPI 3.1, the full contract |
 
 - `amount` is in the input token's smallest unit (wei, lamports). Convert with the token's decimals first.
@@ -103,8 +109,8 @@ wallet signs. Details: https://docs.routerhouse.xyz/widget/
 
 ## Other ways in
 
-- MCP tools (`router_quote`, `router_build_order`, ...): `claude mcp add routerhouse -- npx -y @routerhouse/mcp`
-- SDK and CLI: https://github.com/routerhouse/routerhouse-sdk; on npm as `@routerhouse/sdk`, `@routerhouse/mcp`
-  and `routerhouse` (CLI).
+- MCP tools (`router_quote`, `router_build_order`, ...): `claude mcp add gully -- npx -y github:gully-labs/gully-mcp`
+- SDK and CLI source: https://github.com/routerhouse/routerhouse-sdk (`@routerhouse/sdk`, `@routerhouse/mcp` and
+  the `routerhouse` CLI are not on npm yet; do not print `npm install` or `npx` lines for them).
 - Docs: https://docs.routerhouse.xyz/ · API reference: https://docs.routerhouse.xyz/api-reference/ ·
   Fees: https://docs.routerhouse.xyz/fees/ · Status: https://status.routerhouse.xyz/
