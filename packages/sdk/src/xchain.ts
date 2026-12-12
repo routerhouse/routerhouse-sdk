@@ -285,7 +285,7 @@ export async function executeXchainOrder(client: RouterHouse, sender: Transactio
   const check = async (o: XchainOrder) => {
     if (!routers && o.steps.some((x) => x.step === 'origin-approval' || x.step === 'origin-swap')) {
       const v = await client.venues(from, opts.signal);
-      routers = [v.routers?.gullyCorePools, v.routers?.fillRouter, routerHouseContracts(from)?.router].filter((x): x is string => !!x);
+      routers = [v.routers?.gullyCorePools, v.routers?.fillRouter, routerHouseContracts(from)?.router].filter((x): x is `0x${string}` => !!x);
     }
     checkXchainOrder(o, params, { ...opts, routers });
   };
