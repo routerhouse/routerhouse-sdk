@@ -1,0 +1,45 @@
+{
+  "$comment": "Gully Core contract addresses that listing packages quote. Source of truth: https://gullycore.xyz/manifest.json (facts.test.mjs with LIVE=1 compares). Same core addresses on every chain (CreateX).",
+  "source": "https://gullycore.xyz/manifest.json",
+  "sourceRepo": "https://github.com/gully-labs/gully-core",
+  "licence": "GPL-2.0-or-later",
+  "lineage": "Fork of PancakeSwap Infinity (Vault + CLPoolManager + BinPoolManager)",
+  "deployedAt": "2026-11-08",
+  "core": {
+    "vault": "0x90c882D9C307c2bF7E961bC279b0929f92997dD4",
+    "clPoolManager": "0x6D0721230b6beD4bc9eeb65E200B6f90c2C9aEE6",
+    "binPoolManager": "0x4255B0B14F3dd4e2350954Da78707E3fA6c94E2B",
+    "clQuoter": "0xAFFd2FcE14990C624aDf076C479a098Fa37b35eb",
+    "binQuoter": "0x4206Bb61C793027EcfB2d56e91Be78a5ba3b0BDB"
+  },
+  "chains": {
+    "8453": {
+      "name": "Base", "rpc": "https://base-rpc.publicnode.com", "explorer": "https://basescan.org",
+      "universalRouter": "0xf3Db66192Eb693E7Aa579B318FA7629fd258c81D",
+      "clPositionManager": "0x280199Ba005Ec176119013E92a53BEf69710a7c2",
+      "binPositionManager": "0x5D7A825b95d734d787574AF8078E217B810D86c9",
+      "mixedQuoter": "0x733673ab38a076ebAdf91B2887435E5190F9EfEc"
+    },
+    "56": {
+      "name": "BNB Chain", "rpc": "https://bsc-rpc.publicnode.com", "explorer": "https://bscscan.com",
+      "universalRouter": "0x142aEaf5f2c7Fd0A1d562a75A977d15a06523673",
+      "clPositionManager": "0x35519E3e97c086Ae2A86AEDEc5Ea3fDc101158C6",
+      "binPositionManager": "0xC8D9E309B85702EDD34D0EeA1aaA2110dbe5a324",
+      "mixedQuoter": "0x100Bd86A918345027aD29B33396630D14fd41435"
+    },
+    "4663": {
+      "name": "Robinhood Chain", "rpc": "https://robinhood-rpc.publicnode.com", "explorer": "https://robinhoodchain.blockscout.com",
+      "universalRouter": "0xFaa8dde77A6EE0c654078f5490aFA19e86e2712b",
+      "clPositionManager": "0x37FDD4837436a5085D800FCAF88A3736dAA668cf",
+      "binPositionManager": "0xc691B4F3DfFB408Cd18fa65E4B45d88eD00A50A0",
+      "mixedQuoter": "0xd87f1125411831c2C5B914116401539761AD65Ee"
+    },
+    "99901": {
+      "name": "Kinetiq Elysium", "rpc": "https://rpc.gullyrpc.xyz/gullychain/evm/99901", "explorer": "https://elysium.kinetiq.xyz/explorer",
+      "universalRouter": "0x202965D0Bd6735050bE2A6EfDB9b9F04f4Df2B90",
+      "clPositionManager": "0xb943e41CB331722c21bD5905B7F3EEc8aBC8f040",
+      "binPositionManager": "0x824Fa9019B69BBCCB86066D9BA6590B13Dcb70B1",
+      "mixedQuoter": "0x167737D0d044808d7b786D6E1Ead25Bd6B75C2Ce"
+    }
+  }
+}
