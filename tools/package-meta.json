@@ -158,6 +158,9 @@
   "enginesFor": {
     "packages/mcp": {
       "node": ">=20"
+    },
+    "packages/cli": {
+      "node": ">=20"
     }
   }
 }

@@ -41,6 +41,24 @@ export function base58(bytes: Uint8Array): string {
   return '1'.repeat(zeros) + digits.reverse().map((d) => B58[d]).join('');
 }
 
+/**
+ * The fee payer of a serialized Solana transaction (legacy or versioned): the first account key of its message, in
+ * base58. The fee payer is also the first signer, so it is the account the wallet is asked to sign as. Null when the
+ * bytes cannot be read.
+ */
+export function feePayerOf(tx: Uint8Array): string | null {
+  let i = 0;
+  const shortvec = (): number => { let v = 0; for (let s = 0; s <= 14; s += 7) { const b = tx[i++]; if (b === undefined) return -1; v |= (b & 0x7f) << s; if (!(b & 0x80)) return v; } return -1; };
+  const sigs = shortvec();
+  if (sigs < 1) return null;
+  i += 64 * sigs;
+  if (i >= tx.length) return null;
+  if (tx[i] & 0x80) i++; // versioned message prefix
+  i += 3; // header
+  if (shortvec() < 1 || i + 32 > tx.length) return null;
+  return base58(tx.subarray(i, i + 32));
+}
+
 function fromBase64(s: string): Uint8Array {
   const bin = (globalThis as { atob?: (x: string) => string }).atob;
   if (bin) { const x = bin(s); const out = new Uint8Array(x.length); for (let i = 0; i < x.length; i++) out[i] = x.charCodeAt(i); return out; }
@@ -74,9 +92,12 @@ export async function executeSolanaOrder(client: RouterHouse, wallet: StandardSo
   const order = await client.order({ ...params, chainId: 'solana', taker: account.address } as SolanaOrderParams, opts.signal);
   assertNoIssues(order);
   if (!order.transaction) throw routerHouseError('RouterHouse built no transaction for this order', 'NO_ROUTE', 0);
+  const bytes = fromBase64(order.transaction);
+  // The transaction must be paid and signed by the account the order was asked for, never by another one.
+  if (feePayerOf(bytes) !== account.address) throw routerHouseError('The transaction is paid by another account', 'UNSAFE_ORDER', 0);
   opts.onStep?.({ kind: 'swap', order });
   if (opts.signal?.aborted) throw opts.signal.reason ?? new Error('aborted');
-  const [res] = await feature.signAndSendTransaction({ account, transaction: fromBase64(order.transaction), chain: SOLANA_MAINNET, ...(opts.options ? { options: opts.options } : {}) });
+  const [res] = await feature.signAndSendTransaction({ account, transaction: bytes, chain: SOLANA_MAINNET, ...(opts.options ? { options: opts.options } : {}) });
   if (!res?.signature) throw routerHouseError('The wallet returned no signature', 'SIMULATION_FAILED', 0);
   return { order, signature: base58(res.signature) };
 }

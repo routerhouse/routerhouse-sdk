@@ -1044,7 +1044,7 @@ func (c *Client) GetOrder(ctx context.Context, p OrderParams) (*json.RawMessage,
 
 // StocksParams are the query parameters of GET /v1/stocks.
 type StocksParams struct {
-	// Robinhood Chain 4663, BNB Chain 56, Base 8453
+	// Robinhood Chain 4663, BNB Chain 56, Base 8453, or solana (Sunrise tokenized stocks, issuer Backpack Securities; reference = Cairn perp-implied price of the same ticker, no feed = quote only)
 	ChainID string
 }
 
@@ -1069,7 +1069,7 @@ func (c *Client) GetStocks(ctx context.Context, p StocksParams) (*StockList, err
 type StockQuoteParams struct {
 	// Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714 (Gully Core pools only), or "solana" (alias: chain=solana). On Solana the token parameters are base58 mints (inputMint, outputMint), the taker is userPublicKey, and the answer is a SolanaQuote / SolanaOrder.
 	ChainID string
-	// The stock token (see /v1/stocks).
+	// The stock token (see /v1/stocks): a 0x address, or a Solana mint on chainId=solana.
 	Token string
 	// buy or sell
 	Side string
@@ -1094,7 +1094,7 @@ func (p StockQuoteParams) values() url.Values {
 	return q
 }
 
-// GetStockQuote: Quote a tokenised stock against its reference price. The Gully stock router's route and venue comparison, judged against the official price feed while the US market is open and, while it is closed, against Cairn's perp-implied price for the ticker (labelled perp-implied) where Cairn has it, else the last close. tradable says whether this quote can be ordered through /v1/order.
+// GetStockQuote: Quote a tokenised stock against its reference price. On chainId=solana: the RouterHouse Solana route for a Sunrise tokenized stock against USDC, judged against Cairn's perp-implied price of the same ticker (no feed = quote only; a sell needs the feed to size it). Elsewhere: the Gully stock router's route and venue comparison, judged against the official price feed while the US market is open and, while it is closed, against Cairn's perp-implied price for the ticker (labelled perp-implied) where Cairn has it, else the last close. tradable says whether this quote can be ordered through /v1/order.
 func (c *Client) GetStockQuote(ctx context.Context, p StockQuoteParams) (*StockQuote, error) {
 	var out StockQuote
 	if err := c.do(ctx, http.MethodGet, "/v1/stocks/quote", p.values(), nil, &out); err != nil {
@@ -1168,7 +1168,7 @@ func (c *Client) GetLaunchpadCoverage(ctx context.Context) (*LaunchpadCoverage, 
 	return &out, nil
 }
 
-// GetLaunchpadToken: Launchpad kit: token page data. What a token page shows, from one call: name, symbol, logo, USD price, market cap, liquidity (thin = under $500), 24 h volume and trade count from the trades read, 24 h change, the market the trades come from, launchpad curve state, and coverage (historyFrom says where the trade data starts). Trades are read from the chain on the first ask for a token and extended while it keeps being asked for; holders are not read yet (null). A value that cannot be read is null.
+// GetLaunchpadToken: Launchpad kit: token page data. What a token page shows, from one call: name, symbol, logo, USD price, market cap, liquidity (thin = under $500), 24 h volume and trade count from the trades read, 24 h change, the market the trades come from, launchpad curve state, and coverage (historyFrom says where the trade data starts). links.page is the public token page (app.routerhouse.xyz/token/<chain>/<address>/, indexable, its share card is .../card.png, a 1200 x 630 PNG); tradesRead counts the trades read so far. Trades are read from the chain on the first ask for a token and extended while it keeps being asked for; holders are not read yet (null). A value that cannot be read is null.
 func (c *Client) GetLaunchpadToken(ctx context.Context, chain string, address string) (*LaunchpadToken, error) {
 	var out LaunchpadToken
 	if err := c.do(ctx, http.MethodGet, "/v1/launchpad/tokens/"+url.PathEscape(chain)+"/"+url.PathEscape(address), nil, nil, &out); err != nil {
@@ -1258,7 +1258,7 @@ func (c *Client) GetPublicFigure(ctx context.Context, figure string, p PublicFig
 
 // StatusParams are the query parameters of GET /v1/status/{tx}.
 type StatusParams struct {
-	// Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714 (Gully Core pools only)
+	// Required for an EVM hash (Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714); not needed for a Solana signature.
 	ChainID string
 	// With your key: the order this transaction belongs to. When the transaction is the order's own swap, the order closes now (filled or failed) and its webhooks fire; the answer then carries order.
 	OrderID string
@@ -1275,7 +1275,7 @@ func (p StatusParams) values() url.Values {
 	return q
 }
 
-// GetStatus: Status of a sent transaction.
+// GetStatus: Status of a sent transaction. EVM: the transaction hash (0x) and chainId. Solana: the transaction signature (base58, 64 to 90 characters; chainId=solana is optional): success, failed (with the program error), pending or not_found, with the slot and confirmation status, read on RouterHouse's own Solana RPC so the browser never calls a public node.
 func (c *Client) GetStatus(ctx context.Context, tx string, p StatusParams) (*Status, error) {
 	var out Status
 	if err := c.do(ctx, http.MethodGet, "/v1/status/"+url.PathEscape(tx), p.values(), nil, &out); err != nil {
