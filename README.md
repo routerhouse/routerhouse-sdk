@@ -14,6 +14,7 @@
   <a href="https://docs.routerhouse.xyz/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/docs-dark.svg"><img alt="Docs" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/docs-light.svg" height="40"></picture></a>
   <a href="https://docs.routerhouse.xyz/api-reference/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/api-dark.svg"><img alt="API reference" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/api-light.svg" height="40"></picture></a>
   <a href="https://status.routerhouse.xyz"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/status-dark.svg"><img alt="Status" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/status-light.svg" height="40"></picture></a>
+  <a href="https://demo.routerhouse.xyz"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/demos-dark.svg"><img alt="Live demos" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/demos-light.svg" height="40"></picture></a>
   <a href="https://x.com/RouterHouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/x-dark.svg"><img alt="RouterHouse on X" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/x-light.svg" height="40"></picture></a>
   <a href="https://t.me/Router_House"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/telegram-dark.svg"><img alt="Telegram channel" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/telegram-light.svg" height="40"></picture></a>
   <a href="https://t.me/routerhousebot"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/bot-dark.svg"><img alt="Telegram bot" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/bot-light.svg" height="40"></picture></a>
@@ -59,6 +60,39 @@ user's own wallet.
 </picture>
 <!-- /rh:art -->
 
+<!-- rh:live (shared: tools/readmes.mjs) -->
+## Live today and soon
+
+| | Feature | What |
+|---|---|---|
+| **Live** | Chains | Base, BNB Chain, Robinhood Chain, Kinetiq Elysium, Solana and Anubis (`GET /v1/chains`) |
+| **Live** | Venue comparison | Every quote lists the venues it compared, ranked on `netOutAmount`: what you receive after that route's network fee |
+| **Live** | Price and token checks | A fair-price check and token safety checks on every quote, before anyone signs |
+| **Live** | Unsigned orders | Simulated first; your user signs in their own wallet. `batch=true` returns approvals and the swap as one batch |
+| **Live** | Tokenised stock orders | Robinhood Chain, BNB Chain and Base, with a reference-price guard (`/v1/stocks`) |
+| **Live** | Exact output | `amountOut` / `swapMode=ExactOut`: ask for the amount to receive (EVM chains) |
+| **Live** | Multi-recipient payouts | `recipients` on `/v1/order`: up to 50 wallets paid from one swap (EVM chains) |
+| **Live** | Order stream | `wss://api.routerhouse.xyz/v1/stream`: your own orders as they happen (API key) |
+| **Live** | Webhooks | Signed `order.filled`, `order.failed` and `order.expired` events, retries and a delivery log |
+| **Live** | Launchpad data API | `/v1/launchpad/*`: a token's trades, candles and holders, with `coverage` per chain |
+| **Live** | Solana | DEEP (DeepSwap, DEEP Curve), Raydium and Meteora; the Solana integrator fee; sell all and get the account deposit back (`closeInputAccount`) |
+| **Live** | Live demos | Working swap apps on [demo.routerhouse.xyz](https://demo.routerhouse.xyz): your own wallet signs |
+| **Live** | Telegram bot | [@routerhousebot](https://t.me/routerhousebot): quotes, chains and live status |
+| **Live** | Founding integrators | The first 25 apps: 30 days of router fees paid back as a rebate and a 20 % referral share for the first year (both booked from day one, paid when payouts open) |
+| **Soon** | Ethereum and Arbitrum | Swaps open after the RouterHouse router is switched on there |
+| **Soon** | Gasless Solana sells | Running in the RouterHouse Solana service today. An option for it on api.routerhouse.xyz comes next |
+| **Soon** | EVM integrator fee | Opens with the RouterHouse router v2 (the SDK answers `NOT_OPEN_YET` meanwhile) |
+| **Soon** | Cross-chain orders | Built, not open |
+| **Soon** | Signed limit orders and DCA | Built, not open |
+| **Soon** | x402 pay per call | Built, switched off |
+| **Soon** | RouterHouse Wallet | Not open yet |
+| **Soon** | npm packages | Nothing is published yet; use the hosted builds (`https://routerhouse.xyz/sdk/manifest.json`) or a clone |
+<!-- /rh:live -->
+
+## Packages
+
+npm: soon. Nothing is published yet: build from this repo, or use the hosted builds below.
+
 | Package | What |
 |---|---|
 | [`@routerhouse/sdk`](packages/sdk) | TypeScript client (browser, Node 18+, Bun, Deno, React Native): `quote`, `order`, `venues`, `chains`, `status`, `executeOrder`, typed errors |
@@ -81,7 +115,8 @@ console.log(q.outAmount, q.venues.map((v) => v.name));
 ```
 
 No npm needed: the widget and the SDK are also hosted, version-pinned, with hashes (`https://routerhouse.xyz/sdk/manifest.json`,
-[docs/distribution/hosted-builds.md](docs/distribution/hosted-builds.md)):
+[docs/distribution/hosted-builds.md](docs/distribution/hosted-builds.md)). Live today: the 0.1.0 files and
+`https://routerhouse.xyz/w.js`, which follows the latest hosted widget. The 0.2.0 paths below go live with the 0.2.0 release:
 
 ```html
 <script src="https://routerhouse.xyz/sdk/0.2.0/routerhouse-widget.js"
@@ -94,11 +129,11 @@ Build on it anywhere:
 
 | | |
 |---|---|
-| Starters | [`examples/`](examples): plain HTML, Next.js, Vite, Node backend, Node bot, Telegram bot, Discord bot, Python, Go |
+| Starters | [`examples/`](examples): plain HTML, Next.js, Vite, Node backend, Node bot, Telegram bot, Discord bot, Python, Go. Copy-ready template repo: [routerhouse/examples](https://github.com/routerhouse/examples). Running live: [demo.routerhouse.xyz](https://demo.routerhouse.xyz) |
 | WordPress | [`integrations/wordpress`](integrations/wordpress): a swap block and a shortcode |
 | Postman, Bruno | [`collections/`](collections), generated from the live OpenAPI spec |
 | Integration kits | [`docs/distribution/kits`](docs/distribution/kits): wallets, price comparers, trading bots, launchpads, portfolio apps |
-| AI agents | [`AGENTS.md`](AGENTS.md), the agent skill [`skills/routerhouse`](skills/routerhouse) (`npx skills add docs.routerhouse.xyz`), and [`packages/mcp`](packages/mcp): the RouterHouse MCP server on your own computer (`npx routerhouse mcp`, stdio) |
+| AI agents | [`AGENTS.md`](AGENTS.md), the agent skill [`skills/routerhouse`](skills/routerhouse) (`npx skills add docs.routerhouse.xyz`), and [`packages/mcp`](packages/mcp): the RouterHouse MCP server on your own computer (`routerhouse mcp`, stdio; from a clone until npm) |
 | Moving from Odos | [`docs/distribution/migrating-from-odos.md`](docs/distribution/migrating-from-odos.md) |
 | DefiLlama | [`integrations/defillama`](integrations/defillama): aggregator adapter, prepared |
 
@@ -116,7 +151,7 @@ Plain facts:
   Uniswap v2); Anubis through Gully Core pools only. Solana quotes and orders use mints (`chainId=solana`) and route
   through DEEP and the Solana venues listed by `GET /v1/chains/solana/venues`; Orca is not offered there.
 
-npm organization: [`routerhouse`](https://www.npmjs.com/org/routerhouse). Nothing is published yet.
+npm organization: [`routerhouse`](https://www.npmjs.com/org/routerhouse). npm: soon, nothing is published yet.
 
 Develop: `npm ci && npm run build && npm test`. Regenerate the Python and Go clients after a spec change:
 `npm run gen:clients`. Live example (quotes only): `node examples/live.mjs`.
@@ -131,12 +166,12 @@ Develop: `npm ci && npm run build && npm test`. Regenerate the Python and Go cli
 - A feature that is not open yet answers `NOT_OPEN_YET`. Report it; do not work around it.
 - Agent skill: `npx skills add docs.routerhouse.xyz` (the same file is in the repo: [`skills/routerhouse`](https://github.com/routerhouse/routerhouse-sdk/tree/main/skills/routerhouse)).
 - Rules for agents in this repo: [AGENTS.md](https://github.com/routerhouse/routerhouse-sdk/blob/main/AGENTS.md). Plain-text docs for models: https://docs.routerhouse.xyz/llms.txt
-- MCP server on your own computer (stdio): `npx routerhouse mcp` ([`@routerhouse/mcp`](https://www.npmjs.com/package/@routerhouse/mcp)).
+- MCP server on your own computer (stdio): `npx routerhouse mcp` ([`@routerhouse/mcp`](https://www.npmjs.com/package/@routerhouse/mcp)). npm: soon. Until then, from a clone: `npm ci && npm run build && node packages/cli/dist/cli.js mcp`.
 
 ## Support and security
 
 Questions: [Discord](https://discord.gg/nN5ZBJpZVm), the [Telegram channel](https://t.me/Router_House) or a [GitHub issue](https://github.com/routerhouse/routerhouse-sdk/issues). Security problems:
-write to team@gullylabs.xyz, not a public issue. Service health: https://status.routerhouse.xyz.
+write to team@gullylabs.xyz, not a public issue. Service health: https://status.routerhouse.xyz. Live demos: https://demo.routerhouse.xyz.
 
 MIT. RouterHouse by Gully Core.
 <!-- /rh:foot -->

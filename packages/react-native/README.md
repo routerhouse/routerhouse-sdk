@@ -14,6 +14,7 @@
   <a href="https://docs.routerhouse.xyz/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/docs-dark.svg"><img alt="Docs" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/docs-light.svg" height="40"></picture></a>
   <a href="https://docs.routerhouse.xyz/api-reference/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/api-dark.svg"><img alt="API reference" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/api-light.svg" height="40"></picture></a>
   <a href="https://status.routerhouse.xyz"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/status-dark.svg"><img alt="Status" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/status-light.svg" height="40"></picture></a>
+  <a href="https://demo.routerhouse.xyz"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/demos-dark.svg"><img alt="Live demos" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/demos-light.svg" height="40"></picture></a>
   <a href="https://x.com/RouterHouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/x-dark.svg"><img alt="RouterHouse on X" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/x-light.svg" height="40"></picture></a>
   <a href="https://t.me/Router_House"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/telegram-dark.svg"><img alt="Telegram channel" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/telegram-light.svg" height="40"></picture></a>
   <a href="https://t.me/routerhousebot"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/bot-dark.svg"><img alt="Telegram bot" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/bot-light.svg" height="40"></picture></a>
@@ -72,12 +73,12 @@ chain RouterHouse adds works without an app update. Type-checked and unit-tested
 - A feature that is not open yet answers `NOT_OPEN_YET`. Report it; do not work around it.
 - Agent skill: `npx skills add docs.routerhouse.xyz` (the same file is in the repo: [`skills/routerhouse`](https://github.com/routerhouse/routerhouse-sdk/tree/main/skills/routerhouse)).
 - Rules for agents in this repo: [AGENTS.md](https://github.com/routerhouse/routerhouse-sdk/blob/main/AGENTS.md). Plain-text docs for models: https://docs.routerhouse.xyz/llms.txt
-- MCP server on your own computer (stdio): `npx routerhouse mcp` ([`@routerhouse/mcp`](https://www.npmjs.com/package/@routerhouse/mcp)).
+- MCP server on your own computer (stdio): `npx routerhouse mcp` ([`@routerhouse/mcp`](https://www.npmjs.com/package/@routerhouse/mcp)). npm: soon. Until then, from a clone: `npm ci && npm run build && node packages/cli/dist/cli.js mcp`.
 
 ## Support and security
 
 Questions: [Discord](https://discord.gg/nN5ZBJpZVm), the [Telegram channel](https://t.me/Router_House) or a [GitHub issue](https://github.com/routerhouse/routerhouse-sdk/issues). Security problems:
-write to team@gullylabs.xyz, not a public issue. Service health: https://status.routerhouse.xyz.
+write to team@gullylabs.xyz, not a public issue. Service health: https://status.routerhouse.xyz. Live demos: https://demo.routerhouse.xyz.
 
 MIT. RouterHouse by Gully Core.
 <!-- /rh:foot -->

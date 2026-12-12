@@ -33,6 +33,7 @@ export const LINKS = [
   ['docs', 'https://docs.routerhouse.xyz/', 'Docs'],
   ['api', 'https://docs.routerhouse.xyz/api-reference/', 'API reference'],
   ['status', 'https://status.routerhouse.xyz', 'Status'],
+  ['demos', 'https://demo.routerhouse.xyz', 'Live demos'],
   ['x', 'https://x.com/RouterHouse', 'RouterHouse on X'],
   ['telegram', 'https://t.me/Router_House', 'Telegram channel'],
   ['bot', 'https://t.me/routerhousebot', 'Telegram bot'],
@@ -56,6 +57,39 @@ export function art() {
     '',
     picture('features', 'What RouterHouse does today: every venue compared, ranked on what you receive after fees, price and token checks, your user signs, webhooks, free to integrate.'),
   ].join('\n');
+}
+
+/**
+ * What is live and what is not, for the repo README and the organization profile (<!-- rh:live -->). Every "Live" row
+ * was checked against api.routerhouse.xyz (GET /v1/chains, /openapi.json) on 2026-12-12. Move a row from "Soon" to
+ * "Live" only when the API, the app or the service answers it.
+ */
+export const LIVE = [
+  ['Live', 'Chains', 'Base, BNB Chain, Robinhood Chain, Kinetiq Elysium, Solana and Anubis (`GET /v1/chains`)'],
+  ['Live', 'Venue comparison', 'Every quote lists the venues it compared, ranked on `netOutAmount`: what you receive after that route\'s network fee'],
+  ['Live', 'Price and token checks', 'A fair-price check and token safety checks on every quote, before anyone signs'],
+  ['Live', 'Unsigned orders', 'Simulated first; your user signs in their own wallet. `batch=true` returns approvals and the swap as one batch'],
+  ['Live', 'Tokenised stock orders', 'Robinhood Chain, BNB Chain and Base, with a reference-price guard (`/v1/stocks`)'],
+  ['Live', 'Exact output', '`amountOut` / `swapMode=ExactOut`: ask for the amount to receive (EVM chains)'],
+  ['Live', 'Multi-recipient payouts', '`recipients` on `/v1/order`: up to 50 wallets paid from one swap (EVM chains)'],
+  ['Live', 'Order stream', '`wss://api.routerhouse.xyz/v1/stream`: your own orders as they happen (API key)'],
+  ['Live', 'Webhooks', 'Signed `order.filled`, `order.failed` and `order.expired` events, retries and a delivery log'],
+  ['Live', 'Launchpad data API', '`/v1/launchpad/*`: a token\'s trades, candles and holders, with `coverage` per chain'],
+  ['Live', 'Solana', 'DEEP (DeepSwap, DEEP Curve), Raydium and Meteora; the Solana integrator fee; sell all and get the account deposit back (`closeInputAccount`)'],
+  ['Live', 'Live demos', 'Working swap apps on [demo.routerhouse.xyz](https://demo.routerhouse.xyz): your own wallet signs'],
+  ['Live', 'Telegram bot', '[@routerhousebot](https://t.me/routerhousebot): quotes, chains and live status'],
+  ['Live', 'Founding integrators', 'The first 25 apps: 30 days of router fees paid back as a rebate and a 20 % referral share for the first year (both booked from day one, paid when payouts open)'],
+  ['Soon', 'Ethereum and Arbitrum', 'Swaps open after the RouterHouse router is switched on there'],
+  ['Soon', 'Gasless Solana sells', 'Running in the RouterHouse Solana service today. An option for it on api.routerhouse.xyz comes next'],
+  ['Soon', 'EVM integrator fee', 'Opens with the RouterHouse router v2 (the SDK answers `NOT_OPEN_YET` meanwhile)'],
+  ['Soon', 'Cross-chain orders', 'Built, not open'],
+  ['Soon', 'Signed limit orders and DCA', 'Built, not open'],
+  ['Soon', 'x402 pay per call', 'Built, switched off'],
+  ['Soon', 'RouterHouse Wallet', 'Not open yet'],
+  ['Soon', 'npm packages', 'Nothing is published yet; use the hosted builds (`https://routerhouse.xyz/sdk/manifest.json`) or a clone'],
+];
+export function live() {
+  return ['| | Feature | What |', '|---|---|---|', ...LIVE.map(([s, f, w]) => `| **${s}** | ${f} | ${w} |`)].join('\n');
 }
 
 /** One row per README. `npm` = the npm name (null: not an npm package), `tag` = npm dist-tag for the badge. */
@@ -117,12 +151,12 @@ export function foot(p) {
     '- A feature that is not open yet answers `NOT_OPEN_YET`. Report it; do not work around it.',
     skill,
     `- Rules for agents in this repo: [AGENTS.md](${REPO}/blob/main/AGENTS.md). Plain-text docs for models: https://docs.routerhouse.xyz/llms.txt`,
-    '- MCP server on your own computer (stdio): `npx routerhouse mcp` ([`@routerhouse/mcp`](https://www.npmjs.com/package/@routerhouse/mcp)).',
+    '- MCP server on your own computer (stdio): `npx routerhouse mcp` ([`@routerhouse/mcp`](https://www.npmjs.com/package/@routerhouse/mcp)). npm: soon. Until then, from a clone: `npm ci && npm run build && node packages/cli/dist/cli.js mcp`.',
     '',
     '## Support and security',
     '',
     `Questions: [Discord](https://discord.gg/nN5ZBJpZVm), the [Telegram channel](https://t.me/Router_House) or a [GitHub issue](${REPO}/issues). Security problems:`,
-    'write to team@gullylabs.xyz, not a public issue. Service health: https://status.routerhouse.xyz.',
+    'write to team@gullylabs.xyz, not a public issue. Service health: https://status.routerhouse.xyz. Live demos: https://demo.routerhouse.xyz.',
     '',
     'MIT. RouterHouse by Gully Core.',
     '<!-- /rh:foot -->',
@@ -138,6 +172,7 @@ const block = (s, tag, body) => {
 export function render(p, s) {
   let out = block(block(s.replace(/\r\n/g, '\n'), 'head', head(p)), 'foot', foot(p));
   if (p.art) out = block(out, 'art', ['<!-- rh:art (shared: tools/readmes.mjs) -->', art(), '<!-- /rh:art -->'].join('\n'));
+  if (p.art) out = block(out, 'live', ['<!-- rh:live (shared: tools/readmes.mjs) -->', '## Live today and soon', '', live(), '<!-- /rh:live -->'].join('\n'));
   return out;
 }
 
