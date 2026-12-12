@@ -36,6 +36,9 @@ export const LINKS = [
   ['x', 'https://x.com/RouterHouse', 'RouterHouse on X'],
   ['telegram', 'https://t.me/Router_House', 'Telegram channel'],
   ['bot', 'https://t.me/routerhousebot', 'Telegram bot'],
+  ['discord', 'https://discord.gg/nN5ZBJpZVm', 'RouterHouse on Discord'],
+  ['medium', 'https://medium.com/@routerhouse', 'RouterHouse on Medium'],
+  ['facebook', 'https://www.facebook.com/routerhouseapp/', 'RouterHouse on Facebook'],
   ['github', 'https://github.com/routerhouse', 'RouterHouse on GitHub'],
   ['npm', 'https://www.npmjs.com/org/routerhouse', 'npm: soon, nothing is published yet'],
 ];
@@ -118,7 +121,7 @@ export function foot(p) {
     '',
     '## Support and security',
     '',
-    `Questions: the [Telegram channel](https://t.me/Router_House) or a [GitHub issue](${REPO}/issues). Security problems:`,
+    `Questions: [Discord](https://discord.gg/nN5ZBJpZVm), the [Telegram channel](https://t.me/Router_House) or a [GitHub issue](${REPO}/issues). Security problems:`,
     'write to team@gullylabs.xyz, not a public issue. Service health: https://status.routerhouse.xyz.',
     '',
     'MIT. RouterHouse by Gully Core.',
