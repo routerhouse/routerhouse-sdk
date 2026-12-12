@@ -24,20 +24,18 @@ async function liveQuote() {
 }
 liveQuote(); setInterval(() => { if (!document.hidden) liveQuote(); }, 30000);
 
-// ---- list + open demo ----
-const list = document.getElementById('list'); const open = document.getElementById('open');
-let cur = DEMOS.find((d) => d.id === location.hash.slice(1)) ?? DEMOS[0];
-function paint() {
-  put(list, ...DEMOS.map((d) => h('button', { type: 'button', 'aria-current': String(d === cur), onclick: () => { cur = d; history.replaceState(null, '', '#' + d.id); paint(); if (matchMedia('(max-width:899px)').matches) open.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } }, icon(d.icon, 20), h('span', { class: 'tt' }, h('b', {}, d.name), h('small', {}, d.stack)), built.routes.includes(d.id) ? null : tag('soon', 'Not in this build'))));
-  const ok = built.routes.includes(cur.id);
-  put(open, 
-    h('div', { class: 'row' }, icon(cur.icon, 24), h('h2', {}, cur.name), h('span', { class: 'sp' }), h('span', { class: 'chip' }, cur.stack)),
-    h('p', {}, cur.what), h('ul', { class: 'ticks' }, cur.points.map((p) => h('li', {}, icon('check'), h('span', {}, p)))),
-    h('div', { class: 'acts' }, ok ? h('a', { class: 'btn p', href: `./${cur.id}/` }, icon('play'), 'Open the demo') : h('span', { class: 'btn', 'aria-disabled': 'true' }, 'Not in this build'),
-      h('a', { class: 'btn', href: `${REPO}/tree/main/examples/${cur.folder}`, target: '_blank', rel: 'noopener' }, icon('code'), 'View code'),
-      h('a', { class: 'btn', href: 'https://docs.routerhouse.xyz/', target: '_blank', rel: 'noopener' }, icon('file'), 'Docs')),
-    codeBox(templateLines(cur), 'Use this template'),
-    h('p', { class: 'risk' }, 'Every demo swap pays the RouterHouse router fee (0.15 % on venues outside Gully Core pools). Where a chain takes an integrator fee the demos add their own: 0.10 % on Solana today, to RouterHouse. Each review shows the fee lines before you sign.'));
-}
-paint();
-void KIT;
+// ---- every demo as a card: Demo (opens it) and Code (its folder on GitHub), both real links ----
+const list = document.getElementById('list');
+// the build writes the cards into the served HTML; drawn here only when the page is opened straight from the repo
+if (!list.querySelector('.card')) put(list, ...DEMOS.map((d) => {
+  const ok = built.routes.includes(d.id);
+  return h('article', { class: 'card', id: d.id },
+    h('div', { class: 'card-h' }, h('span', { class: 'card-i' }, icon(d.icon, 20)), h('span', { class: 'tt' }, h('h2', {}, d.name), h('small', {}, d.stack)), ok ? null : tag('soon', 'Not in this build')),
+    h('p', { class: 'muted' }, d.what),
+    h('div', { class: 'acts' },
+      ok ? h('a', { class: 'btn p', href: `./${d.id}/`, 'data-demo': d.id }, icon('play'), 'Demo') : h('span', { class: 'btn', 'aria-disabled': 'true' }, 'Not in this build'),
+      h('a', { class: 'btn', href: `${REPO}/tree/main/examples/${d.folder}`, target: '_blank', rel: 'noopener', 'data-code': d.id }, icon('code'), 'Code')));
+}));
+document.getElementById('open').append(
+  h('p', { class: 'risk' }, 'Every demo swap pays the RouterHouse router fee (0.15 % on venues outside Gully Core pools). Where a chain takes an integrator fee the demos add their own: 0.10 % on Solana today, to RouterHouse. Each review shows the fee lines before you sign.'));
+void KIT; void codeBox; void templateLines;

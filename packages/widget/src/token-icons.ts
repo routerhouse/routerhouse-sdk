@@ -1,6 +1,6 @@
 // The ONE place the RouterHouse Kit looks up token, venue and chain logos (the shared seam). Every Kit component asks
-// these functions; nothing else builds a logo URL. Today nothing is configured, so the Kit draws a neutral letterless
-// glyph (never letters). When the RouterHouse token-icon service ships, it is plugged in here once, for every
+// these functions; nothing else builds a logo URL. Chains and venues default to their official files on routerhouse.xyz;
+// tokens draw a neutral letterless glyph (never letters) until a logo is known. When the RouterHouse token-icon service ships, it is plugged in here once, for every
 // component, with configureIcons({ token, venue, chain }) or by replacing the default resolvers below.
 //
 // Rules kept here: only https: URLs and data:image/(png|svg+xml|webp|jpeg) URLs are used; anything else (javascript:,
@@ -12,14 +12,22 @@ export type VenueIconResolver = (chainId: number, venueId: string) => string | n
 export type ChainIconResolver = (chainId: number) => string | null | undefined;
 
 const none = () => null;
-let resolvers: { token: TokenIconResolver; venue: VenueIconResolver; chain: ChainIconResolver } = { token: none, venue: none, chain: none };
+/**
+ * Default chain and venue marks: each chain's and venue's own official file, unchanged, as served by routerhouse.xyz
+ * (sources: routerhouse.xyz/chains and routerhouse.xyz/marks/venues, SOURCES.md + SHA256SUMS there). A venue with no
+ * official file on record gets the glyph, never a drawn logo. Turn them off with configureIcons({ chain: () => null }).
+ */
+export { MARKS_BASE, routerHouseChainMark, routerHouseVenueMark } from './marks.js';
+import { routerHouseChainMark, routerHouseVenueMark } from './marks.js';
+const defaults = (): { token: TokenIconResolver; venue: VenueIconResolver; chain: ChainIconResolver } => ({ token: none, venue: (_c, v) => routerHouseVenueMark(v), chain: (c) => routerHouseChainMark(c) });
+let resolvers: { token: TokenIconResolver; venue: VenueIconResolver; chain: ChainIconResolver } = defaults();
 
 /** Plug in a logo source for every Kit component on the page. Pass only the parts you have. */
 export function configureIcons(r: { token?: TokenIconResolver; venue?: VenueIconResolver; chain?: ChainIconResolver }): void {
   resolvers = { token: r.token ?? resolvers.token, venue: r.venue ?? resolvers.venue, chain: r.chain ?? resolvers.chain };
 }
-/** Back to "no logos configured" (glyphs everywhere). */
-export function resetIcons(): void { resolvers = { token: none, venue: none, chain: none }; }
+/** Back to the defaults: official chain and venue marks from routerhouse.xyz, no token logos (glyph). */
+export function resetIcons(): void { resolvers = defaults(); }
 
 /** A logo URL the Kit may load, or null. */
 export function safeIconUrl(u: unknown): string | null {

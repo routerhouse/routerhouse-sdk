@@ -195,3 +195,21 @@ body{background-image:linear-gradient(color-mix(in srgb,var(--rh-line) 32%,trans
 @media (max-width:440px){.top .hb.p span{display:none}.top .hb.p{padding:0 12px}}
 @media (max-width:520px){.recent .rv{display:none}}
 .incwrap{padding-top:0}
+
+/* ---- direction B "Plan view" chrome (same as routerhouse.xyz): 56 px header over the 16 px plan grid, wordmark per theme ---- */
+body{background-attachment:fixed}
+.top{height:56px;background:color-mix(in srgb,var(--rh-bg) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.brand-t{display:flex;gap:8px;align-items:center}
+.brand-t .wm{height:15px;width:auto;display:block}
+html[data-theme="dark"] .on-light,html[data-theme="light"] .on-dark{display:none!important}
+@media (max-width:520px){.brand-t{display:none}}
+/* the scrim never covers the header: header controls stay at full contrast; a tap there closes the sheet and reaches the
+   control (ui.js sheet()) */
+dialog.sheet::backdrop{background:linear-gradient(transparent 0 56px,rgba(0,0,0,.55) 56px)}
+html[data-theme="light"] dialog.sheet::backdrop{background:linear-gradient(transparent 0 56px,rgba(15,14,11,.38) 56px)}
+@media (max-width:700px){dialog.sheet,dialog.sheet.wide{max-height:calc(100dvh - 64px)}}
+/* "Open in <wallet>" rows on a phone */
+.phonew h3{font:600 13px/20px var(--rh-text);color:var(--rh-ink-2)}
+.pick.pw a,.pick.pw button{min-height:48px}
+.pick.pw a .im,.pick.pw button .im{border-radius:8px}
+.pick.pw a .ic:last-child,.pick.pw button .ic:last-child{color:var(--rh-muted)}

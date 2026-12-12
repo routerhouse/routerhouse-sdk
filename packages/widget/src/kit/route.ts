@@ -11,6 +11,8 @@ const CSS = `
 .arcs .lbl { fill: var(--rh-ink-2); font-family: var(--rh-mono); font-size: 11px; }
 .arcs .end { fill: var(--rh-surface-2); stroke: var(--rh-line-2); }
 .venues { display: grid; gap: 2px; font-size: 12px; line-height: 16px; }
+.vh { display: flex; justify-content: space-between; gap: 8px; padding: 0 8px 4px; color: var(--rh-muted); }
+.rank { margin: 4px 8px 0; color: var(--rh-muted); }
 .v { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 8px; min-height: 32px; padding: 4px 8px; border-radius: 8px; }
 .v.on { background: var(--rh-surface-2); }
 .v .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -52,13 +54,20 @@ export class RouterHouseRouteElement extends Base {
     }
     pic.append(svg('circle', { cx: 16, cy: H / 2, r: 6, class: 'end' }), svg('circle', { cx: W - 16, cy: H / 2, r: 6, class: 'end' }));
 
-    const venues = el('div', { class: 'venues', role: 'table', 'aria-label': 'Venues compared' },
-      ...q.venues.slice(0, maxV).map((v) => el('div', { class: 'v' + (v.chosen ? ' on' : ''), role: 'row', 'data-venue': v.venue },
-        logo(venueIconUrl(q.chainId, v.venue), 20),
+    // The router ranks on netOutAmount (amount out minus that route's network fee); the list is sorted and labelled on
+    // that figure, so a venue with a higher raw amount can sit below the pick and the page says why.
+    const net = (v: { outAmount: string; netOutAmount?: string | null }) => { try { return BigInt(v.netOutAmount ?? v.outAmount); } catch { return 0n; } };
+    const sorted = [...q.venues].sort((a, b) => (net(b) > net(a) ? 1 : net(b) < net(a) ? -1 : 0));
+    const venues = el('div', { class: 'venues', role: 'table', 'aria-label': 'Venues compared, after network fee' },
+      el('div', { class: 'vh', role: 'row' }, el('span', { role: 'columnheader' }, `${q.venues.length} route${q.venues.length === 1 ? '' : 's'} compared`), el('span', { role: 'columnheader' }, 'after network fee')),
+      ...sorted.slice(0, maxV).map((v) => el('div', { class: 'v' + (v.chosen ? ' on' : ''), role: 'row', 'data-venue': v.venue },
+        logo(venueIconUrl(q.chainId, v.venue) ?? venueIconUrl(q.chainId, v.name), 20),
         el('span', { class: 'n', role: 'cell' }, v.name),
-        el('span', { class: 'a', role: 'cell' }, amt(v.outAmount)),
+        el('span', { class: 'a', role: 'cell' }, amt(String(net(v)))),
         el('span', { class: 'd muted', role: 'cell' }, v.chosen ? 'route' : v.vsChosenBps === null ? '' : `${(v.vsChosenBps / 100).toFixed(2)}%`))));
 
+    const rank = (q as { ranking?: { text?: string } }).ranking?.text;
+    if (rank) venues.append(el('p', { class: 'rank', 'data-fact': 'ranking' }, rank));
     const row = (a: string, b: string, key: string) => el('div', { class: 'row', 'data-fact': key }, el('span', {}, a), el('span', {}, b));
     const facts = el('div', { class: 'facts' },
       row('You get (about)', amt(q.outAmount), 'out'),

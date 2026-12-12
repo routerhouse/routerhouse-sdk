@@ -20,10 +20,10 @@
       </div>
       <div class="panel pb livebox" id="live" aria-live="polite"></div>
     </div>
-    <div class="work">
-      <nav class="list" id="list" aria-label="Demos"></nav>
-      <section class="panel open" id="open" aria-live="polite"></section>
-    </div>
+    <!-- tools/build-demos.mjs writes every demo card here (served HTML: Demo + Code links, no script needed) -->
+    <nav class="cards" id="list" aria-label="All demos"><!--DEMO-CARDS--></nav>
+    <div id="open"></div>
+    <nav class="hlinks" aria-label="RouterHouse"><a class="fl" href="https://routerhouse.xyz/">routerhouse.xyz</a><a class="fl" href="https://docs.routerhouse.xyz/">RouterHouse docs</a><a class="fl" href="https://github.com/routerhouse/routerhouse-sdk/tree/main/examples">All examples on GitHub</a></nav>
   </main>
   <script type="module" src="./gallery.js"></script>
 </body>

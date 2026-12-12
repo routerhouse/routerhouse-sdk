@@ -7,12 +7,15 @@ import {
 } from '@routerhouse/sdk';
 import { CSS } from './styles.js';
 import { phoneWallets } from './phone.js';
+import { routerHouseChainMark } from './marks.js';
 import { readFacts, factsCard, shareUrl, FACTS_CSS, type CoinFacts } from './facts.js';
 
 interface Eip1193 { request(a: { method: string; params?: unknown[] }): Promise<unknown> }
 interface WalletEntry { name: string; icon: string | null; rdns: string; provider: Eip1193 }
 
 const GULLY_RDNS = 'xyz.gullyid.wallet';
+/** The RouterHouse app's swap on Solana (the widget itself signs EVM transactions only). */
+const SOLANA_APP = 'https://app.routerhouse.xyz/?chain=solana';
 const ZERO = '0x0000000000000000000000000000000000000000';
 const isAddr = (v: string | null): v is string => !!v && /^0x[0-9a-fA-F]{40}$/.test(v);
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -47,6 +50,13 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string,
   return e;
 }
 
+/** An official mark (https URL from routerhouse.xyz), or the plain dot when there is none or it does not load. */
+function mark(u: string | null | undefined, size: number): HTMLElement {
+  if (!u) return el('span', { class: 'dot' });
+  const im = el('img', { src: u, alt: '', width: size, height: size, class: 'mk', referrerPolicy: 'no-referrer' });
+  im.onerror = () => im.replaceWith(el('span', { class: 'dot' }));
+  return im;
+}
 const SVG = 'http://www.w3.org/2000/svg';
 const ICONS: Record<string, string[]> = {
   down: ['m6 9 6 6 6-6'],
@@ -221,7 +231,11 @@ export class RouterHouseSwapElement extends Base {
     // Pickers are buttons that open a list inside the card (a sheet over the card, with a search box): no native
     // <select>, so they look the same in every browser and are easy to hit on a phone. A site lock keeps them fixed.
     const chainSel = el('button', { class: 'pick', type: 'button', 'aria-haspopup': 'dialog', disabled: lock !== null, title: lock ? 'Set by this site' : undefined, 'aria-label': `Chain: ${chainName(this.chainId, this.chains)}. ${lock ? 'Set by this site' : 'Change'}`,
-      onclick: () => this.openSheet('Chain', this.chains.map((c) => ({ key: String(c.chainId), label: c.name, on: c.chainId === this.chainId })), (k) => { this.setAttribute('chain', k); this.removeAttribute('sell'); this.removeAttribute('buy'); }) },
+      onclick: () => this.openSheet('Chain', [
+        ...this.chains.map((c) => ({ key: String(c.chainId), label: c.name, on: c.chainId === this.chainId, icon: routerHouseChainMark(c.chainId) })),
+        // This box signs EVM transactions only; Solana swaps open in the RouterHouse app (a new tab), said in the row.
+        { key: 'solana', label: 'Solana', sub: 'opens the RouterHouse app', on: false, icon: routerHouseChainMark('solana'), href: SOLANA_APP },
+      ], (k) => { this.setAttribute('chain', k); this.removeAttribute('sell'); this.removeAttribute('buy'); }) },
       el('span', {}, chainName(this.chainId, this.chains)), lock ? null : icon('down', 14));
     const locked = (which: 'sell' | 'buy') => lock === 'pair' || (lock === 'buy' && which === 'buy');
     const tokSel = (which: 'sell' | 'buy', cur: TokenInfo) => locked(which) ? this.lockedToken(which, cur) : el('button', { class: 'pick tok', type: 'button', 'aria-haspopup': 'dialog', 'aria-label': `${which === 'sell' ? 'Token you sell' : 'Token you buy'}: ${cur.symbol}. Change`,
@@ -273,14 +287,16 @@ export class RouterHouseSwapElement extends Base {
   }
 
   /** A list to pick from, over the card: rows are buttons, Escape or the close button dismisses it. */
-  private openSheet(title: string, rows: Array<{ key: string; label: string; sub?: string; on: boolean }>, choose: (key: string) => void, search = false) {
+  private openSheet(title: string, rows: Array<{ key: string; label: string; sub?: string; on: boolean; icon?: string | null; href?: string }>, choose: (key: string) => void, search = false) {
     const box = this.ui.sheet;
     const close = () => { box.hidden = true; box.replaceChildren(); };
     const list = el('div', { class: 'rows' });
     const paint = (f: string) => {
       const hit = rows.filter((r) => !f || r.label.toLowerCase().includes(f) || r.key.toLowerCase() === f);
-      list.replaceChildren(...(hit.length ? hit.map((r) => el('button', { type: 'button', class: r.on ? 'on' : '', onclick: () => { close(); if (!r.on) choose(r.key); } },
-        el('span', { class: 'dot' }), el('span', { class: 'lb' }, r.label), r.sub ? el('span', { class: 'muted' }, r.sub) : null, r.on ? icon('check', 16) : null)) : [el('div', { class: 'muted none' }, 'Nothing matches.')]));
+      list.replaceChildren(...(hit.length ? hit.map((r) => r.href
+        ? el('a', { class: 'rowl', href: r.href, target: '_blank', rel: 'noopener', onclick: () => close() }, mark(r.icon, 24), el('span', { class: 'lb' }, r.label), r.sub ? el('span', { class: 'sub' }, r.sub) : null, icon('out', 16))
+        : el('button', { type: 'button', class: r.on ? 'on' : '', onclick: () => { close(); if (!r.on) choose(r.key); } },
+          mark(r.icon, 24), el('span', { class: 'lb' }, r.label), r.sub ? el('span', { class: 'muted' }, r.sub) : null, r.on ? icon('check', 16) : null)) : [el('div', { class: 'muted none' }, 'Nothing matches.')]));
     };
     const find = search && rows.length > 5 ? el('input', { type: 'search', placeholder: 'Search', 'aria-label': `Search: ${title}`, autocomplete: 'off', oninput: (e: Event) => paint((e.target as HTMLInputElement).value.trim().toLowerCase()) }) : null;
     const x = el('button', { class: 'x', type: 'button', 'aria-label': 'Close', onclick: close }, icon('x', 16));

@@ -126,6 +126,8 @@ async function main() {
   for (const [route, folder] of Object.entries(BUILT)) {
     if (!existsSync(join(cache, route, 'index.html'))) continue;
     cpSync(join(cache, route), join(out, route, 'app'), { recursive: true });
+    // Next's own not-found pages (/404/, /_not-found/) are pages no one links to: the host's 404.html answers instead
+    if (route === 'nextjs') for (const d of ['404', '_not-found']) rmSync(join(out, route, 'app', d), { recursive: true, force: true });
   }
   // the shell page around each widget example, and the example's own main source file for its code box
   const { DEMOS } = await import(pathToFileURL(ex('demo-kit/demos.js')).href);
@@ -134,9 +136,26 @@ async function main() {
     cpSync(ex('demos/frame.html'), join(out, d.id, 'index.html'));
     writeFileSync(join(out, d.id, 'source.txt'), readFileSync(ex(d.folder, d.file)));
   }
+  // The home page: every demo as a card with Demo and Code links IN THE SERVED HTML (crawlers, no-script visitors and
+  // the reach check see them), the sitemap and robots.txt.
+  const { DEMOS: ALL } = await import(pathToFileURL(ex('demo-kit/demos.js')).href);
+  const { iconSvg } = await import(pathToFileURL(ex('demo-kit/icons.js')).href);
+  const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const isBuilt = (id) => existsSync(join(out, id, 'index.html'));
+  const REPO_URL = 'https://github.com/routerhouse/routerhouse-sdk';
+  const cards = ALL.map((d) => `<article class="card" id="${esc(d.id)}"><div class="card-h"><span class="card-i">${iconSvg(d.icon, 20)}</span><span class="tt"><h2>${esc(d.name)}</h2><small>${esc(d.stack)}</small></span>${isBuilt(d.id) ? '' : '<span class="tag soon">Not in this build</span>'}</div>`
+    + `<p class="muted">${esc(d.what)}</p><div class="acts">${isBuilt(d.id) ? `<a class="btn p" href="./${esc(d.id)}/" data-demo="${esc(d.id)}">${iconSvg('play')}Demo</a>` : '<span class="btn" aria-disabled="true">Not in this build</span>'}`
+    + `<a class="btn" href="${REPO_URL}/tree/main/examples/${esc(d.folder)}" target="_blank" rel="noopener" data-code="${esc(d.id)}">${iconSvg('code')}Code</a></div></article>`).join('');
+  const home = join(out, 'index.html'); const hs = readFileSync(home, 'utf8');
+  if (!hs.includes('<!--DEMO-CARDS-->')) throw new Error('examples/demos/index.html lost its <!--DEMO-CARDS--> slot: update tools/build-demos.mjs');
+  writeFileSync(home, hs.replace('<!--DEMO-CARDS-->', cards));
+  const SITE = 'https://demo.routerhouse.xyz';
+  writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...ALL.filter((d) => isBuilt(d.id)).map((d) => d.id + '/')].map((u) => `  <url><loc>${SITE}/${u}</loc></url>`).join('\n')}\n</urlset>\n`);
+  writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
   // Content-Security-Policy per route. Our own pages: no inline script, no inline style. The widget examples keep their
   // inline scripts (allowed by hash, computed here) and the widget's own inline styles.
-  const REST = "img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'";
+  // img-src: official chain and venue marks served by routerhouse.xyz (the widget's and the templates' logos)
+  const REST = "img-src 'self' data: https://routerhouse.xyz; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'";
   const REST_APP = REST.replace("frame-ancestors 'none'", "frame-ancestors 'self'"); // the example runs inside our own shell page
   const csp = { default: `default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.routerhouse.xyz; frame-src 'self'; ${REST}`, routes: {} };
   for (const route of ['html', 'html-widget', 'vite', 'nextjs']) {
