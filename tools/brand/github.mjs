@@ -199,6 +199,7 @@ export const BUTTONS = [
   { id: 'docs', label: 'Docs', href: 'https://docs.routerhouse.xyz/', icon: 'book-open' },
   { id: 'api', label: 'API reference', href: 'https://docs.routerhouse.xyz/api-reference/', icon: 'braces' },
   { id: 'status', label: 'Status', href: 'https://status.routerhouse.xyz', icon: 'activity' },
+  { id: 'demos', label: 'Live demos', href: 'https://demo.routerhouse.xyz', icon: 'play' },
   { id: 'x', label: '@RouterHouse', href: 'https://x.com/RouterHouse', mark: (m) => `social/x-${m === 'dark' ? 'white' : 'black'}.png` },
   { id: 'telegram', label: 'Telegram channel', href: 'https://t.me/Router_House', mark: () => 'social/telegram.svg' },
   { id: 'bot', label: 'Telegram bot', href: 'https://t.me/routerhousebot', mark: () => 'social/telegram.svg' },
