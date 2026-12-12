@@ -1,5 +1,5 @@
 import { RouterHouse } from './vendor/routerhouse-sdk.mjs';
-import { compare, errorText, PAIRS } from './quote.js';
+import { compare, errorText, PAIRS, CHAIN_ORDER } from './quote.js';
 
 // The widget is the swap box (the visitor's own wallet signs). Below it: every route the router compared, after its
 // network fee, with the fair-price verdict and the checks. The chain picker asks again and moves the widget too.
@@ -15,8 +15,7 @@ function venueMark(name) {
   return i;
 }
 const pick = $('chain');
-for (const [id, p] of Object.entries(PAIRS)) { const o = el('option', p.name); o.value = id; pick.append(o); }
-pick.value = '8453';
+for (const id of CHAIN_ORDER) { const o = el('option', PAIRS[id].name); o.value = String(id); pick.append(o); }
 
 async function show(chainId) {
   const p = PAIRS[chainId]; const table = $('venues'); const facts = $('facts');

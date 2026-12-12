@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
-import { compare, errorText, PAIRS } from './src/quote.js';
+import { compare, errorText, PAIRS, CHAIN_ORDER } from './src/quote.js';
 
 test('compare: rows for every route sorted after network fee, the chosen venue, the checks, a share link', async () => {
   class Fake { async quote(p) { assert.deepEqual([p.chainId, p.outputToken, p.amount], [8453, PAIRS[8453].buy, PAIRS[8453].amount]); return { route: { venue: 'A' }, minOutAmount: '9', ranking: { basis: 'netOutAmount', text: 'ranked after network fee' }, fairPrice: { verdict: 'ok', text: 'within band' }, safety: { summary: 'reference-token', summaryText: 'known' }, tradable: true,
@@ -16,7 +16,8 @@ test('compare: rows for every route sorted after network fee, the chosen venue, 
 });
 
 test('every chain in the picker has a pair; refusals read in plain words', () => {
-  assert.deepEqual(Object.keys(PAIRS), ['56', '4663', '8453', '99901']);
+  assert.deepEqual(CHAIN_ORDER, [8453, 56, 4663, 99901]);
+  assert.deepEqual(Object.keys(PAIRS).map(Number).sort((a, b) => a - b), [...CHAIN_ORDER].sort((a, b) => a - b));
   for (const p of Object.values(PAIRS)) assert.ok(/^0x[0-9a-fA-F]{40}$/.test(p.buy) && /^\d+$/.test(p.amount) && p.name && p.symbol);
   assert.equal(errorText({ code: 'BUSY', status: 503, retryAfter: 2.2 }), 'RouterHouse is busy right now. Try again in 3 s.');
   assert.equal(errorText({ code: 'NO_ROUTE' }), 'No route for this pair right now.');

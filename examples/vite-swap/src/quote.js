@@ -1,6 +1,8 @@
 // One quote with the venue comparison. `RouterHouse` is passed in so the same code runs in the page and in the test.
 // Tokens are addresses; the zero address is the chain's native coin.
 const NATIVE = '0x0000000000000000000000000000000000000000';
+/** The chain picker's order (object keys that are numbers sort by value, so the order is said here). */
+export const CHAIN_ORDER = [8453, 56, 4663, 99901];
 /** A small native-coin sale per chain: what the chain picker offers. */
 export const PAIRS = {
   8453: { name: 'Base', sell: NATIVE, buy: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', amount: '1000000000000000', label: '0.001 ETH', symbol: 'USDC', decimals: 6 },
