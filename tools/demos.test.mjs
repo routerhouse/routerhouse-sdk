@@ -8,7 +8,7 @@ import { ROUTES, parserBundle } from './build-demos.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ex = (...p) => join(root, 'examples', ...p);
-const OWN = ['swap-app', 'terminal', 'dca-dashboard', 'agent-chat', 'telegram-web', 'discord-web', 'demos'];
+const OWN = ['swap-app', 'terminal', 'token-chart', 'dca-dashboard', 'agent-chat', 'telegram-web', 'discord-web', 'demos'];
 const SQUAD = '7S9b5c2vEYhiVzqijW2SehGzJ5DAio1X2KdN2fEXgykX';
 
 test('every route has its example folder and page', () => {

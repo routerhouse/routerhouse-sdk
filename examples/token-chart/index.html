@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Token chart + swap · RouterHouse demo</title>
+  <meta name="description" content="A token's live chart where every trade shows the venue it filled at, with a swap box beside it: RouterHouse Order API, signed in your own wallet.">
+  <link rel="icon" href="../demo-kit/favicon.svg">
+  <link rel="stylesheet" href="../demo-kit/demo.css">
+  <link rel="stylesheet" href="./token-chart.css">
+</head>
+<body>
+  <main class="lay">
+    <div class="left">
+      <div class="head">
+        <div class="pairbox"><span class="muted" id="pair">&nbsp;</span><h1 id="price">&nbsp;</h1></div>
+        <span id="chg" class="chgbox"></span><span class="sp"></span>
+        <span class="live-dot" id="live" data-on="0"><i aria-hidden="true"></i><span id="livet">Reading</span></span>
+      </div>
+      <div class="chartwrap"><div id="chart"></div></div>
+      <p class="risk" id="cnote">Each dot is one trade: filled = buy, ring = sell, bigger = more dollars, coloured by the venue it filled at. <a id="page" href="https://app.routerhouse.xyz/" target="_blank" rel="noopener">Open the full chart page</a></p>
+      <div class="strip">
+        <div><small>Best venue</small><b id="s-venue">&nbsp;</b></div>
+        <div><small>Routes compared</small><b id="s-n">&nbsp;</b></div>
+        <div><small>Price impact</small><b id="s-imp">&nbsp;</b></div>
+        <div><small>Quote</small><b id="s-q">&nbsp;</b></div>
+      </div>
+    </div>
+    <aside class="drawer" aria-label="Trade">
+      <div class="tabs" role="tablist"><button id="t-trade" class="on" type="button" role="tab" aria-selected="true">Trade</button><button id="t-route" type="button" role="tab" aria-selected="false">Route</button><button id="t-orders" type="button" role="tab" aria-selected="false">Orders</button></div>
+      <div class="dbody" id="p-trade">
+        <div class="seg" role="group" aria-label="Side"><button id="buy" class="on" type="button">Buy</button><button id="sell" type="button">Sell</button></div>
+        <div class="field"><label for="amt">You pay</label><div class="frow"><input id="amt" inputmode="decimal" autocomplete="off" value="25"><span class="tok" id="tin"></span></div></div>
+        <div class="field"><span class="lb">You get</span><div class="frow"><output id="out" for="amt" aria-live="polite">0</output><span class="tok" id="tout"></span></div></div>
+        <p class="risk" id="hint" aria-live="polite">&nbsp;</p>
+        <div id="fees" class="feesbox"></div>
+        <button class="btn p big" id="go" type="button" disabled>Review in wallet</button>
+        <p class="risk">You sign every trade with your own wallet. Trades can lose money.</p>
+      </div>
+      <div class="dbody" id="p-route" hidden></div>
+      <div class="dbody" id="p-orders" hidden></div>
+    </aside>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
