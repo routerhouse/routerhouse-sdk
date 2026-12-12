@@ -307,7 +307,8 @@ export interface WrapperFacts {
 }
 
 export interface StockListItem {
-  address: Address;
+  /** A 0x address, or a Solana mint on chainId 'solana'. */
+  address: Address | string;
   symbol: string;
   ticker: string;
   decimals: number;
@@ -316,11 +317,16 @@ export interface StockListItem {
   quoted: boolean;
   excludedReason: string | null;
   wrapper: WrapperFacts | null;
+  /** Solana: the stock's name, its reference feed, and whether an order can be built for it now. */
+  name?: string;
+  reference?: Record<string, unknown> | null;
+  status?: string;
+  tradable?: boolean;
 }
 
 /** Tokenised stocks on a chain. `tradable` says whether stock orders are open there right now; orders go through order(). */
 export interface StockList {
-  chainId: number;
+  chainId: number | 'solana';
   tradable: boolean;
   tradableReason: string | null;
   /** Plain-words risk line for tokenised stocks; show it next to any stock trade. */
@@ -330,16 +336,17 @@ export interface StockList {
 }
 
 export interface StockQuoteParams {
-  chainId: ChainId;
-  /** The stock token (see stocks()). */
-  token: Address;
+  /** Robinhood 4663, BNB 56, Base 8453, or 'solana' (Sunrise tokenized stocks). */
+  chainId: ChainId | 'solana';
+  /** The stock token (see stocks()): a 0x address, or a Solana mint on 'solana'. */
+  token: Address | string;
   side?: 'buy' | 'sell';
   /** Trade size in dollars (default 100). */
   amountUsd?: number;
 }
 
 export interface StockQuote {
-  chainId: number;
+  chainId: number | 'solana';
   token: { address: Address; symbol?: string; decimals?: number; [k: string]: unknown };
   wrapper: WrapperFacts | null;
   side: 'buy' | 'sell';

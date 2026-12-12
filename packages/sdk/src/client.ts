@@ -173,7 +173,7 @@ export class RouterHouse {
   }
 
   /** Tokenised stocks on a chain, with the issuer's rules. `tradable` says whether stock orders are open there; orders go through order(). */
-  stocks(chainId: number, signal?: AbortSignal): Promise<StockList> {
+  stocks(chainId: number | 'solana', signal?: AbortSignal): Promise<StockList> {
     return this.get(`/v1/stocks?chainId=${encodeURIComponent(String(chainId))}`, signal);
   }
 

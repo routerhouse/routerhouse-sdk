@@ -745,12 +745,12 @@ class RouterHouse:
         """Quote + ready-to-sign transaction. Builds the swap transaction for the taker and simulates it from the taker. When the taker must approve first, approvals[] holds the approval transactions and transaction is null: send them, then ask again. A smart account that confirms several calls at once passes batch=true and gets the approvals and the transaction together (batch.calls), simulated as one batch from the taker. Approvals are for the exact amount; nothing stays approved after the swap. RouterHouse never signs."""
         return self._get("/v1/order", {"chainId": chain_id, "inputToken": input_token, "outputToken": output_token, "amount": amount, "amountOut": amount_out, "swapMode": swap_mode, "slippageBps": slippage_bps, "venues": venues, "dexes": dexes, "excludeVenues": exclude_venues, "platformFeeBps": platform_fee_bps, "integrator": integrator, "feeAccount": fee_account, "feeRecipient": fee_recipient, "private": private, "taker": taker, "recipient": recipient, "checkFunds": check_funds, "closeInputAccount": close_input_account, "recipients": recipients, "batch": batch})
 
-    def get_stocks(self, chain_id: int) -> "StockList":
+    def get_stocks(self, chain_id: Union[int, str]) -> "StockList":
         """Tokenised stocks on one chain, with the issuer's rules. The stock tokens on one chain with the issuer's rules, and whether orders are open (tradable). Orders go through /v1/order; each is judged against the stock's reference and simulated from the taker."""
         return self._get("/v1/stocks", {"chainId": chain_id})
 
-    def get_stock_quote(self, chain_id: int, token: str, side: Optional[str] = None, amount_usd: Optional[Any] = None) -> "StockQuote":
-        """Quote a tokenised stock against its reference price. The Gully stock router's route and venue comparison, judged against the official price feed while the US market is open and, while it is closed, against Cairn's perp-implied price for the ticker (labelled perp-implied) where Cairn has it, else the last close. tradable says whether this quote can be ordered through /v1/order."""
+    def get_stock_quote(self, chain_id: Union[int, str], token: Union[str, str], side: Optional[str] = None, amount_usd: Optional[Any] = None) -> "StockQuote":
+        """Quote a tokenised stock against its reference price. On chainId=solana: the RouterHouse Solana route for a Sunrise tokenized stock against USDC, judged against Cairn's perp-implied price of the same ticker (no feed = quote only; a sell needs the feed to size it). Elsewhere: the Gully stock router's route and venue comparison, judged against the official price feed while the US market is open and, while it is closed, against Cairn's perp-implied price for the ticker (labelled perp-implied) where Cairn has it, else the last close. tradable says whether this quote can be ordered through /v1/order."""
         return self._get("/v1/stocks/quote", {"chainId": chain_id, "token": token, "side": side, "amountUsd": amount_usd})
 
     def search_tokens(self, chain_id: Union[int, str], q: str, limit: Optional[int] = None, depth: Optional[bool] = None) -> "TokenSearch":
@@ -770,7 +770,7 @@ class RouterHouse:
         return self._get("/v1/launchpad/coverage", {})
 
     def get_launchpad_token(self, chain: Union[int, str], address: str) -> "LaunchpadToken":
-        """Launchpad kit: token page data. What a token page shows, from one call: name, symbol, logo, USD price, market cap, liquidity (thin = under $500), 24 h volume and trade count from the trades read, 24 h change, the market the trades come from, launchpad curve state, and coverage (historyFrom says where the trade data starts). Trades are read from the chain on the first ask for a token and extended while it keeps being asked for; holders are not read yet (null). A value that cannot be read is null."""
+        """Launchpad kit: token page data. What a token page shows, from one call: name, symbol, logo, USD price, market cap, liquidity (thin = under $500), 24 h volume and trade count from the trades read, 24 h change, the market the trades come from, launchpad curve state, and coverage (historyFrom says where the trade data starts). links.page is the public token page (app.routerhouse.xyz/token/<chain>/<address>/, indexable, its share card is .../card.png, a 1200 x 630 PNG); tradesRead counts the trades read so far. Trades are read from the chain on the first ask for a token and extended while it keeps being asked for; holders are not read yet (null). A value that cannot be read is null."""
         return self._get("/v1/launchpad/tokens/" + urllib.parse.quote(str(chain), safe="") + "/" + urllib.parse.quote(str(address), safe="") + "", {})
 
     def get_launchpad_trades(self, chain: Union[int, str], address: str, limit: Optional[int] = None, before: Optional[str] = None) -> "LaunchpadTrades":
