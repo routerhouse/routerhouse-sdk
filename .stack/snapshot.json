@@ -1,7 +1,7 @@
 {
  "view": "public",
  "schema": 1,
- "registrySha256": "d209d01f67ecb1e470bec129609909fd0661a80d4f67661a7019481940c3913c",
+ "registrySha256": "c94bd8cc3b524f0352a1d17d4e8caa74aef8993bcab2dc516550f908b8db6e09",
  "stackCheck": {
   "sha256": "5dd83e3959cfd601a4f9246922568ef2db2eac7bcb915285d83ed249dcc761c4"
  },
@@ -439,7 +439,7 @@
    "agentSkill": {
     "name": "gully-pay",
     "version": "0.1.0",
-    "status": "prepared",
+    "status": "live",
     "index": "https://gullypay.xyz/docs/.well-known/agent-skills/index.json",
     "skill": "https://gullypay.xyz/docs/skills/gully-pay/SKILL.md",
     "page": "https://gullypay.xyz/docs/ai-agents",
@@ -740,14 +740,14 @@
    "agentSkill": {
     "name": "routerhouse",
     "version": "0.1.0",
-    "status": "prepared",
+    "status": "live",
     "index": "https://docs.routerhouse.xyz/.well-known/agent-skills/index.json",
     "skill": "https://docs.routerhouse.xyz/skills/routerhouse/SKILL.md",
     "page": "https://docs.routerhouse.xyz/ai-agents/",
     "install": "npx skills add docs.routerhouse.xyz",
     "github": {
      "repo": "routerhouse-sdk",
-     "added": false
+     "added": true
     }
    },
    "name": "RouterHouse",
