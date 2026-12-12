@@ -80,7 +80,7 @@ user's own wallet.
 | **Live** | Telegram bot | [@routerhousebot](https://t.me/routerhousebot): quotes, chains and live status |
 | **Live** | Founding integrators | The first 25 apps: 30 days of router fees paid back as a rebate and a 20 % referral share for the first year (both booked from day one, paid when payouts open) |
 | **Soon** | Ethereum and Arbitrum | Swaps open after the RouterHouse router is switched on there |
-| **Soon** | Gasless Solana sells | Already running in the RouterHouse Solana router; not yet an option on api.routerhouse.xyz |
+| **Soon** | Gasless Solana sells | Running in the RouterHouse Solana service today. An option for it on api.routerhouse.xyz comes next |
 | **Soon** | EVM integrator fee | Opens with the RouterHouse router v2 (the SDK answers `NOT_OPEN_YET` meanwhile) |
 | **Soon** | Cross-chain orders | Built, not open |
 | **Soon** | Signed limit orders and DCA | Built, not open |
