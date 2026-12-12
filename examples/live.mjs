@@ -12,7 +12,11 @@ const soft = (e) => isRouterHouseError(e) && (e.retryable || e.code === 'NO_ROUT
 const chains = await rh.chains();
 ok(chains.length >= 5 && chains.some((c) => c.chainId === 'solana'), `chains: ${chains.map((c) => `${c.name} ${c.status}`).join(', ')}`);
 for (const [chainId, amount] of [[8453, 10n ** 15n], [56, 10n ** 16n], [4663, 10n ** 15n], [99901, 10n ** 16n]]) {
-  const out = DEFAULT_TOKENS[chainId]?.find((t) => t.address !== NATIVE);
+  // a stablecoin where the chain has one; never the wrapped native coin (wrapping is not a swap: the API refuses it)
+  const list = (DEFAULT_TOKENS[chainId] ?? []).filter((t) => t.address !== NATIVE && !/^W(ETH|BNB|HYPE)$/i.test(t.symbol));
+  // Kinetiq Elysium: the SDK's short list has only HYPE and WHYPE, so the example names USDC there
+  const EXTRA = { 99901: { address: '0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65', symbol: 'USDC', decimals: 6 } };
+  const out = list.find((t) => /^USD/i.test(t.symbol)) ?? EXTRA[chainId] ?? list[0];
   if (!out) { ok(false, `quote ${chainId}: the SDK lists no token to buy`); continue; }
   try {
     const q = await rh.quote({ chainId, inputToken: NATIVE, outputToken: out.address, amount });
@@ -31,7 +35,7 @@ const usdc = DEFAULT_TOKENS[8453].find((t) => t.symbol === 'USDC');
 const o = await rh.order({ chainId: 8453, inputToken: usdc.address, outputToken: NATIVE, amount: 1000000n, taker: '0x000000000000000000000000000000000000dEaD' }).catch((e) => e);
 ok(isRouterHouseError(o) ? soft(o) || o.code === 'INSUFFICIENT_BALANCE' : o.transaction === null && o.approvals.length >= 1, isRouterHouseError(o) ? `order (USDC sell from an address with no USDC): ${why(o)}` : `order (USDC sell from a fresh address): ${o.approvals.length} approval step(s) first, then the swap`);
 try { await rh.quote({ chainId: 8453, inputToken: NATIVE, outputToken: usdc.address, amount: 10n ** 15n, platformFeeBps: 10 }); ok(false, 'integrator fee accepted'); }
-catch (e) { ok(isRouterHouseError(e) && (e.code === 'NOT_SUPPORTED_YET' || soft(e)), `integrator fee on an EVM chain: ${why(e)}`); }
+catch (e) { ok(isRouterHouseError(e) && (e.code === 'NOT_SUPPORTED_YET' || e.code === 'NOT_OPEN_YET' || soft(e)), `integrator fee on an EVM chain: ${why(e)}`); }
 try { await rh.quote({ chainId: 8453, inputToken: NATIVE, outputToken: usdc.address, amount: 10n ** 15n, slippageBps: 1500 }); ok(false, 'slippage above 10 % accepted'); }
 catch (e) { ok(isRouterHouseError(e) && e.code === 'SLIPPAGE_TOO_HIGH', `slippage 1500 bps: ${why(e)}`); }
 try {

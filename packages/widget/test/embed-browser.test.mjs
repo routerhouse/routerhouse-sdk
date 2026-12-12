@@ -94,6 +94,7 @@ test('embed: lock, coin facts, site fee coming soon, curve note, buy button shee
     await p2.goto(base + '?lock=pair');
     await p2.locator('routerhouse-swap [data-locked="sell"]').waitFor();
     assert.equal(await p2.locator('routerhouse-swap button.pick[aria-label^="Token you sell:"]').count(), 0);
+    assert.equal(await p2.locator('routerhouse-swap .flip').isHidden(), true, 'no flip under lock="pair" either');
     await p2.close();
     // an unpriced coin with no route: "Unpriced", never $0, and the honest launchpad note
     const p3 = await browser.newPage({ viewport: { width: 390, height: 900 } });

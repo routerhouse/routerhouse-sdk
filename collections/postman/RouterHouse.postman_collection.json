@@ -468,7 +468,7 @@
                 {
                   "key": "chainId",
                   "value": "8453",
-                  "description": "Robinhood Chain 4663, BNB Chain 56, Base 8453"
+                  "description": "Robinhood Chain 4663, BNB Chain 56, Base 8453, or solana (Sunrise tokenized stocks, issuer Backpack Securities; reference = Cairn perp-implied price of the same ticker, no feed = quote only)"
                 }
               ]
             }
@@ -478,7 +478,7 @@
           "name": "Quote a tokenised stock against its reference price",
           "request": {
             "method": "GET",
-            "description": "The Gully stock router's route and venue comparison, judged against the official price feed while the US market is open and, while it is closed, against Cairn's perp-implied price for the ticker (labelled perp-implied) where Cairn has it, else the last close. tradable says whether this quote can be ordered through /v1/order.",
+            "description": "On chainId=solana: the RouterHouse Solana route for a Sunrise tokenized stock against USDC, judged against Cairn's perp-implied price of the same ticker (no feed = quote only; a sell needs the feed to size it). Elsewhere: the Gully stock router's route and venue comparison, judged against the official price feed while the US market is open and, while it is closed, against Cairn's perp-implied price for the ticker (labelled perp-implied) where Cairn has it, else the last close. tradable says whether this quote can be ordered through /v1/order.",
             "header": [
               {
                 "key": "Accept",
@@ -507,7 +507,7 @@
                 {
                   "key": "token",
                   "value": "{{stockToken}}",
-                  "description": "The stock token (see /v1/stocks)."
+                  "description": "The stock token (see /v1/stocks): a 0x address, or a Solana mint on chainId=solana."
                 },
                 {
                   "key": "side",
@@ -689,7 +689,7 @@
           "name": "Launchpad kit: token page data",
           "request": {
             "method": "GET",
-            "description": "What a token page shows, from one call: name, symbol, logo, USD price, market cap, liquidity (thin = under $500), 24 h volume and trade count from the trades read, 24 h change, the market the trades come from, launchpad curve state, and coverage (historyFrom says where the trade data starts). Trades are read from the chain on the first ask for a token and extended while it keeps being asked for; holders are not read yet (null). A value that cannot be read is null.",
+            "description": "What a token page shows, from one call: name, symbol, logo, USD price, market cap, liquidity (thin = under $500), 24 h volume and trade count from the trades read, 24 h change, the market the trades come from, launchpad curve state, and coverage (historyFrom says where the trade data starts). links.page is the public token page (app.routerhouse.xyz/token/<chain>/<address>/, indexable, its share card is .../card.png, a 1200 x 630 PNG); tradesRead counts the trades read so far. Trades are read from the chain on the first ask for a token and extended while it keeps being asked for; holders are not read yet (null). A value that cannot be read is null.",
             "header": [
               {
                 "key": "Accept",
@@ -887,7 +887,7 @@
           "name": "Status of a sent transaction",
           "request": {
             "method": "GET",
-            "description": "",
+            "description": "EVM: the transaction hash (0x) and chainId. Solana: the transaction signature (base58, 64 to 90 characters; chainId=solana is optional): success, failed (with the program error), pending or not_found, with the slot and confirmation status, read on RouterHouse's own Solana RPC so the browser never calls a public node.",
             "header": [
               {
                 "key": "Accept",
@@ -898,7 +898,7 @@
               "type": "noauth"
             },
             "url": {
-              "raw": "{{baseUrl}}/v1/status/:tx?chainId=8453",
+              "raw": "{{baseUrl}}/v1/status/:tx",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -911,7 +911,8 @@
                 {
                   "key": "chainId",
                   "value": "8453",
-                  "description": "Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714 (Gully Core pools only)"
+                  "description": "Required for an EVM hash (Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714); not needed for a Solana signature.",
+                  "disabled": true
                 },
                 {
                   "key": "orderId",

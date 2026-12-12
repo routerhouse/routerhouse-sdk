@@ -11,7 +11,7 @@ import {
 } from '../dist/index.js';
 import { viemSender, executeOrderWithViem } from '../dist/viem.js';
 import { ethersSender } from '../dist/ethers.js';
-import { executeSolanaOrder, base58 } from '../dist/solana.js';
+import { executeSolanaOrder, base58, feePayerOf } from '../dist/solana.js';
 
 const USDC = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
 const TAKER = '0x1111111111111111111111111111111111111111';
@@ -203,22 +203,35 @@ test('ethers v6: the signer sends with chainId as bigint and must be the taker; 
   await assert.rejects(ethersSender(noSend).sendTransaction({ to: FILL, data: '0x', value: 0n, chainId: 8453, account: TAKER }), (e) => e.code === 'UNSAFE_ORDER');
 });
 
+// A versioned transaction: 1 signature slot, v0 prefix, header, 2 account keys (fee payer first), the rest left out.
+const solTx = (payerKey) => Buffer.concat([Buffer.from([1]), Buffer.alloc(64), Buffer.from([0x80, 1, 0, 1, 2]), Buffer.from(payerKey), Buffer.alloc(32, 7), Buffer.from('rest')]);
+
 test('Solana Wallet Standard: the order built for the wallet account goes to the wallet as bytes; signature in base58', async () => {
-  const tx = Buffer.from('routerhouse-test-transaction').toString('base64');
+  const payerKey = new Uint8Array(32).map((_, i) => i + 1);
+  const PAYER = base58(payerKey);
+  const txBytes = solTx(payerKey);
+  assert.equal(feePayerOf(new Uint8Array(txBytes)), PAYER);
+  assert.equal(feePayerOf(new Uint8Array([0])), null);
+  const tx = txBytes.toString('base64');
   let asked;
   const rh = new RouterHouse({ fetch: async (u) => { asked = new URL(u); return json({ chain: 'solana', inputMint: 'So11111111111111111111111111111111111111112', outputMint: 'X', inAmount: '1', outAmount: '1', otherAmountThreshold: '1', slippageBps: 50, routePlan: [], gullyFee: null, platformFee: null, notes: [], transaction: tx }); } });
   let got;
   const wallet = {
-    name: 'Test', accounts: [{ address: 'BXcKbgkXR3KmWW1xqfY3aRXwMHuGVvVK7AEJe3QcFxjM', chains: ['solana:mainnet'] }],
+    name: 'Test', accounts: [{ address: PAYER, chains: ['solana:mainnet'] }],
     features: { 'solana:signAndSendTransaction': { signAndSendTransaction: async (input) => { got = input; return [{ signature: new Uint8Array([0, 0, 1, 2, 3]) }]; } } },
   };
   const r = await executeSolanaOrder(rh, wallet, { inputMint: 'So11111111111111111111111111111111111111112', outputMint: 'X', amount: '1' });
-  assert.equal(asked.searchParams.get('taker'), 'BXcKbgkXR3KmWW1xqfY3aRXwMHuGVvVK7AEJe3QcFxjM');
-  assert.equal(Buffer.from(got.transaction).toString(), 'routerhouse-test-transaction');
+  assert.equal(asked.searchParams.get('taker'), PAYER);
+  assert.deepEqual(Buffer.from(got.transaction), txBytes);
   assert.equal(got.chain, 'solana:mainnet');
   assert.equal(r.signature, base58(new Uint8Array([0, 0, 1, 2, 3])));
   assert.equal(base58(new Uint8Array([0, 0, 1, 2, 3])), '11Ldp');
   await assert.rejects(executeSolanaOrder(rh, wallet, { inputMint: 'A', outputMint: 'B', amount: '1', taker: 'SomeoneElse' }), (e) => e.code === 'UNSAFE_ORDER');
+  // a transaction paid by another account is never handed to the wallet
+  const other = new RouterHouse({ fetch: async () => json({ chain: 'solana', inAmount: '1', outAmount: '1', transaction: solTx(new Uint8Array(32).fill(9)).toString('base64') }) });
+  got = undefined;
+  await assert.rejects(executeSolanaOrder(other, wallet, { inputMint: 'A', outputMint: 'B', amount: '1' }), (e) => e.code === 'UNSAFE_ORDER');
+  assert.equal(got, undefined);
   const issueApi = new RouterHouse({ fetch: async () => json({ transaction: null, issues: { gas: { token: 'SOL', have: '0', need: '5000' } } }) });
   await assert.rejects(executeSolanaOrder(issueApi, wallet, { inputMint: 'A', outputMint: 'B', amount: '1' }), InsufficientGasError);
 });

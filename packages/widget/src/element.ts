@@ -240,7 +240,7 @@ export class RouterHouseSwapElement extends Base {
       ? el('div', { class: 'fee', 'data-fee': 'coming-soon' }, el('span', {}, `Site fee ${(fee / 100).toFixed(2).replace(/\.?0+$/, '')}%`), el('span', {}, 'Coming soon · not charged yet'))
       : null;
     const coin = el('div', { class: 'coinbox', hidden: true });
-    const flip = el('button', { class: 'flip', type: 'button', hidden: lock === 'buy', 'aria-label': 'Swap sell and buy', onclick: () => { this.setAttribute('sell', buy.address); this.setAttribute('buy', sell.address); } }, icon('flip', 16));
+    const flip = el('button', { class: 'flip', type: 'button', hidden: lock !== null, 'aria-label': 'Swap sell and buy', onclick: () => { this.setAttribute('sell', buy.address); this.setAttribute('buy', sell.address); } }, icon('flip', 16));
     const sheetBox = el('div', { class: 'sheet', hidden: true, role: 'dialog', 'aria-modal': 'true' });
     this.ui = { amount, out, facts, venues, msg, go, wallets, coin, sheet: sheetBox };
     const card = el('div', { class: 'card', part: 'card' },
