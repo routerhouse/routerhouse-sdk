@@ -202,6 +202,10 @@ export const BUTTONS = [
   { id: 'x', label: '@RouterHouse', href: 'https://x.com/RouterHouse', mark: (m) => `social/x-${m === 'dark' ? 'white' : 'black'}.png` },
   { id: 'telegram', label: 'Telegram channel', href: 'https://t.me/Router_House', mark: () => 'social/telegram.svg' },
   { id: 'bot', label: 'Telegram bot', href: 'https://t.me/routerhousebot', mark: () => 'social/telegram.svg' },
+  // official links (owner 2026-12-12): Discord, Medium, Facebook. No Instagram: none exists.
+  { id: 'discord', label: 'Discord', href: 'https://discord.gg/nN5ZBJpZVm', mark: () => 'social/discord.svg' },
+  { id: 'medium', label: 'Medium', href: 'https://medium.com/@routerhouse', mark: (m) => `social/medium-${m === 'dark' ? 'white' : 'black'}.svg` },
+  { id: 'facebook', label: 'Facebook', href: 'https://www.facebook.com/routerhouseapp/', mark: () => 'social/facebook.png' },
   { id: 'github', label: 'GitHub', href: 'https://github.com/routerhouse', mark: (m) => `social/github-${m === 'dark' ? 'white' : 'black'}.svg` },
   // nothing is on npm yet: the button says so (tools/github-art.test.mjs keeps it that way until a version is published)
   { id: 'npm', label: 'npm: soon', href: 'https://www.npmjs.com/org/routerhouse', icon: 'package', quiet: true },

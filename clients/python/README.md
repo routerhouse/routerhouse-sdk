@@ -17,6 +17,9 @@
   <a href="https://x.com/RouterHouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/x-dark.svg"><img alt="RouterHouse on X" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/x-light.svg" height="40"></picture></a>
   <a href="https://t.me/Router_House"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/telegram-dark.svg"><img alt="Telegram channel" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/telegram-light.svg" height="40"></picture></a>
   <a href="https://t.me/routerhousebot"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/bot-dark.svg"><img alt="Telegram bot" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/bot-light.svg" height="40"></picture></a>
+  <a href="https://discord.gg/nN5ZBJpZVm"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/discord-dark.svg"><img alt="RouterHouse on Discord" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/discord-light.svg" height="40"></picture></a>
+  <a href="https://medium.com/@routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/medium-dark.svg"><img alt="RouterHouse on Medium" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/medium-light.svg" height="40"></picture></a>
+  <a href="https://www.facebook.com/routerhouseapp/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/facebook-dark.svg"><img alt="RouterHouse on Facebook" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/facebook-light.svg" height="40"></picture></a>
   <a href="https://github.com/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/github-dark.svg"><img alt="RouterHouse on GitHub" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/github-light.svg" height="40"></picture></a>
   <a href="https://www.npmjs.com/org/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-dark.svg"><img alt="npm: soon, nothing is published yet" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-light.svg" height="40"></picture></a>
 </p>
@@ -68,7 +71,7 @@ on EVM chains they are not open yet.
 
 ## Support and security
 
-Questions: the [Telegram channel](https://t.me/Router_House) or a [GitHub issue](https://github.com/routerhouse/routerhouse-sdk/issues). Security problems:
+Questions: [Discord](https://discord.gg/nN5ZBJpZVm), the [Telegram channel](https://t.me/Router_House) or a [GitHub issue](https://github.com/routerhouse/routerhouse-sdk/issues). Security problems:
 write to team@gullylabs.xyz, not a public issue. Service health: https://status.routerhouse.xyz.
 
 MIT. RouterHouse by Gully Core.
