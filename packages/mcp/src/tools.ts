@@ -240,21 +240,28 @@ function solanaView(q: SolanaQuote, p: Prepared) {
 const lc = (s: string | null | undefined) => (s ?? '').toLowerCase();
 const word = (data: string, i: number) => '0x' + data.slice(10 + i * 64 + 24, 10 + (i + 1) * 64);
 
-export function checkOrderCalls(chainId: number, inputToken: string, routers: { gullyCorePools: string | null; fillRouter: string | null }, calls: { to: string; data: string }[]): string | null {
+/** `inAmount`: the order's input amount (base units). Approvals must be for exactly that amount; a Permit2 allowance may run
+ * at most one day (the Gully Wallet rule). `nowSec` is the clock (tests). */
+export function checkOrderCalls(chainId: number, inputToken: string, routers: { gullyCorePools: string | null; fillRouter: string | null }, calls: { to: string; data: string }[], inAmount: string, nowSec = Date.now() / 1000): string | null {
   const permit2 = lc(PERMIT2[chainId] ?? PERMIT2_CANONICAL);
+  const amount = BigInt(inAmount);
+  const num = (data: string, i: number) => BigInt('0x' + (data.slice(10 + i * 64, 10 + (i + 1) * 64) || '0'));
   const swapTargets = new Set([lc(routers.gullyCorePools), lc(routers.fillRouter)].filter(Boolean));
   for (const c of calls) {
     const to = lc(c.to); const sel = lc(c.data).slice(0, 10);
     if (swapTargets.has(to)) continue;
     if (to === lc(inputToken) && sel === SEL_APPROVE) {
       const spender = lc(word(c.data, 0));
-      if (spender === permit2 || swapTargets.has(spender)) continue;
-      return `an approval of the input token toward ${spender}, which is not a RouterHouse router or Permit2`;
+      if (spender !== permit2 && !swapTargets.has(spender)) return `an approval of the input token toward ${spender}, which is not a RouterHouse router or Permit2`;
+      if (c.data.length !== 10 + 128 || num(c.data, 1) !== amount) return 'an approval that is not for the exact input amount';
+      continue;
     }
     if (to === permit2 && sel === SEL_PERMIT2_APPROVE) {
       const token = lc(word(c.data, 0)); const spender = lc(word(c.data, 1));
-      if (token === lc(inputToken) && swapTargets.has(spender)) continue;
-      return 'a Permit2 approval for another token or another spender';
+      if (token !== lc(inputToken) || !swapTargets.has(spender)) return 'a Permit2 approval for another token or another spender';
+      if (c.data.length !== 10 + 256 || num(c.data, 2) !== amount) return 'a Permit2 approval that is not for the exact input amount';
+      if (num(c.data, 3) > BigInt(Math.floor(nowSec) + 86400)) return 'a Permit2 approval that runs longer than one day';
+      continue;
     }
     return `a call to ${to}, which is not one of this chain's RouterHouse router contracts`;
   }
@@ -385,7 +392,7 @@ export const TOOLS: Tool[] = [
         ...(o.transaction ? [o.transaction] : []),
         ...(o.batch?.calls ?? []),
       ];
-      const bad = checkOrderCalls(chainId, p.tin.address, routers, calls);
+      const bad = checkOrderCalls(chainId, p.tin.address, routers, calls, o.inAmount);
       if (bad) throw new ToolError('refused', `Not handed back: the order contained ${bad}.`, { hint: 'Nothing was signed. Report this to RouterHouse.' });
       const tx = (t: { to: string; data: string; value: string; gas?: string | null; chainId?: number }) => ({ chainId, to: t.to, data: t.data, value: t.value, ...(t.gas ? { gas: t.gas } : {}) });
       return {

@@ -131,3 +131,56 @@ test('waitForXchain polls until a final state', async () => {
   const st = await waitForXchain(rh, '0x' + 'ab'.repeat(32), 8453, 4663, { intervalMs: 1 });
   assert.equal(st.state, 'claimed');
 });
+
+test('waitForXchain stops at once when its signal is aborted', async () => {
+  const f = fake(() => ({ body: { state: 'open' } }));
+  const rh = new RouterHouse({ fetch: f.fetch });
+  const ac = new AbortController();
+  const p = waitForXchain(rh, '0x' + 'ab'.repeat(32), 8453, 4663, { intervalMs: 60_000, signal: ac.signal });
+  setTimeout(() => ac.abort(new Error('stopped by the caller')), 20);
+  const t0 = Date.now();
+  await assert.rejects(p, /stopped by the caller/);
+  assert.ok(Date.now() - t0 < 5000, 'did not wait out the interval');
+  const done = new AbortController(); done.abort(new Error('already stopped'));
+  await assert.rejects(waitForXchain(rh, '0x' + 'ab'.repeat(32), 8453, 4663, { signal: done.signal }), /already stopped/);
+});
+
+// ---- origin swap + origin approval (paying with a token that is not the lock asset) -------------------------------
+const DAI = '0x50c5725949a6f0c72e6c4a641f24049a917db0cb';
+const ROUTER = '0x7577aecb9862a7a6022dcf1d3a3623ed91edd9c6';
+const P2 = '0x000000000022d473030f116ddee9f6b43ac78ba3';
+const NOW = 1_800_000_000;
+const SWAP_PARAMS = { ...PARAMS, tokenIn: DAI, amountIn: 25_000_000_000_000_000_000n };
+const originSteps = (o = {}) => [
+  { step: 'origin-approval', chainId: 8453, transaction: { chainId: 8453, from: U, to: o.approveTo ?? DAI, data: '0x095ea7b3' + a(o.spender ?? ROUTER) + w(o.amount ?? SWAP_PARAMS.amountIn), value: '0' } },
+  { step: 'origin-swap', chainId: 8453, transaction: { chainId: 8453, from: U, to: o.swapTo ?? ROUTER, data: '0xabcdef01', value: o.swapValue ?? '0' } },
+];
+const SWAP_ORDER = (o) => { const x = ORDER(); x.steps = [...originSteps(o), ...x.steps]; return x; };
+const chk = (ord, opts = {}) => checkXchainOrder(ord, SWAP_PARAMS, { routers: [ROUTER], now: () => NOW, ...opts });
+
+test('checkXchainOrder: origin swap only to a RouterHouse router; origin approvals exact, to the router or Permit2', () => {
+  assert.doesNotThrow(() => chk(SWAP_ORDER()));
+  assert.throws(() => checkXchainOrder(SWAP_ORDER(), SWAP_PARAMS), /without the chain's router contracts/);
+  assert.throws(() => chk(SWAP_ORDER({ swapTo: '0x7777777777777777777777777777777777777777' })), /not sent to a RouterHouse router/);
+  assert.throws(() => chk(SWAP_ORDER({ swapValue: '1' })), /wrong value/);
+  assert.throws(() => chk(SWAP_ORDER({ amount: (1n << 256n) - 1n })), (e) => e.code === 'UNSAFE_APPROVAL' && /exact amount/.test(e.message));
+  assert.throws(() => chk(SWAP_ORDER({ spender: '0x7777777777777777777777777777777777777777' })), (e) => e.code === 'UNSAFE_APPROVAL');
+  assert.throws(() => chk(SWAP_ORDER({ approveTo: USDC })), /token you pay with/);
+  assert.doesNotThrow(() => chk(SWAP_ORDER({ spender: P2 })));
+  const p2 = (spender, amount, exp) => { const x = SWAP_ORDER(); x.steps.splice(1, 0, { step: 'origin-approval', chainId: 8453, transaction: { chainId: 8453, from: U, to: P2, data: '0x87517c45' + a(DAI) + a(spender) + w(amount) + w(exp), value: '0' } }); x.steps[0].transaction.data = '0x095ea7b3' + a(P2) + w(SWAP_PARAMS.amountIn); return x; };
+  assert.doesNotThrow(() => chk(p2(ROUTER, SWAP_PARAMS.amountIn, NOW + 1800)));
+  assert.throws(() => chk(p2(ROUTER, SWAP_PARAMS.amountIn, NOW + 30 * 86400)), /more than 1 hour/);
+  assert.throws(() => chk(p2(ROUTER, (1n << 160n) - 1n, NOW + 1800)), /exact amount/);
+  assert.throws(() => chk(p2('0x7777777777777777777777777777777777777777', SWAP_PARAMS.amountIn, NOW + 1800)), /not a RouterHouse router/);
+});
+
+test('executeXchainOrder reads the origin chain routers before signing an origin swap, and refuses one aimed elsewhere', async () => {
+  const venues = { chainId: 8453, venues: [], routers: { gullyCorePools: null, fillRouter: ROUTER } };
+  const okF = fake((u) => (u.pathname === '/v1/xchain/order' ? { body: SWAP_ORDER() } : u.pathname.startsWith('/v1/chains/8453/venues') ? { body: venues } : { status: 404, body: {} }));
+  let batch = null;
+  const r = await executeXchainOrder(new RouterHouse({ fetch: okF.fetch }), { sendTransaction: async () => { throw new Error('one by one not expected'); }, sendCalls: async (c) => { batch = c; return c.map((_, i) => '0x' + String(i + 1).padStart(64, '0')); } }, SWAP_PARAMS);
+  assert.equal(batch.length, 4);
+  assert.equal(r.hashes.length, 4);
+  const badF = fake((u) => (u.pathname === '/v1/xchain/order' ? { body: SWAP_ORDER({ swapTo: '0x7777777777777777777777777777777777777777' }) } : u.pathname.startsWith('/v1/chains/8453/venues') ? { body: venues } : { status: 404, body: {} }));
+  await assert.rejects(executeXchainOrder(new RouterHouse({ fetch: badF.fetch }), { sendTransaction: async () => { throw new Error('must not sign'); } }, SWAP_PARAMS), (e) => e.code === 'UNSAFE_ORDER');
+});

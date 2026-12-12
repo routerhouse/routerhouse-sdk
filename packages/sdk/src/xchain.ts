@@ -4,6 +4,7 @@
 // deadline by anyone, to the refund address only. RouterHouse never signs; executeXchainOrder asks the user's own wallet
 // to sign each step after checking it.
 import { RouterHouseError, routerHouseError } from './errors.js';
+import { routerHouseContracts } from './contracts.generated.js';
 import type { RouterHouse, TransactionSender, WalletCall } from './client.js';
 import type { Address, Hex, Quote, Transaction } from './types.js';
 
@@ -160,13 +161,56 @@ export function decodeOpenCalldata(data: Hex): { fillDeadline: number; orderData
 }
 
 /** Checks a built cross-chain order against what the caller asked for. Throws UNSAFE_ORDER / UNSAFE_APPROVAL. */
-export function checkXchainOrder(o: XchainOrder, p: XchainOrderParams, opts: { allowOtherRecipient?: boolean } = {}): void {
+/** Permit2 (same address on every EVM chain). */
+const PERMIT2 = '0x000000000022d473030f116ddee9f6b43ac78ba3';
+const PERMIT2_APPROVE = '0x87517c45';
+
+/**
+ * Checks a built cross-chain order against what the caller asked for. Throws UNSAFE_ORDER / UNSAFE_APPROVAL.
+ * `routers`: the RouterHouse router contracts of the origin chain. An origin swap must go to one of them, and an origin
+ * approval must be for exactly `amountIn` of `tokenIn`, toward one of them or toward Permit2 (whose own allowance must
+ * then name one of them and expire within `maxPermit2Seconds`, default 1 hour). With origin steps and no routers given,
+ * the order is refused.
+ */
+export function checkXchainOrder(o: XchainOrder, p: XchainOrderParams, opts: { allowOtherRecipient?: boolean; routers?: readonly string[]; maxPermit2Seconds?: number; now?: () => number } = {}): void {
   const bad = (why: string, code = 'UNSAFE_ORDER') => routerHouseError(`RouterHouse returned a cross-chain order this SDK will not send: ${why}`, code, 0);
   const from = Number(p.from);
   const sender = lc(p.sender);
   for (const st of o.steps) {
     if (st.chainId !== from || st.transaction.chainId !== from) throw bad(`step ${st.step} is not on chain ${from}`);
     if (st.transaction.from && lc(st.transaction.from) !== sender) throw bad(`step ${st.step} is for another account`);
+  }
+  const routers = new Set((opts.routers ?? []).filter(Boolean).map(lc));
+  const amountIn = BigInt(s(p.amountIn));
+  const tokenIn = lc(p.tokenIn);
+  const nowSec = Math.floor((opts.now ?? (() => Date.now() / 1000))());
+  for (const st of o.steps) {
+    if (st.step !== 'origin-approval' && st.step !== 'origin-swap') continue;
+    if (!routers.size) throw bad(`the ${st.step} step cannot be checked without the chain's router contracts`);
+    const t = st.transaction; const d = lc(t.data); const w = words(d);
+    if (st.step === 'origin-swap') {
+      if (!routers.has(lc(t.to))) throw bad('the origin swap is not sent to a RouterHouse router contract');
+      if (BigInt(t.value || '0') !== (tokenIn === ZERO ? amountIn : 0n)) throw bad('the origin swap carries the wrong value');
+      continue;
+    }
+    if (BigInt(t.value || '0') !== 0n) throw bad('an origin approval carries value', 'UNSAFE_APPROVAL');
+    if (d.startsWith(XCHAIN_SELECTORS.approve) && w.length === 2) {
+      if (lc(t.to) !== tokenIn) throw bad('an origin approval is not for the token you pay with', 'UNSAFE_APPROVAL');
+      const sp = lc(wAddr(w[0]));
+      if (sp !== PERMIT2 && !routers.has(sp)) throw bad('an origin approval is for a contract that is not a RouterHouse router or Permit2', 'UNSAFE_APPROVAL');
+      if (wNum(w[1]) !== amountIn) throw bad('an origin approval is not for the exact amount', 'UNSAFE_APPROVAL');
+      continue;
+    }
+    if (d.startsWith(PERMIT2_APPROVE) && w.length === 4) {
+      if (lc(t.to) !== PERMIT2) throw bad('a Permit2 approval is not sent to Permit2', 'UNSAFE_APPROVAL');
+      if (lc(wAddr(w[0])) !== tokenIn) throw bad('a Permit2 approval is for another token', 'UNSAFE_APPROVAL');
+      if (!routers.has(lc(wAddr(w[1])))) throw bad('a Permit2 approval is for a contract that is not a RouterHouse router', 'UNSAFE_APPROVAL');
+      if (wNum(w[2]) !== amountIn) throw bad('a Permit2 approval is not for the exact amount', 'UNSAFE_APPROVAL');
+      const exp = wNum(w[3]);
+      if (exp <= BigInt(nowSec) || exp > BigInt(nowSec + (opts.maxPermit2Seconds ?? 3600))) throw bad('a Permit2 approval does not end with the swap (more than 1 hour, or already past)', 'UNSAFE_APPROVAL');
+      continue;
+    }
+    throw bad('an origin approval is neither an exact ERC-20 approve nor a Permit2 approve', 'UNSAFE_APPROVAL');
   }
   if (o.state !== 'ready') return;
   if (!o.order || !o.orderId) throw bad('it has no order');
@@ -205,6 +249,8 @@ export function checkXchainOrder(o: XchainOrder, p: XchainOrderParams, opts: { a
 
 export interface ExecuteXchainOptions {
   allowOtherRecipient?: boolean;
+  /** Longest Permit2 allowance accepted on an origin approval, seconds (default 3600). */
+  maxPermit2Seconds?: number;
   onStep?(step: { kind: XchainStepKind; index: number; transaction: Transaction }): void;
   onSent?(step: { kind: XchainStepKind; hash: Hex }): void;
   signal?: AbortSignal;
@@ -234,14 +280,23 @@ export async function executeXchainOrder(client: RouterHouse, sender: Transactio
     }
     return out;
   };
+  // The origin chain's RouterHouse router contracts, read only when the order has an origin swap or approval.
+  let routers: string[] | undefined;
+  const check = async (o: XchainOrder) => {
+    if (!routers && o.steps.some((x) => x.step === 'origin-approval' || x.step === 'origin-swap')) {
+      const v = await client.venues(from, opts.signal);
+      routers = [v.routers?.gullyCorePools, v.routers?.fillRouter, routerHouseContracts(from)?.router].filter((x): x is string => !!x);
+    }
+    checkXchainOrder(o, params, { ...opts, routers });
+  };
   let order = await client.xchain.order(params, opts.signal);
-  checkXchainOrder(order, params, opts);
+  await check(order);
   const hashes: Hex[] = [];
   if (order.state === 'approve-first') {
     if (!order.steps.length || order.steps.some((x) => x.step !== 'origin-approval')) throw routerHouseError('The order asked for approvals but sent other steps', 'UNSAFE_ORDER', 0);
     hashes.push(...await send(order.steps));
     order = await client.xchain.order(params, opts.signal);
-    checkXchainOrder(order, params, opts);
+    await check(order);
     if (order.state !== 'ready') throw routerHouseError(order.next || 'The origin swap still needs an approval', 'APPROVAL_PENDING', 0);
   }
   hashes.push(...await send(order.steps));
@@ -252,9 +307,15 @@ export async function executeXchainOrder(client: RouterHouse, sender: Transactio
 export async function waitForXchain(client: RouterHouse, orderId: Hex, from: XchainChainId, to: XchainChainId, { intervalMs = 5000, timeoutMs = 45 * 60_000, until = ['filled', 'proven', 'claimed', 'refunded'] as XchainState[], signal }: { intervalMs?: number; timeoutMs?: number; until?: XchainState[]; signal?: AbortSignal } = {}): Promise<XchainStatus> {
   const end = Date.now() + timeoutMs;
   for (;;) {
+    if (signal?.aborted) throw signal.reason ?? new Error('aborted');
     const st = await client.xchain.status(orderId, from, to, signal).catch((e) => { if (e instanceof RouterHouseError && e.retryable && e.code !== 'XCHAIN_NOT_DEPLOYED') return null; throw e; });
     if (st && until.includes(st.state)) return st;
     if (Date.now() > end) throw routerHouseError('The cross-chain order did not reach the expected state in time', 'TIMEOUT', 0, { orderId });
-    await new Promise((r) => setTimeout(r, intervalMs));
+    await new Promise<void>((resolve, reject) => {
+      if (signal?.aborted) return reject(signal.reason ?? new Error('aborted'));
+      const t = setTimeout(() => { signal?.removeEventListener('abort', stop); resolve(); }, intervalMs);
+      const stop = () => { clearTimeout(t); reject(signal?.reason ?? new Error('aborted')); };
+      signal?.addEventListener('abort', stop, { once: true });
+    });
   }
 }

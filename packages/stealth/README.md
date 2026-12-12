@@ -4,7 +4,7 @@
     <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/banner/stealth-dark-narrow.svg">
     <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/banner/stealth-light-narrow.svg">
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/banner/stealth-dark.svg">
-    <img alt="RouterHouse by Gully Core: @routerhouse/stealth. Experimental, switched off: stealth addresses." src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/banner/stealth-light.svg" width="100%">
+    <img alt="RouterHouse by Gully Core: @routerhouse/stealth. Experimental, switched off, not published: stealth addresses." src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/banner/stealth-light.svg" width="100%">
   </picture>
 </a>
 
@@ -25,7 +25,6 @@
   <a href="https://www.npmjs.com/org/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-dark.svg"><img alt="npm: soon, nothing is published yet" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-light.svg" height="40"></picture></a>
 </p>
 <p align="center">
-  <a href="https://www.npmjs.com/package/@routerhouse/stealth"><img alt="npm (experimental)" src="https://img.shields.io/npm/v/%40routerhouse%2Fstealth/experimental?label=npm%20experimental&color=FD7716"></a>
   <a href="https://github.com/routerhouse/routerhouse-sdk/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0F0E0B"></a>
   <a href="https://github.com/routerhouse/routerhouse-sdk/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/routerhouse/routerhouse-sdk/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://status.routerhouse.xyz"><img alt="Status page" src="https://img.shields.io/badge/status-status.routerhouse.xyz-0F0E0B"></a>
@@ -39,8 +38,8 @@
 (`STEALTH_ENABLED = false`): not open yet on RouterHouse. See the [changelog](CHANGELOG.md).
 <!-- /rh:whats-new -->
 
-Published under the npm dist-tag `experimental` only (`npm i @routerhouse/stealth@experimental`); `npm i @routerhouse/stealth`
-without the tag installs nothing until it opens. `STEALTH_ENABLED` is `false` and `assertEnabled()` throws.
+Not published to npm: the package is private (its cryptography has not been reviewed yet). `STEALTH_ENABLED` is `false`
+and `assertEnabled()` throws.
 
 Fresh receive addresses for RouterHouse orders: ERC-5564 stealth addresses (scheme 1, secp256k1 with view tags) and the
 ERC-6538 registry. `STEALTH_ENABLED` is `false`; nothing in the RouterHouse app, widget or client uses this package.

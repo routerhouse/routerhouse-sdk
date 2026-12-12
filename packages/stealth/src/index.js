@@ -1,11 +1,10 @@
-// EXPERIMENTAL and OFF (owner order 2026-12-08: "fresh receive addresses", built behind a flag).
+// EXPERIMENTAL and OFF (STEALTH_ENABLED = false). Private: not published to npm.
 // ERC-5564 scheme 1 (secp256k1 with view tags) + the ERC-6538 registry, for RouterHouse orders whose recipient is a
-// one-time address. Nothing here is wired into the RouterHouse app, widget or SDK client, and the package is private
-// (not published). Every key stays with the caller: this file never sends anything anywhere.
+// one-time address. Nothing here is wired into the RouterHouse app, widget or SDK client. Every key stays with the
+// caller: this file never sends anything anywhere.
 //
-// The order API already pays any `recipient`. The Gully ID wallet today only signs a RouterHouse swap on an
-// unapproved origin when the recipient is the account itself, so a stealth recipient needs a written wallet exception
-// first (see design/routerhouse-privacy-2026-12-08/DESIGN.md). STEALTH_ENABLED stays false until that and an owner OK.
+// The order API already pays any `recipient`. The Gully Wallet signs a RouterHouse swap on a site it has not reviewed
+// only when the recipient is the account itself, so a stealth recipient is not supported there yet.
 import { secp256k1 } from '@noble/curves/secp256k1';
 import { keccak_256 } from '@noble/hashes/sha3';
 import { bytesToHex, hexToBytes, concatBytes } from '@noble/hashes/utils';

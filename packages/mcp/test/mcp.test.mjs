@@ -87,7 +87,7 @@ test('explain_route: plain words from the quote, no model', async () => {
 
 test('build_order: unsigned transaction handed back after the router check; key and caller IP travel as headers', async () => {
   const { f, seen } = fakeFetch();
-  const ctx = makeCtx({ fetch: f, baseUrl: 'http://172.17.0.1:4395', apiKey: 'k_test', apiHeaders: { 'x-real-ip': '203.0.113.9' } });
+  const ctx = makeCtx({ fetch: f, baseUrl: 'http://127.0.0.1:4395', apiKey: 'k_test', apiHeaders: { 'x-real-ip': '203.0.113.9' } });
   const { isError, body } = await call(ctx, 'build_order', { chain: 8453, inputToken: 'native', outputToken: USDC, amountRaw: '10000000000000000', taker: TAKER });
   assert.equal(isError, false, JSON.stringify(body));
   assert.equal(body.data.transaction.to, FILL);
@@ -105,17 +105,24 @@ test('build_order refuses a transaction to anything but the router contracts', a
   assert.equal(body.error.code, 'refused');
 });
 
-test('checkOrderCalls: approve toward the router or Permit2 only, for the input token only', () => {
+test('checkOrderCalls: approve toward the router or Permit2 only, for the input token only, for the exact amount', () => {
   const routers = { gullyCorePools: POOLS, fillRouter: FILL };
   const pad = (a) => a.slice(2).toLowerCase().padStart(64, '0');
-  const approve = (spender) => '0x095ea7b3' + pad(spender) + 'f'.repeat(64);
-  assert.equal(checkOrderCalls(8453, USDC, routers, [{ to: USDC, data: approve(PERMIT2) }, { to: POOLS, data: '0x' }]), null);
-  assert.equal(checkOrderCalls(8453, USDC, routers, [{ to: USDC, data: approve(FILL) }]), null);
-  assert.match(checkOrderCalls(8453, USDC, routers, [{ to: USDC, data: approve(TAKER) }]), /not a RouterHouse router/);
-  const p2 = (token, spender) => '0x87517c45' + pad(token) + pad(spender) + '0'.repeat(128);
-  assert.equal(checkOrderCalls(8453, USDC, routers, [{ to: PERMIT2, data: p2(USDC, POOLS) }]), null);
-  assert.match(checkOrderCalls(8453, USDC, routers, [{ to: PERMIT2, data: p2(TAKER, POOLS) }]), /Permit2/);
-  assert.match(checkOrderCalls(8453, USDC, routers, [{ to: TAKER, data: '0x' }]), /not one of/);
+  const n = (v) => BigInt(v).toString(16).padStart(64, '0');
+  const AMT = '1000000'; const NOW = 1_800_000_000;
+  const approve = (spender, amt = AMT) => '0x095ea7b3' + pad(spender) + n(amt);
+  const chk = (calls) => checkOrderCalls(8453, USDC, routers, calls, AMT, NOW);
+  assert.equal(chk([{ to: USDC, data: approve(PERMIT2) }, { to: POOLS, data: '0x' }]), null);
+  assert.equal(chk([{ to: USDC, data: approve(FILL) }]), null);
+  assert.match(chk([{ to: USDC, data: approve(TAKER) }]), /not a RouterHouse router/);
+  assert.match(chk([{ to: USDC, data: approve(FILL, (1n << 256n) - 1n) }]), /exact input amount/);
+  assert.match(chk([{ to: USDC, data: approve(PERMIT2, '1000001') }]), /exact input amount/);
+  const p2 = (token, spender, amt = AMT, exp = NOW + 3600) => '0x87517c45' + pad(token) + pad(spender) + n(amt) + n(exp);
+  assert.equal(chk([{ to: PERMIT2, data: p2(USDC, POOLS) }]), null);
+  assert.match(chk([{ to: PERMIT2, data: p2(TAKER, POOLS) }]), /Permit2/);
+  assert.match(chk([{ to: PERMIT2, data: p2(USDC, POOLS, (1n << 160n) - 1n) }]), /exact input amount/);
+  assert.match(chk([{ to: PERMIT2, data: p2(USDC, POOLS, AMT, NOW + 30 * 86400) }]), /longer than one day/);
+  assert.match(chk([{ to: TAKER, data: '0x' }]), /not one of/);
 });
 
 test('venues: merges the public listing checks; labels are display only', async () => {
@@ -156,7 +163,7 @@ test('rate limit from the API becomes a clear error with the key hint', async ()
 
 test('HTTP: the official MCP client lists the tools and calls quote over Streamable HTTP; GET /mcp is 405', async () => {
   const { f, seen } = fakeFetch();
-  const handler = createHttpHandler({ fetch: f, baseUrl: 'http://172.17.0.1:4395', trustRealIp: true, forwardIp: true, listingUrl: null });
+  const handler = createHttpHandler({ fetch: f, baseUrl: 'http://127.0.0.1:4395', trustRealIp: true, forwardIp: true, listingUrl: null });
   const srv = http.createServer(handler);
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${srv.address().port}`;

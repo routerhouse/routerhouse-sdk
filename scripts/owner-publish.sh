@@ -24,7 +24,7 @@ case "${1:-}" in --check) MODE=check ;; --smoke) MODE=smoke ;; "") ;; *) echo "u
 
 # Order matters: a package is published after the ones it depends on.
 ORDER=("@routerhouse/sdk" "@routerhouse/mcp" "@routerhouse/react" "@routerhouse/widget" "@routerhouse/react-native" "routerhouse" "create-routerhouse")
-EXPERIMENTAL="@routerhouse/stealth"   # published with --tag experimental only
+# @routerhouse/stealth is not part of 0.2.0: it stays private (unreviewed cryptography), so it is never published here.
 
 say()  { printf '\n\033[1;36m== %s\033[0m\n' "$*"; }
 ok()   { printf '\033[32m   ok\033[0m %s\n' "$*"; }
@@ -136,7 +136,7 @@ npm run check:meta >/dev/null; ok "package metadata"
 npm run check:pkg >"$TMP/pkg.log" 2>&1 || { tail -30 "$TMP/pkg.log"; die "package checks failed"; }; ok "package checks (files, publint, types)"
 npm run check:live >"$TMP/live.log" 2>&1 || { tail -20 "$TMP/live.log"; die "openapi.json or the chain list differs from the live API: ask Claude to refresh"; }; ok "spec == live API"
 
-for p in "${ORDER[@]}" "$EXPERIMENTAL"; do
+for p in "${ORDER[@]}"; do
   npm pack -w "$p" --dry-run >/dev/null 2>&1 || die "npm pack $p"
 done
 ok "every package packs"
@@ -152,13 +152,12 @@ fi
 
 # ---------------------------------------------------------------------------------------------------- 4. publish
 say "4. Publish ($WHO). npm asks your 2FA code for each package."
-for p in "${ORDER[@]}" "$EXPERIMENTAL"; do
+for p in "${ORDER[@]}"; do
   V=$(node -e "const fs=require('fs');for(const d of fs.readdirSync('packages')){const f='packages/'+d+'/package.json';if(!fs.existsSync(f))continue;const j=JSON.parse(fs.readFileSync(f,'utf8'));if(j.name===process.argv[1]){console.log(j.version);process.exit(0)}}process.exit(1)" "$p") || die "no package $p"
   if [[ "$(npm view "$p@$V" version 2>/dev/null || true)" == "$V" ]]; then ok "$p@$V already on npm, skipped"; continue; fi
-  TAG=(); [[ $p == "$EXPERIMENTAL" ]] && TAG=(--tag experimental)
-  echo "-> $p@$V ${TAG[*]}"
+  echo "-> $p@$V"
   wait_line "npm asks your 2FA code (OTP) for $p@$V"
-  npm publish -w "$p" --access public "${TAG[@]}" || die "npm publish $p failed (re-run this script: published ones are skipped)"
+  npm publish -w "$p" --access public || die "npm publish $p failed (re-run this script: published ones are skipped)"
   ok "published $p@$V"
 done
 git tag "v$(node -p "require('./packages/sdk/package.json').version")" "$HEAD" 2>/dev/null || true
