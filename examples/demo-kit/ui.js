@@ -132,7 +132,10 @@ export function shell(demo) {
   const switchBtn = h('button', { class: 'hb sw', type: 'button', 'aria-haspopup': 'dialog', 'aria-label': `Demo: ${demo.name}. Switch demo`, onclick: () => pickDemo(demo, home) }, icon(demo.icon ?? 'grid', 18), h('span', {}, demo.name), icon('down', 14));
   const top = h('header', { class: 'top' },
     h('a', { class: 'brand', href: home, 'aria-label': 'RouterHouse demos: all demos' }, mark(32), h('span', { class: 'brand-t' }, wordmark(), h('i', {}, 'demo'))),
-    switchBtn, h('span', { class: 'sp' }),
+    switchBtn,
+    // the same bar as every RouterHouse host (Plan view), from 1100 px; phones keep the demo switcher and the actions
+    h('nav', { class: 'rhnav', 'aria-label': 'RouterHouse' }, [['swap', 'Swap', 'https://app.routerhouse.xyz/'], ['layers', 'Venues', 'https://app.routerhouse.xyz/venues/'], ['file', 'Docs', 'https://docs.routerhouse.xyz/'], ['tag', 'Pricing', 'https://app.routerhouse.xyz/pricing/'], ['activity', 'Status', 'https://status.routerhouse.xyz/']].map(([i, t, u]) => h('a', { class: 'rhml', href: u }, icon(i), t))),
+    h('span', { class: 'sp' }),
     offered.length > 1 || demo.showChain ? chainBtn : null, demo.wallet === false ? null : walletBtn, themeBtn);
   const down = h('div', { class: 'apidown', hidden: true, role: 'alert' }, icon('alert', 20), h('span', {}, h('b', {}, 'API not reachable. '), 'The RouterHouse servers do not answer right now. Live quotes come back by themselves; until then a quote is shown only where one was recorded, and it is labelled Recorded.'), h('button', { class: 'btn s', type: 'button', onclick: () => checkApi(true) }, icon('refresh'), 'Try again'));
   document.body.prepend(top, down);

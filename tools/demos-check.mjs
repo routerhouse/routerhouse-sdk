@@ -102,7 +102,7 @@ async function review(page, w, needs = ['Router fee', 'Demo fee', 'Network fee',
 }
 
 const browser = await chromium.launch();
-const ONLY = opt('only', null); const WIDTHS = opt('widths', '360,390,412,1440').split(',').map(Number); const PHONE = (x) => x < 700; const MODES = LIVE ? ['live'] : opt('modes', 'fixtures,down').split(',');
+const ONLY = opt('only', null); const WIDTHS = opt('widths', '360,390,412,768,1440').split(',').map(Number); const PHONE = (x) => x < 700; const TAPS = (x) => x < 1100; const MODES = LIVE ? ['live'] : opt('modes', 'fixtures,down').split(',');
 const routes = ['', ...built.routes, 'swap-solana'].filter((r) => !ONLY || ONLY.split(',').includes(r || 'gallery'));
 for (const mode of MODES) for (const width of WIDTHS) for (const theme of mode === 'down' ? ['dark'] : ['dark', 'light']) {
   const ctx = await browser.newContext({ viewport: { width, height: PHONE(width) ? (width === 412 ? 915 : 800) : 900 }, hasTouch: PHONE(width), isMobile: PHONE(width), reducedMotion: 'reduce' });
@@ -132,7 +132,7 @@ for (const mode of MODES) for (const width of WIDTHS) for (const theme of mode =
       }
       await page.waitForTimeout(400);
       const m = await page.evaluate((phone) => ({ sx: document.documentElement.scrollWidth - window.innerWidth, cls: window.__cls ?? 0, clsSrc: (window.__clsSrc ?? []).slice(0, 4).join(' | '),
-        sheets: document.querySelectorAll('dialog.sheet[open]').length, small: phone ? [...document.querySelectorAll('button,a.btn,select,input')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.height < 43.5 && !e.closest('dialog:not([open])'); }).map((e) => `${e.tagName.toLowerCase()}.${e.className || e.id} ${Math.round(e.getBoundingClientRect().height)}px`).slice(0, 6) : [] }), PHONE(width));
+        sheets: document.querySelectorAll('dialog.sheet[open]').length, small: phone ? [...document.querySelectorAll('button,a.btn,a.fl,select,input')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.height < 43.5 && !e.closest('dialog:not([open])'); }).map((e) => `${e.tagName.toLowerCase()}.${e.className || e.id} ${Math.round(e.getBoundingClientRect().height)}px`).slice(0, 6) : [] }), TAPS(width));
       if (m.sx > 1) fail(w, `sideways scroll ${m.sx}px`);
       if (m.cls > 0.01) fail(w, `layout shift ${m.cls.toFixed(3)} (${m.clsSrc})`);
       if (m.sheets > 1) fail(w, `${m.sheets} sheets open at once`);

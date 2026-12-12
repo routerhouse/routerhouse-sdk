@@ -190,7 +190,9 @@ body{background-image:linear-gradient(color-mix(in srgb,var(--rh-line) 32%,trans
 .inp.choice{display:flex;align-items:center;gap:8px;cursor:pointer;text-align:left;font-family:var(--rh-text);font-weight:600}
 .inp.choice span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inp.choice .ic{color:var(--rh-muted);flex:none}
 .inc{display:grid;gap:16px;container-type:inline-size}.inc-a,.inc-b{min-width:0}
-@media (min-width:960px){.full>.inc,.incwrap>.inc{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:24px;align-items:start}}
+/* one column at every width (the words then the code), so neither column ends early and leaves a blank band; the points
+   run in columns on wide screens */
+@media (min-width:960px){.inc .ticks{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 24px}.inc-b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}.inc-b>.codebox:only-child{grid-column:1/-1}}
 /* phones: the wallet button keeps its icon (and the wallet's own icon once connected), so the demo switcher keeps its name */
 @media (max-width:440px){.top .hb.p span{display:none}.top .hb.p{padding:0 12px}}
 @media (max-width:520px){.recent .rv{display:none}}
@@ -213,3 +215,11 @@ html[data-theme="light"] dialog.sheet::backdrop{background:linear-gradient(trans
 .pick.pw a,.pick.pw button{min-height:48px}
 .pick.pw a .im,.pick.pw button .im{border-radius:8px}
 .pick.pw a .ic:last-child,.pick.pw button .ic:last-child{color:var(--rh-muted)}
+/* Plan view bar on the demo host (>= 1100 px) */
+.rhnav{display:none;align-items:center;gap:0;margin-left:8px;min-width:0}
+@media (min-width:1100px){.rhnav{display:flex}}
+.rhml{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 10px;border-radius:8px;color:var(--rh-muted);font:500 14px/20px var(--rh-text);white-space:nowrap}
+.rhml:hover{color:var(--rh-ink);text-decoration:none;background:var(--rh-surface-2)}
+/* 44 px targets on phones and tablets (pointer or not) */
+@media (max-width:1099px){.btn.s,button.chip,.maxb,.codebox .btn.s,.foot a{min-height:44px;height:44px}}
+@media (max-width:1099px){.tok{height:44px}}

@@ -30,3 +30,8 @@
 .cmdform .btn{grid-column:1/-1}
 .cmdform select.inp{appearance:none;font-family:var(--rh-text);font-weight:600}
 @media (min-width:700px){.cmdform{grid-template-columns:repeat(5,minmax(0,1fr)) auto}.cmdform .btn{grid-column:auto}}
+/* no shift when the first messages and the chips arrive: the log has a fixed height (it scrolls), the chip row has its height */
+.log{height:min(70vh,480px)}
+@media (min-width:1000px){.log{height:calc(100dvh - 300px)}}
+.sugg{min-height:49px;align-items:center}
+@media (max-width:1099px){.sugg{min-height:61px}}
