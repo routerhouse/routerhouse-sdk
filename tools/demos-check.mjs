@@ -69,7 +69,10 @@ async function review(page, w, needs = ['Router fee', 'Demo fee', 'Network fee',
   // against the live API the test wallet holds nothing: the order is refused before signing, in plain words. That is the end state.
   if (LIVE && /does not hold enough/.test(await sheetOpen(page).innerText())) { await sheetOpen(page).locator('.sheet-h .ib').click(); return; }
   await sheetOpen(page).locator('.btn.big').click();
-  await page.waitForFunction(() => /closed the wallet without signing/.test(document.querySelector('dialog.sheet[open]')?.textContent ?? ''), null, { timeout: 15000 }).catch(() => fail(w, 'declining in the wallet did not end in the plain "nothing was sent" state'));
+  // live: since the API's funds check (2026-12-11) the empty test wallet is refused when the order is built (after the
+  // click), with the same plain "does not hold enough" sentence; that is the same end state, nothing can be signed.
+  const END = LIVE ? 'closed the wallet without signing|does not hold enough' : 'closed the wallet without signing';
+  await page.waitForFunction((re) => new RegExp(re).test(document.querySelector('dialog.sheet[open]')?.textContent ?? ''), END, { timeout: 15000 }).catch(() => fail(w, 'declining in the wallet did not end in the plain "nothing was sent" state'));
   await sheetOpen(page).locator('.sheet-h .ib').click();
 }
 
@@ -86,7 +89,7 @@ for (const mode of MODES) for (const width of WIDTHS) for (const theme of mode =
     const w = `/${route}${route ? '/' : ''} ${width} ${theme} ${mode}`;
     const hosted = route === 'html' || route === 'html-widget' || route === 'vite' || route === 'nextjs';
     const page = await ctx.newPage(); const errs = [];
-    page.on('console', (m) => { if (m.type() === 'error' && !(mode !== 'live' && /ERR_CONNECTION_REFUSED/.test(m.text())) && !(mode === 'live' && /status of (409|429) /.test(m.text()))) errs.push(m.text().slice(0, 200)); }); // live: the empty test wallet gets 409 INSUFFICIENT_BALANCE, a burst of checks can get 429 (the pages answer both in plain words)
+    page.on('console', (m) => { if (m.type() === 'error' && !(mode !== 'live' && /ERR_CONNECTION_REFUSED/.test(m.text())) && !(mode === 'live' && /status of (409|429|503) /.test(m.text()))) errs.push(m.text().slice(0, 200)); }); // live: the empty test wallet gets 409 INSUFFICIENT_BALANCE, a burst of checks can get 429 or 503 BUSY (the API's capacity guard, Retry-After); the pages answer all three in plain words
     page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(BASE)) errs.push(`${r.status()} ${r.url().slice(BASE.length)}`); });
     page.on('pageerror', (e) => errs.push('pageerror ' + String(e).slice(0, 200)));
     try {
