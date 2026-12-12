@@ -117,6 +117,9 @@ Any other wallet works through a `TransactionSender` (`sendTransaction({ to, dat
   listed is not a check of the token. `solanaTokenFacts(mint)` reads a Solana token from chain.
 - **Order stream:** `rh.orderStream({ subscribe: { all: true }, onEvent })` pushes your key's order events over a
   WebSocket (needs an API key; the key goes in the first message, never in the URL).
+- **Launchpad kit data:** `launchpadToken(chain, address)`, `launchpadTrades(chain, address, { limit, before })` and
+  `launchpadCandles(chain, address, { interval })` read a token's page, trades and USD candles from chain (Base, BNB,
+  Robinhood, Elysium, Anubis, Solana); `launchpadCoverage()` says what each chain reads and what it does not.
 - **Contracts:** `routerHouseContracts(chainId)` lists RouterHouse's own router, executor and Rewards per chain.
 - **Private mode:** `private: true` on a quote or order (the call is counted with no chain or dollar figure, never cached).
 - **Integrator fees:** on Solana, `platformFeeBps` + `feeAccount` work today. On EVM chains they are **not open yet** (they

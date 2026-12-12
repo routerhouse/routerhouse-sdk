@@ -245,3 +245,20 @@ test('LIVE: an order for an empty wallet carries issues once the API checks bala
   assert.equal(orderIssues(o)[0]?.kind, 'balance');
   assert.equal(o.transaction, null);
 });
+
+test('launchpad data: coverage, token, trades and candles hit their paths with their query', async () => {
+  const urls = [];
+  const rh = new RouterHouse({ fetch: async (u) => { urls.push(new URL(u)); return json({}); } });
+  await rh.launchpadCoverage();
+  await rh.launchpadToken(8453, '0xAbC');
+  await rh.launchpadTrades('solana', 'MiNt', { limit: 20, before: 'n1' });
+  await rh.launchpadCandles(99901, '0xdef', { interval: '1h', limit: 50 });
+  await rh.launchpadTrades(56, '0x1');
+  assert.deepEqual(urls.map((u) => u.pathname + u.search), [
+    '/v1/launchpad/coverage',
+    '/v1/launchpad/tokens/8453/0xAbC',
+    '/v1/launchpad/tokens/solana/MiNt/trades?limit=20&before=n1',
+    '/v1/launchpad/tokens/99901/0xdef/candles?interval=1h&limit=50',
+    '/v1/launchpad/tokens/56/0x1/trades',
+  ]);
+});

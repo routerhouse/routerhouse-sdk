@@ -63,3 +63,23 @@ test('quote prints the fair-price line and the safety lines; stocks list and quo
   assert.doesNotMatch(s1.join('\n'), /null/);
   assert.ok(seen.some((x) => x.includes('/v1/stocks/quote') && x.includes('amountUsd=50')));
 });
+
+test('launchpad token, trades and candles read the launchpad data API (Solana too)', async () => {
+  const seen = []; const lines = [];
+  const c = new RouterHouse({ fetch: async (url) => { seen.push(String(url)); const u = new URL(url);
+    const body = u.pathname === '/v1/chains' ? { chains: [{ name: 'Base', chainId: 8453, family: 'evm', nativeToken: 'ETH', status: 'live' }] }
+      : u.pathname.endsWith('/trades') ? { trades: [{ time: 1765500000000, side: 'buy', usd: 12.5, tx: '0xabc' }], next: 'n2' }
+      : u.pathname.endsWith('/candles') ? { interval: '15m', source: 'trades', candles: [[1765500000, 1, 2, 0.5, 1.5, 10]] }
+      : { symbol: 'PUMP', name: 'Pump', price: { usd: 0.0012 }, marketCap: { usd: 1200000 }, liquidity: null, volume24h: { usd: 5000 }, change24hPct: 3.2 };
+    return new Response(JSON.stringify(body), { status: 200 }); } });
+  assert.equal(await run(['launchpad', 'token', '--chain', 'base', '--token', '0xAbC'], (l) => lines.push(l), c), 0);
+  assert.equal(await run(['launchpad', 'trades', '--chain', 'solana', '--token', 'MiNt', '--limit', '5'], (l) => lines.push(l), c), 0);
+  assert.equal(await run(['launchpad', 'candles', '--chain', 'base', '--token', '0xAbC', '--interval', '15m'], (l) => lines.push(l), c), 0);
+  const t = lines.join('\n');
+  assert.match(t, /market cap \$1,200,000/);
+  assert.match(t, /liquidity not read/);
+  assert.match(t, /buy\s+\$12\.50/);
+  assert.match(t, /1 15m candles in USD/);
+  assert.ok(seen.some((x) => x.includes('/v1/launchpad/tokens/solana/MiNt/trades?limit=5')));
+  assert.ok(seen.some((x) => x.includes('/v1/launchpad/tokens/8453/0xAbC/candles?interval=15m')));
+});

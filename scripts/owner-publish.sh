@@ -29,7 +29,9 @@ EXPERIMENTAL="@routerhouse/stealth"   # published with --tag experimental only
 say()  { printf '\n\033[1;36m== %s\033[0m\n' "$*"; }
 ok()   { printf '\033[32m   ok\033[0m %s\n' "$*"; }
 die()  { printf '\n\033[1;31mSTOPPED: %s\033[0m\n' "$*"; exit 1; }
-ask()  { local a; read -r -p "$1 [y/N] " a; [[ "$a" == y || "$a" == Y ]]; }
+# Every wait for the owner prints a WAITING line on stdout first (a tee'd log shows it; read -p alone writes to stderr).
+wait_line() { printf '\n\033[1;33m>> WAITING FOR YOU: %s\033[0m\n' "$*"; }
+ask()  { local a; wait_line "$1 (type y and Enter, anything else stops)"; read -r -p "$1 [y/N] " a; [[ "$a" == y || "$a" == Y ]]; }
 
 TMP=$(mktemp -d 2>/dev/null || mktemp -d -t rhpub)
 echo "Work folder: $TMP (delete it when done)"
@@ -38,6 +40,7 @@ echo "Work folder: $TMP (delete it when done)"
 say "1. npm sign-in"
 if ! WHO=$(npm whoami 2>/dev/null); then
   echo "You are not signed in to npm. npm login will now ask you (browser or username + password + OTP)."
+  wait_line "npm login (in this window)"
   npm login
   WHO=$(npm whoami) || die "npm login did not finish"
 fi
@@ -154,6 +157,7 @@ for p in "${ORDER[@]}" "$EXPERIMENTAL"; do
   if [[ "$(npm view "$p@$V" version 2>/dev/null || true)" == "$V" ]]; then ok "$p@$V already on npm, skipped"; continue; fi
   TAG=(); [[ $p == "$EXPERIMENTAL" ]] && TAG=(--tag experimental)
   echo "-> $p@$V ${TAG[*]}"
+  wait_line "npm asks your 2FA code (OTP) for $p@$V"
   npm publish -w "$p" --access public "${TAG[@]}" || die "npm publish $p failed (re-run this script: published ones are skipped)"
   ok "published $p@$V"
 done

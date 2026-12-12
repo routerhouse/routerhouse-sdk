@@ -1,0 +1,25 @@
+meta {
+  name: Launchpad kit: price candles of a token
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/v1/launchpad/tokens/:chain/:address/candles
+  body: none
+  auth: none
+}
+
+params:query {
+  ~interval: 15m
+  ~limit: 20
+}
+
+params:path {
+  chain: 
+  address: 
+}
+
+headers {
+  Accept: application/json
+}

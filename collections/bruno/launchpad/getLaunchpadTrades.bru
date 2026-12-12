@@ -1,0 +1,25 @@
+meta {
+  name: Launchpad kit: trades feed of a token
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/v1/launchpad/tokens/:chain/:address/trades
+  body: none
+  auth: none
+}
+
+params:query {
+  ~limit: 20
+  ~before: 
+}
+
+params:path {
+  chain: 
+  address: 
+}
+
+headers {
+  Accept: application/json
+}

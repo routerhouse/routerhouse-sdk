@@ -373,6 +373,60 @@ SolanaOrder = TypedDict("SolanaOrder", {
     "funds": Dict[str, Any],
 }, total=False)
 
+XchainQuote = TypedDict("XchainQuote", {
+    "from": Dict[str, Any],
+    "to": Dict[str, Any],
+    "originSwap": Union["Quote", Any],
+    "lock": Dict[str, Any],
+    "fill": Dict[str, Any],
+    "destinationSwap": Union["Quote", Any],
+    "youGetAtLeast": Dict[str, Any],
+    "fees": Dict[str, Any],
+    "priceSources": List[Dict[str, Any]],
+    "refund": Dict[str, Any],
+    "fillDeadline": str,
+    "expiresAt": str,
+    "limits": Dict[str, Any],
+    "deployed": bool,
+}, total=False)
+
+XchainOrder = TypedDict("XchainOrder", {
+    "state": str,
+    "orderId": str,
+    "order": Dict[str, Any],
+    "steps": List[Dict[str, Any]],
+    "fill": Dict[str, Any],
+    "destinationSwap": Optional[Dict[str, Any]],
+    "fees": Dict[str, Any],
+    "refund": Dict[str, Any],
+    "status": str,
+    "next": str,
+}, total=False)
+
+XchainOrderRequest = TypedDict("XchainOrderRequest", {
+    "from": int,
+    "to": int,
+    "tokenIn": str,
+    "amountIn": str,
+    "tokenOut": str,
+    "sender": str,
+    "recipient": str,
+    "refundTo": str,
+    "lockToken": str,
+    "fillToken": str,
+    "slippageBps": Union[int, str],
+}, total=False)
+
+XchainStatus = TypedDict("XchainStatus", {
+    "orderId": str,
+    "from": int,
+    "to": int,
+    "state": str,
+    "origin": Dict[str, Any],
+    "destination": Dict[str, Any],
+    "text": str,
+}, total=False)
+
 Price = TypedDict("Price", {
     "token": str,
     "symbol": Optional[str],
@@ -474,6 +528,58 @@ TokenSearch = TypedDict("TokenSearch", {
     "tokensIndexed": int,
     "rankedBy": str,
     "note": str,
+}, total=False)
+
+LaunchpadCoverage = TypedDict("LaunchpadCoverage", {
+    "chains": List[Dict[str, Any]],
+    "intervals": List[str],
+    "history": Dict[str, Any],
+    "limits": Dict[str, Any],
+    "notes": List[str],
+}, total=False)
+
+LaunchpadToken = TypedDict("LaunchpadToken", {
+    "chainId": Union[int, str],
+    "address": str,
+    "symbol": Optional[str],
+    "name": Optional[str],
+    "decimals": Optional[int],
+    "logo": Optional[str],
+    "price": Optional[Dict[str, Any]],
+    "marketCap": Optional[Dict[str, Any]],
+    "liquidity": Optional[Dict[str, Any]],
+    "volume24h": Optional[Dict[str, Any]],
+    "change24hPct": Optional[Any],
+    "market": Optional[Dict[str, Any]],
+    "curve": Dict[str, Any],
+    "holders": Optional[Dict[str, Any]],
+    "coverage": Dict[str, Any],
+    "swap": Dict[str, Any],
+    "links": Dict[str, Any],
+    "updatedAt": str,
+    "notes": List[str],
+}, total=False)
+
+LaunchpadTrades = TypedDict("LaunchpadTrades", {
+    "chainId": Union[int, str],
+    "address": str,
+    "trades": List[Dict[str, Any]],
+    "next": Optional[str],
+    "source": str,
+    "market": Optional[Dict[str, Any]],
+    "historyFrom": Optional[str],
+    "notes": List[str],
+}, total=False)
+
+LaunchpadCandles = TypedDict("LaunchpadCandles", {
+    "chainId": Union[int, str],
+    "address": str,
+    "interval": str,
+    "priceIn": str,
+    "candles": List[List[Optional[Any]]],
+    "source": str,
+    "historyFrom": Optional[str],
+    "notes": List[str],
 }, total=False)
 
 SolanaTokenFacts = TypedDict("SolanaTokenFacts", {
@@ -659,6 +765,22 @@ class RouterHouse:
         """Coin facts for a token (widgets and coin cards). Name, symbol, decimals and logo; the USD price (a reference price for well-known tokens, else the Gully Core index, else a $20 RouterHouse buy quote with the router fee taken off); market cap = price x total supply (fully diluted); the depth of the pool the route delivers the token from, with thin = under $500; a 24 h price series (the Gully Core pool's own trades, else RouterHouse quote prices sampled when the coin is looked at); the 24 h change once a point 20-30 h old exists; and whether the route is a launchpad bonding curve. A number that cannot be read is null (unpriced = true), never zero or a sample. Cached 30 s. EVM chains only."""
         return self._get("/v1/tokens/" + urllib.parse.quote(str(chain_id), safe="") + "/" + urllib.parse.quote(str(address), safe="") + "", {})
 
+    def get_launchpad_coverage(self) -> "LaunchpadCoverage":
+        """Launchpad kit: what is read on each chain, and what is not. Per chain: the kinds of market the kit reads trades and candles from (Uniswap v2 / v3 style pools, Gully Core pools, DEEP on Solana), what is not covered yet, the candle intervals and the history rule."""
+        return self._get("/v1/launchpad/coverage", {})
+
+    def get_launchpad_token(self, chain: Union[int, str], address: str) -> "LaunchpadToken":
+        """Launchpad kit: token page data. What a token page shows, from one call: name, symbol, logo, USD price, market cap, liquidity (thin = under $500), 24 h volume and trade count from the trades read, 24 h change, the market the trades come from, launchpad curve state, and coverage (historyFrom says where the trade data starts). Trades are read from the chain on the first ask for a token and extended while it keeps being asked for; holders are not read yet (null). A value that cannot be read is null."""
+        return self._get("/v1/launchpad/tokens/" + urllib.parse.quote(str(chain), safe="") + "/" + urllib.parse.quote(str(address), safe="") + "", {})
+
+    def get_launchpad_trades(self, chain: Union[int, str], address: str, limit: Optional[int] = None, before: Optional[str] = None) -> "LaunchpadTrades":
+        """Launchpad kit: trades feed of a token. Newest first. side is from the token's point of view. usd and priceUsd are null when the quote token has no reference price. Page with before = the next value of the page before."""
+        return self._get("/v1/launchpad/tokens/" + urllib.parse.quote(str(chain), safe="") + "/" + urllib.parse.quote(str(address), safe="") + "/trades", {"limit": limit, "before": before})
+
+    def get_launchpad_candles(self, chain: Union[int, str], address: str, interval: Optional[str] = None, limit: Optional[int] = None) -> "LaunchpadCandles":
+        """Launchpad kit: price candles of a token. Candles in US dollars built from the trades read: [bucket start (unix seconds), open, high, low, close, volumeUsd], oldest first; a bucket with no trade is left out. source = trades, or samples (RouterHouse price samples when no trades are read: volume null), or none."""
+        return self._get("/v1/launchpad/tokens/" + urllib.parse.quote(str(chain), safe="") + "/" + urllib.parse.quote(str(address), safe="") + "/candles", {"interval": interval, "limit": limit})
+
     def get_public_figure(self, figure: str, days: Optional[int] = None) -> Any:
         """Public figures behind routerhouse.xyz (no key). Aggregates from quotes this API answered, never per caller: improvement (how much more the picked route returned than the best single venue and than the lowest venue, per chain and day), routes (the last routes, anonymised: chain, token symbols, venues, an amount band, the minute), venues (how often each venue was quoted and picked), pairs (the most-quoted pairs of well-known tokens), proof (uptime and check times from status.routerhouse.xyz, live chains and venues). Quotes in Private mode, cached answers and filtered routes are not counted. Its own small per-address limit; cached up to a minute."""
         return self._get("/v1/public/" + urllib.parse.quote(str(figure), safe="") + "", {"days": days})
@@ -772,4 +894,4 @@ class RouterHouse:
         return self._get("/v1/webhooks/deliveries/" + urllib.parse.quote(str(delivery_id), safe="") + "/resend", {}, "POST")
 
 
-__all__ = ["RouterHouse", "RouterHouseError", "DEFAULT_BASE_URL", "ERROR_CLASSES", "error_for", "verify_webhook", "parse_webhook", "order_issues", "assert_no_issues", "RateLimitedError", "BusyError", "AuthError", "BadRequestError", "NoRouteError", "PriceRefusedError", "StockClosedError", "InsufficientBalanceError", "InsufficientGasError", "NotFoundError", "UpstreamError", "NetworkError", "NotOpenYetError", "PaymentRequiredError", "WebhookEndpoint", "WebhookEndpointWithSecret", "WebhookDelivery", "WebhookEvent", "OrderState", "PaymentRequired", "VenueQuote", "Transaction", "Quote", "ExactOut", "Order", "Approval", "Status", "FairPrice", "ReferenceSide", "Safety", "WrapperFacts", "StockList", "StockQuote", "Chain", "ChainList", "SolanaQuote", "SolanaOrder", "Price", "PriceAlertInput", "PriceAlert", "Portfolio", "TokenChecks", "FundsIssue", "SolanaVenueRow", "TokenSearch", "SolanaTokenFacts", "TokenFacts", "Venue", "VenueList"]
+__all__ = ["RouterHouse", "RouterHouseError", "DEFAULT_BASE_URL", "ERROR_CLASSES", "error_for", "verify_webhook", "parse_webhook", "order_issues", "assert_no_issues", "RateLimitedError", "BusyError", "AuthError", "BadRequestError", "NoRouteError", "PriceRefusedError", "StockClosedError", "InsufficientBalanceError", "InsufficientGasError", "NotFoundError", "UpstreamError", "NetworkError", "NotOpenYetError", "PaymentRequiredError", "WebhookEndpoint", "WebhookEndpointWithSecret", "WebhookDelivery", "WebhookEvent", "OrderState", "PaymentRequired", "VenueQuote", "Transaction", "Quote", "ExactOut", "Order", "Approval", "Status", "FairPrice", "ReferenceSide", "Safety", "WrapperFacts", "StockList", "StockQuote", "Chain", "ChainList", "SolanaQuote", "SolanaOrder", "XchainQuote", "XchainOrder", "XchainOrderRequest", "XchainStatus", "Price", "PriceAlertInput", "PriceAlert", "Portfolio", "TokenChecks", "FundsIssue", "SolanaVenueRow", "TokenSearch", "LaunchpadCoverage", "LaunchpadToken", "LaunchpadTrades", "LaunchpadCandles", "SolanaTokenFacts", "TokenFacts", "Venue", "VenueList"]

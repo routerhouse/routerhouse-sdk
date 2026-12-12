@@ -4,7 +4,7 @@ import { xchainQuery, xchainBody } from './xchain.js';
 import { openOrderStream } from './stream.js';
 import type { OrderStream, OrderStreamOptions, WebSocketCtor } from './stream.js';
 import type { XchainPairs, XchainQuote, XchainQuoteParams, XchainOrder, XchainOrderParams, XchainStatus, XchainChainId } from './xchain.js';
-import type { SolanaOrder, SolanaOrderParams, SolanaQuote, SolanaQuoteParams, Chain, Order, OrderParams, Quote, QuoteParams, StockList, StockQuote, StockQuoteParams, TokenFacts, TokenChecks, Price, Portfolio, PriceAlert, PriceAlertInput, RateLimitInfo, TxStatus, VenueList, Hex, Transaction, Address, ApprovalStep, OrderState, OrderIssue, TokenSearchResult, SolanaTokenFacts, DeepMarkets, DocsSearch, SolanaOrder as SolanaOrderT, WebhookEndpoint, WebhookEndpointWithSecret, WebhookDelivery, WebhookEventType } from './types.js';
+import type { SolanaOrder, SolanaOrderParams, SolanaQuote, SolanaQuoteParams, Chain, Order, OrderParams, Quote, QuoteParams, StockList, StockQuote, StockQuoteParams, TokenFacts, TokenChecks, Price, Portfolio, PriceAlert, PriceAlertInput, RateLimitInfo, TxStatus, VenueList, Hex, Transaction, Address, ApprovalStep, OrderState, OrderIssue, TokenSearchResult, SolanaTokenFacts, LaunchpadChain, LaunchpadCoverage, LaunchpadToken, LaunchpadTrades, LaunchpadCandles, LaunchpadInterval, DeepMarkets, DocsSearch, SolanaOrder as SolanaOrderT, WebhookEndpoint, WebhookEndpointWithSecret, WebhookDelivery, WebhookEventType } from './types.js';
 
 export const DEFAULT_BASE_URL = 'https://api.routerhouse.xyz';
 
@@ -220,6 +220,34 @@ export class RouterHouse {
   /** Facts of a Solana token read from chain: decimals, supply, authorities, program, Token-2022 fee, USD price. */
   solanaTokenFacts(mint: string, signal?: AbortSignal): Promise<SolanaTokenFacts> {
     return this.get(`/v1/tokens/solana/${encodeURIComponent(mint)}`, signal);
+  }
+
+  /** Launchpad kit data: what is read on each chain, and what is not. */
+  launchpadCoverage(signal?: AbortSignal): Promise<LaunchpadCoverage> {
+    return this.get('/v1/launchpad/coverage', signal);
+  }
+
+  /** Launchpad kit data: a token page (price, market cap, liquidity, 24h volume, curve, holders) read from chain. */
+  launchpadToken(chain: LaunchpadChain, address: string, signal?: AbortSignal): Promise<LaunchpadToken> {
+    return this.get(`/v1/launchpad/tokens/${encodeURIComponent(String(chain))}/${encodeURIComponent(address)}`, signal);
+  }
+
+  /** Launchpad kit data: trades of a token, newest first. Pass the answer's `next` as `before` for the page before. */
+  launchpadTrades(chain: LaunchpadChain, address: string, opts: { limit?: number; before?: string; signal?: AbortSignal } = {}): Promise<LaunchpadTrades> {
+    const q = new URLSearchParams();
+    if (opts.limit !== undefined) q.set('limit', String(opts.limit));
+    if (opts.before) q.set('before', opts.before);
+    const s = q.toString();
+    return this.get(`/v1/launchpad/tokens/${encodeURIComponent(String(chain))}/${encodeURIComponent(address)}/trades${s ? `?${s}` : ''}`, opts.signal);
+  }
+
+  /** Launchpad kit data: USD price candles of a token. */
+  launchpadCandles(chain: LaunchpadChain, address: string, opts: { interval?: LaunchpadInterval; limit?: number; signal?: AbortSignal } = {}): Promise<LaunchpadCandles> {
+    const q = new URLSearchParams();
+    if (opts.interval) q.set('interval', opts.interval);
+    if (opts.limit !== undefined) q.set('limit', String(opts.limit));
+    const s = q.toString();
+    return this.get(`/v1/launchpad/tokens/${encodeURIComponent(String(chain))}/${encodeURIComponent(address)}/candles${s ? `?${s}` : ''}`, opts.signal);
   }
 
   /**
