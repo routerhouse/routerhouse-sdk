@@ -37,6 +37,8 @@ async function api(route, mode) {
     return json(route, 200, p === '/v1/order' ? { ...body, taker: q.get('taker'), recipient: q.get('taker'), approvals: [], transaction: { chainId: Number(chain), to: rec.route.contract, data: '0x', value: '0' }, simulated: true, next: 'sign' } : body);
   }
   const tk = p.match(/^\/v1\/tokens\/([^/]+)\/([^/]+)$/); if (tk) { const rec = fx.tokens?.[`${tk[1]}:${tk[2].toLowerCase()}`]; return json(route, 200, rec ?? { chainId: Number(tk[1]), address: tk[2], symbol: 'TOKEN', decimals: 18, chart: { range: '24h', points: [], source: 'none', text: 'No price history yet.' } }); }
+  // the Token chart reads a token's trades; an unrecorded token has none (the API's own empty answer)
+  const lt = p.match(/^\/v1\/launchpad\/tokens\/([^/]+)\/([^/]+)\/trades$/); if (lt) return json(route, 200, fx.launchpadTrades?.[`${lt[1]}:${lt[2].toLowerCase()}`] ?? { chainId: Number(lt[1]) || lt[1], address: lt[2].toLowerCase(), trades: [] });
   const v = p.match(/^\/v1\/chains\/([^/]+)\/venues$/); if (v) return json(route, 200, fx.venues[v[1]] ?? { venues: [] });
   return json(route, 404, { error: { code: 'NOT_FOUND', message: 'Not recorded in the test fixtures.' } });
 }
