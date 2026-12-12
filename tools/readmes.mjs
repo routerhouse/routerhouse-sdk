@@ -82,7 +82,7 @@ export function head(p) {
   }
   b.push(badge('MIT license', 'https://img.shields.io/badge/license-MIT-0F0E0B', `${REPO}/blob/main/LICENSE`));
   // CI badge from the repo's current home; GitHub redirects it after the move to the routerhouse organization
-  b.push(badge('CI', 'https://github.com/gully-labs/routerhouse-sdk/actions/workflows/ci.yml/badge.svg', `${REPO}/actions/workflows/ci.yml`));
+  b.push(badge('CI', 'https://github.com/routerhouse/routerhouse-sdk/actions/workflows/ci.yml/badge.svg', `${REPO}/actions/workflows/ci.yml`));
   // a static badge: shields.io cannot reach the API from its servers (it showed "down" while the API answered 200)
   b.push(badge('Status page', 'https://img.shields.io/badge/status-status.routerhouse.xyz-0F0E0B', 'https://status.routerhouse.xyz'));
   return [
