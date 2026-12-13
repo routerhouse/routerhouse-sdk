@@ -123,7 +123,7 @@ No npm needed: the widget and the SDK are also hosted, version-pinned, with hash
 
 ```html
 <script src="https://routerhouse.xyz/sdk/0.3.0/routerhouse-widget.js"
-        integrity="sha384-D2TwnDzkFwUA3kv/k9Qdq+Vd4LfQO4bcPYFZPGEBJlssEXpAsGtPl5TUpKkNmF3e"
+        integrity="sha384-9hRcD7WKSMMZzj7idZFuN4w5CJix8elxcl90kVIVD+HqOuxsoAh+2380mEYOkbkV"
         crossorigin="anonymous" defer></script>
 <routerhouse-swap chain="8453" sell="ETH" buy="USDC"></routerhouse-swap>
 ```

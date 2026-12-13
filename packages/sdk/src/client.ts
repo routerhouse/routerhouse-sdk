@@ -103,7 +103,7 @@ export class RouterHouse {
     this.apiKey = opts.apiKey;
     // A key is only ever sent over https (plain http is allowed for a local mock on this machine).
     if (this.apiKey && !/^https:\/\//i.test(this.baseUrl) && !/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/i.test(this.baseUrl)) {
-      throw new Error('RouterHouse: an API key is only sent over https; fix baseUrl or drop the key');
+      throw new Error('RouterHouse: a key is only sent over https; fix baseUrl or drop the key');
     }
     this.timeoutMs = opts.timeoutMs ?? 20000;
     this.retries = Math.max(0, Math.floor(opts.retries ?? 2));
@@ -261,7 +261,7 @@ export class RouterHouse {
   orderStream(opts: OrderStreamOptions): OrderStream {
     if (!this.apiKey) throw routerHouseError('The order stream needs an API key', 'KEY_REQUIRED', 401);
     const WS = opts.WebSocket ?? (globalThis as { WebSocket?: WebSocketCtor }).WebSocket;
-    if (!WS) throw new Error('RouterHouse: no WebSocket available; pass options.WebSocket (e.g. from the ws package)');
+    if (!WS) throw new Error('RouterHouse: no WebSocket; pass options.WebSocket (e.g. from the ws package)');
     return openOrderStream(WS, this.baseUrl.replace(/^http/i, 'ws') + '/v1/stream', this.apiKey, opts);
   }
 
@@ -635,7 +635,7 @@ export async function executeOrder(client: RouterHouse, sender: TransactionSende
   const chainId = Number(params.chainId);
   const taker = params.taker;
   if (!opts.allowOtherRecipient && params.recipient && params.recipient.toLowerCase() !== taker.toLowerCase()) {
-    throw routerHouseError('The output must go to the account that signs (taker = recipient). Pass allowOtherRecipient to send it elsewhere.', 'BAD_REQUEST', 0);
+    throw routerHouseError('The output must go to the signer (taker = recipient); pass allowOtherRecipient to send it elsewhere.', 'BAD_REQUEST', 0);
   }
   const checkOrder = (o: Order) => {
     if (o.taker && o.taker.toLowerCase() !== taker.toLowerCase()) throw routerHouseError('The order was built for another account', 'UNSAFE_ORDER', 0);
@@ -696,7 +696,7 @@ export async function executeOrder(client: RouterHouse, sender: TransactionSende
   let ref = BigInt(order.outAmount);
   try { ref = BigInt((await client.quote(params, opts.signal)).outAmount); } catch (e) { if (opts.signal?.aborted) throw e; }
   if (BigInt(order.minOutAmount) * 10000n < ref * (10000n - maxGap)) {
-    throw routerHouseError(`The swap's minimum output is more than ${Number(maxGap) / 100}% under a fresh quote; ask again or lower slippageBps`, 'PRICE_MOVED', 0, { minOutAmount: order.minOutAmount, freshOutAmount: ref.toString() });
+    throw routerHouseError(`The minimum output is over ${Number(maxGap) / 100}% under a fresh quote; ask again or lower slippageBps`, 'PRICE_MOVED', 0, { minOutAmount: order.minOutAmount, freshOutAmount: ref.toString() });
   }
 
   const tx = order.transaction;

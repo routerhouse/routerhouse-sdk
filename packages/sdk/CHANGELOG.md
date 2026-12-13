@@ -10,8 +10,8 @@
 - On a chain where it is not open yet (Kinetiq Elysium 99901, Anubis 6714) the API's 422 `NOT_SUPPORTED_YET` still
   becomes `NOT_OPEN_YET` (feature `evmIntegratorFee`), now worded "Integrator fees are not open on this chain
   yet (open: Base, BNB Chain, Robinhood Chain)", with the API's own message (it names the chain) after it.
-- Shorter `NOT_OPEN_YET` texts for signed orders and cross-chain (same meaning), so the widget script keeps its size
-  budget.
+- Shorter texts, same meaning, so the widget script keeps its 24 kB budget: `NOT_OPEN_YET` for signed orders and
+  cross-chain, the missing-WebSocket and https-only key errors, the taker = recipient refusal and `PRICE_MOVED`.
 - README, agent skill (gully-agent-skills a5efd7e) and `features.json`: the EVM integrator fee moves to works today for
   the three chains; Kinetiq Elysium and Anubis stay under "Not open yet".
 
