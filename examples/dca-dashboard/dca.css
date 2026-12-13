@@ -2,7 +2,9 @@
 .note .tag{margin-top:2px}
 .grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start}
 @media (min-width:1000px){.grid{grid-template-columns:minmax(0,1fr) 340px}}
-table.plans td{height:56px}
+/* one line per cell, whatever the live answer says (2026-12-13: a wrapped answer grew a row 36 px at 360 px and moved the form) */
+table.plans td{height:56px;white-space:nowrap}
+table.plans td .qe{display:block;max-width:200px;overflow:hidden;text-overflow:ellipsis}
 table.plans td .muted{display:flex;gap:4px;align-items:center;font-size:12px;line-height:16px}
 table.plans .vn>span{display:grid}
 #plans:empty::after{content:"No plans. Add one below.";display:block;padding:24px 16px;color:var(--rh-muted)}

@@ -84,3 +84,12 @@ test('the live browser check paces like a visitor: under the keyless limit, live
   assert.match(chk, /if \(mode === 'live'\) ctx\.on\('request', \(q\) => apiCall\(q\.url\(\)\)\);/, 'every live API request is counted');
   assert.match(chk, /timeout: 15000/, 'the 15 s flow timeouts stay');
 });
+
+test('the build preloads the kit fonts every page paints first (the page is shown once they are in)', () => {
+  const b = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'build-demos.mjs'), 'utf8');
+  const m = b.match(/const PRELOAD = \[([^\]]+)\]/); assert.ok(m, 'preload list');
+  const names = [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
+  assert.ok(names.length >= 2 && names.length <= 3, 'two or three files, not every weight');
+  for (const n of names) assert.ok(existsSync(ex('demo-kit/fonts', `${n}.woff2`)), `${n}.woff2 is in the kit`);
+  assert.match(b, /as="font" type="font\/woff2" crossorigin/);
+});
