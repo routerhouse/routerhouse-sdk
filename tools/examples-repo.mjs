@@ -142,6 +142,24 @@ export function readme(e, live) {
   ].join('\n');
 }
 
+/** Live and soon, from the RouterHouse feature manifest in .stack/snapshot.json (generated from the live API, gully-ops
+ *  stack/routerhouse): never a hand-kept list. */
+export function liveSoon(snap = JSON.parse(readFileSync(join(root, '.stack/snapshot.json'), 'utf8'))) {
+  const f = snap.routerhouse?.features ?? [];
+  const cell = (t) => String(t).replace(/\|/g, '\\|');
+  return [
+    '## Live today and soon',
+    '',
+    'From the RouterHouse feature manifest, which is generated from the live API ([`GET /v1/chains`](https://api.routerhouse.xyz/v1/chains), [OpenAPI](https://api.routerhouse.xyz/openapi.json)) at each release.',
+    '',
+    '| | Feature |',
+    '|---|---|',
+    ...f.filter((x) => x.state === 'live').map((x) => `| **Live** | ${cell(x.title)} |`),
+    ...f.filter((x) => x.state !== 'live').map((x) => `| Soon | ${cell(x.title)} |`),
+    '',
+  ];
+}
+
 export function rootReadme(live) {
   const card = (e) => {
     const img = e.shot ? `<img alt="${e.name}" src="${RAW}brand/shots/${e.shot}-dark.png" width="100%">` : `<img alt="${e.name}" src="${RAW}brand/banner/ex-${e.dir}-dark.svg" width="100%">`;
@@ -172,6 +190,7 @@ export function rootReadme(live) {
     '',
     '<sub>Screenshots are taken with recorded API answers. "Live demo" links appear once a page answers on demo.routerhouse.xyz.</sub>',
     '',
+    ...liveSoon(),
     '## Shared folders',
     '',
     '- `demo-kit/`: what the browser examples share (chains and tokens, one `quote()`, wallets, review sheet, styles). No framework, no wallet library.',
