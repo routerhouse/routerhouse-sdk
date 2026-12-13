@@ -149,7 +149,7 @@ Build on it anywhere:
 | Integration kits | [`docs/distribution/kits`](docs/distribution/kits): wallets, price comparers, trading bots, launchpads, portfolio apps |
 | AI agents | [`AGENTS.md`](AGENTS.md), the agent skill [`skills/routerhouse`](skills/routerhouse) (`npx skills add docs.routerhouse.xyz`), and [`packages/mcp`](packages/mcp): the RouterHouse MCP server on your own computer (<!-- rh:npm agents-row -->`npx routerhouse mcp`, stdio<!-- /rh:npm -->) |
 | Moving from Odos | [`docs/distribution/migrating-from-odos.md`](docs/distribution/migrating-from-odos.md) |
-| DefiLlama | [`integrations/defillama`](integrations/defillama): aggregator adapter, prepared |
+| DefiLlama | [`integrations/defillama`](integrations/defillama): aggregator adapter, submitted ([PR #11871](https://github.com/DefiLlama/dimension-adapters/pull/11871), not merged) |
 
 Plain facts:
 - Routes at outside venues pass through the GullyCoreFillRouter contract (see https://docs.routerhouse.xyz/fees/). Gully
