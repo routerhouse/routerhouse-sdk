@@ -10,7 +10,10 @@ import { RouterHouse, DEFAULT_TOKENS, SOLANA_TOKENS, isRouterHouseError } from '
 export const KIT = new URL('.', import.meta.url).href;
 // reads are retried on 429 / 503 / network errors (the SDK honours Retry-After): a busy moment on the keyless per-IP limit
 // is waited out, not shown as an outage (demo deploy 2026-12-13: three live-check failures were 429s, not a down API)
-export const rh = new RouterHouse({ timeoutMs: 20000, retries: 3 });
+// An answer that says the API is not there (network, timeout, 502+) is reported at once through onOffline, while the
+// retry still runs: the page says "not reachable" right away and clears it when an answer lands. A 429 is never reported.
+export const onOffline = new Set();
+export const rh = new RouterHouse({ timeoutMs: 20000, retries: 3, onRetry: ({ error }) => { if (toDemoError(error).offline) onOffline.forEach((f) => f()); } });
 export const NATIVE = '0x0000000000000000000000000000000000000000';
 export const SOL = 'So11111111111111111111111111111111111111112';
 export const REPO = 'https://github.com/routerhouse/routerhouse-sdk';

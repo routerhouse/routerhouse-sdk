@@ -70,6 +70,7 @@ test('a 429 (the keyless per-IP limit) is waited out, never shown as "API not re
   assert.match(core, /new RouterHouse\(\{[^}]*retries: 3/, 'SDK reads retried (Retry-After honoured)');
   assert.match(core, /res\.status === 429 && \(tries \?\? 0\) < 3/, 'the kit GET helper retries a 429 too');
   assert.match(core, /toDemoError\(e\)\.offline \? null : \[\]/, 'the banner only when the API does not answer');
+  assert.match(core, /onRetry: \(\{ error \}\) => \{ if \(toDemoError\(error\)\.offline\)/, 'an unreachable API is shown at once, not after the retries');
   const chk = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'demos-check.mjs'), 'utf8');
   assert.match(chk, /'fixtures,down,busy'/, 'the browser check runs the 429 pass by default');
 });
