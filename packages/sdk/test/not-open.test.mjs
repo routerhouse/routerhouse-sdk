@@ -53,7 +53,7 @@ test('EVM integrator fee: open on 8453/56/4663 (answer passes through); on a clo
     const q = await rh.quote({ chainId, inputToken: NATIVE, outputToken: USDC, amount: 1n, integratorFeeBps: 25, integrator: APP });
     assert.equal(q.platformFee.supported, true); assert.equal(q.platformFee.bps, 25); assert.equal(q.platformFee.recipient, APP);
   }
-  await assert.rejects(rh.quote({ chainId: 99901, inputToken: NATIVE, outputToken: USDC, amount: 1n, integratorFeeBps: 25, integrator: APP }), (e) => isNotOpen('evmIntegratorFee')(e) && e.details.apiCode === 'NOT_SUPPORTED_YET' && e.status === 422 && /Base, BNB Chain and Robinhood Chain/.test(e.message) && /chain 99901/.test(e.message));
+  await assert.rejects(rh.quote({ chainId: 99901, inputToken: NATIVE, outputToken: USDC, amount: 1n, integratorFeeBps: 25, integrator: APP }), (e) => isNotOpen('evmIntegratorFee')(e) && e.details.apiCode === 'NOT_SUPPORTED_YET' && e.status === 422 && /open on Base, BNB Chain, Robinhood Chain/.test(e.message) && /chain 99901/.test(e.message));
   await assert.rejects(rh.order({ chainId: 6714, inputToken: NATIVE, outputToken: USDC, amount: 1n, taker: TAKER, platformFeeBps: 25, feeRecipient: APP }), isNotOpen('evmIntegratorFee'));
   await assert.rejects(rh.quote({ chainId: 8453, inputToken: NATIVE, outputToken: USDC, amount: 1n }), (e) => e.code === 'NO_ROUTE');
 });

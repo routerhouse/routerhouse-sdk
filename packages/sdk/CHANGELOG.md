@@ -8,8 +8,8 @@
   `chains()` says where it is open (`Chain.integratorFees.open`, cap `integratorFees.maxBps`). The fee fields are no
   longer marked `@experimental`.
 - On a chain where it is not open yet (Kinetiq Elysium 99901, Anubis 6714) the API's 422 `NOT_SUPPORTED_YET` still
-  becomes `NOT_OPEN_YET` (feature `evmIntegratorFee`), now worded "open on Base, BNB Chain and Robinhood Chain, not yet
-  on this chain", with the API's own message (it names the chain) after it.
+  becomes `NOT_OPEN_YET` (feature `evmIntegratorFee`), now worded "Integrator fees are not open on this chain
+  yet (open on Base, BNB Chain, Robinhood Chain: see chains())", with the API's own message (it names the chain) after it.
 - README, agent skill (gully-agent-skills a5efd7e) and `features.json`: the EVM integrator fee moves to works today for
   the three chains; Kinetiq Elysium and Anubis stay under "Not open yet".
 
