@@ -8,7 +8,9 @@
 import { RouterHouse, DEFAULT_TOKENS, SOLANA_TOKENS, isRouterHouseError } from './sdk.js';
 
 export const KIT = new URL('.', import.meta.url).href;
-export const rh = new RouterHouse({ timeoutMs: 20000, retries: 1 });
+// reads are retried on 429 / 503 / network errors (the SDK honours Retry-After): a busy moment on the keyless per-IP limit
+// is waited out, not shown as an outage (demo deploy 2026-12-13: three live-check failures were 429s, not a down API)
+export const rh = new RouterHouse({ timeoutMs: 20000, retries: 3 });
 export const NATIVE = '0x0000000000000000000000000000000000000000';
 export const SOL = 'So11111111111111111111111111111111111111112';
 export const REPO = 'https://github.com/routerhouse/routerhouse-sdk';
@@ -54,12 +56,20 @@ export async function tokenByAddress(chainId, address, signal) {
 }
 
 /** A GET the SDK has no method for (coin facts, prices). Same errors as the SDK. */
-export async function api(path, signal) {
+export async function api(path, signal, tries = 0) {
   let res;
   try { res = await fetch(rh.baseUrl + path, { headers: { accept: 'application/json' }, signal }); }
   catch (e) { if (signal?.aborted) throw e; throw Object.assign(new Error('Could not reach RouterHouse'), { name: 'RouterHouseError', code: 'NETWORK', status: 0 }); }
   const body = await res.json().catch(() => null);
-  if (!res.ok) throw Object.assign(new Error(body?.error?.message ?? `RouterHouse answered ${res.status}`), { name: 'RouterHouseError', code: body?.error?.code ?? 'INTERNAL', status: res.status });
+  if (!res.ok) {
+    // the per-IP limit without a key: wait as the API asks (Retry-After, at most 10 s) and ask again, up to 3 times, like the SDK
+    if (res.status === 429 && (tries ?? 0) < 3 && !signal?.aborted) {
+      const ra = Number(res.headers.get('retry-after')); const ms = Math.min(10000, ra > 0 ? ra * 1000 : 500 * 2 ** (tries ?? 0) * (0.75 + Math.random() * 0.5));
+      await new Promise((r) => setTimeout(r, ms));
+      return api(path, signal, (tries ?? 0) + 1);
+    }
+    throw Object.assign(new Error(body?.error?.message ?? `RouterHouse answered ${res.status}`), { name: 'RouterHouseError', code: body?.error?.code ?? 'INTERNAL', status: res.status });
+  }
   return body;
 }
 
@@ -243,7 +253,12 @@ export function liveChains(force = false) {
   return (liveP ??= rh.chains().then((list) => {
     for (const c of list) { const mine = chainOf(c.chainId); if (mine) { mine.live = c.status === 'live'; mine.routerFeeBps = c.routerFeeBps ?? null; mine.venues = c.venues ?? null; if (c.explorer) mine.explorer = c.explorer.replace(/\/$/, ''); } }
     return list;
-  }).catch(() => { liveP = null; return null; }));
+  }).catch((e) => {
+    // "not reachable" only when the API does not answer (network, timeout, 502+). An answer such as 429 (the keyless per-IP
+    // limit) means it is up: no banner, ask again on the next call.
+    liveP = null;
+    return toDemoError(e).offline ? null : [];
+  }));
 }
 
 // ---------- live price points kept in this browser ----------
