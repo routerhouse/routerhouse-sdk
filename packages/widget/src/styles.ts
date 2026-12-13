@@ -50,10 +50,10 @@ input, button { font: inherit; color: inherit; }
 .flip { justify-self: center; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--rh-line); background: var(--rh-surface); cursor: pointer; margin: -14px 0; display: grid; place-items: center; position: relative; z-index: 1; color: var(--rh-ink-2); }
 .flip:hover { color: var(--rh-accent-text); border-color: var(--rh-line-2); }
 .flip[hidden] { display: none; }
-.facts { display: grid; gap: 4px; font-size: 12px; line-height: 16px; color: var(--rh-ink-2); align-content: start; min-height: 208px; }
+.facts { display: grid; gap: 4px; font-size: 12px; line-height: 16px; color: var(--rh-ink-2); align-content: start; min-height: 240px; }
 .facts div { display: flex; justify-content: space-between; gap: 8px; }
 .facts span:last-child { font-family: var(--rh-mono); text-align: right; }
-.venues { display: grid; gap: 2px; font-size: 12px; line-height: 16px; align-content: start; min-height: 118px; }
+.venues { display: grid; gap: 2px; font-size: 12px; line-height: 16px; align-content: start; min-height: 128px; }
 /* the quote's lines and up to four venues have their room from the first paint, so the card does not grow when a quote arrives */
 .venues .v { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; padding: 4px 8px; border-radius: 8px; }
 .venues .v.on { background: var(--rh-surface-2); }
@@ -62,6 +62,8 @@ input, button { font: inherit; color: inherit; }
 .note { font-size: 12px; line-height: 16px; color: var(--rh-muted); }
 .err { font-size: 13px; color: var(--rh-down); min-height: 0; }
 .ok { font-size: 13px; color: var(--rh-up); }
+/* the status line keeps its one line, empty or not: "Finding a route…" coming and going must not move the card (2026-12-13) */
+[role="status"], [role="status"].err, [role="status"].ok, [role="status"].muted { min-height: 20px; font-size: 13px; line-height: 20px; }
 .go { height: 44px; border-radius: 12px; border: 0; background: var(--rh-accent); color: var(--rh-on-accent); font-weight: 600; cursor: pointer; }
 .go[disabled] { opacity: .5; cursor: default; }
 .wallets { display: grid; gap: 8px; }

@@ -116,6 +116,15 @@ async function review(page, w, needs = ['Router fee', 'Demo fee', 'Network fee',
 
 const browser = await chromium.launch();
 const ONLY = opt('only', null); const WIDTHS = opt('widths', '360,390,412,768,1440').split(',').map(Number); const PHONE = (x) => x < 700; const TAPS = (x) => x < 1100; const MODES = LIVE ? ['live'] : opt('modes', 'fixtures,down,busy').split(',');
+// --live: pace like a visitor (2026-12-13 diagnostic, rhdemos-diag): back to back from one IP the check sent ~1 API call/s
+// with 5/s peaks over 13 pages and drew 429s from the keyless limit (2/s, burst 6), which no single visitor does. A copy of
+// that limit's bucket, refilled at 1.5/s (under the 2/s), counts every API request; each page opens only when the bucket
+// is full again, as for a visitor arriving fresh. Checks and timeouts are unchanged.
+const PACE = { rps: 1.5, burst: 6 };
+const bucket = { tokens: PACE.burst, at: Date.now() };
+const refill = () => { const now = Date.now(); bucket.tokens = Math.min(PACE.burst, bucket.tokens + ((now - bucket.at) / 1000) * PACE.rps); bucket.at = now; };
+const apiCall = (u) => { if (u.startsWith('https://api.routerhouse.xyz')) { refill(); bucket.tokens -= 1; } };
+async function pace() { for (;;) { refill(); if (bucket.tokens >= PACE.burst - 0.01) return; await new Promise((r) => setTimeout(r, Math.ceil(((PACE.burst - bucket.tokens) / PACE.rps) * 1000))); } }
 const routes = ['', ...built.routes, 'swap-solana'].filter((r) => !ONLY || ONLY.split(',').includes(r || 'gallery'));
 for (const mode of MODES) for (const width of WIDTHS) for (const theme of mode === 'down' ? ['dark'] : ['dark', 'light']) {
   if (mode === 'busy' && width !== 390 && width !== 1440) continue; // the 429 pass: one phone and one desktop width
@@ -123,10 +132,12 @@ for (const mode of MODES) for (const width of WIDTHS) for (const theme of mode =
   await ctx.addInitScript(STUB);
   await ctx.route('**/__events', (r) => r.abort()); // the preview server's live reload must not reload a page under test
   if (mode !== 'live') await ctx.route('https://api.routerhouse.xyz/**', (r) => api(r, mode));
+  if (mode === 'live') ctx.on('request', (q) => apiCall(q.url()));
   if (mode !== 'live') await ctx.route('https://routerhouse.xyz/**', (r) => marks(r)); // chain + venue marks from the repo; hosted builds: not part of this check
   for (const route of routes) {
     const w = `/${route}${route ? '/' : ''} ${width} ${theme} ${mode}`;
     const hosted = route === 'html' || route === 'html-widget' || route === 'vite' || route === 'nextjs';
+    if (mode === 'live') await pace();
     const page = await ctx.newPage(); const errs = [];
     page.on('console', (m) => { if (m.type() === 'error' && !(mode !== 'live' && /ERR_CONNECTION_REFUSED/.test(m.text())) && !(mode === 'live' && /status of (409|429|503) /.test(m.text())) && !(mode === 'busy' && /status of 429 /.test(m.text()))) errs.push(m.text().slice(0, 200)); }); // live: the empty test wallet gets 409 INSUFFICIENT_BALANCE, a burst of checks can get 429 or 503 BUSY (the API's capacity guard, Retry-After); the pages answer all three in plain words
     page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(BASE)) errs.push(`${r.status()} ${r.url().slice(BASE.length)}`); });
