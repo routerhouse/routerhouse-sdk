@@ -1,5 +1,10 @@
 # Changelog: create-routerhouse
 
+## 0.3.0
+
+- Version in step with @routerhouse/sdk 0.3.0 (EVM integrator fees open on Base, BNB Chain and Robinhood Chain);
+  no change in this package.
+
 ## 0.2.1
 
 - New projects install the published packages from npm: the node template depends on `@routerhouse/sdk ^0.2.0`, the web template loads `@routerhouse/widget@0.2` from unpkg (no copied widget file). README text follows npm (no "soon").

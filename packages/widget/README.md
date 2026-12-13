@@ -85,7 +85,7 @@ React: `import { RouterHouseSwap } from '@routerhouse/widget/react'`.
 | `lock` | `buy`, `pair` | `buy`: the token bought and the chain cannot be changed. `pair`: the token sold cannot either. Locked sides show as a fixed label with a lock mark. |
 | `facts` | `on`, `off` | The coin card: USD price, 24 h change, a mini price line, market cap (price x total supply), liquidity with a Thin chip under $500, "On curve" when the route is a launchpad bonding curve. On with a lock. From `GET /v1/tokens/{chainId}/{address}`; what the API cannot read shows as "unpriced" or "not read", never zero. |
 | `share` | `off` | Hides the Share button (it shares a card link that opens the coin's swap page; chat apps show a preview). |
-| `fee-bps`, `fee-recipient` | | Your site fee. Shown as "coming soon": nothing is charged or sent until RouterHouse supports integrator fees (router v2). |
+| `fee-bps`, `fee-recipient` | | Your site fee. The swap box shows it as "coming soon" and does not charge or send it yet. Integrator fees are open in the API and the SDK on Base, BNB Chain and Robinhood Chain (`integratorFeeBps` + `integrator`, see `@routerhouse/sdk`). |
 
 `sell` and `buy` also take any token address (symbol, decimals and logo are read from the API). React:
 `RouterHouseBuy` from `@routerhouse/widget/react`. A hosted page for chat apps and Telegram:
@@ -127,7 +127,7 @@ respected. One import or one script tag defines all five:
 | `<routerhouse-chain-picker selected="8453">` | `RouterHouseChainPicker` | Chains from `GET /v1/chains` (built-in list when the API cannot be reached). Test networks are never listed; a chain the API lists but does not serve shows "Swaps open soon". Events `routerhouse:chain-select`, `routerhouse:chains`. |
 | `<routerhouse-route out-decimals="6" out-symbol="USDC">` | `RouterHouseRoute` | Draws a quote: split arcs per leg, the venue comparison, router fee, price impact, fair-price verdict and checks. Property `quote`. |
 | `<routerhouse-order-status tx="0x…" chain="8453" toast>` | `RouterHouseOrderStatus` | Sent, Confirmed, Done or Failed from `GET /v1/status/:tx`; stops polling at a final state or after `timeout` ms. Attributes `interval`, `timeout`, `done-after`. Events `routerhouse:status`, `routerhouse:done`, `routerhouse:failed`, `routerhouse:status-timeout`. |
-| `<routerhouse-fee bps="25" chain="8453">` | `RouterHouseFee` | Integrator fee preview. Integrator fees need FillRouter v2, which is not live yet: the element says "Integrator fees: coming" unless `v2-chains` lists the chain. |
+| `<routerhouse-fee bps="25" chain="8453">` | `RouterHouseFee` | Integrator fee preview (0..100 bps). Integrator fees are open on Base, BNB Chain and Robinhood Chain (`INTEGRATOR_FEE_CHAINS`): there it shows the fee; on Kinetiq Elysium, Anubis and other chains it says "Integrator fees: coming". `v2-chains` (comma list) replaces the built-in list, e.g. with the chains where `GET /v1/chains` says `integratorFees.open`. |
 
 Logos: every Kit part asks one module, `@routerhouse/widget/token-icons`. With nothing configured it draws a neutral
 glyph (never letters). Plug a logo source in once for the whole page:

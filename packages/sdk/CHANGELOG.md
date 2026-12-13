@@ -1,5 +1,18 @@
 # Changelog: @routerhouse/sdk
 
+## 0.3.0
+
+- **EVM integrator fees are open** on Base (8453), BNB Chain (56) and Robinhood Chain (4663): `integratorFeeBps`
+  (1..100) + `integrator` (your 0x address) on `quote()` and `order()`. The fee is taken from the input with the router
+  fee and paid to you in the same transaction; the quote's `platformFee` shows `bps`, `amount`, `token` and `recipient`.
+  `chains()` says where it is open (`Chain.integratorFees.open`, cap `integratorFees.maxBps`). The fee fields are no
+  longer marked `@experimental`.
+- On a chain where it is not open yet (Kinetiq Elysium 99901, Anubis 6714) the API's 422 `NOT_SUPPORTED_YET` still
+  becomes `NOT_OPEN_YET` (feature `evmIntegratorFee`), now worded "open on Base, BNB Chain and Robinhood Chain, not yet
+  on this chain", with the API's own message (it names the chain) after it.
+- README, agent skill (gully-agent-skills a5efd7e) and `features.json`: the EVM integrator fee moves to works today for
+  the three chains; Kinetiq Elysium and Anubis stay under "Not open yet".
+
 ## 0.2.1
 
 - README: install and MCP lines say the packages are on npm (no "soon"); the npm button shows the published version. The `SolanaOrder.hopAccounts` type (live API since 2026-12-13).

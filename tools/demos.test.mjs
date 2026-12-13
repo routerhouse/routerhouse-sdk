@@ -18,11 +18,11 @@ test('every route has its example folder and page', () => {
 test('agent-chat/parse.js is the MCP parser of this commit', async () => {
   assert.equal(readFileSync(ex('agent-chat/parse.js'), 'utf8').replace(/\r\n/g, '\n'), await parserBundle(), 'run: node tools/build-demos.mjs --gen');
 });
-test('the demo fee: 10 bps to the RouterHouse Squad on Solana, EVM off until router v2', () => {
+test('the demo fee: 10 bps to the RouterHouse Squad on Solana, EVM off (owner decision)', () => {
   const f = JSON.parse(readFileSync(ex('demo-kit/fees.json'), 'utf8'));
   assert.equal(f.bps, 10); assert.equal(f.solana.enabled, true); assert.equal(f.solana.wallet, SQUAD);
   for (const [mint, acct] of Object.entries(f.solana.tokenAccounts)) { assert.match(mint, /^[1-9A-HJ-NP-Za-km-z]{32,44}$/); assert.match(acct, /^[1-9A-HJ-NP-Za-km-z]{32,44}$/); assert.notEqual(acct, SQUAD); }
-  assert.equal(f.evm.enabled, false, 'EVM integrator fees open with router v2: switch this on in the PR that names the RouterHouse Safe per chain');
+  assert.equal(f.evm.enabled, false, 'EVM integrator fees are open on Base, BNB Chain and Robinhood Chain, but the demo fee on EVM charges real users: switch it on only in an owner-approved PR that names the RouterHouse Safe per chain');
   for (const to of Object.values(f.evm.recipients)) assert.match(to, /^0x[0-9a-fA-F]{40}$/);
 });
 test('our own pages carry no inline script and no inline style (the host sends script-src and style-src self)', () => {

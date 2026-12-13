@@ -1,7 +1,15 @@
 # Changelog: @routerhouse/widget
 
-## Unreleased (in the next npm publish; already in the hosted widget on RouterHouse sites)
+## 0.3.0
 
+- `<routerhouse-fee>` / `RouterHouseFee`: integrator fees are open on Base, BNB Chain and Robinhood Chain, so the element
+  previews the fee there by default (`INTEGRATOR_FEE_CHAINS` = 8453, 56, 4663; cap `INTEGRATOR_FEE_MAX_BPS` = 100, was
+  1000). Other chains (Kinetiq Elysium, Anubis) still say "Integrator fees: coming". `v2-chains` replaces the built-in
+  list (for example with the chains where `GET /v1/chains` says `integratorFees.open`). `feeState(bps, chainId,
+  openChains?, amountUsd?, maxBps?)`: `openChains` now defaults to that list.
+- `<routerhouse-swap>` `fee-bps` / `fee-recipient`: unchanged, still shown as "coming soon" and not charged by the swap
+  box; the README now says integrator fees are open in the API and the SDK on those three chains.
+- Uses @routerhouse/sdk 0.3.0.
 - No layout shift when a quote lands: the status line ("Finding a route…") keeps its one line, empty or not; the quote
   details reserve 240 px (was 208) and the venues list 128 px (was 118, now a header plus four rows).
 

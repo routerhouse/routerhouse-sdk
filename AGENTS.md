@@ -15,8 +15,8 @@ working on this repo.
   (`FAIR_PRICE_REFUSED`, HTTP 422) is not worked around.
 - **No price promises.** Say "the route RouterHouse chose from the venues it compared" and list `venues`. The route
   is picked on `netOutAmount` (after the route's network fee); `ranking.text` says why.
-- **Not open yet means not open.** Signed limit orders and DCA, cross-chain orders, the EVM integrator fee, the Solana
-  `closeInputAccount` option and stealth addresses are built but closed: the SDK throws `RouterHouseError` with code
+- **Not open yet means not open.** Signed limit orders and DCA, cross-chain orders, the integrator fee on Kinetiq Elysium
+  and Anubis (open on Base, BNB Chain and Robinhood Chain) and stealth addresses are built but closed: the SDK throws `RouterHouseError` with code
   `NOT_OPEN_YET`, the CLI exits 75. Report it to the user; do not retry another way.
 - No investment advice, and never call a token safe.
 

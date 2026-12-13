@@ -12,7 +12,7 @@ export interface RouterHouseSwapProps {
   facts?: 'on' | 'off';
   /** Share button on the facts card ('off' hides it). */
   share?: 'on' | 'off';
-  /** Site fee: accepted and shown as "coming soon"; nothing is charged until RouterHouse supports integrator fees. */
+  /** Site fee: accepted and shown as "coming soon"; the swap box does not charge it yet (the API and SDK take integrator fees on Base, BNB Chain, Robinhood Chain). */
   feeBps?: number; feeRecipient?: string;
   tokens?: Record<number, TokenInfo[]>;
   onQuote?(e: CustomEvent): void; onSent?(e: CustomEvent): void; onError?(e: CustomEvent): void; onFacts?(e: CustomEvent): void;

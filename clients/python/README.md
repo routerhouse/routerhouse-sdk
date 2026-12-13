@@ -55,8 +55,9 @@ print(q["outAmount"], [v["name"] for v in q["venues"]])
   client never signs.
 - Errors raise `RouterHouseError` with the API's code.
 
-Outside venues pass through the fill router contract (https://docs.routerhouse.xyz/fees/). Integrator fees work on Solana;
-on EVM chains they are not open yet.
+Outside venues pass through the fill router contract (https://docs.routerhouse.xyz/fees/). Integrator fees work on Solana
+(`platformFeeBps` + `feeAccount`) and on Base, BNB Chain and Robinhood Chain (`platformFeeBps` 1..100 + `integrator`);
+on Kinetiq Elysium and Anubis they are not open yet.
 
 <!-- rh:foot (shared: edit tools/readmes.mjs, then node tools/readmes.mjs) -->
 ## For AI agents

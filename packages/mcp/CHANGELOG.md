@@ -1,5 +1,10 @@
 # Changelog: @routerhouse/mcp
 
+## 0.3.0
+
+- Version in step with @routerhouse/sdk 0.3.0 (EVM integrator fees open on Base, BNB Chain and Robinhood Chain);
+  no change in this package besides the dependency.
+
 ## 0.2.1
 
 - README text only: the install and MCP lines say the packages are on npm (no "soon"); the npm button shows the published version.

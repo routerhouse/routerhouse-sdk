@@ -76,12 +76,13 @@ user's own wallet.
 | **Live** | Webhooks | Signed `order.filled`, `order.failed` and `order.expired` events, retries and a delivery log |
 | **Live** | Launchpad data API | `/v1/launchpad/*`: a token's trades, candles and holders, with `coverage` per chain |
 | **Live** | Solana | DEEP (DeepSwap, DEEP Curve), Raydium and Meteora; the Solana integrator fee; sell all and get the account deposit back (`closeInputAccount`) |
+| **Live** | EVM integrator fee | Base, BNB Chain and Robinhood Chain: your app fee, 1..100 bps (`integratorFeeBps` + `integrator`), paid to you in the same transaction |
 | **Live** | Live demos | Working swap apps on [demo.routerhouse.xyz](https://demo.routerhouse.xyz): your own wallet signs |
 | **Live** | Telegram bot | [@routerhousebot](https://t.me/routerhousebot): quotes, chains and live status |
 | **Live** | Founding integrators | The first 25 apps: 30 days of router fees paid back as a rebate and a 20 % referral share for the first year (both booked from day one, paid when payouts open) |
 | **Soon** | Ethereum and Arbitrum | Swaps open after the RouterHouse router is switched on there |
 | **Soon** | Gasless Solana sells | Running in the RouterHouse Solana service today. An option for it on api.routerhouse.xyz comes next |
-| **Soon** | EVM integrator fee | Opens with the RouterHouse router v2 (the SDK answers `NOT_OPEN_YET` meanwhile) |
+| **Soon** | Integrator fee on Kinetiq Elysium and Anubis | Opens with the RouterHouse router v2 on those chains (the SDK answers `NOT_OPEN_YET` there meanwhile) |
 | **Soon** | Cross-chain orders | Built, not open |
 | **Soon** | Signed limit orders and DCA | Built, not open |
 | **Soon** | x402 pay per call | Built, switched off |
@@ -142,13 +143,14 @@ Build on it anywhere:
 Plain facts:
 - Routes at outside venues pass through the GullyCoreFillRouter contract (see https://docs.routerhouse.xyz/fees/). Gully
   Core pool routes do not use it and pay no router fee.
-- The router fee is 0.15 % on routes at outside venues, 0 on Gully Core pools. Integrator fees work on Solana today; on
-  EVM chains they are **not open yet** (they need RouterHouse FillRouter v2): the SDK throws `NOT_OPEN_YET` rather than
-  dropping the fee.
+- The router fee is 0.15 % on routes at outside venues, 0 on Gully Core pools. Integrator fees work on Solana and on
+  Base, BNB Chain and Robinhood Chain (`integratorFeeBps` 1..100 + `integrator`, taken from the input with the router
+  fee and paid to you in the same transaction). On Kinetiq Elysium and Anubis they are **not open yet**: the SDK throws
+  `NOT_OPEN_YET` there rather than dropping the fee. `chains()` says where they are open (`integratorFees.open`).
 - Solana "sell all and reclaim the deposit" works: `closeInputAccount` on a Solana order closes the input token account
   when the order sells all of it, and the answer's `closeAccount` says whether it did, or why not.
-- Built but **not open yet** (each call ends in `NOT_OPEN_YET`): signed limit orders and DCA, cross-chain orders, the EVM
-  integrator fee, stealth addresses (experimental). See [packages/sdk](packages/sdk#not-open-yet).
+- Built but **not open yet** (each call ends in `NOT_OPEN_YET`): signed limit orders and DCA, cross-chain orders, the
+  integrator fee on Kinetiq Elysium and Anubis, stealth addresses (experimental). See [packages/sdk](packages/sdk#not-open-yet).
 - Kinetiq Elysium routes through Gully Core pools and five outside venues (Uniswap v3, Ramses CL, BOXA V3, ElysPump V3,
   Uniswap v2); Anubis through Gully Core pools only. Solana quotes and orders use mints (`chainId=solana`) and route
   through DEEP and the Solana venues listed by `GET /v1/chains/solana/venues`; Orca is not offered there.

@@ -104,14 +104,16 @@ export function isRouterHouseError(e: unknown): e is RouterHouseError {
 }
 
 /**
- * Built but NOT OPEN YET on RouterHouse. These features ship in the SDK so their types are ready, and every call to
- * them against the live API ends in a RouterHouseError with code 'NOT_OPEN_YET' (never a silent failure). Nothing
- * here works today; check `chains()` / the docs before relying on any of them.
+ * Built but NOT OPEN YET on RouterHouse (or not yet on every chain). These features ship in the SDK so their types are
+ * ready, and a call the live API does not serve yet ends in a RouterHouseError with code 'NOT_OPEN_YET' (never a
+ * silent failure). Check `chains()` / the docs before relying on any of them. EVM integrator fees are open on the
+ * chains where `Chain.integratorFees.open` is true (today Base 8453, BNB Chain 56, Robinhood Chain 4663); the
+ * `evmIntegratorFee` entry is the error on the other EVM chains.
  */
 export const NOT_OPEN_YET = {
   signedOrders: 'Signed limit orders and DCA are not open yet on RouterHouse (the order book is not live).',
   crossChain: 'Cross-chain orders are not open yet on RouterHouse.',
-  evmIntegratorFee: 'Integrator fees on EVM chains are not open yet: they need RouterHouse FillRouter v2, which is not live. Solana integrator fees (platformFeeBps + feeAccount) work today.',
+  evmIntegratorFee: 'Integrator fees are open on Base, BNB Chain and Robinhood Chain, not yet on this chain (check Chain.integratorFees.open from chains()). Solana integrator fees (platformFeeBps + feeAccount) work too.',
   stealth: 'Stealth receive addresses are experimental and switched off.',
 } as const;
 export type NotOpenYetFeature = keyof typeof NOT_OPEN_YET;

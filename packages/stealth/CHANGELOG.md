@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/stealth
 
+## 0.3.0-experimental.0
+
+- Version in step with the 0.3.0 packages; no change. Still private, experimental and switched off.
+
 ## 0.2.0-experimental.0
 
 - Source only: private, not published to npm (cryptography not reviewed yet). Experimental and switched off

@@ -2,6 +2,8 @@
 
 ## 0.2.0 (not on PyPI yet)
 
+- README: integrator fees are open on Solana and on Base, BNB Chain and Robinhood Chain (`platformFeeBps` 1..100 +
+  `integrator`); Kinetiq Elysium and Anubis are not open yet (2026-12-13).
 - `verify_webhook(raw_body, header, secret, tolerance_sec=300)` and `parse_webhook(...)`: the RouterHouse-Signature
   check (HMAC-SHA256 of `"<t>.<raw body>"`, `hmac.compare_digest`, timestamp window). Shared test vectors with the
   TypeScript and Go clients.

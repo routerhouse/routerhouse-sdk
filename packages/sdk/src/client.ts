@@ -40,8 +40,9 @@ function query(p: QuoteParams & Partial<OrderParams>): string {
   if (p.slippageBps !== undefined) q.set('slippageBps', String(p.slippageBps));
   if (p.venues?.length) q.set('venues', p.venues.join(','));
   if (p.excludeVenues?.length) q.set('excludeVenues', p.excludeVenues.join(','));
-  // NOT OPEN YET on EVM: passed through on purpose, the API answers NOT_SUPPORTED_YET (422) and the client turns it
-  // into NOT_OPEN_YET, so an integrator sees the refusal, never a silently dropped fee.
+  // Integrator fee: open where chains() says integratorFees.open (today 8453, 56, 4663). Always passed through: on a
+  // chain where it is not open yet the API answers NOT_SUPPORTED_YET (422) and the client turns it into NOT_OPEN_YET,
+  // so an integrator sees the refusal, never a silently dropped fee.
   const feeBps = p.integratorFeeBps ?? p.platformFeeBps;
   if (feeBps !== undefined) q.set('platformFeeBps', String(feeBps)); // the API's parameter name (spec)
   // ?integrator is the API's name for the fee recipient; ?feeRecipient is its alias (both in the spec)
