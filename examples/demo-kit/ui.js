@@ -1,7 +1,7 @@
 // RouterHouse demo kit, the shared screen parts: top bar, wallet and token pickers, the venue table, the checks,
 // the fee lines and the review sheet every demo opens before a swap is signed.
 // Plain DOM. API and wallet strings always go in as text nodes, never as markup.
-import { CHAINS, KIT, REPO, chainOf, tokensOf, tokenByAddress, fmt, pct, short, txUrl, shareLink, toDemoError, liveChains, rh } from './core.js';
+import { CHAINS, KIT, REPO, chainOf, tokensOf, tokenByAddress, fmt, pct, short, txUrl, shareLink, toDemoError, liveChains, onOffline, rh } from './core.js';
 import { discover, listWallets, connect, disconnect, connection, onWallets, send } from './wallet.js';
 import { DEMOS } from './demos.js';
 import { ICON_PATHS } from './icons.js';
@@ -156,6 +156,7 @@ export function shell(demo) {
     if (list && force) state.subs.forEach((f) => f(state.chain));
     return Boolean(list);
   }
+  onOffline.add(() => { if (down.hidden) setDown(true); });
   checkApi(false);
   return { chain: () => state.chain, demo, apiDown: setDown };
 }

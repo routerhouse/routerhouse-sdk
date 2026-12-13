@@ -4,6 +4,8 @@
 // to the review sheet with a stub wallet that declines to sign (nothing is ever sent).
 // Default: the Order API is answered from tools/fixtures/demos-api.json (recorded live answers, test only), plus one
 // pass with the API unreachable (the page must say so and show no number). --live lets the pages reach the real API.
+// And a "busy" pass (390 + 1440): every path's first call answers 429 + Retry-After, as the keyless per-IP limit does; the
+// page must wait it out, show no "not reachable" banner, and still show the live data (venues, route).
 import { readFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -25,9 +27,16 @@ async function marks(route) {
 const fx = JSON.parse(readFileSync(join(root, 'tools/fixtures/demos-api.json'), 'utf8'));
 const QUOTE_DELAY = Number(process.env.DEMOS_QUOTE_DELAY_MS ?? 700);
 const json = (route, status, body) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+// busy (2026-12-13): the first call of every path in a page is refused with 429 + Retry-After, as the keyless per-IP limit
+// does under load; the page must wait it out (no "not reachable" banner, the data still arrives)
+const busySeen = new WeakMap();
 async function api(route, mode) {
   if (mode === 'down') return route.abort('connectionrefused');
   const u = new URL(route.request().url()); const p = u.pathname; const q = u.searchParams;
+  if (mode === 'busy') {
+    const pg = route.request().frame()?.page(); const seen = busySeen.get(pg) ?? new Set(); busySeen.set(pg, seen);
+    if (!seen.has(p)) { seen.add(p); return route.fulfill({ status: 429, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'Retry-After', 'retry-after': '1' }, body: JSON.stringify({ error: { code: 'RATE_LIMITED', message: 'Rate limit reached (2/s).' } }) }); }
+  }
   if (p === '/v1/chains') return json(route, 200, { chains: fx.chains });
   if (p === '/v1/quote' || p === '/v1/order') {
     if (QUOTE_DELAY) await new Promise((r) => setTimeout(r, QUOTE_DELAY)); // a real quote takes longer than the 500 ms a click excuses: a sheet that moves when it lands must fail here, before the swap
@@ -106,9 +115,10 @@ async function review(page, w, needs = ['Router fee', 'Demo fee', 'Network fee',
 }
 
 const browser = await chromium.launch();
-const ONLY = opt('only', null); const WIDTHS = opt('widths', '360,390,412,768,1440').split(',').map(Number); const PHONE = (x) => x < 700; const TAPS = (x) => x < 1100; const MODES = LIVE ? ['live'] : opt('modes', 'fixtures,down').split(',');
+const ONLY = opt('only', null); const WIDTHS = opt('widths', '360,390,412,768,1440').split(',').map(Number); const PHONE = (x) => x < 700; const TAPS = (x) => x < 1100; const MODES = LIVE ? ['live'] : opt('modes', 'fixtures,down,busy').split(',');
 const routes = ['', ...built.routes, 'swap-solana'].filter((r) => !ONLY || ONLY.split(',').includes(r || 'gallery'));
 for (const mode of MODES) for (const width of WIDTHS) for (const theme of mode === 'down' ? ['dark'] : ['dark', 'light']) {
+  if (mode === 'busy' && width !== 390 && width !== 1440) continue; // the 429 pass: one phone and one desktop width
   const ctx = await browser.newContext({ viewport: { width, height: PHONE(width) ? (width === 412 ? 915 : 800) : 900 }, hasTouch: PHONE(width), isMobile: PHONE(width), reducedMotion: 'reduce' });
   await ctx.addInitScript(STUB);
   await ctx.route('**/__events', (r) => r.abort()); // the preview server's live reload must not reload a page under test
@@ -118,7 +128,7 @@ for (const mode of MODES) for (const width of WIDTHS) for (const theme of mode =
     const w = `/${route}${route ? '/' : ''} ${width} ${theme} ${mode}`;
     const hosted = route === 'html' || route === 'html-widget' || route === 'vite' || route === 'nextjs';
     const page = await ctx.newPage(); const errs = [];
-    page.on('console', (m) => { if (m.type() === 'error' && !(mode !== 'live' && /ERR_CONNECTION_REFUSED/.test(m.text())) && !(mode === 'live' && /status of (409|429|503) /.test(m.text()))) errs.push(m.text().slice(0, 200)); }); // live: the empty test wallet gets 409 INSUFFICIENT_BALANCE, a burst of checks can get 429 or 503 BUSY (the API's capacity guard, Retry-After); the pages answer all three in plain words
+    page.on('console', (m) => { if (m.type() === 'error' && !(mode !== 'live' && /ERR_CONNECTION_REFUSED/.test(m.text())) && !(mode === 'live' && /status of (409|429|503) /.test(m.text())) && !(mode === 'busy' && /status of 429 /.test(m.text()))) errs.push(m.text().slice(0, 200)); }); // live: the empty test wallet gets 409 INSUFFICIENT_BALANCE, a burst of checks can get 429 or 503 BUSY (the API's capacity guard, Retry-After); the pages answer all three in plain words
     page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(BASE)) errs.push(`${r.status()} ${r.url().slice(BASE.length)}`); });
     page.on('pageerror', (e) => errs.push('pageerror ' + String(e).slice(0, 200)));
     try {
