@@ -113,7 +113,7 @@ export function isRouterHouseError(e: unknown): e is RouterHouseError {
 export const NOT_OPEN_YET = {
   signedOrders: 'Signed limit orders and DCA are not open yet on RouterHouse (the order book is not live).',
   crossChain: 'Cross-chain orders are not open yet on RouterHouse.',
-  evmIntegratorFee: 'Integrator fees are open on Base, BNB Chain and Robinhood Chain, not yet on this chain (check Chain.integratorFees.open from chains()). Solana integrator fees (platformFeeBps + feeAccount) work too.',
+  evmIntegratorFee: 'Integrator fees are open on Base, BNB Chain and Robinhood Chain, not yet on this chain (see chains(): integratorFees.open).',
   stealth: 'Stealth receive addresses are experimental and switched off.',
 } as const;
 export type NotOpenYetFeature = keyof typeof NOT_OPEN_YET;

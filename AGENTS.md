@@ -23,7 +23,7 @@ working on this repo.
 ## Ways in
 
 <!-- rh:npm agents-note (generated from npm-state.json: node tools/npm-state.mjs --write) -->
-> The npm packages are on npm (version 0.2.0): `npm install @routerhouse/sdk`, `npx routerhouse ...` and
+> The npm packages are on npm (version 0.2.1): `npm install @routerhouse/sdk`, `npx routerhouse ...` and
 > `npm create routerhouse@latest` work. Print only these published names.
 <!-- /rh:npm -->
 

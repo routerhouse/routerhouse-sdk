@@ -22,7 +22,7 @@
   <a href="https://medium.com/@routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/medium-dark.svg"><img alt="RouterHouse on Medium" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/medium-light.svg" height="40"></picture></a>
   <a href="https://www.facebook.com/routerhouseapp/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/facebook-dark.svg"><img alt="RouterHouse on Facebook" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/facebook-light.svg" height="40"></picture></a>
   <a href="https://github.com/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/github-dark.svg"><img alt="RouterHouse on GitHub" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/github-light.svg" height="40"></picture></a>
-  <a href="https://www.npmjs.com/org/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-dark.svg"><img alt="npm v0.2.0: the RouterHouse packages on npm" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-light.svg" height="40"></picture></a>
+  <a href="https://www.npmjs.com/org/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-dark.svg"><img alt="npm v0.2.1: the RouterHouse packages on npm" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-light.svg" height="40"></picture></a>
 </p>
 <p align="center">
   <a href="https://github.com/routerhouse/routerhouse-sdk/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0F0E0B"></a>
@@ -87,13 +87,13 @@ user's own wallet.
 | **Soon** | Signed limit orders and DCA | Built, not open |
 | **Soon** | x402 pay per call | Built, switched off |
 | **Soon** | RouterHouse Wallet | Not open yet |
-| **Live** | npm packages | Version 0.2.0 on npm ([npmjs.com/org/routerhouse](https://www.npmjs.com/org/routerhouse)): `npm i @routerhouse/sdk`, `npx routerhouse`, `npm create routerhouse@latest` |
+| **Live** | npm packages | Version 0.2.1 on npm ([npmjs.com/org/routerhouse](https://www.npmjs.com/org/routerhouse)): `npm i @routerhouse/sdk`, `npx routerhouse`, `npm create routerhouse@latest` |
 <!-- /rh:live -->
 
 ## Packages
 
 <!-- rh:npm packages (generated from npm-state.json: node tools/npm-state.mjs --write) -->
-Version 0.2.0 is on npm ([npmjs.com/org/routerhouse](https://www.npmjs.com/org/routerhouse)). Install a package with `npm i <name>`, or use the hosted builds below.
+Version 0.2.1 is on npm ([npmjs.com/org/routerhouse](https://www.npmjs.com/org/routerhouse)). Install a package with `npm i <name>`, or use the hosted builds below.
 <!-- /rh:npm -->
 
 | Package | What |
@@ -156,7 +156,7 @@ Plain facts:
   through DEEP and the Solana venues listed by `GET /v1/chains/solana/venues`; Orca is not offered there.
 
 <!-- rh:npm org (generated from npm-state.json: node tools/npm-state.mjs --write) -->
-npm organization: [`routerhouse`](https://www.npmjs.com/org/routerhouse), version 0.2.0.
+npm organization: [`routerhouse`](https://www.npmjs.com/org/routerhouse), version 0.2.1.
 <!-- /rh:npm -->
 
 Develop: `npm ci && npm run build && npm test`. Regenerate the Python and Go clients after a spec change:
