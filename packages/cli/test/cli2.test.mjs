@@ -24,7 +24,7 @@ test('bare routerhouse shows the welcome screen (mark, what it does, every link)
   assert.equal(await run([], { out: a.out, env: { ROUTERHOUSE_CONFIG: cfg() }, isTTY: false }), 0);
   assert.match(a.text(), /RouterHouse by Gully Core/);
   assert.match(a.text(), /every venue on a chain compared/);
-  for (const u of ['https://routerhouse.xyz', 'https://docs.routerhouse.xyz', 'https://status.routerhouse.xyz', 'https://x.com/RouterHouse', 'https://t.me/Router_House', 'https://t.me/routerhousebot', 'https://github.com/routerhouse']) assert.ok(a.text().includes(u), u);
+  for (const u of ['https://routerhouse.xyz', 'https://docs.routerhouse.xyz/', 'https://blog.routerhouse.xyz/', 'https://status.routerhouse.xyz', 'https://x.com/RouterHouse', 'https://discord.gg/nN5ZBJpZVm', 'https://t.me/Router_House', 'https://t.me/routerhousebot', 'https://github.com/routerhouse', 'https://www.youtube.com/@Router_House', 'https://linktr.ee/routerhouse']) assert.ok(a.text().includes(u), u);
   assert.doesNotMatch(a.text(), /\x1b\[/); // plain without a TTY
   const h = capture();
   assert.equal(await run(['--help'], { out: h.out, env: { ROUTERHOUSE_CONFIG: cfg() }, isTTY: false }), 0);

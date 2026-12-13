@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { onNpm, shownVersion, ORG_URL } from './npm-state.mjs';
+import { LINKS as ALL_LINKS } from './links.mjs';
 
 const ROOT = new URL('../', import.meta.url);
 const REPO = 'https://github.com/routerhouse/routerhouse-sdk';
@@ -27,24 +28,8 @@ export function picture(base, alt, { narrow = true, attrs = 'width="100%"', inde
   ].join('\n');
 }
 
-/** Link buttons (brand/github/buttons). */
-export const LINKS = [
-  ['website', 'https://routerhouse.xyz', 'Website: routerhouse.xyz'],
-  ['app', 'https://app.routerhouse.xyz', 'Open the app'],
-  ['docs', 'https://docs.routerhouse.xyz/', 'Docs'],
-  ['api', 'https://docs.routerhouse.xyz/api-reference/', 'API reference'],
-  ['status', 'https://status.routerhouse.xyz', 'Status'],
-  ['demos', 'https://demo.routerhouse.xyz', 'Live demos'],
-  ['x', 'https://x.com/RouterHouse', 'RouterHouse on X'],
-  ['telegram', 'https://t.me/Router_House', 'Telegram channel'],
-  ['bot', 'https://t.me/routerhousebot', 'Telegram bot'],
-  ['discord', 'https://discord.gg/nN5ZBJpZVm', 'RouterHouse on Discord'],
-  ['medium', 'https://medium.com/@routerhouse', 'RouterHouse on Medium'],
-  ['facebook', 'https://www.facebook.com/routerhouseapp/', 'RouterHouse on Facebook'],
-  ['github', 'https://github.com/routerhouse', 'RouterHouse on GitHub'],
-  // label and alt text follow npm-state.json (registry.npmjs.org), never hand-written
-  ['npm', ORG_URL, shownVersion() ? `npm v${shownVersion()}: the RouterHouse packages on npm` : 'npm: not published yet'],
-];
+/** Link buttons (brand/github/buttons), one per link in tools/links.mjs: [id, href, alt]. */
+export const LINKS = ALL_LINKS.map((l) => [l.id, l.href, l.alt]);
 export function buttons(indent = '') {
   return [`${indent}<p align="center">`, ...LINKS.map(([id, href, alt]) =>
     `${indent}  <a href="${href}">${picture(`buttons/${id}`, alt, { narrow: false, attrs: 'height="40"' }).split('\n').map((x) => x.trim()).join('')}</a>`), `${indent}</p>`].join('\n');

@@ -53,15 +53,23 @@ export function hint(st: Style, s: string): string {
   return muted(st, `next: ${s}`);
 }
 
-/** The places RouterHouse lives (all answer today). Shown on the welcome screen. */
+/**
+ * The places RouterHouse lives (all answer today). Shown on the welcome screen. A short pick from the repo's one list
+ * (tools/links.mjs, the owner's community list of 2026-12-13); "All links" leads to the rest. tools/links.test.mjs
+ * holds every row here to that list.
+ */
 export const LINKS: ReadonlyArray<readonly [string, string]> = [
   ['Website', 'https://routerhouse.xyz'],
-  ['Docs', 'https://docs.routerhouse.xyz'],
+  ['Docs', 'https://docs.routerhouse.xyz/'],
+  ['Blog', 'https://blog.routerhouse.xyz/'],
   ['Status', 'https://status.routerhouse.xyz'],
+  ['GitHub', 'https://github.com/routerhouse'],
   ['X', 'https://x.com/RouterHouse'],
+  ['Discord', 'https://discord.gg/nN5ZBJpZVm'],
   ['Telegram', 'https://t.me/Router_House'],
   ['Bot', 'https://t.me/routerhousebot'],
-  ['GitHub', 'https://github.com/routerhouse'],
+  ['YouTube', 'https://www.youtube.com/@Router_House'],
+  ['All links', 'https://linktr.ee/routerhouse'],
 ];
 
 /**
@@ -92,7 +100,7 @@ export function welcome(st: Style, version: string, env: Record<string, string |
     '',
   ];
   const plainLen = (s: string) => s.replace(/\x1b\[[0-9;]*m/g, '').length;
-  const links = LINKS.map(([k, u]) => `  ${muted(st, k.padEnd(9))}${accent(st, u)}`);
+  const links = LINKS.map(([k, u]) => `  ${muted(st, k.padEnd(10))}${accent(st, u)}`);
   if (mode === 'kitty' || mode === 'iterm' || mode === 'sixel') {
     return [`  ${logoImage(mode, 7)}`, ...side.filter((x, i) => x || i === 2).map((x) => (x ? `  ${x}` : '')), '', ...links].join('\n');
   }
