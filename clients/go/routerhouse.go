@@ -343,6 +343,7 @@ type SolanaOrder struct {
 	Transaction          *Transaction               `json:"transaction,omitempty"`
 	LastValidBlockHeight *int64                     `json:"lastValidBlockHeight,omitempty"`
 	CloseAccount         map[string]json.RawMessage `json:"closeAccount,omitempty"`
+	HopAccounts          map[string]json.RawMessage `json:"hopAccounts,omitempty"`
 	Code                 string                     `json:"code,omitempty"`
 	Issues               map[string]json.RawMessage `json:"issues,omitempty"`
 	Funds                map[string]json.RawMessage `json:"funds,omitempty"`
