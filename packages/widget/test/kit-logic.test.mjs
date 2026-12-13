@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chainRows, isTestnetChain, matchToken, tokenFlags, statusStep, feeState, parseChainList, routeArcs, THIN_USD, configureIcons, resetIcons, tokenIconUrl, venueIconUrl, chainIconUrl, safeIconUrl } from '../dist/kit.js';
+import { chainRows, isTestnetChain, matchToken, tokenFlags, statusStep, feeState, parseChainList, INTEGRATOR_FEE_CHAINS, INTEGRATOR_FEE_MAX_BPS, routeArcs, THIN_USD, configureIcons, resetIcons, tokenIconUrl, venueIconUrl, chainIconUrl, safeIconUrl } from '../dist/kit.js';
 
 const USDC = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
 const tok = (o = {}) => ({ address: USDC, symbol: 'USDC', decimals: 6, name: 'USD Coin', ...o });
@@ -46,10 +46,17 @@ test('order status steps', () => {
   assert.deepEqual(statusStep({ status: 'reverted', confirmations: 1, blockNumber: 5 }), { step: 'failed', terminal: true });
 });
 
-test('fee: "coming" unless FillRouter v2 is live on the chain', () => {
+test('fee: open on Base, BNB Chain, Robinhood Chain by default; "coming" on other chains or when the given list leaves the chain out', () => {
+  assert.deepEqual([...INTEGRATOR_FEE_CHAINS].sort((a, b) => a - b), [56, 4663, 8453]);
+  assert.equal(INTEGRATOR_FEE_MAX_BPS, 100);
+  for (const c of [8453, 56, 4663]) assert.deepEqual(feeState(25, c, undefined, 1000), { state: 'preview', bps: 25, feeUsd: 2.5 });
+  assert.deepEqual(feeState(25, 99901), { state: 'coming' });
+  assert.deepEqual(feeState(25, 6714), { state: 'coming' });
   assert.deepEqual(feeState(25, 8453, []), { state: 'coming' });
   assert.deepEqual(feeState(25, 8453, [56]), { state: 'coming' });
   assert.deepEqual(feeState(25, 8453, [8453], 1000), { state: 'preview', bps: 25, feeUsd: 2.5 });
+  assert.equal(feeState(100, 8453).state, 'preview');
+  assert.equal(feeState(101, 8453).state, 'invalid');
   assert.equal(feeState(1001, 8453, [8453]).state, 'invalid');
   assert.equal(feeState(2.5, 8453, [8453]).state, 'invalid');
   assert.deepEqual(parseChainList(' 8453, 56 x 0 -1'), [8453, 56]);

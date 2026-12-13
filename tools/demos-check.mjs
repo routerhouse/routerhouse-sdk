@@ -43,8 +43,10 @@ async function api(route, mode) {
     const chain = q.get('chainId');
     if (chain === 'solana') return json(route, 200, { ...fx.solana, inputMint: q.get('inputMint'), outputMint: q.get('outputMint'), inAmount: q.get('amount'), ...(q.get('platformFeeBps') ? {} : { platformFee: null }), ...(p === '/v1/order' ? { transaction: 'AQID', lastValidBlockHeight: 1 } : {}) });
     const rec = fx.quotes[chain]; if (!rec) return json(route, 422, { error: { code: 'NO_ROUTE', message: 'No route for this pair and amount.' } });
-    if (Number(q.get('platformFeeBps')) > 0) return json(route, 422, { error: { code: 'NOT_SUPPORTED_YET', message: 'Integrator fees are not supported yet.' } });
-    const body = { ...rec, inputToken: q.get('inputToken'), outputToken: q.get('outputToken'), inAmount: q.get('amount') };
+    // integrator fees: open on 8453/56/4663 (the live API's integratorFees.open), refused elsewhere as the live API does
+    const feeBps = Number(q.get('platformFeeBps'));
+    if (feeBps > 0 && !['8453', '56', '4663'].includes(chain)) return json(route, 422, { error: { code: 'NOT_SUPPORTED_YET', message: `Integrator fees are not open on chain ${chain} yet: they need RouterHouse FillRouter v2 there.` } });
+    const body = { ...rec, inputToken: q.get('inputToken'), outputToken: q.get('outputToken'), inAmount: q.get('amount'), ...(feeBps > 0 ? { platformFee: { supported: true, bps: feeBps, amount: '0', token: q.get('inputToken'), recipient: q.get('integrator') ?? q.get('feeRecipient'), note: 'The app fee (test fixture).' } } : {}) };
     return json(route, 200, p === '/v1/order' ? { ...body, taker: q.get('taker'), recipient: q.get('taker'), approvals: [], transaction: { chainId: Number(chain), to: rec.route.contract, data: '0x', value: '0' }, simulated: true, next: 'sign' } : body);
   }
   const tk = p.match(/^\/v1\/tokens\/([^/]+)\/([^/]+)$/); if (tk) { const rec = fx.tokens?.[`${tk[1]}:${tk[2].toLowerCase()}`]; return json(route, 200, rec ?? { chainId: Number(tk[1]), address: tk[2], symbol: 'TOKEN', decimals: 18, chart: { range: '24h', points: [], source: 'none', text: 'No price history yet.' } }); }

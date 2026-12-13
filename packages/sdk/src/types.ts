@@ -41,18 +41,19 @@ export interface QuoteParams {
   /** Venue ids to leave out. */
   excludeVenues?: string[];
   /**
-   * NOT OPEN YET on EVM chains. Your app's fee, 1..100 basis points, paid to `integrator` in the same transaction. It
-   * needs RouterHouse FillRouter v2, which is not live: today the API refuses it and the SDK throws a RouterHouseError
-   * with code 'NOT_OPEN_YET' (never a silently dropped fee). Sent as the API's `platformFeeBps`. Solana integrator
-   * fees (SolanaQuoteParams.platformFeeBps + feeAccount) work today.
-   * @experimental
+   * Your app's fee, 1..100 basis points, taken from the input together with the router fee and paid to `integrator`
+   * in the same transaction (the quote's `platformFee` shows bps, amount, token and recipient). Open on the chains
+   * where chains() says `integratorFees.open` (today Base 8453, BNB Chain 56, Robinhood Chain 4663; cap =
+   * `integratorFees.maxBps`). On another EVM chain the API refuses it and the SDK throws a RouterHouseError with code
+   * 'NOT_OPEN_YET' (never a silently dropped fee). Sent as the API's `platformFeeBps`; needs `integrator`. Solana
+   * integrator fees: SolanaQuoteParams.platformFeeBps + feeAccount.
    */
   integratorFeeBps?: number;
-  /** NOT OPEN YET on EVM (see integratorFeeBps). Who receives your fee; sent as the API's `feeRecipient`. @experimental */
+  /** Who receives your fee (a 0x address; required with integratorFeeBps). Sent as the API's `integrator`. */
   integrator?: Address;
-  /** NOT OPEN YET on EVM: the API's name for integratorFeeBps. @experimental */
+  /** The API's name for integratorFeeBps. */
   platformFeeBps?: number;
-  /** NOT OPEN YET on EVM: the API's name for integrator. @experimental */
+  /** The API's alias for integrator; sent as `feeRecipient`. */
   feeRecipient?: Address;
   /** Private mode: the call is counted with no chain and no dollar figure, and the answer is never cached. */
   private?: boolean;
@@ -661,7 +662,7 @@ export interface Chain {
   routerFeeBps: number | null;
   gullyCorePoolFeeBps: number;
   fillRouter: { address: Address | null } | null;
-  /** EVM chains: whether integrator fees are open there and their cap (absent on Solana, where platformFeeBps + feeAccount work). */
+  /** EVM chains: whether integrator fees are open there and their cap in bps (today open on 8453, 56, 4663; absent on Solana, where platformFeeBps + feeAccount work). */
   integratorFees?: { open: boolean; maxBps: number };
   /** Set when the entry comes from the list built into the SDK because the API could not be reached. */
   fallback?: true;

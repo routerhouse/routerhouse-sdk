@@ -65,13 +65,22 @@ export function statusStep(s: Pick<TxStatus, 'status' | 'confirmations' | 'block
 }
 
 /**
- * Integrator fee preview. Integrator fees need FillRouter v2, which is live on no chain today: unless the chain is in
- * `v2Chains`, the state is "coming" and no fee figure is presented as chargeable.
+ * EVM chains where RouterHouse integrator fees are open (the live GET /v1/chains says `integratorFees.open`):
+ * Base, BNB Chain, Robinhood Chain. Kinetiq Elysium and Anubis are not open yet. Pass your own list (for example from
+ * `chains()`) to feeState / `v2-chains` to follow the API instead.
  */
-export function feeState(bps: number | null, chainId: number, v2Chains: readonly number[], amountUsd?: number | null):
+export const INTEGRATOR_FEE_CHAINS: readonly number[] = [8453, 56, 4663];
+/** The EVM integrator fee cap in basis points (`integratorFees.maxBps` on the open chains). */
+export const INTEGRATOR_FEE_MAX_BPS = 100;
+
+/**
+ * Integrator fee preview. Open on the chains in `openChains` (default INTEGRATOR_FEE_CHAINS); on any other chain the
+ * state is "coming" and no fee figure is presented as chargeable.
+ */
+export function feeState(bps: number | null, chainId: number, openChains: readonly number[] = INTEGRATOR_FEE_CHAINS, amountUsd?: number | null, maxBps = INTEGRATOR_FEE_MAX_BPS):
   { state: 'coming' } | { state: 'invalid'; reason: string } | { state: 'preview'; bps: number; feeUsd: number | null } {
-  if (!v2Chains.includes(chainId)) return { state: 'coming' };
-  if (bps === null || !Number.isInteger(bps) || bps < 0 || bps > 1000) return { state: 'invalid', reason: 'The fee must be a whole number of basis points from 0 to 1000.' };
+  if (!openChains.includes(chainId)) return { state: 'coming' };
+  if (bps === null || !Number.isInteger(bps) || bps < 0 || bps > maxBps) return { state: 'invalid', reason: `The fee must be a whole number of basis points from 0 to ${maxBps}.` };
   const feeUsd = typeof amountUsd === 'number' && amountUsd > 0 ? Math.round(amountUsd * bps) / 10000 : null;
   return { state: 'preview', bps, feeUsd };
 }

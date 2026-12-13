@@ -34,6 +34,7 @@ export function RouterHouseOrderStatus(p: Common & { tx?: string; chain?: number
   return useKit('routerhouse-order-status', { tx: p.tx, chain: p.chain, 'api-key': p.apiKey, 'base-url': p.baseUrl, interval: p.interval, timeout: p.timeout, 'done-after': p.doneAfter, toast: p.toast },
     {}, { 'routerhouse:status': p.onStatus, 'routerhouse:done': p.onDone, 'routerhouse:failed': p.onFailed, 'routerhouse:status-timeout': p.onTimeout }, p);
 }
+/** Integrator fee preview: open on Base, BNB Chain, Robinhood Chain by default; `v2Chains` replaces that list (e.g. from chains()). */
 export function RouterHouseFee(p: Common & { bps?: number; chain?: number; amountUsd?: number; v2Chains?: number[] }) {
   return useKit('routerhouse-fee', { bps: p.bps, chain: p.chain, 'amount-usd': p.amountUsd, 'v2-chains': p.v2Chains?.join(',') }, {}, {}, p);
 }

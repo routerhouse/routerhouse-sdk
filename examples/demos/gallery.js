@@ -37,5 +37,5 @@ if (!list.querySelector('.card')) put(list, ...DEMOS.map((d) => {
       h('a', { class: 'btn', href: `${REPO}/tree/main/examples/${d.folder}`, target: '_blank', rel: 'noopener', 'data-code': d.id }, icon('code'), 'Code')));
 }));
 document.getElementById('open').append(
-  h('p', { class: 'risk' }, 'Every demo swap pays the RouterHouse router fee (0.15 % on venues outside Gully Core pools). Where a chain takes an integrator fee the demos add their own: 0.10 % on Solana today, to RouterHouse. Each review shows the fee lines before you sign.'));
+  h('p', { class: 'risk' }, 'Every demo swap pays the RouterHouse router fee (0.15 % on venues outside Gully Core pools). The demos add their own integrator fee only on Solana today: 0.10 %, to RouterHouse (none on EVM chains yet). Each review shows the fee lines before you sign.'));
 void KIT; void codeBox; void templateLines;

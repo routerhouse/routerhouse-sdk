@@ -65,7 +65,8 @@ test('Kit elements: pickers, route viewer, order status, fee, AA in every preset
 <routerhouse-route out-decimals="6" out-symbol="THIN"></routerhouse-route>
 <routerhouse-order-status id="ok" base-url="${api}" chain="8453" tx="${TX_OK}" interval="500" toast></routerhouse-order-status>
 <routerhouse-order-status id="bad" base-url="${api}" chain="8453" tx="${TX_BAD}" interval="500"></routerhouse-order-status>
-<routerhouse-fee id="f1" bps="25" chain="8453"></routerhouse-fee>
+<routerhouse-fee id="f1" bps="25" chain="99901"></routerhouse-fee>
+<routerhouse-fee id="f3" bps="25" chain="56"></routerhouse-fee>
 <routerhouse-fee id="f2" bps="25" chain="8453" amount-usd="1000" v2-chains="8453"></routerhouse-fee>
 </div>
 <script>window.ev = []; for (const n of ['routerhouse:token-select','routerhouse:chain-select','routerhouse:done','routerhouse:failed']) addEventListener(n, (e) => window.ev.push([n, e.detail && (e.detail.chainId || 0), e.detail && e.detail.token ? e.detail.token.symbol : null]));</script>
@@ -143,6 +144,7 @@ window.ready = true;
     // Fee: "coming" by default; a preview only where v2 is listed.
     assert.match(await page.locator('#f1').locator('.title').textContent(), /Integrator fees: coming/);
     assert.equal(await page.locator('#f1').locator('[data-fee="preview"]').count(), 0);
+    assert.equal(await page.locator('#f3').locator('[data-fee="preview"]').textContent(), '0.25%');
     assert.equal(await page.locator('#f2').locator('[data-fee="preview"]').textContent(), '0.25%');
     assert.match(await page.locator('#f2').locator('.line').first().textContent(), /about \$2\.50/);
 

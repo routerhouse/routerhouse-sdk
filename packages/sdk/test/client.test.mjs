@@ -181,9 +181,15 @@ test('price check: a minimum more than 5 % under a fresh quote is refused before
   await assert.rejects(executeOrder(new RouterHouse({ fetch: f.fetch }), sender, { chainId: 8453, inputToken: USDC, outputToken: NATIVE, amount: '1000000', taker: TAKER }), (e) => e.code === 'PRICE_MOVED');
 });
 
-test('EVM integrator fee (not open yet) is passed through so the refusal is visible as NOT_OPEN_YET, never dropped', async () => {
-  const f = fake((u) => (u.searchParams.get('platformFeeBps') === '25' ? { status: 422, body: { error: { code: 'NOT_SUPPORTED_YET', message: 'Integrator fees are not supported yet.' } } } : { body: {} }));
-  await assert.rejects(new RouterHouse({ fetch: f.fetch }).quote({ chainId: 8453, inputToken: NATIVE, outputToken: USDC, amount: '1', platformFeeBps: 25 }), (e) => e.code === 'NOT_OPEN_YET' && e.details.apiCode === 'NOT_SUPPORTED_YET' && e.status === 422 && !e.retryable);
+test('EVM integrator fee: accepted where open (the platformFee answer passes through); on a closed chain the refusal is NOT_OPEN_YET, never dropped', async () => {
+  const APP = '0x00000000000000000000000000000000000a0a0a';
+  const fee = { supported: true, bps: 25, amount: '2500', token: NATIVE, recipient: APP, note: 'The app fee' };
+  const f = fake((u) => (['8453', '56', '4663'].includes(u.searchParams.get('chainId'))
+    ? { body: { outAmount: '10', venues: [], platformFee: fee } }
+    : { status: 422, body: { error: { code: 'NOT_SUPPORTED_YET', message: `Integrator fees are not open on chain ${u.searchParams.get('chainId')} yet.` } } }));
+  const c = new RouterHouse({ fetch: f.fetch, retries: 0 });
+  for (const chainId of [8453, 56, 4663]) assert.deepEqual((await c.quote({ chainId, inputToken: NATIVE, outputToken: USDC, amount: '1', integratorFeeBps: 25, integrator: APP })).platformFee, fee);
+  await assert.rejects(c.quote({ chainId: 99901, inputToken: NATIVE, outputToken: USDC, amount: '1', platformFeeBps: 25, integrator: APP }), (e) => e.code === 'NOT_OPEN_YET' && e.details.apiCode === 'NOT_SUPPORTED_YET' && e.status === 422 && !e.retryable && /not open on chain 99901/.test(e.message));
 });
 
 test('integrator fee: integratorFeeBps + integrator go out as the API names platformFeeBps + integrator (feeRecipient as given)', async () => {

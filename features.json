@@ -1,5 +1,5 @@
 {
-  "note": "What @routerhouse/sdk 0.2.0 does today and what is built but not open yet. Data for docs pages and the README table; tools/features.test.mjs keeps it in step with the code (NOT_OPEN_YET, exports, the live spec). Every row must be true today.",
+  "note": "What @routerhouse/sdk 0.3.0 does today and what is built but not open yet. Data for docs pages and the README table; tools/features.test.mjs keeps it in step with the code (NOT_OPEN_YET, exports, the live spec). Every row must be true today.",
   "worksToday": [
     {
       "feature": "Quotes with the venue comparison",
@@ -37,6 +37,15 @@
         "order"
       ],
       "notes": "platformFeeBps + feeAccount on Solana."
+    },
+    {
+      "feature": "Integrator fees on Base, BNB Chain and Robinhood Chain",
+      "api": [
+        "integratorFeeBps",
+        "quote",
+        "order"
+      ],
+      "notes": "integratorFeeBps 1..100 + integrator (a 0x address) on chains 8453, 56 and 4663 (chains() says integratorFees.open). Taken from the input with the router fee and paid to you in the same transaction; the quote's platformFee shows bps, amount, token and recipient."
     },
     {
       "feature": "Solana: sell all and reclaim the deposit",
@@ -181,11 +190,11 @@
     },
     {
       "key": "evmIntegratorFee",
-      "feature": "Integrator fees on EVM chains",
+      "feature": "Integrator fees on Kinetiq Elysium and Anubis",
       "api": [
         "integratorFeeBps"
       ],
-      "opensWhen": "RouterHouse FillRouter v2 goes live. Until then: NOT_OPEN_YET."
+      "opensWhen": "RouterHouse FillRouter v2 goes live on that chain (chains() then says integratorFees.open). Until then: NOT_OPEN_YET there. Open today on Base, BNB Chain and Robinhood Chain."
     },
     {
       "key": "stealth",

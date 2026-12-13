@@ -38,9 +38,10 @@ On top, the demos set RouterHouse's own integrator fee where the chain takes one
 - **Solana: 10 bps ("Demo fee 0.10 %")** to the RouterHouse Squad `7S9b5c2vEYhiVzqijW2SehGzJ5DAio1X2KdN2fEXgykX`.
   SOL is paid as lamports to the Squad wallet; USDC, USDT and DEEP go to the Squad's token account of that mint. A
   pair with none of these is quoted without the demo fee and the page says so.
-- **EVM: off.** The API refuses integrator fees on EVM chains until RouterHouse router v2 is live
-  (`422 NOT_SUPPORTED_YET`). `fees.json` has the switch (`evm.enabled` and one recipient per chain); a test keeps it
-  off until the PR that names the RouterHouse Safe. If the switch is on and a chain still refuses, the quote is asked
+- **EVM: off.** Integrator fees are open on Base, BNB Chain and Robinhood Chain (Kinetiq Elysium and Anubis answer
+  `422 NOT_SUPPORTED_YET`), but the demos do not charge one on EVM yet (owner decision). `fees.json` has the switch
+  (`evm.enabled` and one recipient per chain); a test keeps it off until the owner-approved PR that names the
+  RouterHouse Safe. If the switch is on and a chain still refuses, the quote is asked
   again without the fee and the page says the fee was not charged.
 
 Proof by simulation (nothing signed, nothing sent) that a demo order pays the Squad exactly the quoted fees:

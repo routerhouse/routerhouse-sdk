@@ -25,4 +25,7 @@ curl -s "https://api.routerhouse.xyz/v1/order?chainId=8453&inputToken=0x833589fC
 
 Chains: Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714 (Gully Core pools only) and Solana (`chainId=solana`, mints instead of addresses).
 Routes at outside venues pass through the GullyCoreFillRouter contract (see [Fees](https://docs.routerhouse.xyz/fees/)).
-Integrator fees are not supported yet.
+Integrator fees (your app's fee, paid to you in the same transaction): on Base, BNB Chain and Robinhood Chain add
+`integratorFeeBps` (1..100) and `integrator` (your 0x address) to `/v1/quote` and `/v1/order`; the answer's `platformFee`
+shows `bps`, `amount`, `token` and `recipient`. On Solana: `platformFeeBps` + `feeAccount`. `GET /v1/chains` says where
+it is open (`integratorFees.open`); on Kinetiq Elysium and Anubis it is not open yet (422 `NOT_SUPPORTED_YET`).

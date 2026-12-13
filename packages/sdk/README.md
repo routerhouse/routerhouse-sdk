@@ -22,7 +22,7 @@
   <a href="https://medium.com/@routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/medium-dark.svg"><img alt="RouterHouse on Medium" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/medium-light.svg" height="40"></picture></a>
   <a href="https://www.facebook.com/routerhouseapp/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/facebook-dark.svg"><img alt="RouterHouse on Facebook" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/facebook-light.svg" height="40"></picture></a>
   <a href="https://github.com/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/github-dark.svg"><img alt="RouterHouse on GitHub" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/github-light.svg" height="40"></picture></a>
-  <a href="https://www.npmjs.com/org/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-dark.svg"><img alt="npm v0.2.0: the RouterHouse packages on npm" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-light.svg" height="40"></picture></a>
+  <a href="https://www.npmjs.com/org/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-dark.svg"><img alt="npm v0.2.1: the RouterHouse packages on npm" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-light.svg" height="40"></picture></a>
 </p>
 <p align="center">
   <a href="https://www.npmjs.com/package/@routerhouse/sdk"><img alt="npm" src="https://img.shields.io/npm/v/%40routerhouse%2Fsdk?label=npm&color=FD7716"></a>
@@ -123,23 +123,35 @@ Any other wallet works through a `TransactionSender` (`sendTransaction({ to, dat
   Robinhood, Elysium, Anubis, Solana); `launchpadCoverage()` says what each chain reads and what it does not.
 - **Contracts:** `routerHouseContracts(chainId)` lists RouterHouse's own router, executor and Rewards per chain.
 - **Private mode:** `private: true` on a quote or order (the call is counted with no chain or dollar figure, never cached).
-- **Integrator fees:** on Solana, `platformFeeBps` + `feeAccount` work today. On EVM chains they are **not open yet** (they
-  need RouterHouse FillRouter v2): the SDK throws `NOT_OPEN_YET` rather than dropping the field. See "Not open yet".
+- **Integrator fees:** your app's fee, paid to you in the same transaction as the swap.
+  - **Base, BNB Chain, Robinhood Chain** (8453, 56, 4663): `integratorFeeBps` (1..100) + `integrator` (your 0x address),
+    on `quote()` and `order()`. The fee is taken from the input together with the router fee; the quote's `platformFee`
+    shows `bps`, `amount`, `token` and `recipient` (if your address refuses the transfer, the fee stays claimable from
+    the router). `chains()` says where it is open: `integratorFees.open` and the cap `integratorFees.maxBps`.
+  - **Solana**: `platformFeeBps` (0..1000) + `feeAccount`.
+  - **Kinetiq Elysium and Anubis**: not open yet. The SDK throws `NOT_OPEN_YET` there rather than dropping the fee.
+
+  ```ts
+  const bnb = resolveToken(56, 'BNB', chains), usdt = resolveToken(56, 'USDT', chains);
+  const q = await rh.quote({ chainId: 56, inputToken: bnb.address, outputToken: usdt.address,
+    amount: parseUnits('0.1', 18), integratorFeeBps: 50, integrator: '0xYourFeeAddress' });
+  q.platformFee; // { supported: true, bps: 50, amount, token, recipient, note }
+  ```
 - Outside venues pass through the fill router contract (https://docs.routerhouse.xyz/fees/); `GET /v1/chains/<id>/venues`
   says which venues a chain has.
 
 
 ## Not open yet
 
-These ship in 0.2.0 so their types are ready, but RouterHouse has not opened them. Every call ends in a
-`RouterHouseError` with code `NOT_OPEN_YET` (`details.feature`, and `details.apiCode` = the API's own answer), never a
-silent failure. Nothing here works today; the starters and the widget do not show them.
+These ship in the SDK so their types are ready, but RouterHouse has not opened them (or not on every chain yet). Every
+refused call ends in a `RouterHouseError` with code `NOT_OPEN_YET` (`details.feature`, and `details.apiCode` = the
+API's own answer), never a silent failure. The starters and the widget do not show the closed ones.
 
 | Feature | In the SDK | Today |
 |---|---|---|
 | Signed limit orders and DCA | `SignedOrders` (`notOpenYet: true`), CLI `routerhouse orders` | the order book is not live: `NOT_OPEN_YET` (or `KEY_REQUIRED` without a key) |
 | Cross-chain orders | `rh.xchain.*` (`notOpenYet: true`), `executeXchainOrder` | cross-chain is switched off: `NOT_OPEN_YET` |
-| Integrator fee on EVM chains | `integratorFeeBps` / `integrator` (sent as the API's `platformFeeBps` / `integrator`) | needs RouterHouse FillRouter v2, not live: `NOT_OPEN_YET`. Solana integrator fees (`platformFeeBps` + `feeAccount`) work today |
+| Integrator fee on Kinetiq Elysium and Anubis | `integratorFeeBps` / `integrator` (sent as the API's `platformFeeBps` / `integrator`) | needs RouterHouse FillRouter v2 on that chain: `NOT_OPEN_YET` there. Open today on Base, BNB Chain and Robinhood Chain, and on Solana (`platformFeeBps` + `feeAccount`) |
 | Stealth receive addresses | `@routerhouse/stealth` (npm tag `experimental` only) | experimental, switched off (`STEALTH_ENABLED = false`) |
 
 `NOT_OPEN_YET` lists the exact wording per feature: `import { NOT_OPEN_YET } from '@routerhouse/sdk'`.

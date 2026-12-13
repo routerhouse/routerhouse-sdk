@@ -1,5 +1,5 @@
-// Features built but NOT OPEN YET: each call must end in a clear RouterHouseError NOT_OPEN_YET, never a silent failure.
-// With LIVE=1 the same calls go to the real API (https://api.routerhouse.xyz) and must give the same clear error today.
+// Features built but NOT OPEN YET (or not yet on every chain): each refused call must end in a clear RouterHouseError
+// NOT_OPEN_YET, never a silent failure. With LIVE=1 the same calls go to the real API (https://api.routerhouse.xyz).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { RouterHouse, RouterHouseError, SignedOrders, NOT_OPEN_YET, NATIVE } from '../dist/index.js';
@@ -41,11 +41,20 @@ test('signed orders: NOT_OPEN / 404 become NOT_OPEN_YET; KEY_REQUIRED stays as t
   await assert.rejects(nokey.getLimit('lim_1'), (e) => e.code === 'KEY_REQUIRED' && e.status === 401);
 });
 
-test('EVM integrator fee: NOT_SUPPORTED_YET becomes NOT_OPEN_YET (quote and order); other errors pass through', async () => {
-  const refuse = fake((u) => (u.searchParams.get('platformFeeBps') ? { status: 422, body: { error: { code: 'NOT_SUPPORTED_YET', message: 'Integrator fees are not supported yet.' } } } : { status: 422, body: { error: { code: 'NO_ROUTE', message: 'no route' } } }));
-  const rh = new RouterHouse({ fetch: refuse, retries: 0 });
-  await assert.rejects(rh.quote({ chainId: 8453, inputToken: NATIVE, outputToken: USDC, amount: 1n, integratorFeeBps: 25, integrator: APP }), (e) => isNotOpen('evmIntegratorFee')(e) && e.details.apiCode === 'NOT_SUPPORTED_YET' && e.status === 422);
-  await assert.rejects(rh.order({ chainId: 8453, inputToken: NATIVE, outputToken: USDC, amount: 1n, taker: TAKER, platformFeeBps: 25, feeRecipient: APP }), isNotOpen('evmIntegratorFee'));
+test('EVM integrator fee: open on 8453/56/4663 (answer passes through); on a closed chain NOT_SUPPORTED_YET becomes NOT_OPEN_YET (quote and order); other errors pass through', async () => {
+  const OPEN = ['8453', '56', '4663'];
+  const api = fake((u) => {
+    if (!u.searchParams.get('platformFeeBps')) return { status: 422, body: { error: { code: 'NO_ROUTE', message: 'no route' } } };
+    if (OPEN.includes(u.searchParams.get('chainId'))) return { body: { outAmount: '10', platformFee: { supported: true, bps: Number(u.searchParams.get('platformFeeBps')), amount: '1', token: NATIVE, recipient: u.searchParams.get('integrator') ?? u.searchParams.get('feeRecipient'), note: 'The app fee' } } };
+    return { status: 422, body: { error: { code: 'NOT_SUPPORTED_YET', message: `Integrator fees are not open on chain ${u.searchParams.get('chainId')} yet.` } } };
+  });
+  const rh = new RouterHouse({ fetch: api, retries: 0 });
+  for (const chainId of [8453, 56, 4663]) {
+    const q = await rh.quote({ chainId, inputToken: NATIVE, outputToken: USDC, amount: 1n, integratorFeeBps: 25, integrator: APP });
+    assert.equal(q.platformFee.supported, true); assert.equal(q.platformFee.bps, 25); assert.equal(q.platformFee.recipient, APP);
+  }
+  await assert.rejects(rh.quote({ chainId: 99901, inputToken: NATIVE, outputToken: USDC, amount: 1n, integratorFeeBps: 25, integrator: APP }), (e) => isNotOpen('evmIntegratorFee')(e) && e.details.apiCode === 'NOT_SUPPORTED_YET' && e.status === 422 && /open: Base, BNB Chain, Robinhood Chain/.test(e.message) && /chain 99901/.test(e.message));
+  await assert.rejects(rh.order({ chainId: 6714, inputToken: NATIVE, outputToken: USDC, amount: 1n, taker: TAKER, platformFeeBps: 25, feeRecipient: APP }), isNotOpen('evmIntegratorFee'));
   await assert.rejects(rh.quote({ chainId: 8453, inputToken: NATIVE, outputToken: USDC, amount: 1n }), (e) => e.code === 'NO_ROUTE');
 });
 
@@ -60,10 +69,16 @@ test('Solana closeInputAccount is open: sent as asked, the answer passes through
 });
 
 const LIVE = !!process.env.LIVE;
-test('LIVE: today the real API gives the clear not-open error for each feature', { skip: !LIVE }, async () => {
+test('LIVE: today the real API gives the clear not-open error for each feature (EVM fee: open on the chains chains() marks open)', { skip: !LIVE }, async () => {
   const rh = new RouterHouse({ retries: 1 });
   await assert.rejects(rh.xchain.pairs(), isNotOpen('crossChain'));
-  await assert.rejects(rh.quote({ chainId: 8453, inputToken: NATIVE, outputToken: USDC, amount: 10n ** 15n, integratorFeeBps: 25, integrator: APP }), isNotOpen('evmIntegratorFee'));
+  const chains = await rh.chains();
+  const open = chains.filter((c) => c.integratorFees?.open).map((c) => c.chainId);
+  assert.deepEqual([...open].sort((a, b) => a - b), [56, 4663, 8453]);
+  const q = await rh.quote({ chainId: 8453, inputToken: NATIVE, outputToken: USDC, amount: 10n ** 15n, integratorFeeBps: 25, integrator: APP });
+  assert.equal(q.platformFee.supported, true); assert.equal(q.platformFee.bps, 25);
+  const closed = chains.find((c) => c.integratorFees && !c.integratorFees.open);
+  if (closed) await assert.rejects(rh.quote({ chainId: closed.chainId, inputToken: NATIVE, outputToken: USDC, amount: 10n ** 15n, integratorFeeBps: 25, integrator: APP }), isNotOpen('evmIntegratorFee'));
   // signed orders need a key; without one the API says KEY_REQUIRED (clear), with ROUTERHOUSE_KEY it must be NOT_OPEN_YET
   const so = new SignedOrders(process.env.ROUTERHOUSE_KEY ? { apiKey: process.env.ROUTERHOUSE_KEY } : {});
   await assert.rejects(so.typedDataInfo(8453), (e) => process.env.ROUTERHOUSE_KEY ? isNotOpen('signedOrders')(e) : e.code === 'KEY_REQUIRED' || isNotOpen('signedOrders')(e));

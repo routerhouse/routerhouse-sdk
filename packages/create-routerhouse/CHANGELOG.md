@@ -1,5 +1,10 @@
 # Changelog: create-routerhouse
 
+## 0.3.0
+
+- New projects depend on @routerhouse/sdk `^0.3.0` and load @routerhouse/widget `0.3` (EVM integrator fees open on
+  Base, BNB Chain and Robinhood Chain); the vite template pins the 0.3.0 hosted files.
+
 ## 0.2.1
 
 - New projects install the published packages from npm: the node template depends on `@routerhouse/sdk ^0.2.0`, the web template loads `@routerhouse/widget@0.2` from unpkg (no copied widget file). README text follows npm (no "soon").
