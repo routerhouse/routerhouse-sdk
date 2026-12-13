@@ -152,14 +152,29 @@ async function main() {
   const SITE = 'https://demo.routerhouse.xyz';
   writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...ALL.filter((d) => isBuilt(d.id)).map((d) => d.id + '/')].map((u) => `  <url><loc>${SITE}/${u}</loc></url>`).join('\n')}\n</urlset>\n`);
   writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
-  // Preload the three kit fonts every page paints first (body Geist 400 + 600, headings Sora 600): the kit shows <main>
-  // only once the fonts are in (ui.js, max 2.5 s), so they must start with the HTML, not after the CSS (2026-12-13).
-  // Our own pages only (each /app/ example loads its own fonts).
+  // First paint without waiting for any module (2026-12-13, LCP on slow 3G was 6-7 s: the page waited for the whole
+  // module graph). On our own pages (each /app/ example loads its own fonts and scripts):
+  //  - the three kit fonts every page paints first (body Geist 400 + 600, headings Sora 600) are preloaded, so they
+  //    start with the HTML, not after the CSS;
+  //  - boot.js (tiny, classic, after the CSS) sets the theme and shows <main> once those fonts are in (max 2.5 s);
+  //  - a page that draws the kit header (ui.js shell) gets an empty header of the same size, so nothing moves when the
+  //    real one replaces it;
+  //  - demo.css carries the tokens itself (no @import: one round trip less before the first paint).
   const PRELOAD = ['geist-sans-latin-400-normal', 'geist-sans-latin-600-normal', 'sora-latin-600-normal'];
-  const preload = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) { if (f !== 'app') preload(p); continue; } if (!f.endsWith('.html')) continue;
-    const t = readFileSync(p, 'utf8'); const m = t.match(/<link rel="stylesheet" href="((?:\.\.\/|\.\/)*)demo-kit\/demo\.css">/); if (!m || t.includes('rel="preload" as="font"')) continue;
-    writeFileSync(p, t.replace(m[0], PRELOAD.map((n) => `<link rel="preload" href="${m[1]}demo-kit/fonts/${n}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n  ') + '\n  ' + m[0])); } };
-  preload(out);
+  const firstPaint = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) { if (f !== 'app') firstPaint(p); continue; } if (!f.endsWith('.html')) continue;
+    let t = readFileSync(p, 'utf8'); const m = t.match(/<link rel="stylesheet" href="((\/|(?:\.\.\/|\.\/)*))demo-kit\/demo\.css">/); if (!m || t.includes('demo-kit/boot.js')) continue;
+    const css = [...t.matchAll(/<link rel="stylesheet" href="[^"]+">/g)].pop()[0]; // boot.js runs once the page CSS is in
+    t = t.replace(m[0], PRELOAD.map((n) => `<link rel="preload" href="${m[1]}demo-kit/fonts/${n}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n  ') + '\n  ' + m[0]);
+    t = t.replace(css, `${css}\n  <script src="${m[1]}demo-kit/boot.js"></script>`);
+    if (/<script type="module" src=/.test(t)) {
+      if (!/<body>\s*<main/.test(t)) throw new Error(`${p}: <main> is not the first element of <body>: update tools/build-demos.mjs`);
+      t = t.replace(/<body>(\s*)<main/, '<body>$1<header class="top" data-ph aria-hidden="true"></header>$1<main');
+    }
+    writeFileSync(p, t); } };
+  firstPaint(out);
+  const kitCss = join(out, 'demo-kit/demo.css'); const kc = readFileSync(kitCss, 'utf8'); const imp = '@import url("./tokens.css");';
+  if (!kc.includes(imp)) throw new Error('examples/demo-kit/demo.css no longer imports tokens.css: update tools/build-demos.mjs');
+  writeFileSync(kitCss, kc.replace(imp, readFileSync(join(out, 'demo-kit/tokens.css'), 'utf8').replace(/@charset[^;]*;/g, '')));
   // Content-Security-Policy per route. Our own pages: no inline script, no inline style. The widget examples keep their
   // inline scripts (allowed by hash, computed here) and the widget's own inline styles.
   // img-src: official chain and venue marks served by routerhouse.xyz (the widget's and the templates' logos)

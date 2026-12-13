@@ -138,7 +138,10 @@ export function shell(demo) {
     h('span', { class: 'sp' }),
     offered.length > 1 || demo.showChain ? chainBtn : null, demo.wallet === false ? null : walletBtn, themeBtn);
   const down = h('div', { class: 'apidown', hidden: true, role: 'alert' }, icon('alert', 20), h('span', {}, h('b', {}, 'API not reachable. '), 'The RouterHouse servers do not answer right now. Live quotes come back by themselves; until then a quote is shown only where one was recorded, and it is labelled Recorded.'), h('button', { class: 'btn s', type: 'button', onclick: () => checkApi(true) }, icon('refresh'), 'Try again'));
-  document.body.prepend(top, down);
+  // the page's own HTML holds an empty header of the same size (the build puts it there), so the page paints before
+  // this script arrives and nothing moves when the real header replaces it
+  const ph = document.querySelector('body>header.top[data-ph]');
+  if (ph) { ph.replaceWith(top); document.body.prepend(down); } else document.body.prepend(top, down);
   const fl = (ic, text, href, ext) => h('a', { class: 'fl', href, ...(ext ? { target: '_blank', rel: 'noopener' } : {}) }, icon(ic), text);
   const foot = h('footer', { class: 'foot' },
     h('nav', { class: 'foot-n', 'aria-label': 'This demo' }, fl('grid', 'All demos', home), demo.folder ? fl('code', 'View code', `${REPO}/tree/main/examples/${demo.folder}`, true) : null,
@@ -147,8 +150,7 @@ export function shell(demo) {
   // every demo ends with what its template includes and the code to start from (a page can place its own #inc)
   if (demo.folder && !document.getElementById('inc')) document.body.append(h('div', { class: 'wrap incwrap' }, includesPanel(demo, demo.snippet)));
   document.body.append(foot);
-  // the page shows once the kit fonts are in, at most 2.5 s (2026-12-13: a font landing after first paint re-wrapped the
-  // DCA note at 768 px and moved the page 20 px; text laid out in the fallback is never shown, so nothing moves)
+  // boot.js (in <head>) shows the page once the kit fonts are in; this is the fallback for a page without it
   Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 2500))]).then(() => document.body.classList.add('rh-ready'));
   let timer;
   const setDown = (v) => { down.hidden = !v; document.body.classList.toggle('is-offline', v); clearTimeout(timer); if (v) timer = setTimeout(() => checkApi(true), 15000); };

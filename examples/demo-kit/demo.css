@@ -38,7 +38,7 @@ button,input,select{font:inherit;color:inherit}
 /* shown over the page (bottom), so the page under it never moves when the API goes away or comes back */
 .apidown{position:fixed;left:12px;right:12px;bottom:12px;z-index:15;max-width:720px;margin:0 auto;display:flex;gap:8px;align-items:center;padding:12px;background:var(--rh-surface-2);border:1px solid var(--rh-warn);border-radius:12px;box-shadow:var(--rh-shadow);color:var(--rh-ink);font-size:13px;line-height:20px}
 body.is-offline .toasts{bottom:120px}
-/* the top bar and the strip are drawn by ui.js: the page shows once they are in, so nothing jumps */
+/* the page shows once the kit fonts are in (boot.js, max 2.5 s); the top bar has an empty same-size header in the HTML until ui.js draws it */
 body:not(.rh-ready)>main{visibility:hidden;animation:rhshow 0s 4s forwards}
 @keyframes rhshow{to{visibility:visible}}
 .apidown[hidden]{display:none}.apidown .ic{color:var(--rh-warn)}.apidown span{flex:1;min-width:0}
