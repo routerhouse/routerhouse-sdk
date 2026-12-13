@@ -147,7 +147,9 @@ export function shell(demo) {
   // every demo ends with what its template includes and the code to start from (a page can place its own #inc)
   if (demo.folder && !document.getElementById('inc')) document.body.append(h('div', { class: 'wrap incwrap' }, includesPanel(demo, demo.snippet)));
   document.body.append(foot);
-  document.body.classList.add('rh-ready');
+  // the page shows once the kit fonts are in, at most 2.5 s (2026-12-13: a font landing after first paint re-wrapped the
+  // DCA note at 768 px and moved the page 20 px; text laid out in the fallback is never shown, so nothing moves)
+  Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 2500))]).then(() => document.body.classList.add('rh-ready'));
   let timer;
   const setDown = (v) => { down.hidden = !v; document.body.classList.toggle('is-offline', v); clearTimeout(timer); if (v) timer = setTimeout(() => checkApi(true), 15000); };
   async function checkApi(force) {

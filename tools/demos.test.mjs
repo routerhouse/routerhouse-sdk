@@ -74,3 +74,13 @@ test('a 429 (the keyless per-IP limit) is waited out, never shown as "API not re
   const chk = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'demos-check.mjs'), 'utf8');
   assert.match(chk, /'fixtures,down,busy'/, 'the browser check runs the 429 pass by default');
 });
+
+test('the live browser check paces like a visitor: under the keyless limit, live mode only, nothing else changed', () => {
+  const chk = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'demos-check.mjs'), 'utf8');
+  const m = chk.match(/const PACE = \{ rps: ([\d.]+), burst: (\d+) \}/);
+  assert.ok(m, 'pacer present');
+  assert.ok(Number(m[1]) < 2 && Number(m[2]) <= 6, 'refill under KEYLESS_RPS=2, burst within KEYLESS_BURST=6');
+  assert.match(chk, /if \(mode === 'live'\) await pace\(\);/, 'pages wait for a full bucket, live only');
+  assert.match(chk, /if \(mode === 'live'\) ctx\.on\('request', \(q\) => apiCall\(q\.url\(\)\)\);/, 'every live API request is counted');
+  assert.match(chk, /timeout: 15000/, 'the 15 s flow timeouts stay');
+});

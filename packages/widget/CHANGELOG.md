@@ -1,5 +1,10 @@
 # Changelog: @routerhouse/widget
 
+## Unreleased (in the next npm publish; already in the hosted widget on RouterHouse sites)
+
+- No layout shift when a quote lands: the status line ("Finding a route…") keeps its one line, empty or not; the quote
+  details reserve 240 px (was 208) and the venues list 128 px (was 118, now a header plus four rows).
+
 ## 0.2.1
 
 - README text only: the install and MCP lines say the packages are on npm (no "soon"); the npm button shows the published version.
