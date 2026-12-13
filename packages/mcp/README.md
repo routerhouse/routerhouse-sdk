@@ -40,7 +40,7 @@ It never signs, never sends and never takes a private key: every transaction it 
 
 <!-- rh:whats-new -->
 **New in 0.2.0** (the first release on npm): released together with @routerhouse/sdk 0.2.0. Runs on your own
-computer (`routerhouse mcp`); no hosted address is live. See the [changelog](CHANGELOG.md).
+computer (`routerhouse mcp`), and hosted at `https://mcp.routerhouse.xyz/mcp`. See the [changelog](CHANGELOG.md).
 <!-- /rh:whats-new -->
 
 ## Quickstart (30 seconds)
@@ -59,8 +59,8 @@ Other clients (Claude Desktop, Cursor, VS Code):
 
 Or run it straight: `npx @routerhouse/mcp`. For a local HTTP endpoint: `npx routerhouse mcp --http` (Streamable HTTP at
 `/mcp` on 127.0.0.1). Without a key the API's small per-IP limit applies; a Gully RPC key
-(https://app.gullyrpc.xyz/dashboard/keys) in `ROUTERHOUSE_API_KEY` gives your plan's limits. No hosted address is live
-yet.
+(https://app.gullyrpc.xyz/dashboard/keys) in `ROUTERHOUSE_API_KEY` gives your plan's limits. The same server is hosted at
+`https://mcp.routerhouse.xyz/mcp` (Streamable HTTP, nothing to install; your key goes in the `X-API-Key` header).
 
 ## Tools
 
@@ -87,6 +87,7 @@ financial advice. Docs for agents: https://docs.routerhouse.xyz/ai-agents/
 - A feature that is not open yet answers `NOT_OPEN_YET`. Report it; do not work around it.
 - Agent skill: `npx skills add docs.routerhouse.xyz` (the same file is in the repo: [`skills/routerhouse`](https://github.com/routerhouse/routerhouse-sdk/tree/main/skills/routerhouse)).
 - Rules for agents in this repo: [AGENTS.md](https://github.com/routerhouse/routerhouse-sdk/blob/main/AGENTS.md). Plain-text docs for models: https://docs.routerhouse.xyz/llms.txt
+- MCP server, hosted (nothing to install): `https://mcp.routerhouse.xyz/mcp` (Streamable HTTP). Tools: `chains`, `venues`, `quote`, `explain_route`, `build_order` (unsigned orders only), `order_status`, `parse_order`. It never signs and never sends.
 - MCP server on your own computer (stdio): `npx routerhouse mcp` ([`@routerhouse/mcp`](https://www.npmjs.com/package/@routerhouse/mcp)). npm: soon. Until then, from a clone: `npm ci && npm run build && node packages/cli/dist/cli.js mcp`.
 
 ## Support and security

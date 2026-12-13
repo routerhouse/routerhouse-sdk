@@ -32,7 +32,7 @@ working on this repo.
 |---|---|
 | Agent skill | `npx skills add docs.routerhouse.xyz` (served by the docs site). The same files are in [`skills/routerhouse/`](skills/routerhouse) and ship inside `@routerhouse/sdk`, so `npx skills sync` links them from `node_modules`. |
 | Docs for models | https://docs.routerhouse.xyz/llms.txt, the API contract https://api.routerhouse.xyz/openapi.json |
-| MCP server | `npx routerhouse mcp` (stdio, on the user's computer; [`packages/mcp`](packages/mcp)). No hosted address is live yet. |
+| MCP server | `npx routerhouse mcp` (stdio, on the user's computer; [`packages/mcp`](packages/mcp)). Hosted, nothing to install: `https://mcp.routerhouse.xyz/mcp` (Streamable HTTP; `build_order` returns unsigned orders only). |
 | TypeScript | [`@routerhouse/sdk`](packages/sdk): `quote`, `order`, `status`, `executeOrder` (the user's wallet signs) |
 | Terminal | [`routerhouse`](packages/cli) CLI: `quote`, `order --dry-run`, `--json` on every command |
 

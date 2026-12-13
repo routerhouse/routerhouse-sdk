@@ -179,6 +179,7 @@ chain (`order.destinationSwap.after`). Also: `rh.xchain.pairs()`, `rh.xchain.sta
 - A feature that is not open yet answers `NOT_OPEN_YET`. Report it; do not work around it.
 - Agent skill: `npx skills add docs.routerhouse.xyz`. It also ships inside this package (`skills/routerhouse/SKILL.md`), so `npx skills sync` links it from `node_modules`.
 - Rules for agents in this repo: [AGENTS.md](https://github.com/routerhouse/routerhouse-sdk/blob/main/AGENTS.md). Plain-text docs for models: https://docs.routerhouse.xyz/llms.txt
+- MCP server, hosted (nothing to install): `https://mcp.routerhouse.xyz/mcp` (Streamable HTTP). Tools: `chains`, `venues`, `quote`, `explain_route`, `build_order` (unsigned orders only), `order_status`, `parse_order`. It never signs and never sends.
 - MCP server on your own computer (stdio): `npx routerhouse mcp` ([`@routerhouse/mcp`](https://www.npmjs.com/package/@routerhouse/mcp)). npm: soon. Until then, from a clone: `npm ci && npm run build && node packages/cli/dist/cli.js mcp`.
 
 ## Support and security

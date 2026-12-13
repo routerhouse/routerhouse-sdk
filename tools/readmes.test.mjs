@@ -18,7 +18,6 @@ for (const p of PAGES) test(`${p.file}: shared parts current, banner present, tr
   }
   assert.doesNotMatch(s, /routerhouse\.xyz\/brand\/npm\//, 'old GIF banners are gone');
   if (p.npm) assert.match(s, /<!-- rh:whats-new -->[\s\S]+?<!-- \/rh:whats-new -->/, 'a What\'s new slot');
-  assert.doesNotMatch(s, /mcp\.routerhouse\.xyz/, 'no hosted MCP address until it is deployed');
   assert.doesNotMatch(s, /docs\.routerhouse\.xyz\/mcp\//, 'docs.routerhouse.xyz/mcp/ does not exist');
   assert.doesNotMatch(s, /best price/i);
   assert.doesNotMatch(s, /\baudit(ed)?\b/i, 'no audit claim in package READMEs');
