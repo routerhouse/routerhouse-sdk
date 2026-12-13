@@ -67,7 +67,7 @@ npx routerhouse doctor
 npx routerhouse chains
 npx routerhouse venues --chain elysium
 npx routerhouse quote --chain base --in ETH --out USDC --amount 0.01
-npx routerhouse order --chain base --in USDC --out ETH --amount 5 --taker 0xYou --dry-run
+npx routerhouse order --chain base --in USDC --out ETH --amount 5 --taker 0xYOUR_WALLET --dry-run   # your user's wallet address
 npx routerhouse status --chain base --tx 0x...
 npx routerhouse stocks list --chain robinhood          # tokenised stocks; whether stock orders are open
 npx routerhouse stocks quote --chain robinhood --token NVDA --usd 100

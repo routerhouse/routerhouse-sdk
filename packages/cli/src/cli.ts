@@ -285,7 +285,7 @@ export async function run(argv: string[], outOrEnv?: ((s: string) => void) | Run
         if (o.transaction) out(`transaction (unsigned, sign in your wallet):\n  chain ${o.transaction.chainId}\n  to    ${o.transaction.to}\n  value ${o.transaction.value}\n  data  ${o.transaction.data}`);
       }
       for (const n of q.notes) out(muted(st, n));
-      if (cmd === 'quote') next(`routerhouse order --chain ${chainKey(chainId)} --in ${f.in} --out ${f.out} --amount ${f.amount} --taker 0xYou --dry-run`);
+      if (cmd === 'quote') next(`routerhouse order --chain ${chainKey(chainId)} --in ${f.in} --out ${f.out} --amount ${f.amount} --taker 0xYOUR_WALLET --dry-run`);
       else next(`sign it in your wallet, then: routerhouse status --chain ${chainKey(chainId)} --tx 0x...`);
       return 0;
     }
