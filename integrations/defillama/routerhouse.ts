@@ -13,22 +13,29 @@ const FILLED_EVENT =
 const INTEGRATOR_FEE_EVENT =
   "event IntegratorFeeCharged(address indexed integrator, address indexed currency, uint256 amount, uint16 bps, bool paid)";
 
+// RouterHouse cross-chain swaps (ERC-7683 style): the user opens an order on the origin chain; a solver delivers the
+// output on the destination chain through the fill settler (same address on every chain), which emits `OrderFilled`.
+// Counted once, on the destination chain, as the output delivered. The settlers take no fee on chain.
+const FILL_SETTLER = "0xf296c2e3a8A7F79923438c6F809109153D8487CD";
+const ORDER_FILLED_EVENT =
+  "event OrderFilled(bytes32 indexed orderId, address indexed solver, address indexed recipient, address token, uint256 amount, address repayTo, bytes32 messageId)";
+
+// RouterHouse's own wallets (test user, deployer, solver). Their swaps are live checks, not user activity, and are left
+// out, the same way RouterHouse's own volume counter leaves them out.
+const OWN_WALLETS = new Set([
+  "0x4c96e7961fcf2341ff21073e2078367d8bcb7338",
+  "0xaa8d13774647880197cb8475af1dcc102d71e465",
+  "0x3b85f752ce389ef24360160d96472fbe6de3a1b1",
+]);
+const isOwn = (a: string) => OWN_WALLETS.has(String(a).toLowerCase());
+
 const LABELS = {
   VOLUME: "Routed Swaps",
+  XCHAIN_VOLUME: "Cross-chain Fills",
   PROTOCOL_FEE: "Router Fees",
   PROTOCOL_FEE_TO_TREASURY: "Router Fees To RouterHouse Treasury",
   INTEGRATOR_FEE: "Integrator Fees",
   INTEGRATOR_FEE_TO_APPS: "Integrator Fees To Integrating Apps",
-};
-
-// Start = UTC day of the router deploy block (deploy records, 2026-12-11).
-const chainConfig: Record<string, { start: string }> = {
-  [CHAIN.ROBINHOOD]: { start: "2026-12-11" }, // block 135756605
-  [CHAIN.ELYSIUM]: { start: "2026-12-11" }, // block 22637819
-  [CHAIN.BASE]: { start: "2026-12-11" }, // block 69131930
-  [CHAIN.BSC]: { start: "2026-12-11" }, // block 138777501
-  [CHAIN.ARBITRUM]: { start: "2026-12-11" }, // block 532449456
-  [CHAIN.ETHEREUM]: { start: "2026-12-11" }, // block 26609112
 };
 
 const fetch = async (options: FetchOptions) => {
@@ -38,19 +45,30 @@ const fetch = async (options: FetchOptions) => {
   const dailyProtocolRevenue = options.createBalances();
   const dailySupplySideRevenue = options.createBalances();
 
-  const fills = await options.getLogs({ target: ROUTER, eventAbi: FILLED_EVENT });
-  for (const log of fills) {
-    dailyVolume.add(log.currencyIn, BigInt(log.amountIn) - BigInt(log.refund), LABELS.VOLUME);
+  const fills: any[] = await options.getLogs({ target: ROUTER, eventAbi: FILLED_EVENT, entireLog: true, parseLog: true });
+  const ownTx = new Set<string>();
+  for (const { args: f, transactionHash } of fills) {
+    if (isOwn(f.payer)) { ownTx.add(transactionHash); continue; }
+    dailyVolume.add(f.currencyIn, BigInt(f.amountIn) - BigInt(f.refund), LABELS.VOLUME);
     // Router fee: 15 bps on outside venues today (cap 50 bps, a raise waits 7 days on chain), 0 on Gully Core pools.
-    dailyFees.add(log.currencyIn, log.feeAmount, LABELS.PROTOCOL_FEE);
-    dailyRevenue.add(log.currencyIn, log.feeAmount, LABELS.PROTOCOL_FEE_TO_TREASURY);
-    dailyProtocolRevenue.add(log.currencyIn, log.feeAmount, LABELS.PROTOCOL_FEE_TO_TREASURY);
+    dailyFees.add(f.currencyIn, f.feeAmount, LABELS.PROTOCOL_FEE);
+    dailyRevenue.add(f.currencyIn, f.feeAmount, LABELS.PROTOCOL_FEE_TO_TREASURY);
+    dailyProtocolRevenue.add(f.currencyIn, f.feeAmount, LABELS.PROTOCOL_FEE_TO_TREASURY);
   }
 
-  const integratorFees = await options.getLogs({ target: ROUTER, eventAbi: INTEGRATOR_FEE_EVENT });
+  // `IntegratorFeeCharged` has no payer; it is emitted in the same transaction as its `Filled`, so own-wallet
+  // transactions are skipped by transaction hash.
+  const integratorFees: any[] = await options.getLogs({ target: ROUTER, eventAbi: INTEGRATOR_FEE_EVENT, entireLog: true, parseLog: true });
   for (const log of integratorFees) {
-    dailyFees.add(log.currency, log.amount, LABELS.INTEGRATOR_FEE);
-    dailySupplySideRevenue.add(log.currency, log.amount, LABELS.INTEGRATOR_FEE_TO_APPS);
+    if (ownTx.has(log.transactionHash)) continue;
+    dailyFees.add(log.args.currency, log.args.amount, LABELS.INTEGRATOR_FEE);
+    dailySupplySideRevenue.add(log.args.currency, log.args.amount, LABELS.INTEGRATOR_FEE_TO_APPS);
+  }
+
+  const xFills = await options.getLogs({ target: FILL_SETTLER, eventAbi: ORDER_FILLED_EVENT });
+  for (const log of xFills) {
+    if (isOwn(log.recipient)) continue;
+    dailyVolume.add(log.token, log.amount, LABELS.XCHAIN_VOLUME);
   }
 
   return { dailyVolume, dailyFees, dailyRevenue, dailyProtocolRevenue, dailySupplySideRevenue };
@@ -60,11 +78,14 @@ const adapter: SimpleAdapter = {
   version: 2,
   pullHourly: true,
   fetch,
-  adapter: chainConfig,
+  // Router v2 deploy blocks (2026-12-11): Robinhood 135756605, Kinetiq Elysium 22637819, Base 69131930, BNB Chain 138777501.
+  // The fill settler was deployed on the same four chains after that.
+  chains: [CHAIN.ROBINHOOD, CHAIN.ELYSIUM, CHAIN.BASE, CHAIN.BSC],
+  start: "2026-12-11",
   methodology: {
     Volume:
-      "Input amount of every swap routed through the RouterHouse fill router (Filled events): amountIn minus the refunded part. Swaps a wallet sends directly to a DEX are not counted.",
-    Fees: "RouterHouse router fee (feeAmount in Filled, 15 bps on outside venues, 0 on Gully Core pools) plus the optional fee an integrating app adds (IntegratorFeeCharged).",
+      "Input amount of every swap routed through the RouterHouse fill router (Filled events: amountIn minus the refunded part), plus the output delivered for RouterHouse cross-chain orders on the destination chain (OrderFilled on the fill settler). Swaps a wallet sends directly to a DEX are not counted. RouterHouse's own test, deployer and solver wallets are left out.",
+    Fees: "RouterHouse router fee (feeAmount in Filled, 15 bps on outside venues, 0 on Gully Core pools) plus the optional fee an integrating app adds (IntegratorFeeCharged). Cross-chain settlers take no fee on chain.",
     Revenue: "The RouterHouse router fee, paid to the RouterHouse treasury Safe.",
     ProtocolRevenue: "The RouterHouse router fee, paid to the RouterHouse treasury Safe.",
     SupplySideRevenue: "Integrator fees, paid to (or credited to) the apps that route their users' swaps through RouterHouse.",
@@ -72,6 +93,7 @@ const adapter: SimpleAdapter = {
   breakdownMethodology: {
     Volume: {
       [LABELS.VOLUME]: "Swaps routed by RouterHouse through its fill router, counted on the input token.",
+      [LABELS.XCHAIN_VOLUME]: "Cross-chain orders, counted once on the destination chain as the output the solver delivered.",
     },
     Fees: {
       [LABELS.PROTOCOL_FEE]: "RouterHouse router fee taken in the input token before the venue call.",

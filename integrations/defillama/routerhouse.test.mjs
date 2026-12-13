@@ -16,7 +16,9 @@ const DEPLOYS = {
   ARBITRUM: { chainId: 42161, block: 532449456, rpc: 'https://arbitrum-one-rpc.publicnode.com' },
   ETHEREUM: { chainId: 1, block: 26609112, rpc: 'https://ethereum-rpc.publicnode.com' },
 };
-const rows = [...src.matchAll(/\[CHAIN\.([A-Z_]+)\]: \{ start: "(\d{4}-\d{2}-\d{2})" \}/g)].map((m) => ({ key: m[1], start: m[2] }));
+// The adapter as submitted (DefiLlama dimension-adapters PR #11871): one `chains: [CHAIN.X, ...]` list and one `start`.
+const START = src.match(/\n  start: "(\d{4}-\d{2}-\d{2})",/)?.[1];
+const rows = [...(src.match(/\n  chains: \[([^\]]*)\]/)?.[1] ?? '').matchAll(/CHAIN\.([A-Z_]+)/g)].map((m) => ({ key: m[1], start: START }));
 
 test('adapter: v2 router only, every listed chain has a deploy record, required dimensions and labels', () => {
   assert.ok(src.includes(`const ROUTER = "${ROUTER_V2}"`), 'router v2 address');
@@ -28,7 +30,9 @@ test('adapter: v2 router only, every listed chain has a deploy record, required 
   }
   assert.match(src, /event Filled\(address indexed payer, address indexed target, address indexed recipient, address currencyIn, address currencyOut, uint256 amountIn, uint256 spent, uint256 feeAmount, uint256 amountOut, uint256 refund\)/);
   assert.match(src, /event IntegratorFeeCharged\(address indexed integrator, address indexed currency, uint256 amount, uint16 bps, bool paid\)/);
-  assert.match(src, /BigInt\(log\.amountIn\) - BigInt\(log\.refund\)/, 'volume = amountIn - refund');
+  assert.match(src, /BigInt\((?:log|f)\.amountIn\) - BigInt\((?:log|f)\.refund\)/, 'volume = amountIn - refund');
+  // cross-chain fills are counted once, on the destination chain, from the fill settler's OrderFilled
+  assert.match(src, /event OrderFilled\(bytes32 indexed orderId, address indexed solver, address indexed recipient, address token, uint256 amount, address repayTo, bytes32 messageId\)/);
   for (const k of ['dailyVolume', 'dailyFees', 'dailyRevenue', 'dailyProtocolRevenue', 'dailySupplySideRevenue']) assert.match(src, new RegExp(`return \\{[^}]*${k}`));
   for (const k of ['Volume:', 'Fees:', 'Revenue:', 'ProtocolRevenue:', 'SupplySideRevenue:']) assert.ok(src.includes(k), `methodology ${k}`);
   // Every label used in .add() appears in breakdownMethodology.
