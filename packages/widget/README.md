@@ -57,7 +57,7 @@ facts card, any token address for `sell` / `buy`, and venue rows after network f
 Paste into any HTML page:
 
 ```html
-<script src="https://unpkg.com/@routerhouse/widget@0.2.0/dist/routerhouse-widget.js" defer></script>
+<script src="https://unpkg.com/@routerhouse/widget@0.2.1/dist/routerhouse-widget.js" defer></script>
 <routerhouse-swap chain="8453" sell="ETH" buy="USDC" theme="dark"></routerhouse-swap>
 ```
 
@@ -84,7 +84,7 @@ React: `import { RouterHouseSwap } from '@routerhouse/widget/react'`.
 ### A coin's own swap box or Buy button (0.2.0)
 
 ```html
-<script src="https://routerhouse.xyz/sdk/0.2.0/routerhouse-widget.js" integrity="sha384-…" crossorigin="anonymous" defer></script>
+<script src="https://routerhouse.xyz/sdk/0.2.1/routerhouse-widget.js" integrity="sha384-aKnqIk7E3afKm5+idgnzIleEh29z+eR80wGctQlMAS2tj2G9nj5Vn1/8lbZiXyIs" crossorigin="anonymous" defer></script>
 <!-- the coin is fixed: visitors pick what they pay with, never what they buy -->
 <routerhouse-swap chain="8453" buy="0xYourToken" lock="buy" theme="dark"></routerhouse-swap>
 <!-- or a compact button that opens the same box in a sheet, the pair fixed -->
@@ -129,7 +129,7 @@ The swap parts beside `<routerhouse-swap>`, themed by the same tokens (`themeSty
 respected. One import or one script tag defines all five:
 
 ```html
-<script src="https://unpkg.com/@routerhouse/widget@0.2.0/dist/routerhouse-kit.js"></script>
+<script src="https://unpkg.com/@routerhouse/widget@0.2.1/dist/routerhouse-kit.js"></script>
 ```
 
 | Element | React (`@routerhouse/widget/kit/react`) | What it does |
