@@ -22,7 +22,7 @@
   <a href="https://medium.com/@routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/medium-dark.svg"><img alt="RouterHouse on Medium" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/medium-light.svg" height="40"></picture></a>
   <a href="https://www.facebook.com/routerhouseapp/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/facebook-dark.svg"><img alt="RouterHouse on Facebook" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/facebook-light.svg" height="40"></picture></a>
   <a href="https://github.com/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/github-dark.svg"><img alt="RouterHouse on GitHub" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/github-light.svg" height="40"></picture></a>
-  <a href="https://www.npmjs.com/org/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-dark.svg"><img alt="npm v0.2.0: the RouterHouse packages on npm" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-light.svg" height="40"></picture></a>
+  <a href="https://www.npmjs.com/org/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-dark.svg"><img alt="npm v0.2.1: the RouterHouse packages on npm" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-light.svg" height="40"></picture></a>
 </p>
 <p align="center">
   <a href="https://github.com/routerhouse/routerhouse-sdk/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0F0E0B"></a>
@@ -76,23 +76,24 @@ user's own wallet.
 | **Live** | Webhooks | Signed `order.filled`, `order.failed` and `order.expired` events, retries and a delivery log |
 | **Live** | Launchpad data API | `/v1/launchpad/*`: a token's trades, candles and holders, with `coverage` per chain |
 | **Live** | Solana | DEEP (DeepSwap, DEEP Curve), Raydium and Meteora; the Solana integrator fee; sell all and get the account deposit back (`closeInputAccount`) |
+| **Live** | EVM integrator fee | Base, BNB Chain and Robinhood Chain: your app fee, 1..100 bps (`integratorFeeBps` + `integrator`), paid to you in the same transaction |
 | **Live** | Live demos | Working swap apps on [demo.routerhouse.xyz](https://demo.routerhouse.xyz): your own wallet signs |
 | **Live** | Telegram bot | [@routerhousebot](https://t.me/routerhousebot): quotes, chains and live status |
 | **Live** | Founding integrators | The first 25 apps: 30 days of router fees paid back as a rebate and a 20 % referral share for the first year (both booked from day one, paid when payouts open) |
 | **Soon** | Ethereum and Arbitrum | Swaps open after the RouterHouse router is switched on there |
 | **Soon** | Gasless Solana sells | Running in the RouterHouse Solana service today. An option for it on api.routerhouse.xyz comes next |
-| **Soon** | EVM integrator fee | Opens with the RouterHouse router v2 (the SDK answers `NOT_OPEN_YET` meanwhile) |
+| **Soon** | Integrator fee on Kinetiq Elysium and Anubis | Opens with the RouterHouse router v2 on those chains (the SDK answers `NOT_OPEN_YET` there meanwhile) |
 | **Soon** | Cross-chain orders | Built, not open |
 | **Soon** | Signed limit orders and DCA | Built, not open |
 | **Soon** | x402 pay per call | Built, switched off |
 | **Soon** | RouterHouse Wallet | Not open yet |
-| **Live** | npm packages | Version 0.2.0 on npm ([npmjs.com/org/routerhouse](https://www.npmjs.com/org/routerhouse)): `npm i @routerhouse/sdk`, `npx routerhouse`, `npm create routerhouse@latest` |
+| **Live** | npm packages | Version 0.2.1 on npm ([npmjs.com/org/routerhouse](https://www.npmjs.com/org/routerhouse)): `npm i @routerhouse/sdk`, `npx routerhouse`, `npm create routerhouse@latest` |
 <!-- /rh:live -->
 
 ## Packages
 
 <!-- rh:npm packages (generated from npm-state.json: node tools/npm-state.mjs --write) -->
-Version 0.2.0 is on npm ([npmjs.com/org/routerhouse](https://www.npmjs.com/org/routerhouse)). Install a package with `npm i <name>`, or use the hosted builds below.
+Version 0.2.1 is on npm ([npmjs.com/org/routerhouse](https://www.npmjs.com/org/routerhouse)). Install a package with `npm i <name>`, or use the hosted builds below.
 <!-- /rh:npm -->
 
 | Package | What |
@@ -121,8 +122,8 @@ No npm needed: the widget and the SDK are also hosted, version-pinned, with hash
 `https://routerhouse.xyz/w.js`, which follows the latest hosted widget. The 0.2.0 paths below go live with the 0.2.0 release:
 
 ```html
-<script src="https://routerhouse.xyz/sdk/0.2.1/routerhouse-widget.js"
-        integrity="sha384-aKnqIk7E3afKm5+idgnzIleEh29z+eR80wGctQlMAS2tj2G9nj5Vn1/8lbZiXyIs"
+<script src="https://routerhouse.xyz/sdk/0.3.0/routerhouse-widget.js"
+        integrity="sha384-9hRcD7WKSMMZzj7idZFuN4w5CJix8elxcl90kVIVD+HqOuxsoAh+2380mEYOkbkV"
         crossorigin="anonymous" defer></script>
 <routerhouse-swap chain="8453" sell="ETH" buy="USDC"></routerhouse-swap>
 ```
@@ -142,19 +143,20 @@ Build on it anywhere:
 Plain facts:
 - Routes at outside venues pass through the GullyCoreFillRouter contract (see https://docs.routerhouse.xyz/fees/). Gully
   Core pool routes do not use it and pay no router fee.
-- The router fee is 0.15 % on routes at outside venues, 0 on Gully Core pools. Integrator fees work on Solana today; on
-  EVM chains they are **not open yet** (they need RouterHouse FillRouter v2): the SDK throws `NOT_OPEN_YET` rather than
-  dropping the fee.
+- The router fee is 0.15 % on routes at outside venues, 0 on Gully Core pools. Integrator fees work on Solana and on
+  Base, BNB Chain and Robinhood Chain (`integratorFeeBps` 1..100 + `integrator`, taken from the input with the router
+  fee and paid to you in the same transaction). On Kinetiq Elysium and Anubis they are **not open yet**: the SDK throws
+  `NOT_OPEN_YET` there rather than dropping the fee. `chains()` says where they are open (`integratorFees.open`).
 - Solana "sell all and reclaim the deposit" works: `closeInputAccount` on a Solana order closes the input token account
   when the order sells all of it, and the answer's `closeAccount` says whether it did, or why not.
-- Built but **not open yet** (each call ends in `NOT_OPEN_YET`): signed limit orders and DCA, cross-chain orders, the EVM
-  integrator fee, stealth addresses (experimental). See [packages/sdk](packages/sdk#not-open-yet).
+- Built but **not open yet** (each call ends in `NOT_OPEN_YET`): signed limit orders and DCA, cross-chain orders, the
+  integrator fee on Kinetiq Elysium and Anubis, stealth addresses (experimental). See [packages/sdk](packages/sdk#not-open-yet).
 - Kinetiq Elysium routes through Gully Core pools and five outside venues (Uniswap v3, Ramses CL, BOXA V3, ElysPump V3,
   Uniswap v2); Anubis through Gully Core pools only. Solana quotes and orders use mints (`chainId=solana`) and route
   through DEEP and the Solana venues listed by `GET /v1/chains/solana/venues`; Orca is not offered there.
 
 <!-- rh:npm org (generated from npm-state.json: node tools/npm-state.mjs --write) -->
-npm organization: [`routerhouse`](https://www.npmjs.com/org/routerhouse), version 0.2.0.
+npm organization: [`routerhouse`](https://www.npmjs.com/org/routerhouse), version 0.2.1.
 <!-- /rh:npm -->
 
 Develop: `npm ci && npm run build && npm test`. Regenerate the Python and Go clients after a spec change:

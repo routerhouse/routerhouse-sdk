@@ -27,4 +27,7 @@ const status = await rh.waitForStatus(hash, 8453);
   is quoted but `order()` answers `VENUE_FILTER_NOT_BUILDABLE` for now.
 - Errors: `RouterHouseError` with `code`, `status`, `retryAfter`, `retryable`.
 - viem: a `WalletClient` works as the sender directly (`executeOrder(rh, walletClient, ...)`).
-- Integrator fees: not supported yet. `platformFeeBps` above 0 is refused with `NOT_SUPPORTED_YET`.
+- Integrator fees: `integratorFeeBps` (1..100) + `integrator` on Base, BNB Chain and Robinhood Chain, paid to you in the
+  same transaction (read it back in `q.platformFee`); on Solana `platformFeeBps` + `feeAccount`. On Kinetiq Elysium and
+  Anubis it is not open yet: the SDK throws `RouterHouseError` with code `NOT_OPEN_YET`. `rh.chains()` says where it is
+  open (`integratorFees.open`).

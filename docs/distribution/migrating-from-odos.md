@@ -14,7 +14,7 @@ Odos. Odos's own docs are offline, so treat your existing code as the authority 
 | Slippage | a percent | basis points (`slippageBps`, 50 = 0.5 %), or `auto` |
 | Approvals | approve the router yourself | the order answer lists the exact approval steps (`approvals[]`); send them, then ask again |
 | Simulation | optional flag on assemble | every returned transaction was simulated from the taker first |
-| Partner fee | referral code | not yet: `platformFeeBps` is refused with `NOT_SUPPORTED_YET` until the next router version |
+| Partner fee | referral code | `integratorFeeBps` (1..100) + `integrator` on Base, BNB Chain and Robinhood Chain, paid to you in the same transaction; not yet on Kinetiq Elysium and Anubis (`NOT_SUPPORTED_YET`) |
 | Key | optional / enterprise key | none needed to start; a Gully RPC key (`X-API-Key`) raises the limits |
 
 If you relied on multi-token paths ("swap these five tokens into one"), send one order per input token.

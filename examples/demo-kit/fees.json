@@ -13,7 +13,7 @@
   },
   "evm": {
     "enabled": false,
-    "why": "The Order API refuses integrator fees on EVM chains (422 NOT_SUPPORTED_YET) until RouterHouse router v2 is live. Set enabled to true and name the RouterHouse Safe per chain then.",
+    "why": "Integrator fees are open on Base, BNB Chain and Robinhood Chain (Kinetiq Elysium and Anubis answer 422 NOT_SUPPORTED_YET). The demos do not charge one on EVM yet (owner decision): switching this on charges real users, so it needs the owner's OK and the RouterHouse Safe named per chain.",
     "recipients": {}
   }
 }
