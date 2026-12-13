@@ -19,6 +19,7 @@ import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { banner, button, BUTTONS } from './brand/github.mjs';
 import { shownVersion } from './npm-state.mjs';
+import { COMMUNITY, mdLine } from './links.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -74,7 +75,8 @@ function picture(base, alt, { narrow = true, attrs = 'width="100%"' } = {}) {
     '</picture>',
   ].join('\n');
 }
-const LINKS = ['website', 'app', 'docs', 'api', 'status', 'x', 'telegram', 'bot', 'github'];
+// every link in tools/links.mjs except the SDK's npm button
+const LINKS = BUTTONS.map((b) => b.id).filter((id) => id !== 'npm');
 function buttons() {
   const by = Object.fromEntries(BUTTONS.map((b) => [b.id, b]));
   return ['<p align="center">', ...LINKS.map((id) => `  <a href="${by[id].href}">${picture(`buttons/${id}`, by[id].label, { narrow: false, attrs: 'height="40"' }).split('\n').map((x) => x.trim()).join('')}</a>`), '</p>'].join('\n');
@@ -182,7 +184,7 @@ export function rootReadme(live) {
     '',
     '## Links',
     '',
-    `[Docs](https://docs.routerhouse.xyz/) · [API reference](https://docs.routerhouse.xyz/api-reference/) · [SDKs](${SDK}) · [Status](https://status.routerhouse.xyz) · [X](https://x.com/RouterHouse) · [Telegram](https://t.me/Router_House) · [Bot](https://t.me/routerhousebot)`,
+    `${mdLine(['docs', 'api'])} · [SDKs](${SDK}) · ${mdLine(COMMUNITY.map((l) => l.id))}`,
     '',
     `These files are generated from [\`examples/\`](${SDK}/tree/main/examples) in routerhouse-sdk on each release; pull requests go there. Security problems: team@gullylabs.xyz. MIT. RouterHouse by Gully Core.`,
     '',

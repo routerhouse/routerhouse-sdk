@@ -10,11 +10,11 @@
 // prefers-reduced-motion. Marks are embedded as data: URLs holding the official files byte for byte:
 //   brand/github/marks/kit     RouterHouse kit (Roofline mark, wordmark)
 //   brand/github/marks/chains  chain marks used on routerhouse.xyz
-//   brand/github/marks/social  X, Telegram, GitHub from the Gully sign-in icon kit (SOURCES.md there)
+//   brand/github/marks/social  each network's official file (SOURCES.md there)
 // Icons are Lucide (ISC), path data in tools/brand/icons.json.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { shownVersion, ORG_URL } from '../npm-state.mjs';
+import { LINKS } from '../links.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 const OUT = new URL('brand/github/', ROOT);
@@ -194,27 +194,8 @@ export function banner(b, mode, narrow = false) {
 }
 
 // ---------- buttons ----------
-const ghost = (t) => ({ fill: t.surface, stroke: t.line2, ink: t.ink });
-export const BUTTONS = [
-  { id: 'website', label: 'routerhouse.xyz', href: 'https://routerhouse.xyz', kind: 'primary', mark: (m) => `kit/mark-roofline-on-${m === 'dark' ? 'light' : 'dark'}.svg` },
-  { id: 'app', label: 'Open app', href: 'https://app.routerhouse.xyz', icon: 'arrow-up-right' },
-  { id: 'docs', label: 'Docs', href: 'https://docs.routerhouse.xyz/', icon: 'book-open' },
-  { id: 'api', label: 'API reference', href: 'https://docs.routerhouse.xyz/api-reference/', icon: 'braces' },
-  { id: 'status', label: 'Status', href: 'https://status.routerhouse.xyz', icon: 'activity' },
-  { id: 'demos', label: 'Live demos', href: 'https://demo.routerhouse.xyz', icon: 'play' },
-  { id: 'x', label: '@RouterHouse', href: 'https://x.com/RouterHouse', mark: (m) => `social/x-${m === 'dark' ? 'white' : 'black'}.png` },
-  { id: 'telegram', label: 'Telegram channel', href: 'https://t.me/Router_House', mark: () => 'social/telegram.svg' },
-  { id: 'bot', label: 'Telegram bot', href: 'https://t.me/routerhousebot', mark: () => 'social/telegram.svg' },
-  // official links (owner 2026-12-12): Discord, Medium, Facebook. No Instagram: none exists.
-  { id: 'discord', label: 'Discord', href: 'https://discord.gg/nN5ZBJpZVm', mark: () => 'social/discord.svg' },
-  { id: 'medium', label: 'Medium', href: 'https://medium.com/@routerhouse', mark: (m) => `social/medium-${m === 'dark' ? 'white' : 'black'}.svg` },
-  { id: 'facebook', label: 'Facebook', href: 'https://www.facebook.com/routerhouseapp/', mark: () => 'social/facebook.png' },
-  { id: 'github', label: 'GitHub', href: 'https://github.com/routerhouse', mark: (m) => `social/github-${m === 'dark' ? 'white' : 'black'}.svg` },
-  // the label follows npm-state.json (registry.npmjs.org): "npm v0.2.0" once a package is on npm (owner 2026-12-13)
-  shownVersion()
-    ? { id: 'npm', label: `npm v${shownVersion()}`, href: ORG_URL, icon: 'package' }
-    : { id: 'npm', label: 'npm: not yet', href: ORG_URL, icon: 'package', quiet: true },
-];
+// one button per link in tools/links.mjs (the repo's one list of RouterHouse links)
+export const BUTTONS = LINKS;
 
 export function button(b, mode) {
   const t = THEMES[mode];
@@ -227,7 +208,9 @@ export function button(b, mode) {
   const ink = prim ? t.onAccent : b.quiet ? t.muted : t.ink;
   const parts = [`<rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="${(H - 2) / 2}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`];
   const iy = (H - ic) / 2;
-  if (b.mark) parts.push(img(b.mark(mode), pad, iy, ic, ic));
+  // a monochrome mark whose brand asks for near-white on dark grounds (Hashnode) is drawn inverted there; its bytes stay
+  if (b.mark && b.invertOnDark && mode === 'dark') parts.push('<filter id="inv"><feColorMatrix type="matrix" values="-1 0 0 0 1 0 -1 0 0 1 0 0 -1 0 1 0 0 0 1 0"/></filter>', img(b.mark(mode), pad, iy, ic, ic).replace('<image ', '<image filter="url(#inv)" '));
+  else if (b.mark) parts.push(img(b.mark(mode), pad, iy, ic, ic));
   else parts.push(icon(b.icon, pad, iy, ic, ink));
   parts.push(text('geist600', fs, b.label, pad + ic + gap, H / 2 + 5.5, ink));
   return svg(W, H, b.label, parts.join(''));
