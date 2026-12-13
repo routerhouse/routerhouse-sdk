@@ -9,22 +9,12 @@
 @font-face { font-family: "Geist"; font-weight: 600; font-style: normal; font-display: block; src: url("./fonts/geist-sans-latin-600-normal.woff2") format("woff2"); }
 @font-face { font-family: "Geist Mono"; font-weight: 400; font-style: normal; font-display: block; src: url("./fonts/geist-mono-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "Geist Mono"; font-weight: 500; font-style: normal; font-display: block; src: url("./fonts/geist-mono-latin-500-normal.woff2") format("woff2"); }
-/* Metric-matched fallbacks (2026-12-13): with font-display: block the text is laid out in the fallback until the kit font
-   arrives; a fallback of another width re-wraps lines when it lands (the DCA page moved 20 px at 768 px when the fonts came
-   late). Each face is Arial / Courier New scaled to the kit font's width (measured in Chromium on a 160-character line). */
-@font-face { font-family: "Geist Fallback"; font-weight: 400; src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans"), local("LiberationSans"); size-adjust: 103.5%; }
-@font-face { font-family: "Geist Fallback"; font-weight: 500; src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans"), local("LiberationSans"); size-adjust: 105.34%; }
-@font-face { font-family: "Geist Fallback"; font-weight: 600 700; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Liberation Sans Bold"), local("LiberationSans-Bold"); size-adjust: 103.56%; }
-@font-face { font-family: "Sora Fallback"; font-weight: 500; src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans"), local("LiberationSans"); size-adjust: 113.66%; }
-@font-face { font-family: "Sora Fallback"; font-weight: 600; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Liberation Sans Bold"), local("LiberationSans-Bold"); size-adjust: 105.07%; }
-@font-face { font-family: "Sora Fallback"; font-weight: 700; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Liberation Sans Bold"), local("LiberationSans-Bold"); size-adjust: 105.71%; }
-@font-face { font-family: "Geist Mono Fallback"; font-weight: 400 500; src: local("Courier New"), local("CourierNewPSMT"), local("Liberation Mono"), local("LiberationMono"); size-adjust: 104.15%; }
 
 :root {
   /* type */
-  --rh-display: "Sora", "Sora Fallback", "Geist", system-ui, sans-serif;
-  --rh-text: "Geist", "Geist Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --rh-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --rh-display: "Sora", "Geist", system-ui, sans-serif;
+  --rh-text: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --rh-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --rh-fs-11: 11px; --rh-fs-12: 12px; --rh-fs-13: 13px; --rh-fs-14: 14px; --rh-fs-16: 16px; --rh-fs-18: 18px;
   --rh-fs-20: 20px; --rh-fs-24: 24px; --rh-fs-32: 32px; --rh-fs-40: 40px; --rh-fs-48: 48px; --rh-fs-56: 56px;
   /* 4 px grid */
