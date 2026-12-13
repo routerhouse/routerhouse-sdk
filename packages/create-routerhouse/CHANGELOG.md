@@ -25,4 +25,4 @@ First release. See the package README and https://docs.routerhouse.xyz.
 - The chain list comes from the API at runtime (`GET /v1/chains`); a built-in list is used only when the API cannot be reached.
 - Never signs: every transaction goes to the user's own wallet.
 - Shows the fair-price verdict and safety checks of every quote; nothing is signed for a route marked not tradable.
-- Integrator fees are not supported yet (the API answers NOT_SUPPORTED_YET).
+- Integrator fees were not open at this release (the API answered NOT_SUPPORTED_YET); they opened on Base, BNB Chain and Robinhood Chain on 2026-12-13.

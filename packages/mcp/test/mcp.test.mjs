@@ -183,3 +183,10 @@ test('HTTP: the official MCP client lists the tools and calls quote over Streama
     assert.equal(h.service, 'routerhouse-mcp');
   } finally { srv.close(); }
 });
+
+test('the version the server reports is the package version (server card, /healthz, initialize)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { VERSION } = await import('../dist/server.js');
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(VERSION, pkg.version);
+});
