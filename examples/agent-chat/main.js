@@ -35,7 +35,7 @@ async function tokenOf(chainId, ref) {
 let busy = false;
 async function handle(text) {
   text = String(text).trim(); if (!text || busy) return; busy = true;
-  say('u', text); const step = steps();
+  say('u', text); let step = steps();
   try {
     const r = parseOrder(text);
     if (!r.ok) { step(`parse_order refused: ${r.code}`, false); say('b', h('p', {}, r.reason), r.hint ? h('p', { class: 'muted' }, r.hint) : null); return; }
@@ -48,6 +48,7 @@ async function handle(text) {
     if (o.amount.kind === 'usd' && !(o.tokenIn.kind === 'known' && o.tokenIn.usdStable)) { say('b', h('p', {}, `I need the amount in ${tin.symbol}: a dollar amount is only taken for a dollar stablecoin (nothing else is treated as $1).`)); return; }
     const amount = toBaseUnits(o.amount.value, tin.decimals);
     say('b', h('p', {}, 'I read it as: ', h('b', {}, o.confirm)), ...o.warnings.map((w) => h('p', { class: 'muted' }, w)));
+    step = steps(); // the quote's steps go under the message above: a late step must not push an older message down
     const ask = () => quote({ chainId: chain.id, tin, tout, amount, slippageBps: o.slippageBps });
     const q = await ask(); app.apiDown(Boolean(q.recorded));
     if (q.recorded) step('quote: API not reachable, showing the recorded answer', false); else { step(`quote ${q.venues.length} routes scored in ${q.ms} ms`); step('build_order waits for your wallet (unsigned)'); }

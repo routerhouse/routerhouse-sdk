@@ -223,3 +223,7 @@ html[data-theme="light"] dialog.sheet::backdrop{background:linear-gradient(trans
 /* 44 px targets on phones and tablets (pointer or not) */
 @media (max-width:1099px){.btn.s,button.chip,.maxb,.codebox .btn.s,.foot a{min-height:44px;height:44px}}
 @media (max-width:1099px){.tok{height:44px}}
+/* the review sheet keeps its place while the quote loads (the placeholder rows and the answer differ in height):
+   anchored at the top on wide screens, full height on phones. A sheet that moved after it opened is a layout shift. */
+dialog.sheet.rvs{margin-top:72px;max-height:calc(100dvh - 88px)}
+@media (max-width:700px){dialog.sheet.rvs{margin:auto 0 0;height:calc(100dvh - 64px);max-height:calc(100dvh - 64px)}}
