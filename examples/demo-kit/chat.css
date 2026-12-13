@@ -35,3 +35,5 @@
 @media (min-width:1000px){.log{height:calc(100dvh - 300px)}}
 .sugg{min-height:49px;align-items:center}
 @media (max-width:1099px){.sugg{min-height:61px}}
+/* no shift when the order lands in the side panel: the chat keeps its own height and the panel scrolls inside the same height */
+@media (min-width:1000px){.chat{align-self:start}.side{max-height:calc(100dvh - 182px);overflow-y:auto}}

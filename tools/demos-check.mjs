@@ -23,12 +23,14 @@ async function marks(route) {
   try { return route.fulfill({ status: 200, contentType: m[3] === 'svg' ? 'image/svg+xml' : 'image/png', body: readFileSync(join(MARKS, m[1] === 'chains' ? 'chains' : 'venues', m[2])) }); } catch { return route.fulfill({ status: 404, body: '' }); }
 }
 const fx = JSON.parse(readFileSync(join(root, 'tools/fixtures/demos-api.json'), 'utf8'));
+const QUOTE_DELAY = Number(process.env.DEMOS_QUOTE_DELAY_MS ?? 700);
 const json = (route, status, body) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
 async function api(route, mode) {
   if (mode === 'down') return route.abort('connectionrefused');
   const u = new URL(route.request().url()); const p = u.pathname; const q = u.searchParams;
   if (p === '/v1/chains') return json(route, 200, { chains: fx.chains });
   if (p === '/v1/quote' || p === '/v1/order') {
+    if (QUOTE_DELAY) await new Promise((r) => setTimeout(r, QUOTE_DELAY)); // a real quote takes longer than the 500 ms a click excuses: a sheet that moves when it lands must fail here, before the swap
     const chain = q.get('chainId');
     if (chain === 'solana') return json(route, 200, { ...fx.solana, inputMint: q.get('inputMint'), outputMint: q.get('outputMint'), inAmount: q.get('amount'), ...(q.get('platformFeeBps') ? {} : { platformFee: null }), ...(p === '/v1/order' ? { transaction: 'AQID', lastValidBlockHeight: 1 } : {}) });
     const rec = fx.quotes[chain]; if (!rec) return json(route, 422, { error: { code: 'NO_ROUTE', message: 'No route for this pair and amount.' } });

@@ -402,6 +402,7 @@ export const onSent = (f) => { sentSubs.add(f); return () => sentSubs.delete(f);
 export function review(getQuote, { title = 'Review the swap' } = {}) {
   const body = h('div', { class: 'stack rv' });
   const s = sheet(title, body, { wide: true });
+  s.el.classList.add('rvs'); // keeps its place while the quote loads (demo.css)
   let q = null; let busy = false; let closed = false;
   s.el.addEventListener('close', () => { closed = true; });
   const load = async () => {
