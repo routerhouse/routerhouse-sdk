@@ -79,4 +79,4 @@ First release. See the package README and https://docs.routerhouse.xyz.
 - Shows the fair-price verdict and safety checks of every quote; nothing is signed for a route marked not tradable.
 - `executeOrder`: approvals are for the exact input amount, a Permit2 allowance ends within 1 hour, and the swap and every
   approval must be for the contract the route names; anything else is refused before the wallet is asked.
-- Integrator fees are not supported yet (the API answers NOT_SUPPORTED_YET).
+- Integrator fees were not open at this release (the API answered NOT_SUPPORTED_YET); they opened on Base, BNB Chain and Robinhood Chain on 2026-12-13.
