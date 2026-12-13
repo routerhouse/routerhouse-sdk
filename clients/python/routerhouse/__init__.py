@@ -368,6 +368,7 @@ SolanaOrder = TypedDict("SolanaOrder", {
     "transaction": Optional[str],
     "lastValidBlockHeight": Optional[int],
     "closeAccount": Dict[str, Any],
+    "hopAccounts": Dict[str, Any],
     "code": str,
     "issues": Dict[str, Any],
     "funds": Dict[str, Any],

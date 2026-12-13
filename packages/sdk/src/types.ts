@@ -133,6 +133,20 @@ export interface SolanaCloseAccount {
   feeLamports: 0;
 }
 
+/**
+ * Present on a Solana order only when the route opens new token accounts of the taker for a hop (a connector token the
+ * taker holds no account for). Each new account takes a refundable SOL deposit, paid in the same transaction; the taker
+ * gets it back by closing the account once it is empty (it may keep a few units left over from the swap).
+ */
+export interface SolanaHopAccounts {
+  /** Connector token mints whose taker account this order opens. */
+  mints: string[];
+  /** The taker token accounts opened, same order as mints. */
+  accounts: string[];
+  /** Lamports the taker pays into those accounts (a decimal string; refundable by closing them once empty). */
+  depositLamports: string;
+}
+
 export interface SolanaFee {
   amount: string;
   feeBps: number;
@@ -176,6 +190,8 @@ export interface SolanaOrder extends SolanaQuote {
   lastValidBlockHeight?: number | null;
   /** Only when closeInputAccount was asked for: whether the input token account is closed, the deposit returned, or why not. */
   closeAccount?: SolanaCloseAccount;
+  /** Only when the route opens new token accounts for a hop: which, and the SOL deposit put into them (see notes). */
+  hopAccounts?: SolanaHopAccounts;
   /** Shortfalls found for this taker (not enough of the input token, or of SOL for fees), when RouterHouse checked. */
   issues?: OrderIssues | null;
   /** 'INSUFFICIENT_BALANCE' only when the taker is short. */
