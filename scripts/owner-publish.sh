@@ -134,7 +134,19 @@ npm run build >/dev/null; ok "build"
 npm test >"$TMP/test.log" 2>&1 || { tail -40 "$TMP/test.log"; die "npm test failed (full log $TMP/test.log)"; }; ok "npm test"
 npm run check:meta >/dev/null; ok "package metadata"
 npm run check:pkg >"$TMP/pkg.log" 2>&1 || { tail -30 "$TMP/pkg.log"; die "package checks failed"; }; ok "package checks (files, publint, types)"
-npm run check:live >"$TMP/live.log" 2>&1 || { tail -20 "$TMP/live.log"; die "openapi.json or the chain list differs from the live API: ask Claude to refresh"; }; ok "spec == live API"
+LIVE_RC=0; npm run check:live >"$TMP/live.log" 2>&1 || LIVE_RC=$?
+if [[ $LIVE_RC == 0 ]]; then ok "spec == live API"
+elif grep -q "could not reach the API" "$TMP/live.log"; then
+  # This network cannot reach api.routerhouse.xyz (some home networks filter it). The CI "live" job ran the same
+  # check against the real API on this exact commit: accept that result, nothing else.
+  LJ=""
+  if command -v gh >/dev/null 2>&1; then
+    RID=$(gh run list -R routerhouse/routerhouse-sdk --branch main --workflow ci --limit 5 --json databaseId,headSha -q "[.[] | select(.headSha==\"$HEAD\")][0].databaseId" 2>/dev/null || true)
+    [[ -n "$RID" ]] && LJ=$(gh run view "$RID" -R routerhouse/routerhouse-sdk --json jobs -q '.jobs[] | select(.name=="live") | .conclusion' 2>/dev/null || true)
+  fi
+  [[ "$LJ" == "success" ]] || die "this network cannot reach api.routerhouse.xyz and CI's live check on $HEAD is not green: use a phone hotspot or VPN and run again"
+  ok "spec == live API (this network cannot reach the API; CI's live job on $HEAD passed)"
+else tail -20 "$TMP/live.log"; die "openapi.json or the chain list differs from the live API: ask Claude to refresh"; fi
 
 for p in "${ORDER[@]}"; do
   npm pack -w "$p" --dry-run >/dev/null 2>&1 || die "npm pack $p"
