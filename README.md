@@ -122,8 +122,8 @@ No npm needed: the widget and the SDK are also hosted, version-pinned, with hash
 `https://routerhouse.xyz/w.js`, which follows the latest hosted widget. The 0.2.0 paths below go live with the 0.2.0 release:
 
 ```html
-<script src="https://routerhouse.xyz/sdk/0.2.1/routerhouse-widget.js"
-        integrity="sha384-aKnqIk7E3afKm5+idgnzIleEh29z+eR80wGctQlMAS2tj2G9nj5Vn1/8lbZiXyIs"
+<script src="https://routerhouse.xyz/sdk/0.3.0/routerhouse-widget.js"
+        integrity="sha384-8riCiuUMRlM/vZ63CUE72P8uLu11rpW5u1NJyFGsxdkbHx2ItWVb4poeArkuBAG+"
         crossorigin="anonymous" defer></script>
 <routerhouse-swap chain="8453" sell="ETH" buy="USDC"></routerhouse-swap>
 ```
