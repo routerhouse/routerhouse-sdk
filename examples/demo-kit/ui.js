@@ -138,20 +138,39 @@ export function shell(demo) {
     h('span', { class: 'sp' }),
     offered.length > 1 || demo.showChain ? chainBtn : null, demo.wallet === false ? null : walletBtn, themeBtn);
   const down = h('div', { class: 'apidown', hidden: true, role: 'alert' }, icon('alert', 20), h('span', {}, h('b', {}, 'API not reachable. '), 'The RouterHouse servers do not answer right now. Live quotes come back by themselves; until then a quote is shown only where one was recorded, and it is labelled Recorded.'), h('button', { class: 'btn s', type: 'button', onclick: () => checkApi(true) }, icon('refresh'), 'Try again'));
-  document.body.prepend(top, down);
+  // the page's own HTML holds an empty header of the same size (the build puts it there), so the page paints before
+  // this script arrives and nothing moves when the real header replaces it
+  const ph = document.querySelector('body>header.top[data-ph]');
+  if (ph) { ph.replaceWith(top); document.body.prepend(down); } else document.body.prepend(top, down);
   const fl = (ic, text, href, ext) => h('a', { class: 'fl', href, ...(ext ? { target: '_blank', rel: 'noopener' } : {}) }, icon(ic), text);
-  const foot = h('footer', { class: 'foot' },
-    h('nav', { class: 'foot-n', 'aria-label': 'This demo' }, fl('grid', 'All demos', home), demo.folder ? fl('code', 'View code', `${REPO}/tree/main/examples/${demo.folder}`, true) : null,
-      demo.folder ? h('button', { class: 'fl', type: 'button', onclick: () => useTemplate(demo) }, icon('layers'), 'Use this template') : null, fl('file', 'Docs', 'https://docs.routerhouse.xyz/', true), fl('home', 'routerhouse.xyz', 'https://routerhouse.xyz/', true)),
-    h('p', { class: 'foot-r' }, icon('shield', 14), 'Real quotes and real swaps on mainnets. Router fee 0.15 % on venues outside Gully Core pools; demo fee 0.10 % on Solana. You sign in your own wallet; RouterHouse never holds a key. Swaps can lose money.'));
+  // Blueprint footer (owner 2026-12-13: one footer, grouped and scannable, an icon on every row, the official social
+  // marks, a live API chip, the Powered by Gully Labs badge unchanged; groups fold on phones). It does not repeat the
+  // header's RouterHouse links (Swap, Venues, Docs, Pricing, Status).
+  const ext = { target: '_blank', rel: 'noopener' };
+  const row = (ic, text, href, x) => h('li', {}, h('a', { href, ...(x ? ext : {}) }, icon(ic), h('span', {}, text), x ? icon('ext', 12) : null));
+  const smark = (dark, light, alt) => light ? [h('img', { class: 'im sq on-dark', src: `${KIT}marks/social/${dark}`, width: 20, height: 20, alt, loading: 'lazy' }), h('img', { class: 'im sq on-light', src: `${KIT}marks/social/${light}`, width: 20, height: 20, alt, loading: 'lazy' })] : h('img', { class: 'im sq', src: `${KIT}marks/social/${dark}`, width: 20, height: 20, alt, loading: 'lazy' });
+  const small = matchMedia('(max-width: 700px)').matches;
+  const group = (ic, title, items) => h('details', { class: 'fg', open: small ? null : '' }, h('summary', {}, icon(ic), h('span', {}, title), icon('down', 14)), h('ul', {}, items));
+  const apiChip = h('a', { class: 'fapi', href: 'https://status.routerhouse.xyz/', ...ext }, h('i', { class: 'ldot', 'aria-hidden': 'true' }), h('span', {}, 'RouterHouse API'));
+  const foot = h('footer', { class: 'foot bpfoot' },
+    h('div', { class: 'fwrap' },
+      h('div', { class: 'fbrand' }, h('a', { class: 'brand', href: 'https://routerhouse.xyz/', ...ext, 'aria-label': 'RouterHouse' }, mark(28), wordmark()), h('p', { class: 'muted' }, 'Swaps for your app, compared across every venue RouterHouse routes. You sign in your own wallet.'), apiChip),
+      h('nav', { class: 'fgroups', 'aria-label': 'Footer' },
+        group('grid', 'This demo', [row('grid', 'All demos', home), demo.folder ? row('code', 'View code', `${REPO}/tree/main/examples/${demo.folder}`, true) : null,
+          demo.folder ? h('li', {}, h('button', { type: 'button', onclick: () => useTemplate(demo) }, icon('layers'), h('span', {}, 'Use this template'))) : null]),
+        group('terminal', 'Build', [row('file', 'Quick start', 'https://docs.routerhouse.xyz/', true), row('bot', 'MCP for agents', 'https://mcp.routerhouse.xyz/', true), row('code', 'All examples', `${REPO}/tree/main/examples`, true)]),
+        group('send', 'Follow', [['x-white.png', 'x-black.png', 'X', 'https://x.com/RouterHouse'], ['telegram.svg', null, 'Telegram', 'https://t.me/Router_House'], ['discord.svg', null, 'Discord', 'https://discord.gg/nN5ZBJpZVm'], ['github-white.svg', 'github-black.svg', 'GitHub', 'https://github.com/routerhouse']]
+          .map(([d, l, n, u]) => h('li', {}, h('a', { href: u, ...ext }, smark(d, l, ''), h('span', {}, n))))))),
+    h('div', { class: 'fbottom' }, h('p', { class: 'foot-r' }, icon('shield', 14), 'Real quotes and real swaps on mainnets. Router fee 0.15 % on venues outside Gully Core pools; demo fee 0.10 % on Solana. You sign in your own wallet; RouterHouse never holds a key. Swaps can lose money.'),
+      h('a', { class: 'labs', href: 'https://gullylabs.xyz/', ...ext, 'aria-label': 'Powered by Gully Labs' }, h('img', { class: 'on-dark', src: `${KIT}marks/labs/powered-by-gully-labs-dark-2x.png`, width: 127, height: 32, alt: '', loading: 'lazy' }), h('img', { class: 'on-light', src: `${KIT}marks/labs/powered-by-gully-labs-light-2x.png`, width: 127, height: 32, alt: '', loading: 'lazy' }))));
+  matchMedia('(max-width: 700px)').addEventListener?.('change', (e) => foot.querySelectorAll('details.fg').forEach((d) => { d.open = !e.matches; }));
   // every demo ends with what its template includes and the code to start from (a page can place its own #inc)
   if (demo.folder && !document.getElementById('inc')) document.body.append(h('div', { class: 'wrap incwrap' }, includesPanel(demo, demo.snippet)));
   document.body.append(foot);
-  // the page shows once the kit fonts are in, at most 2.5 s (2026-12-13: a font landing after first paint re-wrapped the
-  // DCA note at 768 px and moved the page 20 px; text laid out in the fallback is never shown, so nothing moves)
+  // boot.js (in <head>) shows the page once the kit fonts are in; this is the fallback for a page without it
   Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 2500))]).then(() => document.body.classList.add('rh-ready'));
   let timer;
-  const setDown = (v) => { down.hidden = !v; document.body.classList.toggle('is-offline', v); clearTimeout(timer); if (v) timer = setTimeout(() => checkApi(true), 15000); };
+  const setDown = (v) => { apiChip.classList.toggle('down', v); apiChip.lastChild.textContent = v ? 'RouterHouse API not reachable' : 'RouterHouse API answering'; down.hidden = !v; document.body.classList.toggle('is-offline', v); clearTimeout(timer); if (v) timer = setTimeout(() => checkApi(true), 15000); };
   async function checkApi(force) {
     const list = await liveChains(force);
     setDown(!list);

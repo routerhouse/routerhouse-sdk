@@ -38,7 +38,7 @@ button,input,select{font:inherit;color:inherit}
 /* shown over the page (bottom), so the page under it never moves when the API goes away or comes back */
 .apidown{position:fixed;left:12px;right:12px;bottom:12px;z-index:15;max-width:720px;margin:0 auto;display:flex;gap:8px;align-items:center;padding:12px;background:var(--rh-surface-2);border:1px solid var(--rh-warn);border-radius:12px;box-shadow:var(--rh-shadow);color:var(--rh-ink);font-size:13px;line-height:20px}
 body.is-offline .toasts{bottom:120px}
-/* the top bar and the strip are drawn by ui.js: the page shows once they are in, so nothing jumps */
+/* the page shows once the kit fonts are in (boot.js, max 2.5 s); the top bar has an empty same-size header in the HTML until ui.js draws it */
 body:not(.rh-ready)>main{visibility:hidden;animation:rhshow 0s 4s forwards}
 @keyframes rhshow{to{visibility:visible}}
 .apidown[hidden]{display:none}.apidown .ic{color:var(--rh-warn)}.apidown span{flex:1;min-width:0}
@@ -153,6 +153,30 @@ body{background-image:linear-gradient(color-mix(in srgb,var(--rh-line) 32%,trans
 .fl:hover{background:var(--rh-surface-2);color:var(--rh-ink);text-decoration:none}.fl .ic{color:var(--rh-accent-text)}
 .foot-r{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:16px;color:var(--rh-muted);padding:0 12px}.foot-r .ic{margin-top:1px;flex:none}
 @media (min-width:701px){.foot{padding:12px 16px}}
+/* Blueprint footer (owner 2026-12-13): brand + API chip, three groups that fold on phones, official social marks, the risk line, the Labs badge */
+.bpfoot{gap:0;padding:0;margin-top:32px}
+.fwrap{display:grid;gap:24px;padding:24px 16px;grid-template-columns:minmax(0,1fr);max-width:var(--fmax,1200px);width:100%;margin:0 auto;box-sizing:border-box}
+@media (min-width:701px){.fwrap{grid-template-columns:minmax(0,1.2fr) minmax(0,2fr);padding:32px 24px}}
+.fbrand{display:grid;gap:12px;align-content:start;justify-items:start}.fbrand p{font-size:13px;line-height:20px;max-width:40ch}
+.fbrand .brand{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.fapi{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--rh-line-2);color:var(--rh-ink-2);font-size:12px;line-height:16px;text-decoration:none}
+.fapi:hover{color:var(--rh-ink);text-decoration:none}
+.fapi .ldot{width:8px;height:8px;border-radius:50%;background:var(--rh-up)}.fapi.down .ldot{background:var(--rh-warn)}
+.fgroups{display:grid;gap:8px 24px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:701px){.fgroups{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.fg summary{display:flex;align-items:center;gap:8px;min-height:44px;list-style:none;cursor:pointer;font:600 12px/16px var(--rh-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--rh-ink)}
+.fg summary::-webkit-details-marker{display:none}.fg summary>.ic:first-child{color:var(--rh-accent-text)}.fg summary>.ic:last-child{margin-left:auto;transition:transform var(--rh-t) var(--rh-ease)}
+.fg[open] summary>.ic:last-child{transform:rotate(180deg)}
+@media (min-width:701px){.fg summary{pointer-events:none}.fg summary>.ic:last-child{display:none}}
+.fg ul{list-style:none;margin:0;padding:0;display:grid}
+.fg li a,.fg li button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0;border:0;background:none;color:var(--rh-ink-2);font:500 13px/20px var(--rh-text);text-decoration:none;cursor:pointer;text-align:left}
+.fg li a:hover,.fg li button:hover{color:var(--rh-ink);text-decoration:none}.fg li .ic{color:var(--rh-accent-text);flex:none}.fg li a>.ic:last-child{color:var(--rh-muted)}
+@media (max-width:1099px){.fg li a,.fg li button{min-height:44px}}
+.fbottom{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:16px;border-top:1px solid var(--rh-line);max-width:var(--fmax,1200px);width:100%;margin:0 auto;box-sizing:border-box}
+.bpfoot>.fbottom{border-top:0;box-shadow:0 -1px 0 var(--rh-line)}
+@media (min-width:701px){.fbottom{padding:16px 24px}}
+.fbottom .foot-r{padding:0;flex:1 1 320px;max-width:72ch}
+.fbottom .labs{display:inline-flex;align-items:center;min-height:44px}.fbottom .labs img{display:block;width:127px;height:32px}
 .pick a{display:flex;gap:12px;align-items:center;min-height:56px;padding:4px 12px;border:1px solid transparent;border-radius:8px;background:var(--rh-surface);color:var(--rh-ink);text-decoration:none}
 .pick a:hover,.pick a.on{border-color:var(--rh-line-2);background:var(--rh-surface-2);text-decoration:none}
 .pick a span{flex:1;font-weight:600;display:grid}.pick a small{font-weight:400;font-size:12px;line-height:16px;color:var(--rh-muted)}

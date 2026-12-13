@@ -7,6 +7,7 @@ import { watch, readFileSync, existsSync, statSync } from 'node:fs';
 import { join, dirname, extname, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
+import { gzipSync } from 'node:zlib';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const si = process.argv.indexOf('--static');
@@ -39,6 +40,9 @@ http.createServer((req, res) => {
   if (!existsSync(p)) { const nf = join(dist, '404.html'); res.writeHead(404, { 'content-type': TYPES['.html'] }); return res.end(existsSync(nf) ? readFileSync(nf) : 'Not found'); }
   let body = readFileSync(p); const type = TYPES[extname(p)] ?? 'application/octet-stream';
   if (type.startsWith('text/html') && !STATIC) body = Buffer.from(body.toString('utf8').replace('</body>', RELOAD + '</body>'));
-  res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store', 'content-security-policy': cspFor(url.pathname), 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin' });
+  // text is compressed as the production edge does (Caddy encode), so load timings here match the real site
+  const zip = /^(text\/|application\/(json|manifest)|image\/svg)/.test(type) && /\bgzip\b/.test(req.headers['accept-encoding'] ?? '');
+  if (zip) body = gzipSync(body);
+  res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store', 'content-security-policy': cspFor(url.pathname), 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', ...(zip ? { 'content-encoding': 'gzip', vary: 'accept-encoding' } : {}) });
   res.end(body);
 }).listen(port, '127.0.0.1', () => console.log(`demos: http://127.0.0.1:${port}/  (${STATIC ? 'static: ' + dist : 'live reload on'})`));

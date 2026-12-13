@@ -143,23 +143,51 @@ async function main() {
   const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const isBuilt = (id) => existsSync(join(out, id, 'index.html'));
   const REPO_URL = 'https://github.com/routerhouse/routerhouse-sdk';
-  const cards = ALL.map((d) => `<article class="card" id="${esc(d.id)}"><div class="card-h"><span class="card-i">${iconSvg(d.icon, 20)}</span><span class="tt"><h2>${esc(d.name)}</h2><small>${esc(d.stack)}</small></span>${isBuilt(d.id) ? '' : '<span class="tag soon">Not in this build</span>'}</div>`
-    + `<p class="muted">${esc(d.what)}</p><div class="acts">${isBuilt(d.id) ? `<a class="btn p" href="./${esc(d.id)}/" data-demo="${esc(d.id)}">${iconSvg('play')}Demo</a>` : '<span class="btn" aria-disabled="true">Not in this build</span>'}`
-    + `<a class="btn" href="${REPO_URL}/tree/main/examples/${esc(d.folder)}" target="_blank" rel="noopener" data-code="${esc(d.id)}">${iconSvg('code')}Code</a></div></article>`).join('');
+  // Blueprint home (owner 2026-12-13): the demos grouped by what a builder wants (Apps, Bots and agents, Drop-in widget), each
+  // card with a live thumbnail slot (gallery.js draws it from the page's one live quote), one primary "Open demo", a quiet
+  // "Code" link and its stack chips with the stack's official mark (marks/stack, marks/social; byte-identical files).
+  const { GROUPS, STACKS } = await import(pathToFileURL(ex('demo-kit/demos.js')).href);
+  const stackChip = (k) => { const st = STACKS[k]; if (!st) return '';
+    return `<span class="chip stk${st.plate ? ' plate' : ''}">${st.mark ? `<img class="im sq" src="./demo-kit/marks/${esc(st.mark)}" width="${st.w || 16}" height="16" alt="${st.plate ? esc(st.name) : ''}">` : iconSvg(st.icon, 14)}${st.plate ? '' : esc(st.name)}</span>`; };
+  const card = (d) => `<article class="card demo" id="${esc(d.id)}" data-g="${esc(d.group)}"><div class="thumb" data-thumb="${esc(d.thumb || 'box')}" aria-hidden="true"></div>`
+    + `<div class="card-h"><span class="card-i">${iconSvg(d.icon, 20)}</span><h3>${esc(d.name)}</h3><span class="ldot" title="Live API"></span></div>`
+    + `<p class="muted">${esc(d.what)}</p><div class="stks">${(d.stacks || []).map(stackChip).join('')}</div><div class="acts">`
+    + (isBuilt(d.id) ? `<a class="btn p" href="./${esc(d.id)}/" data-demo="${esc(d.id)}">${iconSvg('play')}Open demo</a>` : '<span class="btn" aria-disabled="true">Not in this build</span>')
+    + `<a class="codel" href="${REPO_URL}/tree/main/examples/${esc(d.folder)}" target="_blank" rel="noopener" data-code="${esc(d.id)}">${iconSvg('code', 14)}Code</a></div></article>`;
+  const cards = GROUPS.map((g) => { const ds = ALL.filter((d) => d.group === g.id); if (!ds.length) return '';
+    return `<section class="grp" id="${esc(g.id)}" data-g="${esc(g.id)}" aria-labelledby="h-${esc(g.id)}"><div class="grp-h"><span class="card-i">${iconSvg(g.icon, 20)}</span><span><h2 id="h-${esc(g.id)}">${esc(g.name)} <small class="mono">${ds.length}</small></h2><p class="muted">${esc(g.what)}</p></span></div><div class="cards">${ds.map(card).join('')}</div></section>`; }).join('')
+    + ALL.filter((d) => !GROUPS.some((g) => g.id === d.group)).map(card).join('');
+  const filters = [`<button type="button" class="chip f on" role="tab" aria-selected="true" data-f="all">${iconSvg('grid', 14)}All <span class="mono">${ALL.length}</span></button>`,
+    ...GROUPS.map((g) => `<button type="button" class="chip f" role="tab" aria-selected="false" data-f="${esc(g.id)}">${iconSvg(g.icon, 14)}${esc(g.name)} <span class="mono">${ALL.filter((d) => d.group === g.id).length}</span></button>`)].join('');
   const home = join(out, 'index.html'); const hs = readFileSync(home, 'utf8');
-  if (!hs.includes('<!--DEMO-CARDS-->')) throw new Error('examples/demos/index.html lost its <!--DEMO-CARDS--> slot: update tools/build-demos.mjs');
-  writeFileSync(home, hs.replace('<!--DEMO-CARDS-->', cards));
+  for (const slot of ['<!--DEMO-CARDS-->', '<!--DEMO-FILTERS-->']) if (!hs.includes(slot)) throw new Error(`examples/demos/index.html lost its ${slot} slot: update tools/build-demos.mjs`);
+  writeFileSync(home, hs.replace('<!--DEMO-CARDS-->', cards).replace('<!--DEMO-FILTERS-->', filters));
   const SITE = 'https://demo.routerhouse.xyz';
   writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...ALL.filter((d) => isBuilt(d.id)).map((d) => d.id + '/')].map((u) => `  <url><loc>${SITE}/${u}</loc></url>`).join('\n')}\n</urlset>\n`);
   writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
-  // Preload the three kit fonts every page paints first (body Geist 400 + 600, headings Sora 600): the kit shows <main>
-  // only once the fonts are in (ui.js, max 2.5 s), so they must start with the HTML, not after the CSS (2026-12-13).
-  // Our own pages only (each /app/ example loads its own fonts).
+  // First paint without waiting for any module (2026-12-13, LCP on slow 3G was 6-7 s: the page waited for the whole
+  // module graph). On our own pages (each /app/ example loads its own fonts and scripts):
+  //  - the three kit fonts every page paints first (body Geist 400 + 600, headings Sora 600) are preloaded, so they
+  //    start with the HTML, not after the CSS;
+  //  - boot.js (tiny, classic, after the CSS) sets the theme and shows <main> once those fonts are in (max 2.5 s);
+  //  - a page that draws the kit header (ui.js shell) gets an empty header of the same size, so nothing moves when the
+  //    real one replaces it;
+  //  - demo.css carries the tokens itself (no @import: one round trip less before the first paint).
   const PRELOAD = ['geist-sans-latin-400-normal', 'geist-sans-latin-600-normal', 'sora-latin-600-normal'];
-  const preload = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) { if (f !== 'app') preload(p); continue; } if (!f.endsWith('.html')) continue;
-    const t = readFileSync(p, 'utf8'); const m = t.match(/<link rel="stylesheet" href="((?:\.\.\/|\.\/)*)demo-kit\/demo\.css">/); if (!m || t.includes('rel="preload" as="font"')) continue;
-    writeFileSync(p, t.replace(m[0], PRELOAD.map((n) => `<link rel="preload" href="${m[1]}demo-kit/fonts/${n}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n  ') + '\n  ' + m[0])); } };
-  preload(out);
+  const firstPaint = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) { if (f !== 'app') firstPaint(p); continue; } if (!f.endsWith('.html')) continue;
+    let t = readFileSync(p, 'utf8'); const m = t.match(/<link rel="stylesheet" href="((\/|(?:\.\.\/|\.\/)*))demo-kit\/demo\.css">/); if (!m || t.includes('demo-kit/boot.js')) continue;
+    const css = [...t.matchAll(/<link rel="stylesheet" href="[^"]+">/g)].pop()[0]; // boot.js runs once the page CSS is in
+    t = t.replace(m[0], PRELOAD.map((n) => `<link rel="preload" href="${m[1]}demo-kit/fonts/${n}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n  ') + '\n  ' + m[0]);
+    t = t.replace(css, `${css}\n  <script src="${m[1]}demo-kit/boot.js"></script>`);
+    if (/<script type="module" src=/.test(t)) {
+      if (!/<body>\s*<main/.test(t)) throw new Error(`${p}: <main> is not the first element of <body>: update tools/build-demos.mjs`);
+      t = t.replace(/<body>(\s*)<main/, '<body>$1<header class="top" data-ph aria-hidden="true"></header>$1<main');
+    }
+    writeFileSync(p, t); } };
+  firstPaint(out);
+  const kitCss = join(out, 'demo-kit/demo.css'); const kc = readFileSync(kitCss, 'utf8'); const imp = '@import url("./tokens.css");';
+  if (!kc.includes(imp)) throw new Error('examples/demo-kit/demo.css no longer imports tokens.css: update tools/build-demos.mjs');
+  writeFileSync(kitCss, kc.replace(imp, readFileSync(join(out, 'demo-kit/tokens.css'), 'utf8').replace(/@charset[^;]*;/g, '')));
   // Content-Security-Policy per route. Our own pages: no inline script, no inline style. The widget examples keep their
   // inline scripts (allowed by hash, computed here) and the widget's own inline styles.
   // img-src: official chain and venue marks served by routerhouse.xyz (the widget's and the templates' logos)
