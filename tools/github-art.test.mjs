@@ -30,8 +30,10 @@ test('art is small, has no script and no external file, and makes no false claim
   }
 });
 
-test('the npm button says soon while nothing is published', () => {
-  // flip this when the first @routerhouse package is on npm (and change the label in tools/brand/github.mjs)
+test('the npm button follows npm-state.json: the published version, never "soon"', async () => {
+  const { shownVersion } = await import('./npm-state.mjs');
   const npm = BUTTONS.find((b) => b.id === 'npm');
-  assert.match(npm.label, /soon/);
+  assert.doesNotMatch(npm.label, /soon/);
+  if (shownVersion()) assert.equal(npm.label, `npm v${shownVersion()}`);
+  else assert.match(npm.label, /not yet/);
 });

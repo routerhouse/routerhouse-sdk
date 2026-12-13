@@ -1,0 +1,45 @@
+# Hourly: compares registry.npmjs.org with npm-state.json. When npm serves a different version (a release, or a package
+# that disappeared), it regenerates everything that reads the file (README pills and lines, AGENTS.md, the docs starter
+# line, create-routerhouse's PUBLISHED) and opens a pull request, so "soon" never stays on a package npm serves
+# (owner 2026-12-13). The job itself fails while the drift lasts, so it shows red in Actions until the PR is merged.
+# A pull request opened with the workflow token does not start CI by itself: close and reopen it (or push to it) to run
+# CI, then merge at the tested head. Needs "Allow GitHub Actions to create and approve pull requests" in the repo or
+# organization settings; without it the job says so.
+name: npm state
+on:
+  schedule: [{ cron: '17 * * * *' }]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency: { group: npm-state, cancel-in-progress: false }
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: registry.npmjs.org vs npm-state.json, and the text guard
+        id: check
+        run: node tools/npm-state.mjs --check && echo "drift=0" >> "$GITHUB_OUTPUT" || echo "drift=1" >> "$GITHUB_OUTPUT"
+      - name: flip the flags and regenerate, then open a pull request
+        if: steps.check.outputs.drift == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node tools/npm-state.mjs --write
+          node tools/npm-state.mjs --scan
+          if git diff --quiet; then echo "the text guard failed with nothing to regenerate: fix the text by hand"; exit 1; fi
+          b="chore/npm-state-$(date -u +%Y%m%dT%H%M)"
+          git config user.name "routerhouse-npm-state"
+          git config user.email "team@gullylabs.xyz"
+          git checkout -b "$b"
+          git add -A
+          git commit -m "npm state: flags and generated text follow registry.npmjs.org" -m "$(node -p "Object.entries(require('./npm-state.json').packages).map(([k,v])=>k+' '+(v??'not on npm')).join('\n')")"
+          if gh pr list --state open --search "npm state: flags" --json number -q '.[0].number' | grep -q .; then echo "an npm-state pull request is already open"; exit 1; fi
+          git push origin "$b"
+          gh pr create --base main --head "$b" --title "npm state: flags and generated text follow registry.npmjs.org" \
+            --body "Opened by the hourly npm-state workflow: npm-state.json now equals registry.npmjs.org, and the README pills/lines, AGENTS.md, the starter docs line and create-routerhouse's PUBLISHED were regenerated (node tools/npm-state.mjs --write). Run CI on it (close and reopen), then merge at the tested head." \
+            || { echo "could not open the pull request: allow GitHub Actions to create pull requests in the settings"; exit 1; }
+          exit 1   # stays red until the pull request is merged

@@ -12,7 +12,7 @@ export const RANGES = { sdk: '^0.2.0', widget: '0.2' };
  * published, its template uses plain fetch (node) or the widget file copied from app.routerhouse.xyz (web). Flip a
  * flag in the release that publishes the package (test/create.test.mjs checks the templates follow it).
  */
-export const PUBLISHED = { sdk: false, widget: false };
+export const PUBLISHED = { sdk: true, widget: true };
 export const WIDGET_FILE = 'routerhouse-widget-0.1.0.js';
 export const WIDGET_URL = `https://app.routerhouse.xyz/vendor/routerhouse-widget/${WIDGET_FILE}`;
 /** node + web are written here; the rest are copies of the repo's examples (templates/, kept equal by a test). */

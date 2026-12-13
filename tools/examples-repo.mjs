@@ -18,6 +18,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync, readd
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { banner, button, BUTTONS } from './brand/github.mjs';
+import { shownVersion } from './npm-state.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -85,7 +86,7 @@ function shot(e, alt) {
 
 const RUN = {
   browser: (e) => ['```sh', `git clone ${REPO}.git`, 'cd examples', `npx serve .        # then open /${e.dir}/`, '```', '', '`demo-kit/sdk.js` loads the RouterHouse SDK from the hosted, version-pinned build (`routerhouse.xyz/sdk/<version>/`): nothing to install.'],
-  node: (e) => ['```sh', `git clone ${REPO}.git`, `cd examples/${e.dir}`, '```', '', 'Then follow the steps below. No RouterHouse npm package is needed: nothing is published on npm yet (npm: soon).'],
+  node: (e) => ['```sh', `git clone ${REPO}.git`, `cd examples/${e.dir}`, '```', '', shownVersion() ? `Then follow the steps below. The RouterHouse packages are on npm (version ${shownVersion()}): \`npm i @routerhouse/sdk\` adds the SDK to your own app.` : 'Then follow the steps below. No RouterHouse npm package is needed (none is on npm yet).'],
   python: (e) => ['```sh', `git clone ${REPO}.git`, `cd examples/${e.dir}`, 'python quote.py all', '```'],
   go: (e) => ['```sh', `git clone ${REPO}.git`, `cd examples/${e.dir}`, 'go run . all', '```'],
 };

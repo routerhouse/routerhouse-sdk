@@ -14,6 +14,7 @@
 // Icons are Lucide (ISC), path data in tools/brand/icons.json.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { shownVersion, ORG_URL } from '../npm-state.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 const OUT = new URL('brand/github/', ROOT);
@@ -208,8 +209,10 @@ export const BUTTONS = [
   { id: 'medium', label: 'Medium', href: 'https://medium.com/@routerhouse', mark: (m) => `social/medium-${m === 'dark' ? 'white' : 'black'}.svg` },
   { id: 'facebook', label: 'Facebook', href: 'https://www.facebook.com/routerhouseapp/', mark: () => 'social/facebook.png' },
   { id: 'github', label: 'GitHub', href: 'https://github.com/routerhouse', mark: (m) => `social/github-${m === 'dark' ? 'white' : 'black'}.svg` },
-  // nothing is on npm yet: the button says so (tools/github-art.test.mjs keeps it that way until a version is published)
-  { id: 'npm', label: 'npm: soon', href: 'https://www.npmjs.com/org/routerhouse', icon: 'package', quiet: true },
+  // the label follows npm-state.json (registry.npmjs.org): "npm v0.2.0" once a package is on npm (owner 2026-12-13)
+  shownVersion()
+    ? { id: 'npm', label: `npm v${shownVersion()}`, href: ORG_URL, icon: 'package' }
+    : { id: 'npm', label: 'npm: not yet', href: ORG_URL, icon: 'package', quiet: true },
 ];
 
 export function button(b, mode) {

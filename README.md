@@ -22,7 +22,7 @@
   <a href="https://medium.com/@routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/medium-dark.svg"><img alt="RouterHouse on Medium" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/medium-light.svg" height="40"></picture></a>
   <a href="https://www.facebook.com/routerhouseapp/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/facebook-dark.svg"><img alt="RouterHouse on Facebook" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/facebook-light.svg" height="40"></picture></a>
   <a href="https://github.com/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/github-dark.svg"><img alt="RouterHouse on GitHub" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/github-light.svg" height="40"></picture></a>
-  <a href="https://www.npmjs.com/org/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-dark.svg"><img alt="npm: soon, nothing is published yet" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-light.svg" height="40"></picture></a>
+  <a href="https://www.npmjs.com/org/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-dark.svg"><img alt="npm v0.2.0: the RouterHouse packages on npm" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-light.svg" height="40"></picture></a>
 </p>
 <p align="center">
   <a href="https://github.com/routerhouse/routerhouse-sdk/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0F0E0B"></a>
@@ -86,12 +86,14 @@ user's own wallet.
 | **Soon** | Signed limit orders and DCA | Built, not open |
 | **Soon** | x402 pay per call | Built, switched off |
 | **Soon** | RouterHouse Wallet | Not open yet |
-| **Soon** | npm packages | Nothing is published yet; use the hosted builds (`https://routerhouse.xyz/sdk/manifest.json`) or a clone |
+| **Live** | npm packages | Version 0.2.0 on npm ([npmjs.com/org/routerhouse](https://www.npmjs.com/org/routerhouse)): `npm i @routerhouse/sdk`, `npx routerhouse`, `npm create routerhouse@latest` |
 <!-- /rh:live -->
 
 ## Packages
 
-npm: soon. Nothing is published yet: build from this repo, or use the hosted builds below.
+<!-- rh:npm packages (generated from npm-state.json: node tools/npm-state.mjs --write) -->
+Version 0.2.0 is on npm ([npmjs.com/org/routerhouse](https://www.npmjs.com/org/routerhouse)). Install a package with `npm i <name>`, or use the hosted builds below.
+<!-- /rh:npm -->
 
 | Package | What |
 |---|---|
@@ -119,7 +121,7 @@ No npm needed: the widget and the SDK are also hosted, version-pinned, with hash
 `https://routerhouse.xyz/w.js`, which follows the latest hosted widget. The 0.2.0 paths below go live with the 0.2.0 release:
 
 ```html
-<script src="https://routerhouse.xyz/sdk/0.2.0/routerhouse-widget.js"
+<script src="https://routerhouse.xyz/sdk/0.2.1/routerhouse-widget.js"
         integrity="sha384-aKnqIk7E3afKm5+idgnzIleEh29z+eR80wGctQlMAS2tj2G9nj5Vn1/8lbZiXyIs"
         crossorigin="anonymous" defer></script>
 <routerhouse-swap chain="8453" sell="ETH" buy="USDC"></routerhouse-swap>
@@ -133,7 +135,7 @@ Build on it anywhere:
 | WordPress | [`integrations/wordpress`](integrations/wordpress): a swap block and a shortcode |
 | Postman, Bruno | [`collections/`](collections), generated from the live OpenAPI spec |
 | Integration kits | [`docs/distribution/kits`](docs/distribution/kits): wallets, price comparers, trading bots, launchpads, portfolio apps |
-| AI agents | [`AGENTS.md`](AGENTS.md), the agent skill [`skills/routerhouse`](skills/routerhouse) (`npx skills add docs.routerhouse.xyz`), and [`packages/mcp`](packages/mcp): the RouterHouse MCP server on your own computer (`routerhouse mcp`, stdio; from a clone until npm) |
+| AI agents | [`AGENTS.md`](AGENTS.md), the agent skill [`skills/routerhouse`](skills/routerhouse) (`npx skills add docs.routerhouse.xyz`), and [`packages/mcp`](packages/mcp): the RouterHouse MCP server on your own computer (<!-- rh:npm agents-row -->`npx routerhouse mcp`, stdio<!-- /rh:npm -->) |
 | Moving from Odos | [`docs/distribution/migrating-from-odos.md`](docs/distribution/migrating-from-odos.md) |
 | DefiLlama | [`integrations/defillama`](integrations/defillama): aggregator adapter, prepared |
 
@@ -151,7 +153,9 @@ Plain facts:
   Uniswap v2); Anubis through Gully Core pools only. Solana quotes and orders use mints (`chainId=solana`) and route
   through DEEP and the Solana venues listed by `GET /v1/chains/solana/venues`; Orca is not offered there.
 
-npm organization: [`routerhouse`](https://www.npmjs.com/org/routerhouse). npm: soon, nothing is published yet.
+<!-- rh:npm org (generated from npm-state.json: node tools/npm-state.mjs --write) -->
+npm organization: [`routerhouse`](https://www.npmjs.com/org/routerhouse), version 0.2.0.
+<!-- /rh:npm -->
 
 Develop: `npm ci && npm run build && npm test`. Regenerate the Python and Go clients after a spec change:
 `npm run gen:clients`. Live example (quotes only): `node examples/live.mjs`.
@@ -167,7 +171,7 @@ Develop: `npm ci && npm run build && npm test`. Regenerate the Python and Go cli
 - Agent skill: `npx skills add docs.routerhouse.xyz` (the same file is in the repo: [`skills/routerhouse`](https://github.com/routerhouse/routerhouse-sdk/tree/main/skills/routerhouse)).
 - Rules for agents in this repo: [AGENTS.md](https://github.com/routerhouse/routerhouse-sdk/blob/main/AGENTS.md). Plain-text docs for models: https://docs.routerhouse.xyz/llms.txt
 - MCP server, hosted (nothing to install): `https://mcp.routerhouse.xyz/mcp` (Streamable HTTP). Tools: `chains`, `venues`, `quote`, `explain_route`, `build_order` (unsigned orders only), `order_status`, `parse_order`. It never signs and never sends.
-- MCP server on your own computer (stdio): `npx routerhouse mcp` ([`@routerhouse/mcp`](https://www.npmjs.com/package/@routerhouse/mcp)). npm: soon. Until then, from a clone: `npm ci && npm run build && node packages/cli/dist/cli.js mcp`.
+- MCP server on your own computer (stdio): `npx routerhouse mcp` ([`@routerhouse/mcp`](https://www.npmjs.com/package/@routerhouse/mcp)).
 
 ## Support and security
 

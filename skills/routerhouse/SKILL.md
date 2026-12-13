@@ -93,13 +93,11 @@ webhooks from a server or the dashboard at https://app.routerhouse.xyz/dashboard
 
 ## Widget
 
-`<routerhouse-swap>` is one script and one element. The npm package `@routerhouse/widget` is not published yet,
-so copy the file from
-`https://app.routerhouse.xyz/vendor/routerhouse-widget/routerhouse-widget-0.1.0.js` into the site and serve it
-yourself:
+`<routerhouse-swap>` is one script and one element. It is on npm as `@routerhouse/widget` (`npm install
+@routerhouse/widget`, then `import '@routerhouse/widget'`), or load the published file:
 
 ```html
-<script src="/routerhouse-widget-0.1.0.js" defer></script>
+<script src="https://unpkg.com/@routerhouse/widget@0.2.0/dist/routerhouse-widget.js" defer></script>
 <routerhouse-swap chain="8453" theme="dark"></routerhouse-swap>
 ```
 
@@ -112,7 +110,8 @@ wallet signs. Details: https://docs.routerhouse.xyz/widget/
 - MCP server (hosted, nothing to install): `https://mcp.routerhouse.xyz/mcp`, e.g.
   `claude mcp add --transport http routerhouse https://mcp.routerhouse.xyz/mcp`. Tools: `chains`, `venues`, `quote`,
   `explain_route`, `build_order` (unsigned orders only), `order_status`, `parse_order`.
-- SDK and CLI source: https://github.com/routerhouse/routerhouse-sdk (`@routerhouse/sdk`, `@routerhouse/mcp` and
-  the `routerhouse` CLI are not on npm yet; do not print `npm install` or `npx` lines for them).
+- SDK and CLI on npm (version 0.2.0): `npm install @routerhouse/sdk`, `npx routerhouse quote ...`,
+  `npx @routerhouse/mcp` (stdio MCP server), `npm create routerhouse@latest my-app`. Source:
+  https://github.com/routerhouse/routerhouse-sdk.
 - Docs: https://docs.routerhouse.xyz/ · API reference: https://docs.routerhouse.xyz/api-reference/ ·
   Fees: https://docs.routerhouse.xyz/fees/ · Status: https://status.routerhouse.xyz/

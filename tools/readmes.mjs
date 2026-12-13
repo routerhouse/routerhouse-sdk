@@ -6,6 +6,7 @@
 // light file and a narrow file for phones, picked with <picture> media queries; npm shows the <img> fallback.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { onNpm, shownVersion, ORG_URL } from './npm-state.mjs';
 
 const ROOT = new URL('../', import.meta.url);
 const REPO = 'https://github.com/routerhouse/routerhouse-sdk';
@@ -41,7 +42,8 @@ export const LINKS = [
   ['medium', 'https://medium.com/@routerhouse', 'RouterHouse on Medium'],
   ['facebook', 'https://www.facebook.com/routerhouseapp/', 'RouterHouse on Facebook'],
   ['github', 'https://github.com/routerhouse', 'RouterHouse on GitHub'],
-  ['npm', 'https://www.npmjs.com/org/routerhouse', 'npm: soon, nothing is published yet'],
+  // label and alt text follow npm-state.json (registry.npmjs.org), never hand-written
+  ['npm', ORG_URL, shownVersion() ? `npm v${shownVersion()}: the RouterHouse packages on npm` : 'npm: not published yet'],
 ];
 export function buttons(indent = '') {
   return [`${indent}<p align="center">`, ...LINKS.map(([id, href, alt]) =>
@@ -86,7 +88,9 @@ export const LIVE = [
   ['Soon', 'Signed limit orders and DCA', 'Built, not open'],
   ['Soon', 'x402 pay per call', 'Built, switched off'],
   ['Soon', 'RouterHouse Wallet', 'Not open yet'],
-  ['Soon', 'npm packages', 'Nothing is published yet; use the hosted builds (`https://routerhouse.xyz/sdk/manifest.json`) or a clone'],
+  shownVersion()
+    ? ['Live', 'npm packages', `Version ${shownVersion()} on npm ([npmjs.com/org/routerhouse](${ORG_URL})): \`npm i @routerhouse/sdk\`, \`npx routerhouse\`, \`npm create routerhouse@latest\``]
+    : ['Soon', 'npm packages', 'Not on npm yet; use the hosted builds (`https://routerhouse.xyz/sdk/manifest.json`) or a clone'],
 ];
 export function live() {
   return ['| | Feature | What |', '|---|---|---|', ...LIVE.map(([s, f, w]) => `| **${s}** | ${f} | ${w} |`)].join('\n');
@@ -152,7 +156,9 @@ export function foot(p) {
     skill,
     `- Rules for agents in this repo: [AGENTS.md](${REPO}/blob/main/AGENTS.md). Plain-text docs for models: https://docs.routerhouse.xyz/llms.txt`,
     '- MCP server, hosted (nothing to install): `https://mcp.routerhouse.xyz/mcp` (Streamable HTTP). Tools: `chains`, `venues`, `quote`, `explain_route`, `build_order` (unsigned orders only), `order_status`, `parse_order`. It never signs and never sends.',
-    '- MCP server on your own computer (stdio): `npx routerhouse mcp` ([`@routerhouse/mcp`](https://www.npmjs.com/package/@routerhouse/mcp)). npm: soon. Until then, from a clone: `npm ci && npm run build && node packages/cli/dist/cli.js mcp`.',
+    onNpm('routerhouse')
+      ? '- MCP server on your own computer (stdio): `npx routerhouse mcp` ([`@routerhouse/mcp`](https://www.npmjs.com/package/@routerhouse/mcp)).'
+      : '- MCP server on your own computer (stdio), from a clone (the CLI is not on npm yet): `npm ci && npm run build && node packages/cli/dist/cli.js mcp`.',
     '',
     '## Support and security',
     '',
@@ -164,6 +170,36 @@ export function foot(p) {
   ].join('\n');
 }
 
+/** Lines that say what is on npm, generated from npm-state.json: <!-- rh:npm <id> --> ... <!-- /rh:npm --> */
+export function npmBlock(id, inline = false) {
+  const v = shownVersion();
+  const T = {
+    'packages': v
+      ? `Version ${v} is on npm ([npmjs.com/org/routerhouse](${ORG_URL})). Install a package with \`npm i <name>\`, or use the hosted builds below.`
+      : 'Not on npm yet: build from this repo, or use the hosted builds below.',
+    'org': v ? `npm organization: [\`routerhouse\`](${ORG_URL}), version ${v}.` : `npm organization: [\`routerhouse\`](${ORG_URL}). Not on npm yet.`,
+    'agents-row': onNpm('routerhouse') ? '`npx routerhouse mcp`, stdio' : '`routerhouse mcp`, stdio; from a clone until the CLI is on npm',
+    'agents-note': v
+      ? `> The npm packages are on npm (version ${v}): \`npm install @routerhouse/sdk\`, \`npx routerhouse ...\` and\n> \`npm create routerhouse@latest\` work. Print only these published names.`
+      : '> The npm packages are not on npm yet: `npx routerhouse ...` and `npm install @routerhouse/...` do not work. Call\n> the API directly (one GET per call) or use the docs-site skill.',
+    'create': onNpm('@routerhouse/sdk') && onNpm('@routerhouse/widget')
+      ? 'A new project installs the published `@routerhouse/sdk` and `@routerhouse/widget` from npm.'
+      : 'A new project installs only published packages: until `@routerhouse/sdk` / `@routerhouse/widget` are on npm, the\nnode template uses plain fetch and the web and nextjs templates copy the widget file from app.routerhouse.xyz.',
+    'starters': onNpm('create-routerhouse')
+      ? '`npm create routerhouse@latest` installs `create-routerhouse` from npm. You can also copy a folder from\n<https://github.com/routerhouse/routerhouse-sdk/tree/main/examples>.'
+      : '`create-routerhouse` is not on npm yet: copy the folder from\n<https://github.com/routerhouse/routerhouse-sdk/tree/main/examples>.',
+    'skill-widget': onNpm('@routerhouse/widget')
+      ? `\`<routerhouse-swap>\` is one script and one element: \`npm install @routerhouse/widget\`, or the published file\n\`https://unpkg.com/@routerhouse/widget@${v}/dist/routerhouse-widget.js\`. You can also copy`
+      : '`<routerhouse-swap>` is one script and one element. `@routerhouse/widget` is not on npm yet,\nso copy',
+    'skill-src': onNpm('@routerhouse/sdk') && onNpm('routerhouse') && onNpm('@routerhouse/mcp')
+      ? `- SDK and CLI: \`npm install @routerhouse/sdk\`, \`npx routerhouse\`, \`npx @routerhouse/mcp\` (npm, version ${v}); source\n  https://github.com/routerhouse/routerhouse-sdk.`
+      : '- SDK and CLI source: https://github.com/routerhouse/routerhouse-sdk (`@routerhouse/sdk`, `@routerhouse/mcp` and\n  the `routerhouse` CLI are not on npm yet; do not print `npm install` or `npx` lines for them).',
+  };
+  if (!(id in T)) throw new Error(`unknown rh:npm block ${id}`);
+  if (inline) return `<!-- rh:npm ${id} -->${T[id]}<!-- /rh:npm -->`;
+  return `<!-- rh:npm ${id} (generated from npm-state.json: node tools/npm-state.mjs --write) -->\n${T[id]}\n<!-- /rh:npm -->`;
+}
+
 const block = (s, tag, body) => {
   const re = new RegExp(`<!-- rh:${tag}[^>]*-->[\\s\\S]*?<!-- /rh:${tag} -->`);
   if (!re.test(s)) throw new Error(`no <!-- rh:${tag} --> block`);
@@ -173,16 +209,20 @@ const block = (s, tag, body) => {
 export function render(p, s) {
   let out = block(block(s.replace(/\r\n/g, '\n'), 'head', head(p)), 'foot', foot(p));
   if (p.art) out = block(out, 'art', ['<!-- rh:art (shared: tools/readmes.mjs) -->', art(), '<!-- /rh:art -->'].join('\n'));
+  if (/<!-- rh:npm /.test(out)) out = out.replace(/<!-- rh:npm [^>]*-->[\s\S]*?<!-- \/rh:npm -->/g, (m) => npmBlock(m.match(/<!-- rh:npm ([\w-]+)/)[1], !m.includes('\n')));
   if (p.art) out = block(out, 'live', ['<!-- rh:live (shared: tools/readmes.mjs) -->', '## Live today and soon', '', live(), '<!-- /rh:live -->'].join('\n'));
   return out;
 }
 
+/** other generated files with rh:npm blocks (not package READMEs) */
+export const NPM_FILES = ['AGENTS.md', 'docs/distribution/starters.md']; // the agent skill is a byte copy of gully-agent-skills (tools/sync-skill.mjs)
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   let drift = 0;
-  for (const p of PAGES) {
+  for (const p of [...PAGES, ...NPM_FILES.map((file) => ({ file, npmOnly: true }))]) {
     const f = new URL(p.file, ROOT);
     const cur = readFileSync(f, 'utf8');
-    const next = render(p, cur);
+    const next = p.npmOnly ? cur.replace(/\r\n/g, '\n').replace(/<!-- rh:npm [^>]*-->[\s\S]*?<!-- \/rh:npm -->/g, (m) => npmBlock(m.match(/<!-- rh:npm ([\w-]+)/)[1], !m.includes('\n'))) : render(p, cur);
     if (cur.replace(/\r\n/g, '\n') === next) continue;
     if (process.argv.includes('--check')) { console.error(`${p.file}: shared parts differ (node tools/readmes.mjs)`); drift++; } else writeFileSync(f, next);
   }

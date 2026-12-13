@@ -110,6 +110,8 @@ JS
   if [[ -f smoke-app/package.json ]]; then (cd smoke-app && npm i --no-audit --no-fund >/dev/null 2>&1 && ok "smoke-app installs from npm") || echo "   (smoke-app npm install failed: look in $TMP/smoke-app)"; fi
 
   say "DONE. Every package installs from npm and runs against the live API."
+  echo "   Claude: flags flip automatically. The hourly npm-state workflow reads registry.npmjs.org and opens the pull"
+  echo "   request that updates npm-state.json, the README pills and the install lines. Nothing to edit by hand."
 }
 
 [[ $MODE == smoke ]] && { smoke; exit 0; }

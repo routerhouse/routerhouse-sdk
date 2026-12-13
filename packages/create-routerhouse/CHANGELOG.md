@@ -1,5 +1,9 @@
 # Changelog: create-routerhouse
 
+## 0.2.1
+
+- New projects install the published packages from npm: the node template depends on `@routerhouse/sdk ^0.2.0`, the web template loads `@routerhouse/widget@0.2` from unpkg (no copied widget file). README text follows npm (no "soon").
+
 ## 0.2.0 (first upload to npm; 0.1.0 was never published)
 
 - Released together with @routerhouse/sdk 0.2.0 (every live API path).

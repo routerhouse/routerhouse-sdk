@@ -1,6 +1,6 @@
 {
   "name": "@routerhouse/stealth",
-  "version": "0.2.0-experimental.0",
+  "version": "0.2.1-experimental.0",
   "description": "EXPERIMENTAL and switched off (STEALTH_ENABLED = false): ERC-5564 stealth addresses (scheme 1, secp256k1 with view tags) and the ERC-6538 registry. Not open yet on RouterHouse; nothing in the RouterHouse app, widget or client uses it.",
   "keywords": [
     "routerhouse",

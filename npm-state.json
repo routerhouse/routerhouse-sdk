@@ -1,0 +1,13 @@
+{
+  "_": "What registry.npmjs.org serves for each public RouterHouse package (latest dist-tag; null = not on npm). Written by `node tools/npm-state.mjs --write` (the hourly npm-state workflow opens the PR); never edit by hand. READMEs, the npm button, the agent skill, AGENTS.md and create-routerhouse read it.",
+  "checkedAt": "2026-12-13T08:10:00.000Z",
+  "packages": {
+    "@routerhouse/sdk": "0.2.0",
+    "@routerhouse/mcp": "0.2.0",
+    "@routerhouse/react": "0.2.0",
+    "@routerhouse/widget": "0.2.0",
+    "@routerhouse/react-native": "0.2.0",
+    "routerhouse": "0.2.0",
+    "create-routerhouse": "0.2.0"
+  }
+}

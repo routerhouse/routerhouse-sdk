@@ -26,6 +26,8 @@ test('"Live demo" is a link only when the page answered', () => {
   assert.match(readme(e, new Set([e.demo])), new RegExp(`Live demo:\\*\\* https://demo\\.routerhouse\\.xyz${e.demo.replace(/\//g, '\\/')}`));
 });
 
-test('no npm install line for an unpublished RouterHouse package', () => {
-  for (const [f, s] of Object.entries(tree())) if (f.endsWith('README.md')) assert.doesNotMatch(String(s), /npm (i|install) (-[a-zA-Z]+ )*@?routerhouse/, f);
+test('install lines name only packages npm serves, and no "soon" for a published one (npm-state.json)', async () => {
+  const { scan } = await import('./npm-state.mjs');
+  const t = tree(); const md = Object.keys(t).filter((f) => f.endsWith('README.md'));
+  assert.deepEqual(scan(undefined, md, (f) => String(t[f])), []);
 });
