@@ -151,6 +151,7 @@ export function foot(p) {
     '- A feature that is not open yet answers `NOT_OPEN_YET`. Report it; do not work around it.',
     skill,
     `- Rules for agents in this repo: [AGENTS.md](${REPO}/blob/main/AGENTS.md). Plain-text docs for models: https://docs.routerhouse.xyz/llms.txt`,
+    '- MCP server, hosted (nothing to install): `https://mcp.routerhouse.xyz/mcp` (Streamable HTTP). Tools: `chains`, `venues`, `quote`, `explain_route`, `build_order` (unsigned orders only), `order_status`, `parse_order`. It never signs and never sends.',
     '- MCP server on your own computer (stdio): `npx routerhouse mcp` ([`@routerhouse/mcp`](https://www.npmjs.com/package/@routerhouse/mcp)). npm: soon. Until then, from a clone: `npm ci && npm run build && node packages/cli/dist/cli.js mcp`.',
     '',
     '## Support and security',

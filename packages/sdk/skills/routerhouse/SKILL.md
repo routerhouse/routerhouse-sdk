@@ -109,7 +109,9 @@ wallet signs. Details: https://docs.routerhouse.xyz/widget/
 
 ## Other ways in
 
-- MCP tools (`router_quote`, `router_build_order`, ...): `claude mcp add gully -- npx -y github:gully-labs/gully-mcp`
+- MCP server (hosted, nothing to install): `https://mcp.routerhouse.xyz/mcp`, e.g.
+  `claude mcp add --transport http routerhouse https://mcp.routerhouse.xyz/mcp`. Tools: `chains`, `venues`, `quote`,
+  `explain_route`, `build_order` (unsigned orders only), `order_status`, `parse_order`.
 - SDK and CLI source: https://github.com/routerhouse/routerhouse-sdk (`@routerhouse/sdk`, `@routerhouse/mcp` and
   the `routerhouse` CLI are not on npm yet; do not print `npm install` or `npx` lines for them).
 - Docs: https://docs.routerhouse.xyz/ · API reference: https://docs.routerhouse.xyz/api-reference/ ·

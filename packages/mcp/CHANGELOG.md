@@ -7,5 +7,5 @@
 ## 0.1.0 (never published)
 
 First release: tools chains, venues, quote, explain_route, build_order (unsigned), order_status, parse_order over
-stdio (`routerhouse mcp`) and Streamable HTTP (`routerhouse mcp --http` on your own computer; no hosted address is live yet). The order parser moved
+stdio (`routerhouse mcp`) and Streamable HTTP (`routerhouse mcp --http` on your own computer; the same server is hosted at https://mcp.routerhouse.xyz/mcp). The order parser moved
 here from gully-mcp's RouterHouse tools.

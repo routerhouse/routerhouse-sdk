@@ -1,7 +1,7 @@
 # MCP registry listing drafts (not submitted)
 
-> **Hold (2026-12-12):** the server runs at the RouterHouse origin, but `mcp.routerhouse.xyz` has no DNS record yet (no answer). Do not submit this listing, and do not
-> name the hosted address anywhere public, until `https://mcp.routerhouse.xyz/mcp` answers. Local stdio works today.
+> **Live (2026-12-12):** `https://mcp.routerhouse.xyz/mcp` answers publicly (`/healthz` 200, 7 tools). Nothing has been
+> submitted to any registry: the owner sends the listings.
 
 RouterHouse has its own MCP server (`@routerhouse/mcp`, `packages/mcp` in this repo; also `npx routerhouse mcp`), hosted
 at `https://mcp.routerhouse.xyz/mcp` (Streamable HTTP, stateless, no install). Tools: `chains`, `venues`, `quote`,
@@ -10,8 +10,7 @@ taken as input. (The older `router_*` tools in the Gully MCP server, `@gullylabs
 
 Owner steps, in order:
 
-1. The hosted URL needs DNS: `mcp` pointed at the RouterHouse origin, proxied (Cloudflare), like the other
-   routerhouse.xyz hosts.
+1. Done 2026-12-12: DNS for `mcp.routerhouse.xyz` (the hosted URL answers).
 2. Publish `@routerhouse/mcp` (then `routerhouse`, which depends on it) to npm (2FA).
 3. Official MCP registry (`registry.modelcontextprotocol.io`): `server.json` (beside this file) goes in the repo root
    with `mcpName` added to `packages/mcp/package.json`, then `mcp-publisher` signed in with the GitHub org. The

@@ -1,7 +1,7 @@
 # Listing text (draft)
 
-> **Hold (2026-12-11):** `mcp.routerhouse.xyz` is not deployed yet (no answer). Do not submit this listing, and do not
-> name the hosted address anywhere public, until `https://mcp.routerhouse.xyz/mcp` answers. Local stdio works today.
+> **Live (2026-12-12):** `https://mcp.routerhouse.xyz/mcp` answers publicly (`/healthz` 200, 7 tools). Nothing has been
+> submitted to any registry: the owner sends the listings.
 
 **Name:** RouterHouse
 
