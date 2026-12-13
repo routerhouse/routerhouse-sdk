@@ -28,7 +28,7 @@ function paint() {
     return h('tr', {},
       h('td', {}, h('span', { class: 'vn' }, tokenMark(buy, 24), h('span', {}, `Buy ${buy.symbol}`, h('span', { class: 'muted' }, chainMark(chain, 12), ` ${chain.name}`)))),
       h('td', { class: 'r' }, `${p.amount} ${pay.symbol}`), h('td', {}, p.every),
-      h('td', { class: 'r' }, !q ? '…' : q.error ? h('span', { class: 'muted' }, q.error) : q.recorded ? h('span', { class: 'muted' }, 'API not reachable') : `${fmt(q.outAmount, buy.decimals)} ${buy.symbol}`),
+      h('td', { class: 'r' }, !q ? '…' : q.error ? h('span', { class: 'muted qe', title: q.error }, q.error) : q.recorded ? h('span', { class: 'muted' }, 'API not reachable') : `${fmt(q.outAmount, buy.decimals)} ${buy.symbol}`),
       h('td', {}, q && !q.error ? h('span', { class: 'vn' }, venueMark(q.chosen, 16), q.chosen) : ''),
       h('td', {}, h('div', { class: 'acts' }, h('button', { class: 'btn s p', type: 'button', disabled: !q || Boolean(q.error) || !q.tradable, onclick: () => buyNow(p) }, 'Buy now'), h('button', { class: 'ib', type: 'button', 'aria-label': `Remove the ${buy.symbol} plan`, onclick: () => remove(p) }, icon('trash')))));
   }));

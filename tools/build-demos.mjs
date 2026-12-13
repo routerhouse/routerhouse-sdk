@@ -152,6 +152,14 @@ async function main() {
   const SITE = 'https://demo.routerhouse.xyz';
   writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...ALL.filter((d) => isBuilt(d.id)).map((d) => d.id + '/')].map((u) => `  <url><loc>${SITE}/${u}</loc></url>`).join('\n')}\n</urlset>\n`);
   writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+  // Preload the three kit fonts every page paints first (body Geist 400 + 600, headings Sora 600): the kit shows <main>
+  // only once the fonts are in (ui.js, max 2.5 s), so they must start with the HTML, not after the CSS (2026-12-13).
+  // Our own pages only (each /app/ example loads its own fonts).
+  const PRELOAD = ['geist-sans-latin-400-normal', 'geist-sans-latin-600-normal', 'sora-latin-600-normal'];
+  const preload = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) { if (f !== 'app') preload(p); continue; } if (!f.endsWith('.html')) continue;
+    const t = readFileSync(p, 'utf8'); const m = t.match(/<link rel="stylesheet" href="((?:\.\.\/|\.\/)*)demo-kit\/demo\.css">/); if (!m || t.includes('rel="preload" as="font"')) continue;
+    writeFileSync(p, t.replace(m[0], PRELOAD.map((n) => `<link rel="preload" href="${m[1]}demo-kit/fonts/${n}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n  ') + '\n  ' + m[0])); } };
+  preload(out);
   // Content-Security-Policy per route. Our own pages: no inline script, no inline style. The widget examples keep their
   // inline scripts (allowed by hash, computed here) and the widget's own inline styles.
   // img-src: official chain and venue marks served by routerhouse.xyz (the widget's and the templates' logos)
