@@ -22,4 +22,4 @@ First release. See the package README and https://docs.routerhouse.xyz.
 - Never signs: every transaction goes to the user's own wallet.
 - Shows the fair-price verdict and safety checks of every quote; nothing is signed for a route marked not tradable.
 - `useQuote` / `useOrder` debounce every change of parameters; `refresh()` and the refresh timer ask at once.
-- Integrator fees are not supported yet (the API answers NOT_SUPPORTED_YET).
+- Integrator fees were not open at this release (the API answered NOT_SUPPORTED_YET); they opened on Base, BNB Chain and Robinhood Chain on 2026-12-13.

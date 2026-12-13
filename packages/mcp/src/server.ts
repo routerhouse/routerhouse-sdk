@@ -1,4 +1,5 @@
 import { webcrypto } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { RouterHouse, DEFAULT_BASE_URL } from '@routerhouse/sdk';
@@ -7,7 +8,10 @@ import { TOOLS, ToolError, type Ctx, type Tool } from './tools.js';
 // Node 18 has no global crypto; the MCP SDK's transports use it.
 if (!(globalThis as { crypto?: unknown }).crypto) (globalThis as { crypto?: unknown }).crypto = webcrypto;
 
-export const VERSION = '0.1.0';
+// The version the server reports (server card, /healthz, MCP initialize) is the package's own, never a typed copy.
+export const VERSION: string = (() => {
+  try { return JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version as string; } catch { return '0.0.0'; }
+})();
 export const NAME = 'RouterHouse';
 
 const UNTRUSTED =
