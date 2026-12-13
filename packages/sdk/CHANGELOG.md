@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/sdk
 
+## 0.2.1
+
+- README: install and MCP lines say the packages are on npm (no "soon"); the npm button shows the published version. The `SolanaOrder.hopAccounts` type (live API since 2026-12-13).
+
 ## 0.2.0 (first upload to npm; 0.1.0 was never published)
 
 - **Typed errors**: every answer is an instance of its kind (`RateLimitedError`, `BusyError`, `AuthError`,

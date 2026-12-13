@@ -22,11 +22,10 @@ working on this repo.
 
 ## Ways in
 
-<!-- rh:npm-state -->
-> The npm packages are **not published yet** (the first release, 0.2.0, waits for the owner's upload). Until then,
-> `npx routerhouse ...` and `npm install @routerhouse/...` do not work: call the API directly (one GET per call) or use
-> the docs-site skill. Remove this note when 0.2.0 is on npm.
-<!-- /rh:npm-state -->
+<!-- rh:npm agents-note (generated from npm-state.json: node tools/npm-state.mjs --write) -->
+> The npm packages are on npm (version 0.2.0): `npm install @routerhouse/sdk`, `npx routerhouse ...` and
+> `npm create routerhouse@latest` work. Print only these published names.
+<!-- /rh:npm -->
 
 | | |
 |---|---|

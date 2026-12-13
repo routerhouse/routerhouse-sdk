@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/widget
 
+## 0.2.1
+
+- README text only: the install and MCP lines say the packages are on npm (no "soon"); the npm button shows the published version.
+
 ## 0.2.0 (first upload to npm)
 
 - `lock="buy"` / `lock="pair"` on `<routerhouse-swap>`: the visitor cannot change the locked token(s) or the chain; the

@@ -93,5 +93,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node tools/live-check.mjs
+      - name: npm state (registry.npmjs.org = npm-state.json; no "soon" for a published package, no install line for an unpublished one)
+        run: node tools/npm-state.mjs --check
       - name: live checks that turn on by themselves when the API opens token search / order issues
         run: npm ci --no-audit --no-fund && npm run build -w @routerhouse/sdk && LIVE=1 node --test packages/sdk/test/features.test.mjs

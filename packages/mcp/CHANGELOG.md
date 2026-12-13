@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/mcp
 
+## 0.2.1
+
+- README text only: the install and MCP lines say the packages are on npm (no "soon"); the npm button shows the published version.
+
 ## 0.2.0 (first upload to npm; 0.1.0 was never published)
 
 - Released together with @routerhouse/sdk 0.2.0 (every live API path).

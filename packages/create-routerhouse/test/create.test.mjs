@@ -31,7 +31,7 @@ test('web template on elysium', () => {
   const r = create(parse(['w', '--template', 'web', '--chain', 'elysium']), tmp());
   const html = readFileSync(join(r.dir, 'index.html'), 'utf8');
   assert.match(html, /chain="99901"/);
-  if (PUBLISHED.widget) assert.match(html, /@routerhouse\/widget@0\.1\//);
+  if (PUBLISHED.widget) assert.ok(html.includes(`@routerhouse/widget@${RANGES.widget}/dist/routerhouse-widget.js`), "the published widget from npm (unpkg)");
   else { assert.ok(html.includes(`src="./${WIDGET_FILE}"`), 'the widget file copied from app.routerhouse.xyz'); assert.ok(existsSync(join(r.dir, 'get-widget.mjs'))); }
 });
 

@@ -41,7 +41,7 @@ test('the pages never build markup from API or wallet strings', () => {
 test('no demo asks for a key, and install lines name only what is published', () => {
   for (const folder of [...OWN, 'demo-kit']) for (const f of readdirSync(ex(folder)).filter((x) => /\.(js|html|md)$/.test(x) && x !== 'parse.js')) {
     const s = readFileSync(ex(folder, f), 'utf8');
-    assert.doesNotMatch(s, /npm (i|install|create) (-\w+ )*@?routerhouse|npx (-y )?(create-)?routerhouse/, `${folder}/${f}: the RouterHouse packages are not on npm yet`);
+    assert.doesNotMatch(s, /npm (i|install|create) (-\w+ )*@?routerhouse|npx (-y )?(create-)?routerhouse/, `${folder}/${f}: demos load the hosted, version-pinned build; no install line`);
     assert.doesNotMatch(s, /(enter|paste|type|give)[^.\n]{0,40}(private key|seed phrase)/i, `${folder}/${f}`);
   }
 });
