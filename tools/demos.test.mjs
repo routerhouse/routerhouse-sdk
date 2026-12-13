@@ -94,18 +94,27 @@ test('the build preloads the kit fonts every page paints first (the page is show
   assert.match(b, /as="font" type="font\/woff2" crossorigin/);
 });
 
-test('the page paints before its modules: boot.js shows it once the preloaded fonts are in, a same-size header waits for ui.js', () => {
+test('boot.js sets the theme and asks for the preloaded fonts; the page shows after the shell and the fonts, a same-size header waits for ui.js', () => {
   const b = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'build-demos.mjs'), 'utf8');
   const boot = readFileSync(ex('demo-kit/boot.js'), 'utf8');
   const pre = [...b.match(/const PRELOAD = \[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
   // every preloaded font is one boot.js waits for (and nothing else), max 2.5 s
   const want = [...boot.match(/const want = \[([^\]]+)\]/)[1].matchAll(/'(\d+) 16px ([^']+)'/g)].map((x) => `${x[2] === 'Geist' ? 'geist-sans' : x[2].toLowerCase()}-latin-${x[1]}-normal`);
   assert.deepEqual(want.sort(), [...pre].sort());
-  assert.match(boot, /setTimeout\(r, 2500\)/);
+  // the page shows in ui.js, after the shell is drawn, once those fonts are in (max 2.5 s); boot.js never shows it
+  assert.doesNotMatch(boot, /rh-ready/);
+  assert.match(readFileSync(ex('demo-kit/ui.js'), 'utf8'), /Promise\.race\(\[window\.rhFonts[^\n]*setTimeout\(r, 2500\)[^\n]*rh-ready/);
   assert.match(boot, /'rh-demo-theme'/, 'the same theme key as ui.js');
   assert.match(readFileSync(ex('demo-kit/ui.js'), 'utf8'), /const THEME_KEY = 'rh-demo-theme'/);
   assert.match(readFileSync(ex('demo-kit/ui.js'), 'utf8'), /querySelector\('body>header\.top\[data-ph\]'\)/, 'ui.js replaces the empty header');
   assert.match(b, /<header class="top" data-ph aria-hidden="true"><\/header>/);
   // no inline script: the CSP of our own pages is script-src 'self'
   assert.match(b, /<script src="\$\{m\[1\]\}demo-kit\/boot\.js"><\/script>/);
+});
+
+test('the build lists every module a page imports as modulepreload (one round trip for the graph, dynamic imports stay lazy)', () => {
+  const b = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'build-demos.mjs'), 'utf8');
+  assert.match(b, /rel="modulepreload"/);
+  assert.match(b, /const moduleGraph = /);
+  assert.doesNotMatch(b.match(/const moduleGraph = [^\n]*\n[^\n]*\n[^\n]*/)[0], /import\\\(/, 'static imports only');
 });

@@ -167,8 +167,9 @@ export function shell(demo) {
   // every demo ends with what its template includes and the code to start from (a page can place its own #inc)
   if (demo.folder && !document.getElementById('inc')) document.body.append(h('div', { class: 'wrap incwrap' }, includesPanel(demo, demo.snippet)));
   document.body.append(foot);
-  // boot.js (in <head>) shows the page once the kit fonts are in; this is the fallback for a page without it
-  Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 2500))]).then(() => document.body.classList.add('rh-ready'));
+  // the page shows once the shell is drawn (this line runs after it) and the kit fonts are in, at most 2.5 s: late
+  // module content and a font landing after first paint never move a shown page (boot.js asked for the fonts early)
+  Promise.race([window.rhFonts ?? document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 2500))]).then(() => document.body.classList.add('rh-ready'));
   let timer;
   const setDown = (v) => { apiChip.classList.toggle('down', v); apiChip.lastChild.textContent = v ? 'RouterHouse API not reachable' : 'RouterHouse API answering'; down.hidden = !v; document.body.classList.toggle('is-offline', v); clearTimeout(timer); if (v) timer = setTimeout(() => checkApi(true), 15000); };
   async function checkApi(force) {
