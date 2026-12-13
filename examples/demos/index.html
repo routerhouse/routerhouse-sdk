@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RouterHouse live demos</title>
-  <meta name="description" content="Every RouterHouse example and template, running live: real quotes from the Order API, real swaps signed in your own wallet, the code one click away.">
+  <meta name="description" content="Every RouterHouse example and template, running live: real quotes, real swaps signed in your own wallet, the code one click away.">
   <meta property="og:title" content="RouterHouse live demos">
   <meta property="og:description" content="Every example and template, running live. Real quotes, your own wallet signs, the code one click away.">
   <link rel="icon" href="./demo-kit/favicon.svg">
@@ -12,18 +12,42 @@
   <link rel="stylesheet" href="./gallery.css">
 </head>
 <body>
-  <main class="wrap">
-    <div class="hero">
-      <div>
-        <h1>Live demos</h1>
-        <p class="muted">Every RouterHouse example, running. Real quotes, real swaps signed in your own wallet, and the code one click away.</p>
+  <main class="wrap hub">
+    <!-- Blueprint hero (owner 2026-12-13): the claim, the API state, the filters; the live quote card beside it -->
+    <section class="hero bp-grid">
+      <div class="hl">
+        <h1><span>Live demos.</span> <span class="h2l">Copy the one you are building.</span></h1>
+        <p class="lead">Eleven pages on the live API: real quotes, real swaps signed in your own wallet, and the code for each one.</p>
+        <div class="row"><span class="api" id="api"><i class="ldot" aria-hidden="true"></i><span>Checking the API</span></span></div>
+        <nav class="filters" role="tablist" aria-label="Show demos"><!--DEMO-FILTERS--></nav>
       </div>
-      <div class="panel pb livebox" id="live" aria-live="polite"></div>
+      <figure class="bpf livecard">
+        <i class="cx tl" aria-hidden="true"></i><i class="cx tr" aria-hidden="true"></i><i class="cx bl" aria-hidden="true"></i><i class="cx br" aria-hidden="true"></i>
+        <div class="panel pb livebox" id="live" aria-live="polite">
+          <div class="row"><span class="tag">0.1 ETH to USDC on Base</span></div>
+          <b class="lq">&nbsp;</b>
+          <span class="muted">The quote every demo starts from, read live.</span>
+        </div>
+        <figcaption class="dim mono" aria-hidden="true">refresh 30 s · ranked after network fee</figcaption>
+      </figure>
+    </section>
+    <div class="hublay">
+      <!-- tools/build-demos.mjs writes the groups and cards here (served HTML: Open demo + Code links, no script needed) -->
+      <div class="groups" id="list"><!--DEMO-CARDS--></div>
+      <aside class="hubside">
+        <section class="panel pb fee" id="fees" aria-labelledby="fees-h">
+          <h2 id="fees-h">What a demo swap costs</h2>
+          <ul class="fl-list">
+            <li><b>Router fee</b><span>0.15 % on venues outside Gully Core pools; nothing on Gully Core pools.</span></li>
+            <li><b>Demo fee on Solana</b><span>0.10 %, to RouterHouse.</span></li>
+            <li><b>Demo fee on Base, BNB Chain, Robinhood Chain</b><span>None. App fees opened on these chains on 2026-12-13; the demos do not add one yet.</span></li>
+            <li><b>Demo fee on Kinetiq Elysium</b><span>None. App fees are not open there yet.</span></li>
+            <li><b>Network fee</b><span>Paid to the chain, shown in the review before you sign.</span></li>
+          </ul>
+          <p class="risk">Real swaps on mainnets, signed in your own wallet. RouterHouse never holds a key. Swaps can lose money.</p>
+        </section>
+      </aside>
     </div>
-    <!-- tools/build-demos.mjs writes every demo card here (served HTML: Demo + Code links, no script needed) -->
-    <nav class="cards" id="list" aria-label="All demos"><!--DEMO-CARDS--></nav>
-    <div id="open"></div>
-    <nav class="hlinks" aria-label="RouterHouse"><a class="fl" href="https://routerhouse.xyz/">routerhouse.xyz</a><a class="fl" href="https://docs.routerhouse.xyz/">RouterHouse docs</a><a class="fl" href="https://github.com/routerhouse/routerhouse-sdk/tree/main/examples">All examples on GitHub</a></nav>
   </main>
   <script type="module" src="./gallery.js"></script>
 </body>

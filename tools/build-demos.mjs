@@ -143,12 +143,25 @@ async function main() {
   const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const isBuilt = (id) => existsSync(join(out, id, 'index.html'));
   const REPO_URL = 'https://github.com/routerhouse/routerhouse-sdk';
-  const cards = ALL.map((d) => `<article class="card" id="${esc(d.id)}"><div class="card-h"><span class="card-i">${iconSvg(d.icon, 20)}</span><span class="tt"><h2>${esc(d.name)}</h2><small>${esc(d.stack)}</small></span>${isBuilt(d.id) ? '' : '<span class="tag soon">Not in this build</span>'}</div>`
-    + `<p class="muted">${esc(d.what)}</p><div class="acts">${isBuilt(d.id) ? `<a class="btn p" href="./${esc(d.id)}/" data-demo="${esc(d.id)}">${iconSvg('play')}Demo</a>` : '<span class="btn" aria-disabled="true">Not in this build</span>'}`
-    + `<a class="btn" href="${REPO_URL}/tree/main/examples/${esc(d.folder)}" target="_blank" rel="noopener" data-code="${esc(d.id)}">${iconSvg('code')}Code</a></div></article>`).join('');
+  // Blueprint home (owner 2026-12-13): the demos grouped by what a builder wants (Apps, Bots and agents, Drop-in widget), each
+  // card with a live thumbnail slot (gallery.js draws it from the page's one live quote), one primary "Open demo", a quiet
+  // "Code" link and its stack chips with the stack's official mark (marks/stack, marks/social; byte-identical files).
+  const { GROUPS, STACKS } = await import(pathToFileURL(ex('demo-kit/demos.js')).href);
+  const stackChip = (k) => { const st = STACKS[k]; if (!st) return '';
+    return `<span class="chip stk${st.plate ? ' plate' : ''}">${st.mark ? `<img class="im sq" src="./demo-kit/marks/${esc(st.mark)}" width="${st.w || 16}" height="16" alt="${st.plate ? esc(st.name) : ''}">` : iconSvg(st.icon, 14)}${st.plate ? '' : esc(st.name)}</span>`; };
+  const card = (d) => `<article class="card demo" id="${esc(d.id)}" data-g="${esc(d.group)}"><div class="thumb" data-thumb="${esc(d.thumb || 'box')}" aria-hidden="true"></div>`
+    + `<div class="card-h"><span class="card-i">${iconSvg(d.icon, 20)}</span><h3>${esc(d.name)}</h3><span class="ldot" title="Live API"></span></div>`
+    + `<p class="muted">${esc(d.what)}</p><div class="stks">${(d.stacks || []).map(stackChip).join('')}</div><div class="acts">`
+    + (isBuilt(d.id) ? `<a class="btn p" href="./${esc(d.id)}/" data-demo="${esc(d.id)}">${iconSvg('play')}Open demo</a>` : '<span class="btn" aria-disabled="true">Not in this build</span>')
+    + `<a class="codel" href="${REPO_URL}/tree/main/examples/${esc(d.folder)}" target="_blank" rel="noopener" data-code="${esc(d.id)}">${iconSvg('code', 14)}Code</a></div></article>`;
+  const cards = GROUPS.map((g) => { const ds = ALL.filter((d) => d.group === g.id); if (!ds.length) return '';
+    return `<section class="grp" id="${esc(g.id)}" data-g="${esc(g.id)}" aria-labelledby="h-${esc(g.id)}"><div class="grp-h"><span class="card-i">${iconSvg(g.icon, 20)}</span><span><h2 id="h-${esc(g.id)}">${esc(g.name)} <small class="mono">${ds.length}</small></h2><p class="muted">${esc(g.what)}</p></span></div><div class="cards">${ds.map(card).join('')}</div></section>`; }).join('')
+    + ALL.filter((d) => !GROUPS.some((g) => g.id === d.group)).map(card).join('');
+  const filters = [`<button type="button" class="chip f on" role="tab" aria-selected="true" data-f="all">${iconSvg('grid', 14)}All <span class="mono">${ALL.length}</span></button>`,
+    ...GROUPS.map((g) => `<button type="button" class="chip f" role="tab" aria-selected="false" data-f="${esc(g.id)}">${iconSvg(g.icon, 14)}${esc(g.name)} <span class="mono">${ALL.filter((d) => d.group === g.id).length}</span></button>`)].join('');
   const home = join(out, 'index.html'); const hs = readFileSync(home, 'utf8');
-  if (!hs.includes('<!--DEMO-CARDS-->')) throw new Error('examples/demos/index.html lost its <!--DEMO-CARDS--> slot: update tools/build-demos.mjs');
-  writeFileSync(home, hs.replace('<!--DEMO-CARDS-->', cards));
+  for (const slot of ['<!--DEMO-CARDS-->', '<!--DEMO-FILTERS-->']) if (!hs.includes(slot)) throw new Error(`examples/demos/index.html lost its ${slot} slot: update tools/build-demos.mjs`);
+  writeFileSync(home, hs.replace('<!--DEMO-CARDS-->', cards).replace('<!--DEMO-FILTERS-->', filters));
   const SITE = 'https://demo.routerhouse.xyz';
   writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...ALL.filter((d) => isBuilt(d.id)).map((d) => d.id + '/')].map((u) => `  <url><loc>${SITE}/${u}</loc></url>`).join('\n')}\n</urlset>\n`);
   writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
