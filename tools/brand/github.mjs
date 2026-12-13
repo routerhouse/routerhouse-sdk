@@ -96,6 +96,7 @@ export const BANNERS = [
   { id: 'stealth', name: '@routerhouse/stealth', head: ['Stealth addresses.', 'Experimental.'], line: 'Switched off. Built for testing only, not open yet.' },
   { id: 'python', name: 'routerhouse (Python)', head: ['RouterHouse', 'for Python.'], line: 'A client generated from the OpenAPI spec. Standard library only.' },
   { id: 'go', name: 'routerhouse (Go)', head: ['RouterHouse', 'for Go.'], line: 'A client generated from the OpenAPI spec. Standard library only.' },
+  { id: 'venues', name: 'routerhouse-venues', head: ['Every venue,', 'one file each.'], line: 'The venue registry RouterHouse routes from: one JSON file per DEX per chain, checked by tests.' },
 ];
 
 export function banner(b, mode, narrow = false) {
