@@ -6,7 +6,7 @@ import { join, resolve, basename, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** Version ranges written into new projects. Kept equal to the packages in this repo by test/create.test.mjs. */
-export const RANGES = { sdk: '^0.2.0', widget: '0.2' };
+export const RANGES = { sdk: '^0.3.0', widget: '0.3' };
 /**
  * Which RouterHouse packages are on npm. A new project installs only published versions: until a package is
  * published, its template uses plain fetch (node) or the widget file copied from app.routerhouse.xyz (web). Flip a

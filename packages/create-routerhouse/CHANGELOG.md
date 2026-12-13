@@ -2,8 +2,8 @@
 
 ## 0.3.0
 
-- Version in step with @routerhouse/sdk 0.3.0 (EVM integrator fees open on Base, BNB Chain and Robinhood Chain);
-  no change in this package.
+- New projects depend on @routerhouse/sdk `^0.3.0` and load @routerhouse/widget `0.3` (EVM integrator fees open on
+  Base, BNB Chain and Robinhood Chain); the vite template pins the 0.3.0 hosted files.
 
 ## 0.2.1
 
