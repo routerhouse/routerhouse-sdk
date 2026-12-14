@@ -15,4 +15,6 @@ module.exports = [
   // data URLs, byte-identical when decoded), so no request goes to another host. It was 21 kB before the phone wallets.
   { name: '@routerhouse/widget <routerhouse-swap> script', path: 'packages/widget/dist/routerhouse-widget.js', limit: '24 kB', gzip: true },
   { name: '@routerhouse/widget kit script', path: 'packages/widget/dist/routerhouse-kit.js', limit: '16 kB', gzip: true },
+  // Token box (2026-12-14): the script holds the swap box too; the chart chunk is TradingView Lightweight Charts (Apache-2.0), lazy.
+  { name: '@routerhouse/widget <routerhouse-token> script', path: 'packages/widget/dist/token/routerhouse-token.js', limit: '34 kB', gzip: true },
 ];

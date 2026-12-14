@@ -1,5 +1,11 @@
 # Changelog: @routerhouse/widget
 
+## Unreleased (ships as 0.4.0 with the next lockstep release)
+
+- New `<routerhouse-token chain token>` (`@routerhouse/widget/token`, script `dist/token/routerhouse-token.js`): live candle chart (TradingView Lightweight Charts, Apache-2.0, lazy chunk), each trade drops on the chart as the official mark of the venue it filled at, token header, pressure bar, newest-fill route strip, trades list with filters and toasts, safety checklist, and the swap box preset to the token. Layouts `card`, `terminal`, `chart`, `swap`. States for unknown token, API down and a launchpad curve that is not read yet. Reads `coverage.state` when the API sends it. See docs/quickstart/token-box.md and TOKEN-BOX-COVERAGE.md.
+- `<routerhouse-swap>` `fee-bps` / `fee-recipient`: the fee is now sent (quote and order) where `GET /v1/chains` says `integratorFees.open` and the value is within `maxBps`; otherwise the box says why and sends nothing. The old "coming soon, not charged" label is gone. New `compact` attribute hides the footer note and docs link. Exported `siteFee()`.
+- Uses @routerhouse/sdk 0.3.0.
+
 ## 0.3.0
 
 - `<routerhouse-fee>` / `RouterHouseFee`: integrator fees are open on Base, BNB Chain and Robinhood Chain, so the element

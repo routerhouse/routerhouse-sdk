@@ -37,6 +37,8 @@ function server() {
     const j = (code, b) => { res.writeHead(code, { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'access-control-allow-headers': 'x-api-key' }); res.end(JSON.stringify(b)); };
     if (req.method === 'OPTIONS') return j(204, {});
     if (u.pathname === '/w.js') { res.writeHead(200, { 'content-type': 'text/javascript' }); return res.end(js); }
+    // the chain list as /v1/chains answered on 2026-12-14: integrator fees open on Base (cap 100 bps)
+    if (u.pathname === '/v1/chains') return j(200, { chains: [{ chainId: 8453, name: 'Base', family: 'evm', nativeToken: 'ETH', status: 'live', venues: 8, outsideVenues: 6, routerFeeBps: 15, gullyCorePoolFeeBps: 0, fillRouter: { address: null }, integratorFees: { open: true, maxBps: 100 } }] });
     if (u.pathname === `/v1/tokens/8453/${COIN}`) return j(200, FACTS);
     if (u.pathname === `/v1/tokens/8453/${BARE}`) return j(200, BARE_FACTS);
     if (u.pathname === '/v1/quote') return u.searchParams.get('outputToken')?.toLowerCase() === BARE.toLowerCase() ? j(404, { error: { code: 'NO_ROUTE', message: 'no route' } }) : j(200, QUOTE(u.searchParams.get('outputToken')));
@@ -83,11 +85,11 @@ test('embed: lock, coin facts, site fee coming soon, curve note, buy button shee
     assert.match(await coin.locator('[data-fact="liquidity"]').textContent(), /\$312Thin/);
     assert.equal(await coin.locator('svg.spark path').count(), 1);
     assert.equal(await coin.locator('[data-fact="curve"]').count(), 0);
-    // the site fee: shown as coming soon, never sent to the API
+    // the site fee: Base has integrator fees open (read from /v1/chains), so it is shown as part of the quote and sent
     await w.locator('.venues .v.on').waitFor();
-    assert.match(await w.locator('[data-fee="coming-soon"]').textContent(), /Site fee 0\.5%Coming soon · not charged yet/);
+    assert.match(await w.locator('[data-fee="ok"]').textContent(), /Site fee 0\.5%, paid to 0x1111…1111 in the same transactionshown in the quote before you sign/);
     assert.ok(seen.some((s) => s.startsWith('/v1/quote')), 'a quote was asked');
-    assert.ok(!seen.some((s) => /fee/i.test(s)), 'no fee parameter reaches the API');
+    assert.ok(seen.some((s) => s.startsWith('/v1/quote') && /platformFeeBps=50/.test(s) && /feeRecipient=0x1111111111111111111111111111111111111111/i.test(s)), 'the fee reaches the quote');
     assert.match(await w.locator('.venues').textContent(), /after network fee/);
     // lock="pair": both sides are fixed labels
     const p2 = await browser.newPage({ viewport: { width: 1440, height: 900 } });

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Token box · RouterHouse demo</title>
+  <meta name="description" content="A live chart and the RouterHouse swap box in one tag.">
+  <link rel="icon" href="../demo-kit/favicon.svg">
+  <link rel="stylesheet" href="../demo-kit/demo.css">
+  <link rel="stylesheet" href="./token-box.css">
+</head>
+<body>
+  <main class="tb">
+    <header class="tb-head">
+      <h1>Token box</h1>
+      <div class="tb-seg" role="group" aria-label="Layout">
+        <button type="button" data-layout="card" aria-pressed="true">Card</button>
+        <button type="button" data-layout="terminal" aria-pressed="false">Terminal</button>
+      </div>
+    </header>
+    <routerhouse-token id="box" chain="base" token="0x940181a94A35A4569E4529A3CDfB74e38FD98631"></routerhouse-token>
+    <section class="tb-code" aria-label="Code">
+      <div class="tb-bar"><span>HTML</span><button type="button" id="copy">Copy</button></div>
+      <pre id="code"></pre>
+    </section>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -26,6 +26,19 @@ function lockIcon(): SVGElement {
   s.append(a, b); return s;
 }
 
+/** The site fee a box may send: only where /v1/chains says integratorFees.open (cap maxBps), with a 0x recipient. Never silently dropped: any other case says why. */
+export function siteFee(feeBps: string | null, recipient: string | null, chain: { name?: string; integratorFees?: { open: boolean; maxBps: number } } | undefined): { bps: number; state: 'none' | 'ok' | 'closed' | 'over' | 'norecipient' | 'unknown'; text: string; maxBps?: number } {
+  const bps = Number(feeBps ?? '');
+  if (!Number.isFinite(bps) || bps <= 0) return { bps: 0, state: 'none', text: '' };
+  const pct = `${(bps / 100).toFixed(2).replace(/\.?0+$/, '')}%`;
+  const f = chain?.integratorFees;
+  if (!f) return { bps, state: 'unknown', text: `Site fee ${pct}: this chain did not say whether fees are open, so it is not sent.` };
+  if (!f.open) return { bps, state: 'closed', text: `Site fee ${pct} not charged: fees are not open on ${chain?.name ?? 'this chain'} yet.` };
+  if (bps > f.maxBps) return { bps, state: 'over', maxBps: f.maxBps, text: `Site fee ${pct} refused: ${chain?.name ?? 'this chain'} allows up to ${(f.maxBps / 100).toFixed(2).replace(/\.?0+$/, '')}%.` };
+  if (!isAddr(recipient)) return { bps, state: 'norecipient', text: `Site fee ${pct} not sent: set fee-recipient to a 0x address.` };
+  return { bps, state: 'ok', text: `Site fee ${pct}, paid to ${recipient.slice(0, 6)}…${recipient.slice(-4)} in the same transaction` };
+}
+
 let shared: CSSStyleSheet | null | undefined;
 function sheet(): CSSStyleSheet | null {
   if (shared !== undefined) return shared;
@@ -100,7 +113,7 @@ export function discoverWallets(win: Window = window, waitMs = 300): Promise<Wal
 const Base: typeof HTMLElement = typeof HTMLElement !== 'undefined' ? HTMLElement : (class {} as unknown as typeof HTMLElement);
 
 export class RouterHouseSwapElement extends Base {
-  static observedAttributes = ['chain', 'sell', 'buy', 'amount', 'api-key', 'base-url', 'theme', 'accent', 'lock', 'facts', 'fee-bps', 'fee-recipient', 'share'];
+  static observedAttributes = ['chain', 'sell', 'buy', 'amount', 'api-key', 'base-url', 'theme', 'accent', 'lock', 'facts', 'fee-bps', 'fee-recipient', 'share', 'compact'];
   /** Extra tokens per chain id, merged with the defaults. */
   tokens: Record<number, TokenInfo[]> = {};
   private root: ShadowRoot;
@@ -180,6 +193,9 @@ export class RouterHouseSwapElement extends Base {
     if (isAddr(v)) { this.resolve(v); return { address: v as Address, symbol: v.slice(0, 6) + '…' + v.slice(-4), decimals: 18 }; }
     return l[fallbackIndex] ?? l[0];
   }
+  /** The site fee for the current chain, from the API's own chain list. */
+  siteFee() { return siteFee(this.getAttribute('fee-bps'), this.getAttribute('fee-recipient'), this.chains.find((c) => c.chainId === this.chainId)); }
+  private feeParams(): { platformFeeBps?: number; feeRecipient?: Address } { const f = this.siteFee(); return f.state === 'ok' ? { platformFeeBps: f.bps, feeRecipient: this.getAttribute('fee-recipient') as Address } : {}; }
   private apiKey(): string | null { return this.getAttribute('api-key'); }
   private resolve(addr: string) {
     const k = `${this.chainId}:${addr.toLowerCase()}`;
@@ -249,9 +265,9 @@ export class RouterHouseSwapElement extends Base {
     const msg = el('div', { role: 'status' });
     const go = el('button', { class: 'go', type: 'button', onclick: () => this.onGo() }, 'Connect wallet');
     const wallets = el('div', { class: 'wallets', hidden: true });
-    const fee = Number(this.getAttribute('fee-bps') ?? '');
-    const feeRow = Number.isFinite(fee) && fee > 0
-      ? el('div', { class: 'fee', 'data-fee': 'coming-soon' }, el('span', {}, `Site fee ${(fee / 100).toFixed(2).replace(/\.?0+$/, '')}%`), el('span', {}, 'Coming soon · not charged yet'))
+    const sf = this.siteFee();
+    const feeRow = sf.state !== 'none'
+      ? el('div', { class: 'fee', 'data-fee': sf.state }, el('span', {}, sf.text), el('span', { class: sf.state === 'ok' ? '' : 'muted' }, sf.state === 'ok' ? 'shown in the quote before you sign' : 'not charged'))
       : null;
     const coin = el('div', { class: 'coinbox', hidden: true });
     const flip = el('button', { class: 'flip', type: 'button', hidden: lock !== null, 'aria-label': 'Swap sell and buy', onclick: () => { this.setAttribute('sell', buy.address); this.setAttribute('buy', sell.address); } }, icon('flip', 16));
@@ -264,8 +280,8 @@ export class RouterHouseSwapElement extends Base {
       flip,
       el('div', { class: 'side' }, el('label', {}, 'You get (about)'), el('div', { class: 'row' }, out, tokSel('buy', buy))),
       facts, feeRow, venues, wallets, go, msg,
-      el('div', { class: 'note' }, 'Routed by RouterHouse. Your own wallet signs every step.'),
-      el('a', { class: 'docs', href: 'https://docs.routerhouse.xyz/', target: '_blank', rel: 'noopener noreferrer' }, icon('book', 16), el('span', {}, 'RouterHouse docs'), icon('out', 14)),
+      ...(this.hasAttribute('compact') ? [] : [el('div', { class: 'note' }, 'Routed by RouterHouse. Your own wallet signs every step.')]),
+      ...(this.hasAttribute('compact') ? [] : [el('a', { class: 'docs', href: 'https://docs.routerhouse.xyz/', target: '_blank', rel: 'noopener noreferrer' }, icon('book', 16), el('span', {}, 'RouterHouse docs'), icon('out', 14))]),
       sheetBox);
     // A constructed stylesheet works under a strict Content-Security-Policy (no 'unsafe-inline' for styles); a <style>
     // element is the fallback for browsers without adoptedStyleSheets.
@@ -328,7 +344,7 @@ export class RouterHouseSwapElement extends Base {
       const ac = new AbortController(); this.ac = ac;
       this.say('Finding a route…', 'muted');
       try {
-        const q = await this.client.quote({ chainId: this.chainId, inputToken: sell.address, outputToken: buy.address, amount: raw }, ac.signal);
+        const q = await this.client.quote({ chainId: this.chainId, inputToken: sell.address, outputToken: buy.address, amount: raw, ...this.feeParams() }, ac.signal);
         if (ac.signal.aborted) return;
         this.quote = q; this.say('', '');
         this.showQuote();
@@ -395,7 +411,7 @@ export class RouterHouseSwapElement extends Base {
     const raw = this.amountRaw(); if (!raw) return;
     this.busy = true; this.updateButton();
     try {
-      const { hash } = await executeOrder(this.client, eip1193Sender(this.wallet.provider), { chainId: this.chainId, inputToken: sell.address, outputToken: buy.address, amount: raw, taker: this.account }, {
+      const { hash } = await executeOrder(this.client, eip1193Sender(this.wallet.provider), { chainId: this.chainId, inputToken: sell.address, outputToken: buy.address, amount: raw, taker: this.account, ...this.feeParams() }, {
         onStep: (s) => this.say(s.kind === 'approval' ? 'Approve in your wallet (one time for this token)…' : 'Confirm the swap in your wallet…', 'muted'),
         onSent: (s) => { if (s.kind === 'approval') this.say('Approval sent; waiting for it…', 'muted'); },
       });

@@ -1,4 +1,4 @@
-export { RouterHouseSwapElement, defineRouterHouseSwap, discoverWallets } from './element.js';
+export { RouterHouseSwapElement, defineRouterHouseSwap, discoverWallets, siteFee } from './element.js';
 export { RouterHouseBuyElement, defineRouterHouseBuy } from './buy.js';
 export { readFacts, usd, pct, shareUrl, type CoinFacts } from './facts.js';
 export { phoneWallets, type PhoneWallet } from './phone.js';

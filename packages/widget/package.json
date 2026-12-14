@@ -38,7 +38,8 @@
     "./dist/routerhouse-widget.js",
     "./dist/kit.js",
     "./dist/kit.cjs",
-    "./dist/routerhouse-kit.js"
+    "./dist/routerhouse-kit.js",
+    "./dist/token/routerhouse-token.js"
   ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -106,7 +107,14 @@
     },
     "./script": "./dist/routerhouse-widget.js",
     "./kit-script": "./dist/routerhouse-kit.js",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./token": {
+      "import": {
+        "types": "./dist/token.d.ts",
+        "default": "./dist/token/routerhouse-token.js"
+      }
+    },
+    "./token-script": "./dist/token/routerhouse-token.js"
   },
   "unpkg": "./dist/routerhouse-widget.js",
   "jsdelivr": "./dist/routerhouse-widget.js",
@@ -117,7 +125,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsup --format esm,cjs --dts --clean --target es2020 --no-splitting src/index.ts src/react.ts src/theme.ts src/kit.ts src/kit-react.ts src/token-icons.ts && esbuild src/index.ts --bundle --format=iife --minify --target=es2020 --legal-comments=inline --outfile=dist/routerhouse-widget.js && esbuild src/kit.ts --bundle --format=iife --minify --target=es2020 --legal-comments=inline --outfile=dist/routerhouse-kit.js",
+    "build": "tsup --format esm,cjs --dts --clean --target es2020 --no-splitting src/index.ts src/react.ts src/theme.ts src/kit.ts src/kit-react.ts src/token-icons.ts src/token.ts && esbuild src/index.ts --bundle --format=iife --minify --target=es2020 --legal-comments=inline --outfile=dist/routerhouse-widget.js && esbuild src/kit.ts --bundle --format=iife --minify --target=es2020 --legal-comments=inline --outfile=dist/routerhouse-kit.js && esbuild src/token.ts --bundle --splitting --format=esm --minify --target=es2020 --legal-comments=linked --outdir=dist/token --entry-names=routerhouse-token --chunk-names=chunk-[hash]",
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
@@ -133,5 +141,8 @@
   },
   "engines": {
     "node": ">=18"
+  },
+  "devDependencies": {
+    "lightweight-charts": "5.4.0"
   }
 }
