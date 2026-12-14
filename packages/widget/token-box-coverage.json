@@ -275,8 +275,8 @@
   "source": "chains: routerFeeBps, gullyCorePoolFeeBps, integratorFees",
   "terminal": "y",
   "card": "y",
-  "state": "soon",
-  "note": "The swap box shows its own fee line; the USD breakdown is not in the component yet"
+  "state": "built",
+  "note": "built: USD from the bought amount at the live token price (about), basis points from the quote amounts; router fee, app fee, referral code"
  },
  {
   "id": "integrator-fee",

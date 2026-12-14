@@ -41,6 +41,7 @@ function server(opts = {}) {
       return j(200, d.token);
     }
     if (u.pathname.startsWith('/v1/safety/')) return j(200, AERO.safety);
+    if (u.pathname === '/v1/quote' && u.searchParams.get('chainId') === 'solana') return j(200, fx('quote-live-deep-solana'));
     if (u.pathname === '/v1/quote') return j(404, { error: { code: 'NO_ROUTE', message: 'no route' } });
     const attrs = u.searchParams.get('attrs') || `chain="base" token="${AERO.address}"`;
     const base = `http://127.0.0.1:${srv.address().port}`;
@@ -57,7 +58,7 @@ async function open(opts, attrs, vp = { width: 390, height: 900 }, pre) {
   const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
   const page = await browser.newPage({ viewport: vp });
   const marks = []; const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push('console: ' + m.text()); }); page.on('requestfailed', (r) => errors.push('REQFAIL ' + r.url()));
+  page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push('console: ' + m.text()); }); page.on('requestfailed', (r) => errors.push('REQFAIL ' + r.url())); page.on('response', (r) => { if (r.status() >= 400) errors.push('HTTP ' + r.status() + ' ' + r.url()); });
   await page.route('https://**/*', (r) => { const u = r.request().url(); if (/routerhouse\.xyz\/(marks|chains)/.test(u)) marks.push(u); return r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><rect width="24" height="24" fill="#888"/></svg>' }); });
   if (pre) await pre(page);
   await page.goto(`http://127.0.0.1:${srv.address().port}/?attrs=${encodeURIComponent(attrs ?? '')}`);
@@ -131,7 +132,8 @@ test('terminal: the pro chart is the chart; intervals, indicators, drawings, key
     for (const iv of ['1m', '5m', '1h', '4h', '1d', '15m']) { await host.locator(`[data-feature~="pro-intervals"][data-id="${iv}"]`).click(); await t.page.waitForTimeout(250); }
     for (const iv of ['1m', '5m', '15m', '1h', '4h', '1d']) assert.ok(t.seen.some((u) => u.includes(`candles?interval=${iv}`)), `interval ${iv} requested`);
     // chart types, scale, indicators in panes
-    await host.locator('select[aria-label="Chart type"]').selectOption('ha'); await host.locator('select[aria-label="Chart type"]').selectOption('baseline'); await host.locator('select[aria-label="Chart type"]').selectOption('candles');
+    for (const id of ['ha', 'baseline', 'candles']) { await host.locator('button[aria-label="Chart type"]').click(); await host.locator(`.pmenu .pt[data-id="${id}"]`).click(); }
+    assert.equal(await host.locator('select').count(), 0, 'no native select in the chart controls');
     await host.locator('[data-feature~="pro-scale"][data-id="log"]').click(); await host.locator('[data-feature~="pro-scale"][data-id="pct"]').click(); await host.locator('[data-feature~="pro-scale"][data-id="auto"]').click();
     await host.locator('button[aria-label="Indicators"]').click();
     for (const id of ['MA', 'EMA', 'VWAP', 'BOLL', 'RSI', 'MACD']) await host.locator(`.pmenu .pt[data-id="${id}"]`).click();

@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { readdirSync } from 'node:fs';
 
-const MAX_SOON = 19;
+const MAX_SOON = 18;
 const rows = JSON.parse(readFileSync(new URL('../token-box-coverage.json', import.meta.url), 'utf8'));
 const src = ['element', 'dom', 'pro'].map((f) => readFileSync(new URL(`../src/token/${f}.ts`, import.meta.url), 'utf8')).join('\n');
 const feats = new Set([...src.matchAll(/(?:'data-feature': |STAT_FEATURES = |PRO_FEATURES = )'([^']+)'/g)].flatMap((m) => m[1].split(/\s+/)));

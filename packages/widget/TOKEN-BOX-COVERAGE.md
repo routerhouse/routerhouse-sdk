@@ -38,7 +38,7 @@ Chart engines
 | safety | Safety checklist (compact, expands) | GET /v1/safety/{chain}/{token} | yes | yes | built |
 | safety-solana | Safety checklist on Solana | safety route (EVM answers recorded; Solana answer not recorded) | yes | yes | Soon / API work: Shown when /v1/safety answers; the Solana answer was not recorded here |
 | swap-box | Swap box (our swap widget, preset to the token) | @routerhouse/widget <routerhouse-swap> | yes | yes | built |
-| fees-breakdown | Fees in plain words and USD: router fee, launchpad fee, referral | chains: routerFeeBps, gullyCorePoolFeeBps, integratorFees | yes | yes | Soon / API work: The swap box shows its own fee line; the USD breakdown is not in the component yet |
+| fees-breakdown | Fees in plain words and USD: router fee, launchpad fee, referral | chains: routerFeeBps, gullyCorePoolFeeBps, integratorFees | yes | yes | built: USD from the bought amount at the live token price (about), basis points from the quote amounts; router fee, app fee, referral code |
 | integrator-fee | fee-bps + fee-recipient only where integratorFees.open; refused with a message elsewhere | chains: integratorFees | yes | yes | built |
 | referral | Referral code carried on the app link and event detail | swap widget | yes | yes | built |
 | slippage | Slippage (auto, price protection shown) | quote: slippageBps, slippageMode | yes | yes | built |

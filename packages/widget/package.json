@@ -112,6 +112,10 @@
       "import": {
         "types": "./dist/token.d.ts",
         "default": "./dist/token/routerhouse-token.js"
+      },
+      "require": {
+        "types": "./dist/token.d.cts",
+        "default": "./dist/token.cjs"
       }
     },
     "./token-script": "./dist/token/routerhouse-token.js"

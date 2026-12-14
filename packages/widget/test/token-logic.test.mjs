@@ -66,3 +66,19 @@ test('link page and chain ids', () => {
   assert.equal(L.linkPage('solana', deep.address), `https://app.routerhouse.xyz/t/solana/${deep.address}/`);
   assert.equal(L.CHAIN_ID.base, 8453); assert.equal(L.rangeSeconds('6h'), 21600); assert.equal(L.rangeSeconds('x'), 86400);
 });
+
+test('24 h change from the candles when the API field is null; no window = null', () => {
+  const now = 1_000_000;
+  const cs = [{ t: now - 90000, o: 5, h: 5, l: 5, c: 5, v: 0 }, { t: now - 80000, o: 2, h: 3, l: 2, c: 3, v: 0 }, { t: now - 100, o: 3, h: 4, l: 3, c: 3.3, v: 0 }];
+  assert.equal(Math.round(L.change24hFromCandles(cs, now) * 10) / 10, 65); // open 2 -> close 3.3, the 90000 s candle is outside 24 h
+  assert.equal(L.change24hFromCandles([cs[2]], now), null);
+});
+test('fee ledger: USD from the bought amount at the live price; no price = no USD, bps still read from the amounts', () => {
+  const base = { inAmount: '10000000000000000', outAmount: '43000000', outDecimals: 6, fees: [{ label: 'Router fee', amount: '15000000000000', onInput: true }, { label: 'App fee', bps: 30, amount: '30000000000000', onInput: true, to: '0x1111' }] };
+  const l = L.feeLedger({ ...base, priceUsd: 0.5 });
+  assert.equal(l.inputUsd, 21.5);
+  assert.equal(l.lines[0].bps, 15); assert.ok(Math.abs(l.lines[0].usd - 0.03225) < 1e-9);
+  assert.equal(l.lines[1].bps, 30); assert.equal(l.lines[1].to, '0x1111');
+  const n = L.feeLedger({ ...base, priceUsd: null });
+  assert.equal(n.inputUsd, null); assert.equal(n.lines[0].usd, null); assert.equal(n.lines[0].bps, 15);
+});

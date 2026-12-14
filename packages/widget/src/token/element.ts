@@ -6,7 +6,7 @@ import { defineRouterHouseSwap } from '../element.js';
 import { routerHouseChainMark, routerHouseVenueMark } from '../marks.js';
 import { TOKEN_CSS } from './css.js';
 import { h, icon, info, ICONS, type Kid } from './dom.js';
-import { unreadText, toCandles, bump, isSparse, marketState, pressure, milestones, usd, price, shortAddr, groupMarkers, rangeSeconds, linkPage, CHAIN_ID, type Candle, type Trade, type Safety } from './logic.js';
+import { unreadText, toCandles, bump, isSparse, marketState, pressure, milestones, usd, price, shortAddr, groupMarkers, rangeSeconds, linkPage, CHAIN_ID, change24hFromCandles, feeLedger, fmtUnits, type Candle, type Trade, type Safety } from './logic.js';
 import type { ChartHandle } from './chart.js';
 import type { ProHandle } from './pro.js';
 
@@ -21,8 +21,10 @@ function sheet(): CSSStyleSheet | null {
 }
 
 const Base: typeof HTMLElement = typeof HTMLElement !== 'undefined' ? HTMLElement : (class {} as unknown as typeof HTMLElement);
-type TokenAnswer = { chainId?: number | string; address?: string; symbol?: string | null; name?: string | null; logo?: string | null; price?: { usd?: number; text?: string } | null; marketCap?: { usd?: number; text?: string } | null; liquidity?: { usd?: number; thin?: boolean; text?: string } | null; volume24h?: { usd?: number; trades?: number; text?: string } | null; change24hPct?: number | null; holders?: { count?: number } | null; market?: { venue?: string } | null; markets?: Market[]; curve?: { onCurve?: boolean; venue?: string | null; progressPct?: number | null; text?: string | null }; notes?: string[]; coverage?: Record<string, unknown> };
+type TokenAnswer = { chainId?: number | string; address?: string; symbol?: string | null; name?: string | null; decimals?: number | null; logo?: string | null; price?: { usd?: number; text?: string } | null; marketCap?: { usd?: number; text?: string } | null; liquidity?: { usd?: number; thin?: boolean; text?: string } | null; volume24h?: { usd?: number; trades?: number; text?: string } | null; change24hPct?: number | null; holders?: { count?: number } | null; market?: { venue?: string } | null; markets?: Market[]; curve?: { onCurve?: boolean; venue?: string | null; progressPct?: number | null; text?: string | null }; notes?: string[]; coverage?: Record<string, unknown> };
 const STAT_FEATURES = 'mcap liquidity volume24h holders';
+/** Starting sell side per chain (native coin, an amount to quote at once): the visitor changes it. */
+const DEFAULT_SELL: Record<string, [string, string]> = { '8453': ['ETH', '0.01'], '4663': ['ETH', '0.01'], '56': ['BNB', '0.05'] };
 type Market = { kind?: string; venue?: string; pool?: string; quote?: { symbol?: string }; routed?: boolean; trades24h?: number; volume24hUsd?: number };
 type Chain = import('@routerhouse/sdk').LaunchpadChain;
 
@@ -48,6 +50,8 @@ export class RouterHouseTokenElement extends Base {
   private ac = new AbortController();
   private liveAt = 0;
   private ms: 'read' | 'unread' | 'no-market' = 'read';
+  private quoteText = '';
+  private lastQuote: { inAmount: string; outAmount: string; fees: Array<{ label: string; amount?: string; bps?: number | null; onInput: boolean; to?: string }> } | null = null;
 
   constructor() { super(); this.root = this.attachShadow({ mode: 'open' }); }
 
@@ -151,7 +155,7 @@ export class RouterHouseTokenElement extends Base {
   }
   private by(): HTMLElement { return h('div', { class: 'by', 'data-feature': 'attribution' }, 'Routed by ', h('a', { href: 'https://routerhouse.xyz/', target: '_blank', rel: 'noopener noreferrer' }, 'RouterHouse'), h('div', { class: 'sp' }), 'Chart: ', this.layout === 'terminal' ? h('a', { href: 'https://github.com/klinecharts/KLineChart', target: '_blank', rel: 'noopener noreferrer' }, 'KLineChart') : h('a', { href: 'https://www.tradingview.com/lightweight-charts/', target: '_blank', rel: 'noopener noreferrer' }, 'Lightweight Charts')); }
   private header(): HTMLElement {
-    const t = this.tokenA!; const ch = t.change24hPct; const p = t.price?.usd ?? null;
+    const t = this.tokenA!; const ch = t.change24hPct ?? change24hFromCandles(this.candles); const p = t.price?.usd ?? null;
     const logo = t.logo && /^https:\/\//.test(t.logo) ? h('img', { class: 'logo', src: t.logo, alt: '', referrerpolicy: 'no-referrer' }) : h('div', { class: 'logo' });
     (logo as HTMLImageElement).onerror = () => logo.replaceWith(h('div', { class: 'logo' }));
     const cm = this.chainKey === null ? null : routerHouseChainMark(this.chainKey);
@@ -163,7 +167,7 @@ export class RouterHouseTokenElement extends Base {
       h('div', { class: 'logos', 'data-feature': 'header-marks' }, logo, cm ? h('img', { class: 'chainmk', src: cm, alt: '', referrerpolicy: 'no-referrer' }) : null),
       h('div', { style: 'min-width:0' }, h('div', { class: 'sym' }, t.symbol ?? shortAddr(this.address), ' ', h('span', { class: 'nm' }, t.name && t.name !== t.symbol ? t.name : ''), test ? h('span', { class: 'chip warn', 'data-feature': 'test-token' }, 'Test token') : null),
         h('div', { class: 'row small muted' }, h('span', { class: 'mono' }, shortAddr(this.address)), h('button', { class: 'ibtn', type: 'button', 'aria-label': 'Copy address', 'data-feature': 'copy-address', onclick: () => void navigator.clipboard?.writeText(this.address) }, icon(ICONS.copy, 14)))),
-      h('div', { class: 'sp' }), h('div', {}, pxEl, ch == null ? h('div', { class: 'small muted', style: 'text-align:right' }, '24 h change not read') : h('div', { class: 'small mono ' + (ch >= 0 ? 'up' : 'down'), 'data-feature': 'change24h', style: 'text-align:right' }, `${ch >= 0 ? '+' : ''}${ch.toFixed(2)}% 24 h`, info(t.price?.text)))));
+      h('div', { class: 'sp' }), h('div', {}, pxEl, ch == null ? null : h('div', { class: 'small mono ' + (ch >= 0 ? 'up' : 'down'), 'data-feature': 'change24h', style: 'text-align:right' }, `${ch >= 0 ? '+' : ''}${ch.toFixed(2)}% 24 h`, info(t.price?.text)))));
   }
   private stats(): HTMLElement {
     const t = this.tokenA!; const dl = h('dl', { class: 'stats' });
@@ -200,7 +204,7 @@ export class RouterHouseTokenElement extends Base {
     if (lay === 'chart') return [...head, chart, mid, this.by()];
     if (lay === 'swap') return [...head, swap, this.by()];
     if (term) return [h('div', { class: 'terminal' }, h('div', { class: 'main' }, ...head, chart, mid, this.tradesFold(true)), h('div', { class: 'dock' }, swap, this.marketsFold(true), h('div', { 'data-safety': '' }), this.by()))];
-    const d = h('details', { class: 'fold swapd', ...(this.getAttribute('swap') === 'open' ? { open: true } : {}) }, h('summary', {}, `Buy ${t.symbol ?? ''}`), h('div', { class: 'in' }, swap));
+    const d = h('details', { class: 'fold swapd', ...(this.getAttribute('swap') === 'open' ? { open: true } : {}) }, h('summary', {}, h('span', {}, `Buy ${t.symbol ?? ''}`), h('span', { class: 'qs mono', 'data-qs': '' }, this.quoteText)), h('div', { class: 'in' }, swap));
     return [...head, chart, mid, d, this.tradesFold(false), this.marketsFold(false), h('div', { 'data-safety': '' }), this.by()];
   }
   private toolbar(): HTMLElement {
@@ -242,15 +246,16 @@ export class RouterHouseTokenElement extends Base {
   }
   private marketsFold(open: boolean): HTMLElement | null {
     const ms = (this.tokenA?.markets ?? []).filter((m) => m.venue).slice().sort((a, b) => (b.volume24hUsd ?? 0) - (a.volume24hUsd ?? 0)); if (ms.length < 1) return null;
-    const rows = ms.slice(0, 8).map((m) => h('div', { class: 'tr mk' }, venueImg(m.venue), h('span', {}, m.venue), h('span', { class: 'muted' }, m.quote?.symbol ?? ''), h('div', { class: 'sp' }), h('span', { class: 'mono' }, m.volume24hUsd ? usd(m.volume24hUsd) : '$0'), h('span', { class: 'mono muted' }, `${m.trades24h ?? 0}`)));
+    const rows = ms.slice(0, 8).map((m) => h('div', { class: 'tr mk' }, venueImg(m.venue), h('span', {}, m.venue), h('span', { class: 'muted' }, m.quote?.symbol ?? ''), h('div', { class: 'sp' }), h('span', { class: 'mono' }, m.volume24hUsd ? usd(m.volume24hUsd) : '–'), h('span', { class: 'mono muted' }, m.trades24h ? `${m.trades24h}` : '–')));
     return h('details', { class: 'fold', ...(open ? { open: true } : {}), 'data-feature': 'markets' }, h('summary', {}, 'Markets ', h('span', { class: 'muted small' }, String(ms.length)), h('div', { class: 'sp' }), info('Pools read for this token: 24 h volume in USD and trades')), h('div', { class: 'in' }, ...rows, ms.length > 8 ? h('div', { class: 'small muted' }, `+${ms.length - 8} more`) : null));
   }
   private fillTrades(body: Element) {
     const keep = (x: Trade) => this.filter === 'all' || (this.filter === 'buy' && x.side === 'buy') || (this.filter === 'sell' && x.side === 'sell') || (this.filter === 'big' && (x.usd ?? 0) >= 100);
     const tabs = h('div', { class: 'tabs', role: 'group', 'aria-label': 'Filter trades' }, ...([['all', 'All'], ['buy', 'Buys'], ['sell', 'Sells'], ['big', 'Over $100']] as const).map(([v, n]) => h('button', { type: 'button', 'data-feature': 'trade-filters', 'aria-pressed': String(this.filter === v), onclick: () => { this.filter = v; this.fillTrades(body); } }, n)));
-    const rows = this.tradesA.filter(keep).slice(0, this.layout === 'terminal' ? 12 : 10).map((x) => h('div', { class: 'tr' + (x === this.fresh ? ' fresh' : '') }, venueImg(x.venue), h('span', { class: x.side === 'buy' ? 'up' : 'down' }, x.side === 'buy' ? 'Buy' : 'Sell'), h('span', { class: 'mono' }, x.usd ? usd(x.usd) : '–'), h('div', { class: 'sp' }), h('span', { class: 'muted' }, x.venue ?? ''), h('span', { class: 'mono muted' }, pt(x.time ?? 0)),
-      x.explorerUrl && /^https:\/\//.test(x.explorerUrl) ? h('a', { href: x.explorerUrl, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Open this trade on the explorer' }, 'tx') : null));
-    body.replaceChildren(tabs, ...(rows.length ? rows : [h('div', { class: 'small muted' }, 'No trades match.')]));
+    const rows = this.tradesA.filter(keep).slice(0, this.layout === 'terminal' ? 14 : 10).map((x) => h('div', { class: 'tr tt ' + (x.side === 'buy' ? 'tb' : 'ts') + (x === this.fresh ? ' fresh' : '') }, venueImg(x.venue), h('span', { class: x.side === 'buy' ? 'up' : 'down' }, x.side === 'buy' ? 'Buy' : 'Sell'), h('span', { class: 'mono' }, x.usd ? usd(x.usd) : '–'), h('span', { class: 'mono muted px2' }, x.priceUsd ? price(x.priceUsd) : '–'), h('span', { class: 'muted vn' }, x.venue ?? ''), h('span', { class: 'mono muted' }, pt(x.time ?? 0)),
+      x.explorerUrl && /^https:\/\//.test(x.explorerUrl) ? h('a', { href: x.explorerUrl, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Open this trade on the explorer' }, 'tx') : h('span', {})));
+    const head = h('div', { class: 'tr tt th small muted', 'aria-hidden': 'true' }, h('span', {}), h('span', {}, 'Side'), h('span', {}, 'USD'), h('span', { class: 'px2' }, 'Price'), h('span', { class: 'vn' }, 'Venue'), h('span', {}, 'PT'), h('span', {}));
+    body.replaceChildren(tabs, ...(rows.length ? [head, ...rows] : [h('div', { class: 'small muted' }, 'No trades match.')]));
   }
   private paintTrades() { const b = this.box.querySelector('[data-trades]'); if (b) this.fillTrades(b); }
   private paintSafety() {
@@ -259,16 +264,49 @@ export class RouterHouseTokenElement extends Base {
     slot.replaceChildren(h('details', { class: 'fold', ...(this.layout === 'terminal' ? { open: true } : {}), 'data-feature': 'safety' }, h('summary', {}, h('span', { class: 'chip ' + (ok ? 'ok' : 'warn') }, `${s.summary.passed} passed, ${s.summary.found} found`), h('span', { class: 'muted small' }, 'Safety checks')),
       h('div', { class: 'in' }, ...s.checks.map((c) => h('details', { class: 'ck' }, h('summary', {}, h('b', {}, h('i', { class: c.state === 'passed' ? '' : c.state }), c.label)), h('p', {}, c.text))), info(s.summary.text))));
   }
+  /** The swap box of an EVM chain: <routerhouse-swap>, locked to this token. Solana has its own box (the widget signs EVM only). */
   private swapBox(): HTMLElement {
+    if (this.chainKey === 'solana') return this.solanaBox();
     defineRouterHouseSwap();
     const t = this.tokenA; const sw = document.createElement('routerhouse-swap');
     const set = (k: string, v: string | null) => { if (v) sw.setAttribute(k, v); };
-    set('chain', String(this.chainKey)); set('buy', this.address); set('sell', this.getAttribute('sell') ?? 'ETH'); set('amount', this.getAttribute('amount'));
+    const dflt = DEFAULT_SELL[String(this.chainKey)];
+    set('chain', String(this.chainKey)); set('buy', this.address); set('sell', this.getAttribute('sell') ?? dflt?.[0] ?? 'ETH'); set('amount', this.getAttribute('amount') ?? (this.getAttribute('sell') ? null : dflt?.[1] ?? null));
     sw.setAttribute('lock', 'buy'); sw.setAttribute('compact', ''); sw.setAttribute('facts', 'off'); sw.setAttribute('share', 'off');
     for (const a of ['fee-bps', 'fee-recipient', 'api-key', 'base-url', 'theme', 'accent']) set(a, this.getAttribute(a));
+    const fees = h('div', { class: 'fees', 'data-fees': '', 'data-feature': 'fees-breakdown' });
+    sw.addEventListener('routerhouse:quote', (e) => this.onQuote((e as CustomEvent).detail as Record<string, unknown>));
     const ref = this.getAttribute('referral');
-    const out = h('a', { class: 'small', href: `https://app.routerhouse.xyz/?chain=${this.chainKey}&buy=${this.address}${ref ? '&ref=' + encodeURIComponent(ref) : ''}`, target: '_blank', rel: 'noopener noreferrer' }, `Open ${t?.symbol ?? 'it'} in the RouterHouse app`);
-    return h('div', { 'data-feature': 'swap-box integrator-fee referral wallet-connect simulate approvals fair-price stock-rules slippage', style: 'display:grid;gap:8px' }, sw, out);
+    const out = h('a', { class: 'lnk', href: `https://app.routerhouse.xyz/?chain=${this.chainKey}&buy=${this.address}${ref ? '&ref=' + encodeURIComponent(ref) : ''}`, target: '_blank', rel: 'noopener noreferrer' }, `Open ${t?.symbol ?? 'it'} in the RouterHouse app`, icon(ICONS.out, 14));
+    return h('div', { 'data-feature': 'swap-box integrator-fee referral wallet-connect simulate approvals fair-price stock-rules slippage', style: 'display:grid;gap:8px' }, sw, fees, out);
+  }
+  private onQuote(q: Record<string, unknown>) {
+    try {
+      const rf = q.routerFee as { bps: number | null; amount: string; token: string } | undefined; const pf = q.platformFee as { supported: boolean; bps?: number; amount?: string; token?: string; recipient?: string } | undefined;
+      const inT = String(q.inputToken ?? '').toLowerCase();
+      const fees: Array<{ label: string; amount?: string; bps?: number | null; onInput: boolean; to?: string }> = [];
+      if (rf) fees.push({ label: 'Router fee', amount: rf.amount, bps: rf.bps, onInput: String(rf.token).toLowerCase() === inT });
+      if (pf?.supported) fees.push({ label: 'App fee', amount: pf.amount, bps: pf.bps, onInput: String(pf.token).toLowerCase() === inT, to: pf.recipient });
+      const native = /^0x(0{40}|e{40})$/i.test(inT); const sym = this.getAttribute('sell') ?? DEFAULT_SELL[String(this.chainKey)]?.[0] ?? null;
+      this.setQuote({ inAmount: String(q.inAmount), outAmount: String(q.outAmount), fees }, native && sym ? { sym, dec: 18 } : null);
+    } catch (e) { console.warn('routerhouse-token: quote line not drawn', e); }
+  }
+  /** One place for a fresh quote: the Buy bar of the Card and the fee lines (USD, before signing). */
+  private setQuote(q: { inAmount: string; outAmount: string; fees: Array<{ label: string; amount?: string; bps?: number | null; onInput: boolean; to?: string }> }, input: { sym: string; dec: number } | null) {
+    this.lastQuote = q; const t = this.tokenA; const dec = t?.decimals ?? 18;
+    const out = fmtUnits(q.outAmount, dec); this.quoteText = (input ? `${fmtUnits(q.inAmount, input.dec)} ${input.sym} ≈ ` : '≈ ') + `${out} ${t?.symbol ?? ''}`;
+    this.box.querySelectorAll('[data-qs]').forEach((n) => { n.textContent = this.quoteText; });
+    const led = feeLedger({ inAmount: q.inAmount, outAmount: q.outAmount, outDecimals: dec, priceUsd: t?.price?.usd ?? null, fees: q.fees });
+    const ref = this.getAttribute('referral'); const lines: Node[] = [];
+    for (const l of led.lines) lines.push(h('div', { class: 'fl' }, h('span', {}, l.label, l.to ? h('span', { class: 'muted mono' }, ` to ${shortAddr(l.to)}`) : null), h('span', { class: 'mono' }, (l.usd === null ? '' : l.usd < 0.01 ? '<$0.01 ' : '≈ ' + usd(l.usd) + ' '), l.bps === null ? '' : h('span', { class: 'muted' }, `${(l.bps / 100).toFixed(2)}%`))));
+    if (ref) lines.push(h('div', { class: 'fl' }, h('span', {}, 'Referral'), h('span', { class: 'mono muted' }, ref.length > 14 ? ref.slice(0, 12) + '…' : ref)));
+    this.box.querySelectorAll('[data-fees]').forEach((n) => (n as HTMLElement).replaceChildren(...(lines.length ? [h('div', { class: 'fh small muted' }, 'Fees before you sign', led.inputUsd === null ? null : h('span', { class: 'mono' }, `on ≈ ${usd(led.inputUsd)}`)), ...lines.map((x) => x.cloneNode(true))] : [])));
+  }
+  /** Solana: the widget signs EVM only, so a lazy module quotes through /v1/quote and hands the buy to the RouterHouse app. */
+  private solanaBox(): HTMLElement {
+    const slot = h('div', { 'data-feature': 'swap-box wallet-connect integrator-fee referral slippage' }, h('div', { class: 'skeleton', role: 'status', 'aria-label': 'Loading the swap box' }));
+    void import('./solana.js').then(({ solanaBox }) => slot.replaceChildren(solanaBox({ token: this.tokenA, address: this.address, base: this.client.baseUrl, apiKey: this.getAttribute('api-key'), referral: this.getAttribute('referral'), amount: this.getAttribute('amount'), signal: this.ac.signal, venueImg, setQuote: (q, i) => this.setQuote(q, i) })));
+    return slot;
   }
 
   // ---------- chart ----------

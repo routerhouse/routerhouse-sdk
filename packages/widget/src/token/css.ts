@@ -1,7 +1,7 @@
 // Styles of <routerhouse-token>: RouterHouse Blueprint kit tokens, scoped to the shadow root (a constructed stylesheet,
 // so a strict Content-Security-Policy without 'unsafe-inline' for styles works). Override any --rh-* on the tag to theme it.
 export const TOKEN_CSS = `
-:host { all: initial; display: block; max-width: 480px; container-type: inline-size; font-family: var(--rh-font, "Geist", system-ui, -apple-system, "Segoe UI", sans-serif);
+:host { --corners: linear-gradient(var(--rh-accent), var(--rh-accent)), linear-gradient(var(--rh-accent), var(--rh-accent)), linear-gradient(var(--rh-accent), var(--rh-accent)), linear-gradient(var(--rh-accent), var(--rh-accent)), linear-gradient(var(--rh-accent), var(--rh-accent)), linear-gradient(var(--rh-accent), var(--rh-accent)), linear-gradient(var(--rh-accent), var(--rh-accent)), linear-gradient(var(--rh-accent), var(--rh-accent)); --pos: left top, left top, right top, right top, left bottom, left bottom, right bottom, right bottom; all: initial; display: block; max-width: 480px; container-type: inline-size; font-family: var(--rh-font, "Geist", system-ui, -apple-system, "Segoe UI", sans-serif);
   --rh-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; --rh-display: "Sora", "Geist", system-ui, sans-serif;
   --rh-bg: #0F0E0B; --rh-surface: #181611; --rh-surface-2: #211E17; --rh-line: #332F25; --rh-line-2: #48422F;
   --rh-ink: #FEF4E3; --rh-ink-2: #E6DAC3; --rh-muted: #B5AA94; --rh-accent: #FD7716; --rh-on-accent: #0F0E0B; --rh-accent-text: #FF8A3D;
@@ -15,8 +15,8 @@ export const TOKEN_CSS = `
 button, input { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--rh-accent-text); outline-offset: 2px; }
 .box { color: var(--rh-ink); background: var(--rh-surface); border: 1px solid var(--rh-line); border-radius: calc(var(--rh-radius) + 4px); padding: 12px; display: grid; gap: 6px; position: relative; font-size: 14px; line-height: 20px;
-  background-image: linear-gradient(var(--rh-accent), var(--rh-accent)), linear-gradient(var(--rh-accent), var(--rh-accent)), linear-gradient(var(--rh-accent), var(--rh-accent)), linear-gradient(var(--rh-accent), var(--rh-accent)), linear-gradient(var(--rh-accent), var(--rh-accent)), linear-gradient(var(--rh-accent), var(--rh-accent)), linear-gradient(var(--rh-accent), var(--rh-accent)), linear-gradient(var(--rh-accent), var(--rh-accent));
-  background-repeat: no-repeat; background-size: 16px 2px, 2px 16px, 16px 2px, 2px 16px, 16px 2px, 2px 16px, 16px 2px, 2px 16px; background-position: left top, left top, right top, right top, left bottom, left bottom, right bottom, right bottom; }
+  background-image: var(--corners);
+  background-repeat: no-repeat; background-size: var(--c, 16px) 2px, 2px var(--c, 16px), var(--c, 16px) 2px, 2px var(--c, 16px), var(--c, 16px) 2px, 2px var(--c, 16px), var(--c, 16px) 2px, 2px var(--c, 16px); background-position: var(--pos); }
 .mono { font-family: var(--rh-mono); font-variant-numeric: tabular-nums; }
 .muted { color: var(--rh-muted); } .small { font-size: 12px; line-height: 16px; } .up { color: var(--rh-up); } .down { color: var(--rh-down); }
 .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .sp { flex: 1; }
@@ -69,5 +69,28 @@ details.fold > .in { padding: 0 12px 12px; display: grid; gap: 8px; } details.sw
 .terminal { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr) 360px; align-items: start; } .terminal > .main, .terminal > .dock { display: grid; gap: 12px; min-width: 0; }
 @container (max-width: 760px) { .terminal { grid-template-columns: minmax(0, 1fr); } }
 .skeleton { height: 240px; border-radius: var(--rh-radius); background: var(--rh-surface-2); animation: blink 1.2s ease-in-out infinite alternate; }
-@media (prefers-reduced-motion: reduce) { .dot, .vm.fresh, .tr.fresh, .toast, .state svg, .skeleton { animation: none; } .px { transition: none; } }
+/* Blueprint: the kit's drafting grid fades in from the top, corner marks on every frame, mono section labels with the orange square */
+.box::before { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background-image: linear-gradient(var(--rh-line) 1px, transparent 1px), linear-gradient(90deg, var(--rh-line) 1px, transparent 1px); background-size: 24px 24px; opacity: .45; -webkit-mask-image: linear-gradient(#000, transparent 55%); mask-image: linear-gradient(#000, transparent 55%); }
+.box > *:not(.toasts):not(.swapd) { position: relative; }
+.cb::before, .chartwrap .cb::after { content: ""; position: absolute; inset: -1px; pointer-events: none; z-index: 3; background-repeat: no-repeat; background-image: var(--corners); background-size: var(--c) 2px, 2px var(--c), var(--c) 2px, 2px var(--c), var(--c) 2px, 2px var(--c), var(--c) 2px, 2px var(--c); background-position: var(--pos); --c: 10px; }
+.cb::after { display: none; }
+.cb { border: 1px solid var(--rh-line); border-radius: 4px; background: var(--rh-bg); }
+details.fold:not(.swapd) > summary { font: 600 11px/16px var(--rh-mono); text-transform: uppercase; letter-spacing: .08em; }
+details.fold:not(.swapd) > summary::before { content: ""; width: 6px; height: 6px; background: var(--rh-accent); flex: none; }
+details.swapd > summary { justify-content: space-between; } .qs { font: 500 12px/16px var(--rh-mono); }
+.lnk { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--rh-line-2); border-radius: var(--rh-radius); color: var(--rh-ink-2); text-decoration: none; font: 500 12px/16px var(--rh-mono); transition: border-color .15s, color .15s, background .15s; }
+.lnk:hover { border-color: var(--rh-accent); color: var(--rh-accent-text); background: var(--rh-surface-2); } .lnk:active { transform: translateY(1px); }
+.btn { transition: filter .15s, transform .1s; } .btn:hover { filter: brightness(1.08); } .btn:active { transform: translateY(1px); } .btn.full { width: 100%; justify-content: center; gap: 8px; }
+.sbox { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--rh-line); border-radius: calc(var(--rh-radius) + 2px); background: var(--rh-bg); }
+.fld { display: grid; gap: 4px; padding: 8px 12px; border: 1px solid var(--rh-line); border-radius: var(--rh-radius); background: var(--rh-surface-2); } .row.nw { flex-wrap: nowrap; }
+.num { flex: 1; min-width: 0; width: 100%; padding: 0; border: 0; background: none; outline-offset: 4px; font: 500 24px/32px var(--rh-mono); color: var(--rh-ink); }
+.chip.big { min-height: 32px; padding: 0 10px; font-weight: 600; flex: none; } .chip img { border-radius: 50%; }
+.fl { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 24px; font-size: 12px; line-height: 16px; } .fl > span:last-child { text-align: right; } .fl.on { background: var(--rh-surface-2); } .sven .fl { padding: 0 4px; }
+.fees { display: grid; gap: 2px; padding-top: 8px; border-top: 1px dashed var(--rh-line-2); } .fees:empty { display: none; } .fh { display: flex; justify-content: space-between; font: 600 10px/16px var(--rh-mono); text-transform: uppercase; letter-spacing: .08em; }
+.tt { display: grid; grid-template-columns: 20px 36px 64px 104px minmax(0, 1fr) 44px 32px; gap: 8px; align-items: center; min-height: 32px; padding: 0 4px; font-size: 12px; } .tt.tb { background: color-mix(in srgb, var(--rh-up) 8%, transparent); } .tt.ts { background: color-mix(in srgb, var(--rh-down) 8%, transparent); }
+.tt a { min-height: 32px; } .tt .px2, .tt .vn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tr.th { min-height: 24px; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; border-top: 0; }
+@container (max-width: 560px) { .tt { grid-template-columns: 20px 36px 64px minmax(0, 1fr) 44px 32px; } .tt .vn { display: none; } }
+.tr.mk { min-height: 28px; } .ck > summary { min-height: 24px; } .dock details.fold > summary { min-height: 36px; }
+.pb:focus-visible, .btn:focus-visible, .lnk:focus-visible { outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) { .btn, .lnk { transition: none; } .dot, .vm.fresh, .tr.fresh, .toast, .state svg, .skeleton { animation: none; } .px { transition: none; } }
 `;

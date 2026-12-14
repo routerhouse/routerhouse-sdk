@@ -39,6 +39,7 @@ export function server(opts = {}) {
       return j(200, d.token);
     }
     if (u.pathname.startsWith('/v1/safety/')) return j(200, AERO.safety);
+    if (u.pathname === '/v1/quote' && u.searchParams.get('chainId') === 'solana') return j(200, fx('quote-live-deep-solana'));
     if (u.pathname === '/v1/quote') return j(404, { error: { code: 'NO_ROUTE', message: 'no route' } });
     const attrs = u.searchParams.get('attrs') || `chain="base" token="${AERO.address}"`;
     const base = `http://127.0.0.1:${srv.address().port}`;

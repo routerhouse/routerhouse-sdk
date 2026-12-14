@@ -2,7 +2,7 @@
 // The Pro chart of <routerhouse-token>: KLineChart (Apache-2.0, NOTICE kept in the bundle) behind a left tool rail and a top bar in the
 // RouterHouse Blueprint kit. Loaded only when it is opened (Terminal: by default; Card: "Open pro chart"). Data: the launchpad candles
 // route (six intervals, USD), the live trades the box already polls. Nothing here signs or sends anything.
-import { init, dispose, registerIndicator, registerOverlay, type Chart, type KLineData } from 'klinecharts';
+import { init, dispose, utils, registerIndicator, registerOverlay, type Chart, type KLineData } from 'klinecharts';
 import type { LaunchpadChain, RouterHouse } from '@routerhouse/sdk';
 import { h, icon, ICONS, info } from './dom.js';
 import { PRO_CSS } from './procss.js';
@@ -40,7 +40,7 @@ const TOOLS: Array<[string, string, string, string, string]> = [ // id, overlay,
   ['trend', 'segment', ICONS.trend, 'Trend line', 't'], ['hline', 'horizontalStraightLine', ICONS.hline, 'Horizontal line', 'h'], ['ray', 'rayLine', ICONS.ray, 'Ray', 'r'],
   ['rect', 'rect', ICONS.rect, 'Rectangle', 'b'], ['fib', 'fibonacciLine', ICONS.fib, 'Fibonacci', 'f'], ['measure', 'rhMeasure', ICONS.measure, 'Measure', 'm'], ['note', 'rhNote', ICONS.text, 'Text', 'x']];
 /** Feature ids carried by the controls built from helpers (checked against TOKEN-BOX-COVERAGE by test/token-coverage.test.mjs). */
-const PRO_FEATURES = 'pro-intervals pro-scale pro-indicators pro-compare';
+const PRO_FEATURES = 'pro-intervals pro-scale pro-indicators pro-compare pro-types';
 void PRO_FEATURES;
 const OURS = new Set(TOOLS.map((t) => t[1]));
 
@@ -131,7 +131,11 @@ export function mountPro(slot: HTMLElement, ctx: ProCtx): ProHandle {
   const ivG = group('Interval', INTERVALS.map((i) => [i[0], i[0]] as [string, string]), () => st.iv, (id) => setIv(id as Interval), 'pro-intervals');
   const scG = group('Scale', [['auto', 'Auto'], ['log', 'Log'], ['pct', '%']], () => st.scale, (id) => setScale(id as Prefs['scale']), 'pro-scale');
   const mcG = group('Value', [['price', 'Price'], ['mcap', 'Market cap']], () => (st.mc ? 'mcap' : 'price'), (id) => setMc(id === 'mcap'), 'pro-scale');
-  const sel = h('select', { class: 'psel', 'aria-label': 'Chart type', 'data-feature': 'pro-types', onchange: () => setType(sel.value as CType) }, ...TYPES.map(([id, t]) => h('option', { value: id }, t)));
+  const typeBtns = TYPES.map(([id, t]) => btn(t, { class: 'pt', 'aria-pressed': 'false', 'data-id': id, onclick: () => { setType(id); closeMenus(); } }, t));
+  const sel = { value: 'candles' as string };
+  const typeLbl = h('span', { class: 'lbl' }, 'Candles');
+  const typeMenu = menu('Chart type', ICONS.candle, h('div', { class: 'plist' }, ...typeBtns), 'pro-types');
+  typeMenu.querySelector('.lbl')?.replaceWith(typeLbl);
   const indBtns = IND.map(([id]) => btn(id, { class: 'pt', 'aria-pressed': 'false', 'data-id': id, onclick: () => toggleInd(id) }, id));
   const indBody = h('div', { class: 'plist' }, ...indBtns);
   const cmpIn = h('input', { class: 'pin', type: 'text', placeholder: ctx.chain === 'solana' ? 'Mint address' : '0x address, same chain', 'aria-label': 'Token to compare', spellcheck: 'false' }) as HTMLInputElement;
@@ -141,7 +145,7 @@ export function mountPro(slot: HTMLElement, ctx: ProCtx): ProHandle {
   const top = h('div', { class: 'ptop' },
     ctx.closable ? ibtn('Close pro chart', ICONS.close, () => ctx.onClose?.()) : null,
     h('div', { class: 'psym' }, ctx.chainMark ? h('img', { src: ctx.chainMark, alt: '', width: 18, height: 18, referrerpolicy: 'no-referrer' }) : null, h('strong', {}, ctx.symbol)),
-    ivG.el, sel,
+    ivG.el, typeMenu,
     menu('Indicators', ICONS.ind, indBody, 'pro-indicators'), menu('Compare', ICONS.trend, cmpBody, 'pro-compare'),
     h('div', { class: 'sp' }), note,
     ibtn('Save a picture', ICONS.camera, () => shot(), { 'data-feature': 'screenshot' }), ibtn('Share', ICONS.share, () => void share(), { 'data-feature': 'share' }),
@@ -153,6 +157,11 @@ export function mountPro(slot: HTMLElement, ctx: ProCtx): ProHandle {
     ibtn('Pointer (Esc)', ICONS.pointer, () => pick(''), { 'data-tool': '' }), ...toolBtns, magBtn, ibtn('Undo (Ctrl+Z)', ICONS.undo, () => undoLast(), { 'data-feature': 'pro-undo' }), ibtn('Remove all drawings', ICONS.trash, () => clearAll()));
   const bottom = h('div', { class: 'pbottom' }, scG.el, supply ? mcG.el : null, supply ? info('Market cap = price x today\'s supply. Supply history is not in the API.') : null);
   pro.append(top, rail, h('div', { class: 'pmain' }, legend, plot, strip, bottom));
+  // kit tooltip for the tool rail (the native title bubble is dropped)
+  const tip = h('div', { class: 'ptip', role: 'tooltip' }); tip.hidden = true; pro.append(tip);
+  rail.querySelectorAll<HTMLElement>('.pb').forEach((b) => { const lab = b.getAttribute('aria-label') ?? ''; b.removeAttribute('title');
+    const show = () => { tip.textContent = lab; tip.hidden = false; const r = b.getBoundingClientRect(); const p = pro.getBoundingClientRect(); tip.style.setProperty('left', `${r.right - p.left + 6}px`); tip.style.setProperty('top', `${r.top - p.top + r.height / 2 - 12}px`); };
+    const hide = () => { tip.hidden = true; }; b.addEventListener('mouseenter', show); b.addEventListener('focus', show); b.addEventListener('mouseleave', hide); b.addEventListener('blur', hide); });
   slot.append(pro);
   pro.style.setProperty('--ph', `${ctx.height}px`);
 
@@ -173,7 +182,8 @@ export function mountPro(slot: HTMLElement, ctx: ProCtx): ProHandle {
     crosshair: { horizontal: { line: { color: c.line2, style: 'dashed' }, text: { color: c.ink, backgroundColor: c.surface2, borderColor: c.line2, family: c.mono, size: 11 } }, vertical: { line: { color: c.line2, style: 'dashed' }, text: { color: c.ink, backgroundColor: c.surface2, borderColor: c.line2, family: c.mono, size: 11 } } },
     overlay: { point: { color: c.accent, borderColor: c.surface, activeColor: c.accent, activeBorderColor: c.ink, radius: 4, activeRadius: 6 }, line: { color: c.accent, size: 1.5 }, rect: { color: c.accent + '22', borderColor: c.accent }, polygon: { color: c.accent + '22', borderColor: c.accent }, text: { color: c.ink, family: c.mono, size: 12, backgroundColor: c.surface2, borderColor: c.line2 } },
   });
-  const chart: Chart = init(plot, { styles: styles(typeNow()) as never, locale: 'en-US', timezone: 'America/Los_Angeles', decimalFold: { threshold: 30 } } as never) as Chart;
+  const formatDate = utils.formatDate;
+  const chart: Chart = init(plot, { styles: styles(typeNow()) as never, locale: 'en-US', timezone: 'America/Los_Angeles', formatter: { formatDate: ({ dateTimeFormat, timestamp, template, type }: { dateTimeFormat: Intl.DateTimeFormat; timestamp: number; template: string; type: string }) => type === 'xAxis' ? formatDate(dateTimeFormat, timestamp, template) : new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(timestamp) }, decimalFold: { threshold: 30 } } as never) as Chart;
   const view = (): KLineData[] => {
     const src = typeNow() === 'ha' ? heikin(raw) : raw; const m = k();
     return src.map((x) => ({ timestamp: x.t * 1000, open: x.o * m, high: x.h * m, low: x.l * m, close: x.c * m, volume: x.v }));
@@ -216,9 +226,18 @@ export function mountPro(slot: HTMLElement, ctx: ProCtx): ProHandle {
   }
   function applyScale() { chart.overrideYAxis({ name: st.scale === 'log' ? 'logarithm' : st.scale === 'pct' ? 'percentage' : 'normal', paneId: 'candle_pane' } as never); }
   function applyInd() {
-    for (const [id, name, main] of IND) { chart.removeIndicator({ name }); if (st.ind.includes(id)) chart.createIndicator(main ? ({ name, paneId: 'candle_pane', ...(name === 'MA' ? { calcParams: [20, 50] } : name === 'EMA' ? { calcParams: [12, 26] } : {}) } as never) : (name === 'RSI' ? ({ name, calcParams: [14] } as never) : name === 'VOL' ? ({ name, calcParams: [] } as never) : name), main); }
+    const subs: string[] = [];
+    for (const [id, name, main] of IND) { chart.removeIndicator({ name }); if (st.ind.includes(id)) { const pid = chart.createIndicator(main ? ({ name, paneId: 'candle_pane', ...(name === 'MA' ? { calcParams: [20, 50] } : name === 'EMA' ? { calcParams: [12, 26] } : {}) } as never) : (name === 'RSI' ? ({ name, calcParams: [14] } as never) : name === 'VOL' ? ({ name, calcParams: [] } as never) : name), main); if (!main && pid) subs.push(pid); } }
+    subPanes = subs; layoutPanes();
   }
-  function sync() { ivG.sync(); scG.sync(); mcG.sync(); sel.value = typeNow(); indBtns.forEach((b) => b.setAttribute('aria-pressed', String(st.ind.includes(b.dataset.id as string)))); rail.querySelectorAll('[data-tool]').forEach((b) => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.tool === tool && tool !== ''))); }
+  let subPanes: string[] = [];
+  /** The candle pane keeps at least half of the plot; indicator panes share the rest (never squeeze the candles). */
+  function layoutPanes() {
+    const hgt = plot.clientHeight || ctx.height - 120; const sub = subPanes.length ? Math.max(56, Math.min(110, Math.floor((hgt * 0.45) / subPanes.length))) : 0;
+    chart.setPaneOptions({ id: 'candle_pane', minHeight: Math.max(140, Math.floor(hgt * 0.5)) });
+    for (const id of subPanes) chart.setPaneOptions({ id, height: sub, minHeight: 48 });
+  }
+  function sync() { ivG.sync(); scG.sync(); mcG.sync(); sel.value = typeNow(); typeLbl.textContent = TYPES.find((x) => x[0] === sel.value)?.[1] ?? 'Candles'; typeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === sel.value))); indBtns.forEach((b) => b.setAttribute('aria-pressed', String(st.ind.includes(b.dataset.id as string)))); rail.querySelectorAll('[data-tool]').forEach((b) => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.tool === tool && tool !== ''))); }
   const persist = () => store.set(PREF_KEY, { iv: st.iv, type: st.type, scale: st.scale, ind: st.ind });
   function setIv(i: Interval) { if (st.iv === i) return; st.iv = i; persist(); sync(); chart.setPeriod(PERIOD[i]); }
   function setType(t: CType) { const redo = (t === 'ha') !== (typeNow() === 'ha'); st.type = t; persist(); applyType(); sync(); if (redo) chart.resetData(); }
@@ -270,7 +289,7 @@ export function mountPro(slot: HTMLElement, ctx: ProCtx): ProHandle {
     else if (document.fullscreenElement === pro) void document.exitFullscreen(); else pro.classList.remove('expand');
     setTimeout(() => chart.resize(), 60);
   }
-  const onFs = () => { pro.classList.toggle('full', document.fullscreenElement === pro); setTimeout(() => { chart.resize(); drawStrip(); }, 60); };
+  const onFs = () => { pro.classList.toggle('full', document.fullscreenElement === pro); setTimeout(() => { chart.resize(); layoutPanes(); drawStrip(); }, 60); };
   document.addEventListener('fullscreenchange', onFs);
   function shot() { try { const url = chart.getConvertPictureUrl(true, 'jpeg', c.surface); const a = document.createElement('a'); a.href = url; a.download = `${ctx.symbol}-${st.iv}.jpg`; a.click(); say('Picture saved'); } catch { say('Picture not saved'); } }
   async function share() { try { if (navigator.share) { await navigator.share({ title: `${ctx.symbol} on RouterHouse`, url: ctx.shareUrl }); return; } await navigator.clipboard?.writeText(ctx.shareUrl); say('Link copied'); } catch { /* cancelled */ } }

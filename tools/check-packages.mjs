@@ -11,8 +11,8 @@ const ROOT = new URL('../', import.meta.url);
 const PKGS = [
   { dir: 'packages/sdk', attw: true },
   { dir: 'packages/react', attw: true },
-  // ./script and ./kit-script are IIFE files for <script> tags (unpkg/jsdelivr), not modules to import: attw skips them.
-  { dir: 'packages/widget', attw: true, attwArgs: ['--exclude-entrypoints', './script', './kit-script'] },
+  // ./script, ./kit-script and ./token-script are IIFE/lazy-chunk files for <script> tags (unpkg/jsdelivr), not modules to import: attw skips them.
+  { dir: 'packages/widget', attw: true, attwArgs: ['--exclude-entrypoints', './script', './kit-script', './token-script'], allow: /^(THIRD-PARTY-NOTICES\.txt|dist\/token\/[A-Za-z0-9._-]+)$/ },
   { dir: 'packages/react-native', attw: true },
   { dir: 'packages/mcp', attw: false },
   { dir: 'packages/cli', attw: false },

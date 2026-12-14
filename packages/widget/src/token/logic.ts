@@ -151,3 +151,34 @@ export function measureText(v0: number, v1: number, t0: number, t1: number, bars
   const dv = v1 - v0; const pc = v0 ? (dv / v0) * 100 : 0; return `${dv >= 0 ? '+' : '-'}${fmt(Math.abs(dv))} (${dv >= 0 ? '+' : ''}${pc.toFixed(2)}%) · ${Math.abs(bars)} bars · ${durationText((t1 - t0) / 1000)}`;
 }
 export const DRAWINGS_KEY = (chain: string, address: string): string => `rh-token-draw:${chain}:${address.toLowerCase()}`;
+
+/** The 24 h change from the candles when the API answers null: last close against the open of the first candle in the window. Null when there is no window. */
+export function change24hFromCandles(cs: Candle[], nowSec = Math.floor(Date.now() / 1000)): number | null {
+  const win = cs.filter((c) => c.t >= nowSec - 86400);
+  if (win.length < 2) return null;
+  const o = win[0].o; const c = win[win.length - 1].c;
+  return o > 0 ? ((c - o) / o) * 100 : null;
+}
+
+const frac = (part: string | undefined, whole: string | undefined): number | null => {
+  try { if (!part || !whole) return null; const w = BigInt(whole); if (w <= 0n) return null; return Number((BigInt(part) * 1000000n) / w) / 1e6; } catch { return null; }
+};
+export interface FeeLine { label: string; usd: number | null; bps: number | null; to?: string }
+/**
+ * USD breakdown of the fees in a quote, before signing. The quote holds amounts in token units, not USD: the value of the input is
+ * estimated from the bought amount at the token's live USD price (so the lines read "about"). Null when no price is read.
+ */
+export function feeLedger(a: { inAmount: string; outAmount: string; outDecimals: number; priceUsd: number | null; fees: Array<{ label: string; amount?: string; bps?: number | null; onInput: boolean; to?: string }> }): { inputUsd: number | null; lines: FeeLine[] } {
+  const outTokens = Number(a.outAmount) / 10 ** a.outDecimals;
+  const inputUsd = a.priceUsd && a.priceUsd > 0 && Number.isFinite(outTokens) && outTokens > 0 ? outTokens * a.priceUsd : null;
+  const lines = a.fees.map((f): FeeLine => {
+    const fr = frac(f.amount, f.onInput ? a.inAmount : a.outAmount);
+    return { label: f.label, bps: f.bps ?? (fr === null ? null : Math.round(fr * 10000)), usd: inputUsd !== null && fr !== null ? inputUsd * fr : null, to: f.to };
+  });
+  return { inputUsd, lines };
+}
+
+/** Raw token units to a short decimal string (no rounding up, trailing zeros dropped). */
+export function fmtUnits(raw: string, dec: number, max = 6): string {
+  try { const v = BigInt(raw); const d = 10n ** BigInt(dec); const w = v / d; const f = (v % d).toString().padStart(dec, '0').slice(0, max).replace(/0+$/, ''); return w.toLocaleString('en-US') + (f ? '.' + f : ''); } catch { return '–'; }
+}
