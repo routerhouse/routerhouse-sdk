@@ -31,3 +31,13 @@ test('install lines name only packages npm serves, and no "soon" for a published
   const t = tree(); const md = Object.keys(t).filter((f) => f.endsWith('README.md'));
   assert.deepEqual(scan(undefined, md, (f) => String(t[f])), []);
 });
+
+test('"Live today and soon" in the root README is the feature manifest (one row per feature, its own state)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const snap = JSON.parse(readFileSync(join(root, '.stack/snapshot.json'), 'utf8'));
+  const md = tree(new Set())['README.md'];
+  const rows = [...md.matchAll(/^\| (\*\*Live\*\*|Soon) \| (.+) \|$/gm)].map((m) => [m[1] === 'Soon' ? 'soon' : 'live', m[2].replace(/\\\|/g, '|')]);
+  const want = snap.routerhouse.features.map((f) => [f.state === 'live' ? 'live' : 'soon', f.title]);
+  assert.deepEqual([...rows].sort(), [...want].sort());
+  assert.ok(want.length > 10);
+});
