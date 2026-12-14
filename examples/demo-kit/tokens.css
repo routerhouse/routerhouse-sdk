@@ -1,20 +1,28 @@
 /* RouterHouse token set (PROPOSAL 2026-12-08). ONE source: pages, the brand sheet and the Gully UI Kit all read it.
    Dark is the default. 4 px grid. Family relation: Gully Core ink, cream and the Core orange as the "junction" accent.
    Accent variants for the owner's pick: ember (default, shared with Gully Core), lime, rail. */
-@font-face { font-family: "Sora"; font-weight: 500; font-style: normal; font-display: block; src: url("./fonts/sora-latin-500-normal.woff2") format("woff2"); }
-@font-face { font-family: "Sora"; font-weight: 600; font-style: normal; font-display: block; src: url("./fonts/sora-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Sora"; font-weight: 700; font-style: normal; font-display: block; src: url("./fonts/sora-latin-700-normal.woff2") format("woff2"); }
-@font-face { font-family: "Geist"; font-weight: 400; font-style: normal; font-display: block; src: url("./fonts/geist-sans-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Geist"; font-weight: 500; font-style: normal; font-display: block; src: url("./fonts/geist-sans-latin-500-normal.woff2") format("woff2"); }
-@font-face { font-family: "Geist"; font-weight: 600; font-style: normal; font-display: block; src: url("./fonts/geist-sans-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Geist Mono"; font-weight: 400; font-style: normal; font-display: block; src: url("./fonts/geist-mono-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Geist Mono"; font-weight: 500; font-style: normal; font-display: block; src: url("./fonts/geist-mono-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Sora"; font-weight: 500; font-style: normal; font-display: swap; src: url("./fonts/sora-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Sora"; font-weight: 600; font-style: normal; font-display: swap; src: url("./fonts/sora-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Sora"; font-weight: 700; font-style: normal; font-display: swap; src: url("./fonts/sora-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-weight: 400; font-style: normal; font-display: swap; src: url("./fonts/geist-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-weight: 500; font-style: normal; font-display: swap; src: url("./fonts/geist-sans-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-weight: 600; font-style: normal; font-display: swap; src: url("./fonts/geist-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-weight: 400; font-style: normal; font-display: swap; src: url("./fonts/geist-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-weight: 500; font-style: normal; font-display: swap; src: url("./fonts/geist-mono-latin-500-normal.woff2") format("woff2"); }
+
+/* Metric-matched fallbacks (2026-12-14, demos speed): until a kit face is in, text is drawn in a local face scaled to the
+   kit face's width and line metrics (size-adjust from the letter-weighted average advance; ascent/descent/line gap from
+   the kit file), so the swap moves nothing. The pages wait for the fonts first (boot.js), this is the slow-network case. */
+@font-face { font-family: "Geist Fallback"; font-weight: 400; src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Roboto"); size-adjust: 106.15%; ascent-override: 86.67%; descent-override: 20.73%; line-gap-override: 9.42%; }
+@font-face { font-family: "Geist Fallback"; font-weight: 500 700; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Roboto Bold"); size-adjust: 102.67%; ascent-override: 89.61%; descent-override: 21.43%; line-gap-override: 9.74%; }
+@font-face { font-family: "Sora Fallback"; font-weight: 400 700; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Roboto Bold"); size-adjust: 106.6%; ascent-override: 90.99%; descent-override: 27.2%; line-gap-override: 0%; }
+@font-face { font-family: "Geist Mono Fallback"; src: local("Courier New"), local("CourierNewPSMT"), local("Courier"); size-adjust: 99.98%; ascent-override: 100.52%; descent-override: 29.5%; line-gap-override: 0%; }
 
 :root {
   /* type */
-  --rh-display: "Sora", "Geist", system-ui, sans-serif;
-  --rh-text: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --rh-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --rh-display: "Sora", "Sora Fallback", "Geist", system-ui, sans-serif;
+  --rh-text: "Geist", "Geist Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --rh-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, SFMono-Regular, Menlo, monospace;
   --rh-fs-11: 11px; --rh-fs-12: 12px; --rh-fs-13: 13px; --rh-fs-14: 14px; --rh-fs-16: 16px; --rh-fs-18: 18px;
   --rh-fs-20: 20px; --rh-fs-24: 24px; --rh-fs-32: 32px; --rh-fs-40: 40px; --rh-fs-48: 48px; --rh-fs-56: 56px;
   /* 4 px grid */

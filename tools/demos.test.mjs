@@ -107,14 +107,63 @@ test('boot.js sets the theme and asks for the preloaded fonts; the page shows af
   assert.match(boot, /'rh-demo-theme'/, 'the same theme key as ui.js');
   assert.match(readFileSync(ex('demo-kit/ui.js'), 'utf8'), /const THEME_KEY = 'rh-demo-theme'/);
   assert.match(readFileSync(ex('demo-kit/ui.js'), 'utf8'), /querySelector\('body>header\.top\[data-ph\]'\)/, 'ui.js replaces the empty header');
-  assert.match(b, /<header class="top" data-ph aria-hidden="true"><\/header>/);
-  // no inline script: the CSP of our own pages is script-src 'self'
-  assert.match(b, /<script src="\$\{m\[1\]\}demo-kit\/boot\.js"><\/script>/);
 });
 
-test('the build lists every module a page imports as modulepreload (one round trip for the graph, dynamic imports stay lazy)', () => {
-  const b = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'build-demos.mjs'), 'utf8');
-  assert.match(b, /rel="modulepreload"/);
-  assert.match(b, /const moduleGraph = /);
-  assert.doesNotMatch(b.match(/const moduleGraph = [^\n]*\n[^\n]*\n[^\n]*/)[0], /import\\\(/, 'static imports only');
+// The built site (2026-12-14, speed + Blueprint): built once into a temp folder and read as served
+let built;
+async function site() {
+  if (built) return built;
+  const { mkdtempSync } = await import('node:fs'); const { tmpdir } = await import('node:os'); const { execFileSync } = await import('node:child_process');
+  const out = mkdtempSync(join(tmpdir(), 'rhdemos-'));
+  execFileSync(process.execPath, [join(root, 'tools/build-demos.mjs'), '--out', out], { stdio: 'pipe' });
+  return (built = out);
+}
+const ownPages = (out) => ['index.html', ...Object.keys(ROUTES).map((r) => `${r}/index.html`), 'html/index.html', 'html-widget/index.html', '404.html'].filter((f) => existsSync(join(out, f)));
+
+test('every own page is Blueprint, loads hashed CSS and scripts from /_b/, preloads the subset fonts, and has no inline script', async () => {
+  const out = await site();
+  for (const f of ownPages(out)) {
+    const t = readFileSync(join(out, f), 'utf8');
+    assert.match(t, /<html data-design="blueprint" lang="en"/, f);
+    assert.doesNotMatch(t, /href="[^"]*demo-kit\/demo\.css"/, `${f}: the kit CSS comes from /_b/`);
+    assert.match(t, /<link rel="stylesheet" href="\/_b\/demo-[A-Z0-9]+\.css">/, f);
+    const pre = [...t.matchAll(/<link rel="preload" href="\/_b\/([a-z0-9-]+)-[A-Z0-9]+\.woff2" as="font" type="font\/woff2" crossorigin>/g)].map((m) => m[1]);
+    assert.deepEqual(pre.sort(), ['geist-sans-latin-400-normal', 'geist-sans-latin-600-normal', 'sora-latin-600-normal'], `${f}: the three first-paint fonts`);
+    assert.match(t, /<script src="\/_b\/boot-[0-9a-f]+\.js"><\/script>/, f);
+    for (const m of t.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)) assert.equal(m[1].trim(), '', `${f}: no inline script (CSP script-src 'self')`);
+    for (const m of t.matchAll(/(?:href|src)="(\/_b\/[^"]+)"/g)) assert.ok(existsSync(join(out, m[1])), `${f}: ${m[1]} is built`);
+  }
+});
+
+test('the module graph of a page is one bundle + its chunks, all listed as modulepreload; the kit finds its marks', async () => {
+  const out = await site();
+  for (const r of Object.keys(ROUTES)) {
+    const t = readFileSync(join(out, r, 'index.html'), 'utf8');
+    const e = t.match(/<script type="module" src="(\/_b\/[^"]+\.js)"><\/script>/); assert.ok(e, r);
+    const chunks = [...readFileSync(join(out, e[1]), 'utf8').matchAll(/from"\.\/(c-[A-Z0-9]+\.js)"/g)].map((m) => '/_b/' + m[1]);
+    for (const c of chunks) assert.match(t, new RegExp(`<link rel="modulepreload" href="${c.replace(/[.]/g, '\\.')}">`), `${r}: ${c}`);
+    assert.match(t, /<header class="top" data-ph aria-hidden="true"><\/header>/, `${r}: the same-size empty header`);
+    assert.match(t, /<div class="wrap pghead"><div class="pg-h"><h1><svg[^>]*class="ic"/, `${r}: the page head with its icon, in the HTML`);
+  }
+  const all = readdirSync(join(out, '_b')).filter((f) => f.endsWith('.js')).map((f) => readFileSync(join(out, '_b', f), 'utf8')).join('\n');
+  assert.doesNotMatch(all, /import\.meta\.url/, 'no bundled file asks where it is (the kit names /demo-kit/ itself)');
+  assert.match(all, /"\/demo-kit\/core\.js"/);
+});
+
+test('fonts: subset files, swap with metric-matched fallbacks, the page head waits for them at most 1.5 s', () => {
+  const tok = readFileSync(ex('demo-kit/tokens.css'), 'utf8');
+  assert.doesNotMatch(tok, /font-display: block/);
+  for (const f of ['Geist', 'Sora', 'Geist Mono']) assert.match(tok, new RegExp(`font-family: "${f} Fallback";[^}]*size-adjust: [\\d.]+%; ascent-override: [\\d.]+%; descent-override: [\\d.]+%`), f);
+  assert.match(tok, /--rh-text: "Geist", "Geist Fallback"/);
+  for (const f of readdirSync(ex('demo-kit/fonts')).filter((x) => x.endsWith('.woff2'))) assert.ok(readFileSync(ex('demo-kit/fonts', f)).length < 16000, `${f} is the subset (tools/subset-fonts.py)`);
+  const boot = readFileSync(ex('demo-kit/boot.js'), 'utf8');
+  assert.match(boot, /setTimeout\(r, 1500\)/); assert.match(boot, /classList\.add\('rh-fonts'\)/);
+  assert.match(readFileSync(ex('demo-kit/demo.css'), 'utf8'), /html:not\(\.rh-fonts\) \.pghead\{visibility:hidden/);
+});
+
+test('the header and footer use the official Roofline mark files (byte-identical), never a drawn copy', () => {
+  const ui = readFileSync(ex('demo-kit/ui.js'), 'utf8');
+  assert.match(ui, /marks\/brand\/mark-roofline-on-dark\.svg/); assert.match(ui, /marks\/brand\/mark-roofline-on-light\.svg/);
+  const top = ui.slice(ui.indexOf("const top = h('header'"), ui.indexOf("const down = h('div'"));
+  assert.doesNotMatch(top, /\bmark\(/, 'the header does not draw the mark');
 });
