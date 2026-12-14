@@ -149,19 +149,28 @@ async function main() {
   const { GROUPS, STACKS } = await import(pathToFileURL(ex('demo-kit/demos.js')).href);
   const stackChip = (k) => { const st = STACKS[k]; if (!st) return '';
     return `<span class="chip stk${st.plate ? ' plate' : ''}">${st.mark ? `<img class="im sq" src="./demo-kit/marks/${esc(st.mark)}" width="${st.w || 16}" height="16" alt="${st.plate ? esc(st.name) : ''}">` : iconSvg(st.icon, 14)}${st.plate ? '' : esc(st.name)}</span>`; };
-  const card = (d) => `<article class="card demo" id="${esc(d.id)}" data-g="${esc(d.group)}"><div class="thumb" data-thumb="${esc(d.thumb || 'box')}" aria-hidden="true"></div>`
+  // a real screenshot of the running demo, dark and light (tools/demo-previews.mjs), lazy-loaded; the page shows the one for its theme
+  const hasShot = (d) => existsSync(ex('demos/previews', `${d.id}-dark.jpg`)) && existsSync(ex('demos/previews', `${d.id}-light.jpg`));
+  const shot = (d, lazy = true) => !hasShot(d) ? `<span class="shotw empty">${iconSvg(d.icon, 20)}<span>Preview with the next build</span></span>` : `<span class="shotw"><img class="shot d" src="./previews/${esc(d.id)}-dark.jpg" width="640" height="400" ${lazy ? 'loading="lazy" ' : 'fetchpriority="high" '}decoding="async" alt="The ${esc(d.name)} demo running">`
+    + `<img class="shot l" src="./previews/${esc(d.id)}-light.jpg" width="640" height="400" loading="lazy" decoding="async" alt="The ${esc(d.name)} demo running (light)"><span class="tag shot-tag">Preview</span></span>`;
+  const openBtn = (d) => (isBuilt(d.id) ? `<a class="btn p" href="./${esc(d.id)}/" data-demo="${esc(d.id)}">${iconSvg('play')}Open demo</a>` : '<span class="btn" aria-disabled="true">Not in this build</span>');
+  const codeLink = (d) => `<a class="codel" href="${REPO_URL}/tree/main/examples/${esc(d.folder)}" target="_blank" rel="noopener" data-code="${esc(d.id)}">${iconSvg('code', 14)}Code</a>`;
+  const card = (d) => `<article class="card demo" id="${esc(d.id)}" data-g="${esc(d.group)}">${shot(d)}`
     + `<div class="card-h"><span class="card-i">${iconSvg(d.icon, 20)}</span><h3>${esc(d.name)}</h3><span class="ldot" title="Live API"></span></div>`
-    + `<p class="muted">${esc(d.what)}</p><div class="stks">${(d.stacks || []).map(stackChip).join('')}</div><div class="acts">`
-    + (isBuilt(d.id) ? `<a class="btn p" href="./${esc(d.id)}/" data-demo="${esc(d.id)}">${iconSvg('play')}Open demo</a>` : '<span class="btn" aria-disabled="true">Not in this build</span>')
-    + `<a class="codel" href="${REPO_URL}/tree/main/examples/${esc(d.folder)}" target="_blank" rel="noopener" data-code="${esc(d.id)}">${iconSvg('code', 14)}Code</a></div></article>`;
+    + `<div class="stks">${(d.stacks || []).map(stackChip).join('')}</div><div class="acts">${openBtn(d)}${codeLink(d)}</div></article>`;
+  const feat = ALL.find((d) => d.featured) || ALL[0];
+  const featured = `<figure class="bpf livecard feat" data-featured><i class="cx tl" aria-hidden="true"></i><i class="cx tr" aria-hidden="true"></i><i class="cx bl" aria-hidden="true"></i><i class="cx br" aria-hidden="true"></i>`
+    + `${shot(feat, false)}<div class="feat-b"><div class="card-h"><span class="card-i">${iconSvg(feat.icon, 20)}</span><h2>${esc(feat.name)}</h2><span class="chip">Start here</span></div>`
+    + `<div class="panel pb livebox" id="live" aria-live="polite"><div class="row"><span class="tag">0.1 ETH to USDC on Base</span></div><b class="lq">&nbsp;</b></div>`
+    + `<div class="acts">${openBtn(feat)}${codeLink(feat)}</div></div><figcaption class="dim mono" aria-hidden="true">refresh 30 s · ranked after network fee</figcaption></figure>`;
   const cards = GROUPS.map((g) => { const ds = ALL.filter((d) => d.group === g.id); if (!ds.length) return '';
-    return `<section class="grp" id="${esc(g.id)}" data-g="${esc(g.id)}" aria-labelledby="h-${esc(g.id)}"><div class="grp-h"><span class="card-i">${iconSvg(g.icon, 20)}</span><span><h2 id="h-${esc(g.id)}">${esc(g.name)} <small class="mono">${ds.length}</small></h2><p class="muted">${esc(g.what)}</p></span></div><div class="cards">${ds.map(card).join('')}</div></section>`; }).join('')
+    return `<section class="grp" id="${esc(g.id)}" data-g="${esc(g.id)}" aria-labelledby="h-${esc(g.id)}"><div class="grp-h"><span class="card-i">${iconSvg(g.icon, 20)}</span><span><h2 id="h-${esc(g.id)}">${esc(g.name)} <small class="mono">${ds.length}</small></h2></span></div><div class="cards">${ds.map(card).join('')}</div></section>`; }).join('')
     + ALL.filter((d) => !GROUPS.some((g) => g.id === d.group)).map(card).join('');
   const filters = [`<button type="button" class="chip f on" role="tab" aria-selected="true" data-f="all">${iconSvg('grid', 14)}All <span class="mono">${ALL.length}</span></button>`,
     ...GROUPS.map((g) => `<button type="button" class="chip f" role="tab" aria-selected="false" data-f="${esc(g.id)}">${iconSvg(g.icon, 14)}${esc(g.name)} <span class="mono">${ALL.filter((d) => d.group === g.id).length}</span></button>`)].join('');
   const home = join(out, 'index.html'); const hs = readFileSync(home, 'utf8');
-  for (const slot of ['<!--DEMO-CARDS-->', '<!--DEMO-FILTERS-->']) if (!hs.includes(slot)) throw new Error(`examples/demos/index.html lost its ${slot} slot: update tools/build-demos.mjs`);
-  writeFileSync(home, hs.replace('<!--DEMO-CARDS-->', cards).replace('<!--DEMO-FILTERS-->', filters));
+  for (const slot of ['<!--DEMO-CARDS-->', '<!--DEMO-FILTERS-->', '<!--DEMO-FEATURED-->']) if (!hs.includes(slot)) throw new Error(`examples/demos/index.html lost its ${slot} slot: update tools/build-demos.mjs`);
+  writeFileSync(home, hs.replace('<!--DEMO-CARDS-->', cards).replace('<!--DEMO-FILTERS-->', filters).replace('<!--DEMO-FEATURED-->', featured));
   const SITE = 'https://demo.routerhouse.xyz';
   writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...ALL.filter((d) => isBuilt(d.id)).map((d) => d.id + '/')].map((u) => `  <url><loc>${SITE}/${u}</loc></url>`).join('\n')}\n</urlset>\n`);
   writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);

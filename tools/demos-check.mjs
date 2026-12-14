@@ -17,46 +17,7 @@ const BASE = opt('base', 'http://127.0.0.1:4890'); const LIVE = args.includes('-
 let chromium;
 for (const p of [process.env.PLAYWRIGHT_PATH, root, process.env.USERPROFILE, process.env.HOME].filter(Boolean)) { try { ({ chromium } = createRequire(pathToFileURL(join(p, 'x.js')))('playwright-core')); break; } catch { /* next */ } }
 if (!chromium) { console.error('playwright-core not found (npm i -D playwright-core, or set PLAYWRIGHT_PATH)'); process.exit(2); }
-const MARKS = join(root, 'examples/demo-kit/marks');
-// routerhouse.xyz's chain and venue marks: the same bytes as examples/demo-kit/marks (served from there in this check)
-async function marks(route) {
-  const p = new URL(route.request().url()).pathname; const m = p.match(/^\/(chains|marks\/venues)\/([a-z0-9-]+\.(svg|png))$/);
-  if (!m) return route.abort('connectionrefused');
-  try { return route.fulfill({ status: 200, contentType: m[3] === 'svg' ? 'image/svg+xml' : 'image/png', body: readFileSync(join(MARKS, m[1] === 'chains' ? 'chains' : 'venues', m[2])) }); } catch { return route.fulfill({ status: 404, body: '' }); }
-}
-const fx = JSON.parse(readFileSync(join(root, 'tools/fixtures/demos-api.json'), 'utf8'));
-const QUOTE_DELAY = Number(process.env.DEMOS_QUOTE_DELAY_MS ?? 700);
-const json = (route, status, body) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
-// busy (2026-12-13): the first call of every path in a page is refused with 429 + Retry-After, as the keyless per-IP limit
-// does under load; the page must wait it out (no "not reachable" banner, the data still arrives)
-const busySeen = new WeakMap();
-async function api(route, mode) {
-  if (mode === 'down') return route.abort('connectionrefused');
-  const u = new URL(route.request().url()); const p = u.pathname; const q = u.searchParams;
-  if (mode === 'busy') {
-    const pg = route.request().frame()?.page(); const seen = busySeen.get(pg) ?? new Set(); busySeen.set(pg, seen);
-    if (!seen.has(p)) { seen.add(p); return route.fulfill({ status: 429, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'Retry-After', 'retry-after': '1' }, body: JSON.stringify({ error: { code: 'RATE_LIMITED', message: 'Rate limit reached (2/s).' } }) }); }
-  }
-  if (p === '/v1/chains') return json(route, 200, { chains: fx.chains });
-  if (p === '/v1/quote' || p === '/v1/order') {
-    if (QUOTE_DELAY) await new Promise((r) => setTimeout(r, QUOTE_DELAY)); // a real quote takes longer than the 500 ms a click excuses: a sheet that moves when it lands must fail here, before the swap
-    const chain = q.get('chainId');
-    if (chain === 'solana') return json(route, 200, { ...fx.solana, inputMint: q.get('inputMint'), outputMint: q.get('outputMint'), inAmount: q.get('amount'), ...(q.get('platformFeeBps') ? {} : { platformFee: null }), ...(p === '/v1/order' ? { transaction: 'AQID', lastValidBlockHeight: 1 } : {}) });
-    const rec = fx.quotes[chain]; if (!rec) return json(route, 422, { error: { code: 'NO_ROUTE', message: 'No route for this pair and amount.' } });
-    // integrator fees: open on 8453/56/4663 (the live API's integratorFees.open), refused elsewhere as the live API does
-    const feeBps = Number(q.get('platformFeeBps'));
-    if (feeBps > 0 && !['8453', '56', '4663'].includes(chain)) return json(route, 422, { error: { code: 'NOT_SUPPORTED_YET', message: `Integrator fees are not open on chain ${chain} yet: they need RouterHouse FillRouter v2 there.` } });
-    const body = { ...rec, inputToken: q.get('inputToken'), outputToken: q.get('outputToken'), inAmount: q.get('amount'), ...(feeBps > 0 ? { platformFee: { supported: true, bps: feeBps, amount: '0', token: q.get('inputToken'), recipient: q.get('integrator') ?? q.get('feeRecipient'), note: 'The app fee (test fixture).' } } : {}) };
-    return json(route, 200, p === '/v1/order' ? { ...body, taker: q.get('taker'), recipient: q.get('taker'), approvals: [], transaction: { chainId: Number(chain), to: rec.route.contract, data: '0x', value: '0' }, simulated: true, next: 'sign' } : body);
-  }
-  const tk = p.match(/^\/v1\/tokens\/([^/]+)\/([^/]+)$/); if (tk) { const rec = fx.tokens?.[`${tk[1]}:${tk[2].toLowerCase()}`]; return json(route, 200, rec ?? { chainId: Number(tk[1]), address: tk[2], symbol: 'TOKEN', decimals: 18, chart: { range: '24h', points: [], source: 'none', text: 'No price history yet.' } }); }
-  // the Token chart reads a token's trades; an unrecorded token has none (the API's own empty answer)
-  const lt = p.match(/^\/v1\/launchpad\/tokens\/([^/]+)\/([^/]+)\/trades$/); if (lt) return json(route, 200, fx.launchpadTrades?.[`${lt[1]}:${lt[2].toLowerCase()}`] ?? { chainId: Number(lt[1]) || lt[1], address: lt[2].toLowerCase(), trades: [] });
-  // the footer's live strip (Blueprint): the public figures, recorded
-  const pub = p.match(/^\/v1\/public\/(proof|improvement|routes)$/); if (pub) return json(route, 200, fx.public[pub[1]]);
-  const v = p.match(/^\/v1\/chains\/([^/]+)\/venues$/); if (v) return json(route, 200, fx.venues[v[1]] ?? { venues: [] });
-  return json(route, 404, { error: { code: 'NOT_FOUND', message: 'Not recorded in the test fixtures.' } });
-}
+import { api, marks } from './demo-api-fixtures.mjs';
 // A wallet that announces itself (EIP-6963), shares one address and declines every signature.
 const STUB = `(() => { const p = { request: async ({ method }) => { if (method === 'eth_requestAccounts' || method === 'eth_accounts') return ['0x00000000000000000000000000000000000000aa']; if (method === 'eth_chainId') return '0x2105'; if (method === 'wallet_switchEthereumChain') return null; throw Object.assign(new Error('User rejected the request'), { code: 4001 }); }, on() {} };
   const announce = () => window.dispatchEvent(new CustomEvent('eip6963:announceProvider', { detail: Object.freeze({ info: { uuid: '1', name: 'Test Wallet', icon: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E', rdns: 'test.wallet' }, provider: p }) }));
