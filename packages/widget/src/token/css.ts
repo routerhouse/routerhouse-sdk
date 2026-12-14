@@ -9,7 +9,7 @@ export const TOKEN_CSS = `
 :host([theme="light"]) { --rh-bg: #FBF5E9; --rh-surface: #FFFDF8; --rh-surface-2: #F4EAD6; --rh-line: #E2D5BC; --rh-line-2: #CDBD9E;
   --rh-ink: #0F0E0B; --rh-ink-2: #3B372D; --rh-muted: #645C4E; --rh-accent-text: #A63F00; --rh-up: #296D2D; --rh-down: #C81E3A; --rh-warn: #8F5B00; color-scheme: light; }
 @media (prefers-color-scheme: light) { :host([theme="auto"]) { --rh-bg: #FBF5E9; --rh-surface: #FFFDF8; --rh-surface-2: #F4EAD6; --rh-line: #E2D5BC; --rh-line-2: #CDBD9E; --rh-ink: #0F0E0B; --rh-ink-2: #3B372D; --rh-muted: #645C4E; --rh-accent-text: #A63F00; --rh-up: #296D2D; --rh-down: #C81E3A; --rh-warn: #8F5B00; color-scheme: light; } }
-:host([layout="terminal"]) { max-width: 1100px; }
+:host([layout="terminal"]) { max-width: 1320px; }
 :host([layout="chart"]), :host([layout="swap"]) { max-width: 480px; }
 * { box-sizing: border-box; }
 button, input { font: inherit; color: inherit; }
@@ -44,6 +44,7 @@ button, input { font: inherit; color: inherit; }
 .pop { position: absolute; z-index: 6; right: -8px; top: 22px; width: max-content; max-width: min(260px, 70vw); padding: 8px 10px; border: 1px solid var(--rh-line-2); border-radius: var(--rh-radius); background: var(--rh-surface-2); color: var(--rh-ink-2); font: 400 12px/16px var(--rh-font, inherit); text-transform: none; letter-spacing: 0; text-align: left; box-shadow: 0 8px 24px rgba(0,0,0,.35); } .pop[hidden] { display: none; }
 .head .row { flex-wrap: nowrap; gap: 4px; }
 .mid { display: grid; gap: 4px; } @container (min-width: 761px) { :host([layout="terminal"]) .mid { grid-template-columns: 1fr 1fr; gap: 16px; align-items: center; } }
+.mid .chip { justify-self: start; }
 .prow, .rt { display: flex; align-items: center; gap: 8px; min-height: 24px; } .rt .route { flex: 1; min-width: 0; }
 .tr.mk img { width: 20px; height: 20px; } .tr.mk .dot { flex: none; }
 .chartbox.sparse::after { content: attr(data-note); position: absolute; left: 8px; top: 4px; font-size: 11px; color: var(--rh-muted); }

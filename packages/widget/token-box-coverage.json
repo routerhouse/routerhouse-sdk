@@ -118,12 +118,12 @@
  },
  {
   "id": "crosshair",
-  "feature": "Crosshair tooltip (open, high, low, close, volume)",
+  "feature": "Crosshair with an open / high / low / close / volume / change legend",
   "source": "candles route",
   "terminal": "y",
   "card": "y",
-  "state": "soon",
-  "note": "Built in the design preview, not in the component yet"
+  "state": "built",
+  "note": "Pro chart: legend row follows the crosshair, long-press on a phone"
  },
  {
   "id": "fullscreen",
@@ -131,8 +131,8 @@
   "source": "-",
   "terminal": "y",
   "card": "y",
-  "state": "soon",
-  "note": "Built in the design preview, not in the component yet"
+  "state": "built",
+  "note": "Pro chart: full screen button (native full screen; in place on browsers without it)"
  },
  {
   "id": "venue-markers",
@@ -514,12 +514,12 @@
  },
  {
   "id": "pro-engine",
-  "feature": "Pro chart engine: KLineChart (Apache-2.0) or Lightweight Charts (Apache-2.0); choice recorded in TOKEN-BOX-COVERAGE.md",
+  "feature": "Pro chart engine: KLineChart 10.1.1 (Apache-2.0, NOTICE kept in the bundle), a lazy chunk",
   "source": "licence files",
   "terminal": "y",
   "card": "y",
-  "state": "soon",
-  "note": "Not built in this pass: engine choice and licence check still to run"
+  "state": "built",
+  "note": "Chosen over Lightweight Charts 5 plus our own plugins: licence Apache-2.0 read in the package LICENSE and NOTICE; 71.8 kB gz chunk (limit 76); built-in drawing overlays (segment, ray, horizontal, rectangle, Fibonacci) with touch and magnet; built-in MA, EMA, BOLL, RSI, MACD, VOL in panes; log and percent axes; styles take the kit tokens. Our code adds VWAP, Heikin Ashi, baseline, measure, text, compare. Lightweight Charts stays for the Card chart (60 kB gz)"
  },
  {
   "id": "pro-fullscreen",
@@ -527,17 +527,17 @@
   "source": "-",
   "terminal": "y",
   "card": "y",
-  "state": "soon",
-  "note": "Not built yet"
+  "state": "built",
+  "note": "Pro mode: left tool rail and top bar in the Blueprint kit; on a phone the rail is a bottom row"
  },
  {
   "id": "pro-intervals",
-  "feature": "Intervals from the smallest the candles route serves (1m) to 1d; larger ones aggregated from real smaller candles",
+  "feature": "Intervals 1m 5m 15m 1h 4h 1d (the six the candles route serves)",
   "source": "candles route: interval 1m,5m,15m,1h,4h,1d (OpenAPI enum)",
   "terminal": "y",
   "card": "y",
-  "state": "soon",
-  "note": "Not built yet. The route serves all six intervals, so no API work"
+  "state": "built",
+  "note": ""
  },
  {
   "id": "pro-types",
@@ -545,17 +545,17 @@
   "source": "-",
   "terminal": "y",
   "card": "y",
-  "state": "soon",
-  "note": "Not built yet"
+  "state": "built",
+  "note": "Heikin Ashi is computed from the real candles; baseline fills around the first visible close"
  },
  {
   "id": "pro-scale",
-  "feature": "Log and percent scale; market cap / price toggle; USD / quote toggle",
+  "feature": "Log and percent scale; market cap / price toggle",
   "source": "-",
   "terminal": "y",
   "card": "y",
-  "state": "soon",
-  "note": "Not built yet. Market cap = price x supply needs supply from the API (API work: supply)"
+  "state": "built",
+  "note": "Market cap = price x today's supply (marketCap / price from the token answer); supply history is not in the API"
  },
  {
   "id": "pro-indicators",
@@ -563,8 +563,8 @@
   "source": "computed from the candles",
   "terminal": "y",
   "card": "y",
-  "state": "soon",
-  "note": "Not built yet"
+  "state": "built",
+  "note": "MA 20/50, EMA 12/26, VWAP (restarts each UTC day), Bollinger, volume, RSI 14, MACD in stacked panes"
  },
  {
   "id": "pro-drawing",
@@ -572,8 +572,8 @@
   "source": "-",
   "terminal": "y",
   "card": "y",
-  "state": "soon",
-  "note": "Not built yet"
+  "state": "built",
+  "note": "Saved in the browser per chain and token (localStorage); undo with Ctrl+Z; snap (magnet) toggle"
  },
  {
   "id": "pro-fills",
@@ -595,21 +595,21 @@
  },
  {
   "id": "pro-compare",
-  "feature": "Compare with another token or the chain coin",
+  "feature": "Compare with another token of the same chain (rebased to the same start)",
   "source": "candles route for a second token",
   "terminal": "y",
   "card": "n",
-  "state": "soon",
-  "note": "Not built yet"
+  "state": "built",
+  "note": "Chain-coin compare is API work: no coin price candles route"
  },
  {
   "id": "pro-shortcuts",
-  "feature": "Keyboard shortcuts, screenshot, layout saved locally",
+  "feature": "Keyboard shortcuts; settings kept in the browser",
   "source": "-",
   "terminal": "y",
   "card": "y",
-  "state": "soon",
-  "note": "Not built yet"
+  "state": "built",
+  "note": "Intervals 1-6, tools by letter, c chart type, l log, p percent, e full screen, Ctrl+Z undo"
  },
  {
   "id": "liquidity-landscape",
@@ -646,5 +646,41 @@
   "card": "y",
   "state": "built",
   "note": ""
+ },
+ {
+  "id": "screenshot",
+  "feature": "Save a picture of the chart (JPEG)",
+  "source": "chart canvas",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "pro-undo",
+  "feature": "Undo and remove all drawings",
+  "source": "local",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "pro-open",
+  "feature": "Open pro chart button on the Card (loads the pro chunk only then)",
+  "source": "local",
+  "terminal": "n",
+  "card": "y",
+  "state": "built",
+  "note": "Terminal mounts the pro chart by default"
+ },
+ {
+  "id": "pro-quote",
+  "feature": "Price in the quote token (WETH, SOL) instead of USD",
+  "source": "(not in the API)",
+  "terminal": "y",
+  "card": "y",
+  "state": "soon",
+  "note": "API work: the candles route answers priceIn usd only (needs a priceIn=quote option)"
  }
 ]

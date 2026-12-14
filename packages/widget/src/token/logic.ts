@@ -112,3 +112,42 @@ export type Safety = { summary: { passed: number; found: number; notChecked: num
 export const linkPage = (chain: string | number, address: string, base = 'https://app.routerhouse.xyz'): string => `${base}/t/${chain === 'solana' || chain === 'sol' ? 'solana' : CHAIN_SLUG[String(chain)] ?? chain}/${address}/`;
 export const CHAIN_SLUG: Record<string, string> = { '8453': 'base', '56': 'bnb', '4663': 'robinhood', '99901': 'elysium', '6714': 'anubis', base: 'base', bnb: 'bnb', robinhood: 'robinhood', elysium: 'elysium', anubis: 'anubis', solana: 'solana' };
 export const CHAIN_ID: Record<string, number | 'solana'> = { base: 8453, bnb: 56, robinhood: 4663, elysium: 99901, anubis: 6714, solana: 'solana', '8453': 8453, '56': 56, '4663': 4663, '99901': 99901, '6714': 6714 };
+
+// ---------- Pro chart helpers (pure) ----------
+/** The six intervals the candles route serves, with their length in seconds. */
+export const INTERVALS = [['1m', 60], ['5m', 300], ['15m', 900], ['1h', 3600], ['4h', 14400], ['1d', 86400]] as const;
+export type Interval = (typeof INTERVALS)[number][0];
+export const intervalSec = (i: string): number => INTERVALS.find((x) => x[0] === i)?.[1] ?? 900;
+
+/** Heikin Ashi candles from plain candles. */
+export function heikin(cs: Candle[]): Candle[] {
+  const out: Candle[] = []; let po = 0; let pc = 0;
+  cs.forEach((c, i) => {
+    const cl = (c.o + c.h + c.l + c.c) / 4; const op = i ? (po + pc) / 2 : (c.o + c.c) / 2;
+    out.push({ t: c.t, o: op, h: Math.max(c.h, op, cl), l: Math.min(c.l, op, cl), c: cl, v: c.v }); po = op; pc = cl;
+  });
+  return out;
+}
+/** Decimals for a price axis: 2 from $1 up, three significant digits below. */
+export function pricePrecision(p: number): number { return !(p > 0) ? 2 : p >= 1 ? 2 : Math.min(14, Math.ceil(-Math.log10(p)) + 3); }
+/** VWAP restarting each UTC day (typical price x volume). */
+export function vwapSeries(bars: Array<{ timestamp: number; high: number; low: number; close: number; volume?: number }>): number[] {
+  let pv = 0; let vv = 0; let day = -1;
+  return bars.map((k) => { const d = Math.floor(k.timestamp / 86400000); if (d !== day) { day = d; pv = 0; vv = 0; } const tp = (k.high + k.low + k.close) / 3; const v = k.volume ?? 0; pv += tp * v; vv += v; return vv ? pv / vv : tp; });
+}
+/** A second token's closes rebased to the main token's first common close, keyed by timestamp (ms): both lines start at the same value. */
+export function rebase(main: Candle[], other: Candle[]): Map<number, number> {
+  const m = new Map<number, number>(); const om = new Map(other.map((c) => [c.t, c.c])); const first = main.find((c) => om.has(c.t));
+  if (!first) return m; const k = first.c / (om.get(first.t) as number);
+  for (const c of main) { const v = om.get(c.t); if (v != null) m.set(c.t * 1000, v * k); }
+  return m;
+}
+export function durationText(sec: number): string {
+  const s = Math.abs(Math.round(sec)); if (s < 3600) return `${Math.round(s / 60)}m`; if (s < 86400) { const h = Math.floor(s / 3600); const m = Math.round((s % 3600) / 60); return m ? `${h}h ${m}m` : `${h}h`; }
+  const d = Math.floor(s / 86400); const h = Math.round((s % 86400) / 3600); return h ? `${d}d ${h}h` : `${d}d`;
+}
+/** The measure tool's label: change in price, percent, bars and time between two points. */
+export function measureText(v0: number, v1: number, t0: number, t1: number, bars: number, fmt: (n: number) => string): string {
+  const dv = v1 - v0; const pc = v0 ? (dv / v0) * 100 : 0; return `${dv >= 0 ? '+' : '-'}${fmt(Math.abs(dv))} (${dv >= 0 ? '+' : ''}${pc.toFixed(2)}%) · ${Math.abs(bars)} bars · ${durationText((t1 - t0) / 1000)}`;
+}
+export const DRAWINGS_KEY = (chain: string, address: string): string => `rh-token-draw:${chain}:${address.toLowerCase()}`;

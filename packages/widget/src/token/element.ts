@@ -5,40 +5,11 @@ import { RouterHouse, RouterHouseError } from '@routerhouse/sdk';
 import { defineRouterHouseSwap } from '../element.js';
 import { routerHouseChainMark, routerHouseVenueMark } from '../marks.js';
 import { TOKEN_CSS } from './css.js';
+import { h, icon, info, ICONS, type Kid } from './dom.js';
 import { unreadText, toCandles, bump, isSparse, marketState, pressure, milestones, usd, price, shortAddr, groupMarkers, rangeSeconds, linkPage, CHAIN_ID, type Candle, type Trade, type Safety } from './logic.js';
 import type { ChartHandle } from './chart.js';
+import type { ProHandle } from './pro.js';
 
-const SVGNS = 'http://www.w3.org/2000/svg';
-type Kid = Node | string | null | undefined | false;
-function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, unknown> = {}, ...kids: Kid[]): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (v === undefined || v === null || v === false) continue;
-    if (k === 'class') e.className = String(v);
-    else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v as EventListener);
-    else if (k === 'style') { for (const d of String(v).split(';')) { const i = d.indexOf(':'); if (i > 0) e.style.setProperty(d.slice(0, i).trim(), d.slice(i + 1).trim()); } } // CSSOM property by property, not the style attribute: allowed under a strict CSP
-    else e.setAttribute(k, v === true ? '' : String(v));
-  }
-  for (const c of kids) if (c) e.append(c);
-  return e;
-}
-const icon = (path: string, size = 16): SVGSVGElement => {
-  const s = document.createElementNS(SVGNS, 'svg');
-  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: String(size), height: String(size), fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) s.setAttribute(k, v);
-  const p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', path); s.append(p); return s;
-};
-const ICONS = { copy: 'M9 9h11v11H9zM5 15H4V4h11v1', share: 'M4 12v7h16v-7M16 6l-4-4-4 4M12 2v14', ghost: 'M2 30 14 20 26 26 40 8 62 14', expand: 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7', info: 'M12 16v-4M12 8h.01' };
-/** A small "i" button that opens a short popover: the only place explanatory words live. */
-let infoClose = false;
-function info(text: string | null | undefined): Node | null {
-  if (!text) return null;
-  const pop = h('span', { class: 'pop', role: 'tooltip' }, text); pop.hidden = true;
-  const b = h('button', { class: 'inf', type: 'button', 'aria-label': 'About this figure', 'aria-expanded': 'false', 'data-feature': 'info-popovers' }, icon(ICONS.info, 12));
-  const wrap = h('span', { class: 'infw' }, b, pop);
-  b.addEventListener('click', (e) => { e.stopPropagation(); const open = pop.hidden; (wrap.getRootNode() as ShadowRoot).querySelectorAll('.pop').forEach((x) => { (x as HTMLElement).hidden = true; }); pop.hidden = !open; b.setAttribute('aria-expanded', String(open)); });
-  if (!infoClose) { infoClose = true; document.addEventListener('click', () => document.querySelectorAll('routerhouse-token').forEach((t) => t.shadowRoot?.querySelectorAll('.pop').forEach((x) => { (x as HTMLElement).hidden = true; }))); }
-  return wrap;
-}
 const venueImg = (v: string | null | undefined): HTMLElement => { const u = v ? routerHouseVenueMark(v) : null; return u ? h('img', { src: u, alt: '', width: 16, height: 16, referrerpolicy: 'no-referrer' }) : h('span', { class: 'dot' }); };
 const pt = (ms: number, sec = false) => new Date(ms).toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour12: false, hour: '2-digit', minute: '2-digit', ...(sec ? { second: '2-digit' } : {}) });
 
@@ -68,6 +39,7 @@ export class RouterHouseTokenElement extends Base {
   private seen = new Set<string>();
   private fresh: Trade | null = null;
   private chart: ChartHandle | null = null;
+  private pro: ProHandle | null = null;
   private t1: ReturnType<typeof setInterval> | undefined;
   private t2: ReturnType<typeof setInterval> | undefined;
   private range = '24h';
@@ -92,7 +64,7 @@ export class RouterHouseTokenElement extends Base {
     this.paint();
     void this.load();
   }
-  disconnectedCallback() { this.ac.abort(); clearInterval(this.t1); clearInterval(this.t2); this.chart?.destroy(); this.chart = null; }
+  disconnectedCallback() { this.ac.abort(); clearInterval(this.t1); clearInterval(this.t2); this.chart?.destroy(); this.chart = null; this.pro?.destroy(); this.pro = null; }
   attributeChangedCallback(name: string) {
     if (!this.isConnected || !this.box) return;
     if (name === 'chain' || name === 'token' || name === 'api-key' || name === 'base-url') { this.disconnectedCallback(); this.connectedCallback(); return; }
@@ -135,14 +107,15 @@ export class RouterHouseTokenElement extends Base {
       const tr = await this.client.launchpadTrades(this.chainKey as Chain, this.address, { limit: 30, signal: this.ac.signal });
       const list = (tr.trades ?? []) as Trade[]; const fresh = list.filter((x) => x.id && !this.seen.has(x.id)).reverse();
       list.forEach((x) => x.id && this.seen.add(x.id)); this.tradesA = list; this.liveAt = Date.now();
-      for (const x of fresh) { this.fresh = x; this.candles = bump(this.candles, x); const lc = this.candles[this.candles.length - 1]; if (lc) this.chart?.update(lc); this.announce(x); this.dispatchEvent(new CustomEvent('routerhouse:trade', { detail: x, bubbles: true, composed: true })); }
+      for (const x of fresh) { this.fresh = x; this.candles = bump(this.candles, x); const lc = this.candles[this.candles.length - 1]; if (lc) this.chart?.update(lc); this.pro?.onTrade(x); this.announce(x); this.dispatchEvent(new CustomEvent('routerhouse:trade', { detail: x, bubbles: true, composed: true })); }
       this.paintLive(fresh.length > 0);
     } catch { this.paintLive(false); }
   }
   private async pollSlow() {
     try {
       const [tk, cs] = await Promise.all([this.client.launchpadToken(this.chainKey as Chain, this.address, this.ac.signal), this.client.launchpadCandles(this.chainKey as Chain, this.address, { interval: '15m', limit: 96, signal: this.ac.signal })]);
-      this.tokenA = tk as TokenAnswer; this.candles = toCandles(cs.candles); this.paint();
+      this.tokenA = tk as TokenAnswer; this.candles = toCandles(cs.candles);
+      if (this.pro) this.paintHead(); else this.paint(); // the pro chart keeps its zoom and drawings: only the header moves
     } catch { /* keep the last answer */ }
   }
   private announce(x: Trade) {
@@ -167,16 +140,16 @@ export class RouterHouseTokenElement extends Base {
     else if (st === 'unknown') kids.push(this.stateBox('Token not found', 'Check the chain and address.'), this.by());
     else if (st === 'down') kids.push(this.stateBox('The data is not reachable right now', 'Retry in a moment.', () => { this.state = 'loading'; this.paint(); void this.load(); }), this.by());
     else kids.push(...this.body());
-    this.chart?.destroy(); this.chart = null;
+    this.chart?.destroy(); this.chart = null; this.pro?.destroy(); this.pro = null;
     this.box.replaceChildren(...(kids.filter(Boolean) as Node[]));
     this.box.dataset.state = st;
-    if (st === 'ok') void this.mountChart();
+    if (st === 'ok') void (this.layout === 'terminal' ? this.mountPro(false) : this.mountChart());
     this.paintSafety();
   }
   private stateBox(title: string, text: string, retry?: () => void): HTMLElement {
     return h('div', { class: 'state', role: 'status', 'data-feature': 'errors empty-anim' }, icon(ICONS.ghost, 64), h('strong', {}, title), h('span', { class: 'small' }, text), retry ? h('button', { class: 'btn', type: 'button', onclick: retry }, 'Try again') : null);
   }
-  private by(): HTMLElement { return h('div', { class: 'by', 'data-feature': 'attribution' }, 'Routed by ', h('a', { href: 'https://routerhouse.xyz/', target: '_blank', rel: 'noopener noreferrer' }, 'RouterHouse'), h('div', { class: 'sp' }), 'Chart: ', h('a', { href: 'https://www.tradingview.com/lightweight-charts/', target: '_blank', rel: 'noopener noreferrer' }, 'Lightweight Charts')); }
+  private by(): HTMLElement { return h('div', { class: 'by', 'data-feature': 'attribution' }, 'Routed by ', h('a', { href: 'https://routerhouse.xyz/', target: '_blank', rel: 'noopener noreferrer' }, 'RouterHouse'), h('div', { class: 'sp' }), 'Chart: ', this.layout === 'terminal' ? h('a', { href: 'https://github.com/klinecharts/KLineChart', target: '_blank', rel: 'noopener noreferrer' }, 'KLineChart') : h('a', { href: 'https://www.tradingview.com/lightweight-charts/', target: '_blank', rel: 'noopener noreferrer' }, 'Lightweight Charts')); }
   private header(): HTMLElement {
     const t = this.tokenA!; const ch = t.change24hPct; const p = t.price?.usd ?? null;
     const logo = t.logo && /^https:\/\//.test(t.logo) ? h('img', { class: 'logo', src: t.logo, alt: '', referrerpolicy: 'no-referrer' }) : h('div', { class: 'logo' });
@@ -215,14 +188,14 @@ export class RouterHouseTokenElement extends Base {
   }
   private paintLive(newTrade: boolean) {
     const l = this.box.querySelector('[data-live]'); if (l) l.replaceWith(this.live());
-    if (newTrade) { this.paintStrip(); this.paintTrades(); this.paintPress(); this.paintHead(); }
+    if (newTrade) { this.paintStrip(); this.paintTrades(); this.paintPress(); this.paintHead(); this.pro?.refreshTrades(); }
     this.paintLast(newTrade);
   }
   private body(): Kid[] {
     const lay = this.layout; const t = this.tokenA!; const unread = this.state === 'unread'; const term = lay === 'terminal';
     const head = [this.header(), this.stats(), this.curve(t)];
-    const chart = unread ? this.unread() : h('div', { class: 'chartwrap' }, this.toolbar(), h('div', { class: 'cb' }, h('div', { class: 'chartbox', 'data-chart': '', 'data-feature': 'candles area volume-bars', role: 'img', 'aria-label': `${t.symbol ?? 'Token'} price chart in US dollars` }), h('i', { class: 'last', 'data-last': '', hidden: true })), h('div', { class: 'vstrip', 'data-strip': '', role: 'group', 'aria-label': 'Where each trade filled: official venue marks' }));
-    const mid = h('div', { class: 'mid', 'data-mid': '' }); mid.append(this.pressBox(), this.routeStrip());
+    const chart = unread ? this.unread() : term ? h('div', { class: 'chartwrap prowrap', 'data-prowrap': '' }, h('div', { 'data-pro': '' }, h('div', { class: 'skeleton', role: 'status', 'aria-label': 'Loading the chart' }))) : h('div', { class: 'chartwrap' }, this.toolbar(), h('div', { class: 'cb' }, h('div', { class: 'chartbox', 'data-chart': '', 'data-feature': 'candles area volume-bars', role: 'img', 'aria-label': `${t.symbol ?? 'Token'} price chart in US dollars` }), h('i', { class: 'last', 'data-last': '', hidden: true })), h('div', { class: 'vstrip', 'data-strip': '', role: 'group', 'aria-label': 'Where each trade filled: official venue marks' }));
+    const mid = h('div', { class: 'mid', 'data-mid': '' }); mid.append(...(term ? [this.live()] : []), this.pressBox(), this.routeStrip());
     const swap = this.swapBox();
     if (lay === 'chart') return [...head, chart, mid, this.by()];
     if (lay === 'swap') return [...head, swap, this.by()];
@@ -233,6 +206,7 @@ export class RouterHouseTokenElement extends Base {
   private toolbar(): HTMLElement {
     return h('div', { class: 'toolbar' }, h('div', { class: 'tabs', role: 'group', 'aria-label': 'Range' }, ...(['6h', '12h', '24h'] as const).map((r) => h('button', { type: 'button', 'aria-pressed': String(this.range === r), 'data-feature': 'ranges', onclick: () => { this.range = r; this.paint(); } }, r.toUpperCase()))),
       h('div', { class: 'sp' }), this.live(),
+      h('button', { class: 'ibtn', type: 'button', 'aria-label': 'Open pro chart', title: 'Open pro chart', 'data-feature': 'pro-open', onclick: () => void this.mountPro(true) }, icon(ICONS.ind, 16), 'Pro'),
       h('button', { class: 'ibtn', type: 'button', 'aria-label': 'Copy share link', title: 'Copy share link', 'data-feature': 'share', onclick: () => void navigator.clipboard?.writeText(linkPage(this.chainKey ?? 'base', this.address)) }, icon(ICONS.share, 16)));
   }
   private unread(): HTMLElement {
@@ -306,6 +280,23 @@ export class RouterHouseTokenElement extends Base {
       const lab = g.items.length === 1 ? `${g.items[0].side === 'buy' ? 'Bought' : 'Sold'} ${g.items[0].t.usd ? usd(g.items[0].t.usd) : ''} at ${g.venues[0][0]} · ${pt(g.items[0].t.time ?? 0, true)} PT` : `${g.items.length} trades: ${g.venues.map(([n, c]) => `${c} at ${n}`).join(', ')}`;
       return h('button', { class: `vm ${g.side}${g.items.some((p) => p.t === this.fresh) ? ' fresh' : ''}`, type: 'button', style: `left:${g.x}px`, title: lab, 'aria-label': lab, 'data-feature': 'venue-markers' }, ...g.venues.slice(0, 3).map(([n]) => venueImg(n)), g.items.length > 1 ? h('b', {}, String(g.items.length)) : null);
     }));
+  }
+  /** The Pro chart (KLineChart, lazy). Terminal mounts it by default; the Card opens it from the toolbar, full screen. */
+  private async mountPro(openFull: boolean): Promise<void> {
+    const t = this.tokenA; if (!t || this.state !== 'ok') return;
+    let slot = this.box.querySelector<HTMLElement>('[data-pro]');
+    if (!slot) { const wrap = this.box.querySelector<HTMLElement>('.chartwrap'); if (!wrap) return; this.chart?.destroy(); this.chart = null; slot = h('div', { 'data-pro': '' }, h('div', { class: 'skeleton', role: 'status', 'aria-label': 'Loading the pro chart' })); wrap.replaceChildren(slot); }
+    try {
+      const { mountPro } = await import('./pro.js');
+      if (!this.isConnected || !this.box.contains(slot)) return;
+      const term = this.layout === 'terminal'; slot.replaceChildren();
+      const cm = this.chainKey === null ? null : routerHouseChainMark(this.chainKey);
+      this.pro = mountPro(slot, { host: this, client: this.client, chain: this.chainKey as Chain, address: this.address, symbol: t.symbol ?? shortAddr(this.address), price: t.price?.usd ?? null, marketCap: t.marketCap?.usd ?? null,
+        trades: () => this.tradesA, venueMark: venueImg, shareUrl: linkPage(this.chainKey ?? 'base', this.address), chainMark: cm, closable: !term, signal: this.ac.signal, reduced: this.reduced, height: term ? 620 : 440,
+        onClose: () => { this.pro?.destroy(); this.pro = null; this.paint(); } });
+      this.dispatchEvent(new CustomEvent('routerhouse:chart', { detail: { pro: true }, bubbles: true, composed: true }));
+      if (openFull) this.pro.fullscreen(true);
+    } catch (e) { console.warn('routerhouse-token: pro chart not loaded', e); this.pro = null; if (this.layout === 'terminal') slot.replaceChildren(this.stateBox('The chart could not load', 'The rest of the box works.')); else this.paint(); }
   }
   private mountChart(): Promise<void> {
     const box = this.box.querySelector<HTMLElement>('[data-chart]'); if (!box || this.state !== 'ok') return Promise.resolve();

@@ -1,0 +1,16 @@
+Third-party notices for the token box (@routerhouse/widget, token entry)
+
+KLineChart 10.1.1 (pro chart chunk), Apache License 2.0
+Source: https://github.com/klinecharts/KLineChart
+
+KLineChart
+Copyright (c) 2019 lihu
+
+TradingView Lightweight Charts
+Copyright (с) 2019 TradingView, Inc. https://www.tradingview.com
+
+Full licence text: https://www.apache.org/licenses/LICENSE-2.0
+
+TradingView Lightweight Charts 5.4.0 (card chart chunk), Apache License 2.0
+Copyright (c) 2019 TradingView, Inc. https://www.tradingview.com
+Source: https://github.com/tradingview/lightweight-charts

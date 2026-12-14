@@ -1,8 +1,10 @@
 # Token box coverage
 
-One row per feature. `built` rows must have a matching `data-feature` in `src/token/element.ts` (test: `test/token-coverage.test.mjs`). The number of Soon rows may only shrink.
+One row per feature. `built` rows must have a matching `data-feature` in `src/token/{element,dom,pro}.ts` (test: `test/token-coverage.test.mjs`). The number of Soon rows may only shrink (now 20; 56 of 76 are built).
 
-Chart engine: TradingView Lightweight Charts 5.4.0, Apache-2.0 (LICENSE read in the package; attribution kept in the bundle). The Pro chart (KLineChart vs Lightweight Charts plugins) is Soon: not started.
+Chart engines
+- Card, chart and swap layouts: TradingView Lightweight Charts 5.4.0, Apache-2.0 (LICENSE read in the package; attribution kept in the bundle), lazy chunk 60.5 kB gz (budget 64).
+- Pro chart (Terminal by default, Card via "Open pro chart"): KLineChart 10.1.1, Apache-2.0 (package LICENSE and NOTICE read 2026-12-14; its NOTICE keeps the Lightweight Charts attribution, shipped in the chunk legal file), lazy chunk 71.9 kB gz (budget 76). Chosen over staying on Lightweight Charts 5 with our own plugins because: licence is the same Apache-2.0; Lightweight Charts has no drawing tools or indicators, so five drawing tools with touch editing, magnet and six indicators would be our own code (more than the 11 kB gz our wrapper costs); KLineChart ships segment, ray, horizontal line, rectangle and Fibonacci overlays with touch, MA / EMA / Bollinger / RSI / MACD / volume in panes, log and percent axes and a full style API for the kit tokens. We add VWAP, Heikin Ashi, baseline, measure, text and compare ourselves. Cost: +61 kB gz, paid only when the pro chart opens.
 
 | Id | Feature | Source | Terminal | Card | State |
 |---|---|---|---|---|---|
@@ -19,8 +21,8 @@ Chart engine: TradingView Lightweight Charts 5.4.0, Apache-2.0 (LICENSE read in 
 | area | Area chart | candles route | yes | yes | built |
 | ranges | Ranges 6 h / 12 h / 24 h (interval 15m); 1d and 7d use the 1h and 4h intervals | candles route: interval | yes | yes | built |
 | volume-bars | Volume bars | candles route: volumeUsd | yes | - | built: Card: compact, no volume bars |
-| crosshair | Crosshair tooltip (open, high, low, close, volume) | candles route | yes | yes | Soon / API work: Built in the design preview, not in the component yet |
-| fullscreen | Fullscreen chart | - | yes | yes | Soon / API work: Built in the design preview, not in the component yet |
+| crosshair | Crosshair with an open / high / low / close / volume / change legend | candles route | yes | yes | built: Pro chart: legend row follows the crosshair, long-press on a phone |
+| fullscreen | Fullscreen chart | - | yes | yes | built: Pro chart: full screen button (native full screen; in place on browsers without it) |
 | venue-markers | Each trade lands on the chart as the official mark of the venue it filled at | trades route: venue, pool | yes | yes | built |
 | route-strip | Route strip: path of the newest fill (quote token, venue pool, token) | trades route: venue, pool, quoteSymbol, side | yes | yes | built |
 | pressure | Buy / sell pressure bar (by USD of recent trades) | trades route: side, usd | yes | yes | built |
@@ -32,7 +34,7 @@ Chart engine: TradingView Lightweight Charts 5.4.0, Apache-2.0 (LICENSE read in 
 | milestone-liq | Milestone toast: liquidity added | (not in the API) | yes | yes | Soon / API work: API work: no liquidity events feed (needs liquidity history or events) |
 | live-poll | Live: trades every 8 s, candles and token every 30 s; replay only as labelled fallback | all three routes | yes | yes | built |
 | curve-progress | Launch-curve progress bar and graduation state | launchpad token: curve (onCurve, progressPct, graduatesTo, text) | yes | yes | built: Shown only when curve.onCurve is true |
-| markets | Markets list (pool, venue, quote, trades24h)  | launchpad token: markets[] | yes | - | Soon / API work: Built in the design preview, not in the component yet |
+| markets | Markets list (pool, venue, quote, trades24h)  | launchpad token: markets[] | yes | - | built: Pools read for this token with venue marks, quote, 24 h volume and trades; Card: folded |
 | safety | Safety checklist (compact, expands) | GET /v1/safety/{chain}/{token} | yes | yes | built |
 | safety-solana | Safety checklist on Solana | safety route (EVM answers recorded; Solana answer not recorded) | yes | yes | Soon / API work: Shown when /v1/safety answers; the Solana answer was not recorded here |
 | swap-box | Swap box (our swap widget, preset to the token) | @routerhouse/widget <routerhouse-swap> | yes | yes | built |
@@ -40,7 +42,7 @@ Chart engine: TradingView Lightweight Charts 5.4.0, Apache-2.0 (LICENSE read in 
 | integrator-fee | fee-bps + fee-recipient only where integratorFees.open; refused with a message elsewhere | chains: integratorFees | yes | yes | built |
 | referral | Referral code carried on the app link and event detail | swap widget | yes | yes | built |
 | slippage | Slippage (auto, price protection shown) | quote: slippageBps, slippageMode | yes | yes | built |
-| exact-out | Exact output | (swap widget has none) | - | - | n/a: The 0.3.0 swap widget has no exact-output mode; not added here |
+| exact-out | Exact output | (swap widget has none) | - | - | Soon / API work: The 0.3.0 swap widget has no exact-output mode; not added here |
 | wallet-connect | Wallet connect: EIP-6963, Gully Wallet first, phone wallets | swap widget | yes | yes | built |
 | wallet-solana | Solana wallets | swap widget: opens the app on Solana | yes | yes | Soon / API work: The widget signs EVM only; Solana opens the RouterHouse app (same as the swap widget) |
 | simulate | Simulation before the wallet prompt; plain review | quote: safety, fairPrice, tradable | yes | yes | built |
@@ -63,17 +65,22 @@ Chart engine: TradingView Lightweight Charts 5.4.0, Apache-2.0 (LICENSE read in 
 | age | Token age | (launchBlock only) | yes | - | Soon / API work: API work: market.backfill.launchBlock is a block, not a date; needs launchedAt |
 | pool-venue | Pool and venue of the main market | launchpad token: market | yes | yes | built |
 | limit-dca | Limit orders and DCA from the box | features.json limit-orders-dca (soon) | - | - | Soon / API work: Soon: feature is not live |
-| pro-engine | Pro chart engine: KLineChart (Apache-2.0) or Lightweight Charts (Apache-2.0); choice recorded in TOKEN-BOX-COVERAGE.md | licence files | yes | yes | Soon / API work: Not built in this pass: engine choice and licence check still to run |
-| pro-fullscreen | Pro mode fullscreen overlay with left tool rail and top bar | - | yes | yes | Soon / API work: Not built yet |
-| pro-intervals | Intervals from the smallest the candles route serves (1m) to 1d; larger ones aggregated from real smaller candles | candles route: interval 1m,5m,15m,1h,4h,1d (OpenAPI enum) | yes | yes | Soon / API work: Not built yet. The route serves all six intervals, so no API work |
-| pro-types | Chart types: candles, hollow, Heikin Ashi, bars, line, area, baseline | - | yes | yes | Soon / API work: Not built yet |
-| pro-scale | Log and percent scale; market cap / price toggle; USD / quote toggle | - | yes | yes | Soon / API work: Not built yet. Market cap = price x supply needs supply from the API (API work: supply) |
-| pro-indicators | Indicators: MA, EMA, VWAP, Bollinger, RSI, MACD in stacked panes | computed from the candles | yes | yes | Soon / API work: Not built yet |
-| pro-drawing | Drawing tools: trend line, horizontal line, ray, rectangle, Fibonacci, measure, text; undo; local save per token | - | yes | yes | Soon / API work: Not built yet |
+| pro-engine | Pro chart engine: KLineChart 10.1.1 (Apache-2.0, NOTICE kept in the bundle), a lazy chunk | licence files | yes | yes | built: Chosen over Lightweight Charts 5 plus our own plugins: licence Apache-2.0 read in the package LICENSE and NOTICE; 71.8 kB gz chunk (limit 76); built-in drawing overlays (segment, ray, horizontal, rectangle, Fibonacci) with touch and magnet; built-in MA, EMA, BOLL, RSI, MACD, VOL in panes; log and percent axes; styles take the kit tokens. Our code adds VWAP, Heikin Ashi, baseline, measure, text, compare. Lightweight Charts stays for the Card chart (60 kB gz) |
+| pro-fullscreen | Pro mode fullscreen overlay with left tool rail and top bar | - | yes | yes | built: Pro mode: left tool rail and top bar in the Blueprint kit; on a phone the rail is a bottom row |
+| pro-intervals | Intervals 1m 5m 15m 1h 4h 1d (the six the candles route serves) | candles route: interval 1m,5m,15m,1h,4h,1d (OpenAPI enum) | yes | yes | built |
+| pro-types | Chart types: candles, hollow, Heikin Ashi, bars, line, area, baseline | - | yes | yes | built: Heikin Ashi is computed from the real candles; baseline fills around the first visible close |
+| pro-scale | Log and percent scale; market cap / price toggle | - | yes | yes | built: Market cap = price x today's supply (marketCap / price from the token answer); supply history is not in the API |
+| pro-indicators | Indicators: MA, EMA, VWAP, Bollinger, RSI, MACD in stacked panes | computed from the candles | yes | yes | built: MA 20/50, EMA 12/26, VWAP (restarts each UTC day), Bollinger, volume, RSI 14, MACD in stacked panes |
+| pro-drawing | Drawing tools: trend line, horizontal line, ray, rectangle, Fibonacci, measure, text; undo; local save per token | - | yes | yes | built: Saved in the browser per chain and token (localStorage); undo with Ctrl+Z; snap (magnet) toggle |
 | pro-fills | Own fills as markers when a wallet is connected | wallet swaps route /v1/wallets/{addr}/swaps | yes | yes | Soon / API work: Not built yet |
 | pro-alert-line | Price alert line handing off to app Alerts | app Alerts (not live) | yes | yes | Soon / API work: Soon: app Alerts page is not live |
-| pro-compare | Compare with another token or the chain coin | candles route for a second token | yes | - | Soon / API work: Not built yet |
-| pro-shortcuts | Keyboard shortcuts, screenshot, layout saved locally | - | yes | yes | Soon / API work: Not built yet |
+| pro-compare | Compare with another token of the same chain (rebased to the same start) | candles route for a second token | yes | - | built: Chain-coin compare is API work: no coin price candles route |
+| pro-shortcuts | Keyboard shortcuts; settings kept in the browser | - | yes | yes | built: Intervals 1-6, tools by letter, c chart type, l log, p percent, e full screen, Ctrl+Z undo |
 | liquidity-landscape | Three.js Liquidity landscape (3D surface of pool liquidity by price) | (not in the API) | yes | - | Soon / API work: API work: no liquidity-by-price (tick / bin depth) route; no surface is drawn without it. 2D depth chart fallback also needs it |
 | unread-state | Honest state for a token on an unread launchpad curve ("not read yet" + Request it); swap stays usable | launchpad coverage route; coverage state field from the adapters lane (pending) | yes | yes | built: Detected from no markets + no candles until the API field exists (one function: marketState) |
 | check-launchpad | Builder: "Check my launchpad" input | GET /v1/launchpad/check/{chain}/{address} (not live) | - | - | Soon / API work: Soon: shown disabled until the route is live |
+| info-popovers | Info popovers: the API's own explanation of each figure behind a small i button (no sentences in the layout) | launchpad token: price/marketCap/liquidity/volume24h text | yes | yes | built |
+| screenshot | Save a picture of the chart (JPEG) | chart canvas | yes | yes | built |
+| pro-undo | Undo and remove all drawings | local | yes | yes | built |
+| pro-open | Open pro chart button on the Card (loads the pro chunk only then) | local | - | yes | built: Terminal mounts the pro chart by default |
+| pro-quote | Price in the quote token (WETH, SOL) instead of USD | (not in the API) | yes | yes | Soon / API work: API work: the candles route answers priceIn usd only (needs a priceIn=quote option) |

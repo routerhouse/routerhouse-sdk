@@ -15,7 +15,7 @@ for (const j of jobs) {
   const errs = []; page.on('pageerror', (e) => errs.push(e.message)); page.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   await page.route('https://**/*', (r) => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="11" fill="#8a7"/></svg>' }));
   await page.goto(`${base}/?attrs=${encodeURIComponent(j.attrs + ` layout="${j.lay}" theme="${j.th}"`)}`);
-  await page.waitForSelector('routerhouse-token [data-chart] canvas', { timeout: 8000 }).catch(() => {});
+  await page.waitForSelector('routerhouse-token [data-chart] canvas, routerhouse-token [data-pro] canvas', { timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(900);
   const m = await page.evaluate(() => { const b = document.querySelector('routerhouse-token').shadowRoot.querySelector('.box'); return { h: Math.round(b.getBoundingClientRect().height), sw: document.documentElement.scrollWidth }; });
   await page.screenshot({ path: join(out, name + '.png'), fullPage: true });
