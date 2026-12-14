@@ -32,7 +32,7 @@ test('the CLI welcome screen and the demo footer name only links from tools/link
   assert.ok(cli.length >= 8);
   for (const u of cli) assert.ok(hrefs.has(u), `packages/cli/src/brand.ts: ${u} is not in tools/links.mjs`);
   const foot = read('examples/demo-kit/ui.js');
-  const follow = foot.slice(foot.indexOf("group('send', 'Follow'"), foot.indexOf("h('div', { class: 'fbottom' }"));
+  const follow = foot.slice(foot.indexOf('const SOC = ['), foot.indexOf('const follow = '));
   const urls = [...follow.matchAll(/'(https:\/\/[^']+)'/g)].map((m) => m[1]);
   assert.ok(urls.length >= 4);
   for (const u of urls) assert.ok(hrefs.has(u), `examples/demo-kit/ui.js Follow: ${u} is not in tools/links.mjs`);

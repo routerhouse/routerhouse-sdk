@@ -52,6 +52,8 @@ async function api(route, mode) {
   const tk = p.match(/^\/v1\/tokens\/([^/]+)\/([^/]+)$/); if (tk) { const rec = fx.tokens?.[`${tk[1]}:${tk[2].toLowerCase()}`]; return json(route, 200, rec ?? { chainId: Number(tk[1]), address: tk[2], symbol: 'TOKEN', decimals: 18, chart: { range: '24h', points: [], source: 'none', text: 'No price history yet.' } }); }
   // the Token chart reads a token's trades; an unrecorded token has none (the API's own empty answer)
   const lt = p.match(/^\/v1\/launchpad\/tokens\/([^/]+)\/([^/]+)\/trades$/); if (lt) return json(route, 200, fx.launchpadTrades?.[`${lt[1]}:${lt[2].toLowerCase()}`] ?? { chainId: Number(lt[1]) || lt[1], address: lt[2].toLowerCase(), trades: [] });
+  // the footer's live strip (Blueprint): the public figures, recorded
+  const pub = p.match(/^\/v1\/public\/(proof|improvement|routes)$/); if (pub) return json(route, 200, fx.public[pub[1]]);
   const v = p.match(/^\/v1\/chains\/([^/]+)\/venues$/); if (v) return json(route, 200, fx.venues[v[1]] ?? { venues: [] });
   return json(route, 404, { error: { code: 'NOT_FOUND', message: 'Not recorded in the test fixtures.' } });
 }
@@ -200,7 +202,7 @@ if (!LIVE && (!ONLY || ONLY.split(',').includes('swap'))) for (const fam of ['ev
   if (got.dead) fail(w, 'the old dead-end "No wallet found" text is back');
   // the header stays live over the scrim: a tap on the theme button closes the sheet and changes the theme
   const before = await page.evaluate(() => document.documentElement.dataset.themePref);
-  const tb = await page.locator('header .ib').last().boundingBox();
+  const tb = await page.locator('header .ra-theme').last().boundingBox();
   await page.mouse.click(tb.x + tb.width / 2, tb.y + tb.height / 2); await page.waitForTimeout(300);
   const after = await page.evaluate(() => ({ pref: document.documentElement.dataset.themePref, open: document.querySelectorAll('dialog.sheet[open]').length }));
   if (after.open) fail(w, 'a tap on the header left the sheet open');

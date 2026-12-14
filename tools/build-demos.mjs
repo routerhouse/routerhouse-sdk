@@ -19,7 +19,7 @@
 // examples/demo-kit is copied as is, except sdk.js: the site runs the SDK of this commit from its own origin.
 import { build } from 'esbuild';
 import { cpSync, mkdirSync, rmSync, readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -165,29 +165,76 @@ async function main() {
   const SITE = 'https://demo.routerhouse.xyz';
   writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...ALL.filter((d) => isBuilt(d.id)).map((d) => d.id + '/')].map((u) => `  <url><loc>${SITE}/${u}</loc></url>`).join('\n')}\n</urlset>\n`);
   writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
-  // First paint without waiting for any module (2026-12-13, LCP on slow 3G was 6-7 s: the page waited for the whole
-  // module graph). On our own pages (each /app/ example loads its own fonts and scripts):
-  //  - the three kit fonts every page paints first (body Geist 400 + 600, headings Sora 600) are preloaded, so they
-  //    start with the HTML, not after the CSS;
-  //  - boot.js (tiny, classic, after the CSS) sets the theme and shows <main> once those fonts are in (max 2.5 s);
-  //  - a page that draws the kit header (ui.js shell) gets an empty header of the same size, so nothing moves when the
-  //    real one replaces it;
-  //  - demo.css carries the tokens itself (no @import: one round trip less before the first paint).
+  // First paint and speed (2026-12-13/14; LCP target <= 2.5 s on a 4G phone, <= 1.8 s on a desktop, layout shift <= 0.01).
+  // On our own pages (each /app/ example loads its own fonts and scripts, unchanged):
+  //  - every page is marked <html data-design="blueprint"> (direction A, demo.css) and the demo pages get the pack's page
+  //    head (icon + title, state chips, one plain line) in the served HTML, so the largest text paints without a script;
+  //  - the kit fonts a page paints first are preloaded (subset woff2, tools/subset-fonts.py) and boot.js (tiny, classic,
+  //    after the CSS) sets the theme and asks for them; text waits for them at most 1.5 s, then the metric-matched
+  //    fallback faces (tokens.css) show it with no reflow worth a shift;
+  //  - <main> shows once ui.js drew the shell and the fonts are in (late module content never moves a shown page); a page
+  //    that draws the kit header gets an empty header of the same size in its HTML;
+  //  - CSS, fonts and every page's module graph are built into /_b/ with a content hash in the name (one year, immutable at
+  //    the edge): minified, the scripts split into shared chunks, each page lists its chunks as modulepreload (one round
+  //    trip for the graph); demo.css carries the tokens itself (no @import).
   const PRELOAD = ['geist-sans-latin-400-normal', 'geist-sans-latin-600-normal', 'sora-latin-600-normal'];
-  const firstPaint = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) { if (f !== 'app') firstPaint(p); continue; } if (!f.endsWith('.html')) continue;
-    let t = readFileSync(p, 'utf8'); const m = t.match(/<link rel="stylesheet" href="((\/|(?:\.\.\/|\.\/)*))demo-kit\/demo\.css">/); if (!m || t.includes('demo-kit/boot.js')) continue;
-    const css = [...t.matchAll(/<link rel="stylesheet" href="[^"]+">/g)].pop()[0]; // boot.js runs once the page CSS is in
-    t = t.replace(m[0], PRELOAD.map((n) => `<link rel="preload" href="${m[1]}demo-kit/fonts/${n}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n  ') + '\n  ' + m[0]);
-    t = t.replace(css, `${css}\n  <script src="${m[1]}demo-kit/boot.js"></script>`);
-    if (/<script type="module" src=/.test(t)) {
-      if (!/<body>\s*<main/.test(t)) throw new Error(`${p}: <main> is not the first element of <body>: update tools/build-demos.mjs`);
-      t = t.replace(/<body>(\s*)<main/, '<body>$1<header class="top" data-ph aria-hidden="true"></header>$1<main');
-    }
-    writeFileSync(p, t); } };
-  firstPaint(out);
   const kitCss = join(out, 'demo-kit/demo.css'); const kc = readFileSync(kitCss, 'utf8'); const imp = '@import url("./tokens.css");';
   if (!kc.includes(imp)) throw new Error('examples/demo-kit/demo.css no longer imports tokens.css: update tools/build-demos.mjs');
   writeFileSync(kitCss, kc.replace(imp, readFileSync(join(out, 'demo-kit/tokens.css'), 'utf8').replace(/@charset[^;]*;/g, '')));
+  const pages = []; const walkPages = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) { if (f !== 'app' && f !== '_b') walkPages(p); continue; } if (f.endsWith('.html')) pages.push(p); } };
+  walkPages(out);
+  const chipOf = (k) => { const st = STACKS[k]; if (!st) return ''; return `<span class="chip">${st.mark ? `<img class="im sq" src="/demo-kit/marks/${esc(st.mark)}" width="${st.w || 16}" height="16" alt="${st.plate ? esc(st.name) : ''}">` : iconSvg(st.icon, 14)}${st.plate ? '' : esc(st.name)}</span>`; };
+  const B = join(out, '_b'); mkdirSync(B, { recursive: true });
+  const cssIn = new Map(); const jsIn = new Map(); const own = [];
+  for (const p of pages) {
+    let t = readFileSync(p, 'utf8');
+    t = t.replace(/<html lang="en"( data-theme="dark")?>/, (m) => m.replace('<html', '<html data-design="blueprint"'));
+    if (!t.includes('data-design="blueprint"')) throw new Error(`${p}: no <html lang="en"> to mark as Blueprint: update tools/build-demos.mjs`);
+    const m = t.match(/<link rel="stylesheet" href="((\/|(?:\.\.\/|\.\/)*))demo-kit\/demo\.css">/);
+    if (m) {
+      own.push(p);
+      for (const l of t.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)) cssIn.set(resolve(dirname(p), l[1].startsWith('/') ? join(out, l[1]) : l[1]), null);
+      const e = t.match(/<script type="module" src="([^"]+)"><\/script>/); if (e) jsIn.set(resolve(dirname(p), e[1]), null);
+    }
+    writeFileSync(p, t);
+  }
+  // CSS (fonts become hashed files next to it) and JS, each in one esbuild pass
+  const rel = (f) => relative(out, f).split(sep).join('/');
+  const cssB = await build({ entryPoints: [...cssIn.keys()], bundle: true, minify: true, write: true, outdir: B, entryNames: '[name]-[hash]', assetNames: '[name]-[hash]', loader: { '.woff2': 'file' }, metafile: true, logLevel: 'silent' });
+  for (const [o, v] of Object.entries(cssB.metafile.outputs)) if (v.entryPoint) cssIn.set(resolve(root, v.entryPoint), '/' + rel(resolve(root, o)));
+  const fontOut = {}; for (const [o, v] of Object.entries(cssB.metafile.outputs)) { const i = Object.keys(v.inputs)[0]; if (i && i.endsWith('.woff2')) fontOut[i.split('/').pop().replace('.woff2', '')] = '/' + rel(resolve(root, o)); }
+  for (const n of [...PRELOAD, 'sora-latin-700-normal']) if (!fontOut[n]) throw new Error(`the preloaded font ${n} is not used by demo.css: update PRELOAD in tools/build-demos.mjs`);
+  const KITDIR = join(out, 'demo-kit');
+  const jsB = await build({ entryPoints: Object.fromEntries([...jsIn.keys()].map((k) => [(relative(out, dirname(k)).split(sep).join('-') || 'home') + '-' + k.split(sep).pop().replace(/\.m?js$/, ''), k])), bundle: true, splitting: true, format: 'esm', minify: true, write: true, outdir: B, entryNames: '[name]-[hash]', chunkNames: 'c-[hash]', target: 'es2022', external: ['node:*'], platform: 'browser', charset: 'utf8', legalComments: 'none', metafile: true, logLevel: 'silent',
+    // the kit finds its marks next to its own file (import.meta.url); bundled, it names that place itself
+    plugins: [{ name: 'kit-url', setup(b) { b.onLoad({ filter: /\.(m?js)$/ }, (a) => { const src = readFileSync(a.path, 'utf8'); if (!src.includes('import.meta.url') || !resolve(a.path).startsWith(resolve(KITDIR))) return undefined;
+      return { contents: src.replaceAll('import.meta.url', `new URL(${JSON.stringify('/' + rel(a.path))}, location.href).href`), loader: 'js' }; }); } }] });
+  const outs = jsB.metafile.outputs; const pre = {};
+  const deps = (o, seen = new Set()) => { for (const i of outs[o]?.imports || []) if (i.kind === 'import-statement' && !seen.has(i.path)) { seen.add(i.path); deps(i.path, seen); } return seen; };
+  for (const [o, v] of Object.entries(outs)) if (v.entryPoint) { const k = resolve(root, v.entryPoint); jsIn.set(k, '/' + rel(resolve(root, o))); pre[k] = [...deps(o)].map((x) => '/' + rel(resolve(root, x))); }
+  const bootSrc = readFileSync(join(KITDIR, 'boot.js')); const bootOut = `/_b/boot-${createHash('sha256').update(bootSrc).digest('hex').slice(0, 10)}.js`; writeFileSync(join(out, bootOut), bootSrc);
+  for (const p of own) {
+    let t = readFileSync(p, 'utf8');
+    const links = [...t.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)];
+    for (const l of links) t = t.replace(l[0], `<link rel="stylesheet" href="${cssIn.get(resolve(dirname(p), l[1].startsWith('/') ? join(out, l[1]) : l[1]))}">`);
+    const kit = t.match(/<link rel="stylesheet" href="\/_b\/demo-[^"]+">/)[0];
+    // a page without the demo page head (the gallery, 404) paints its big title in Sora 700 first
+    const id0 = relative(out, dirname(p)).split(sep)[0]; const faces = ALL.some((x) => x.id === id0) ? PRELOAD : [...PRELOAD, 'sora-latin-700-normal'];
+    t = t.replace(kit, faces.map((n) => `<link rel="preload" href="${fontOut[n]}" as="font" type="font/woff2" crossorigin>`).join('\n  ') + '\n  ' + kit);
+    const last = [...t.matchAll(/<link rel="stylesheet" href="[^"]+">/g)].pop()[0]; // boot.js runs once the page CSS is in
+    t = t.replace(last, `${last}\n  <script src="${bootOut}"></script>`);
+    const e = t.match(/<script type="module" src="([^"]+)"><\/script>/);
+    if (e) {
+      const k = resolve(dirname(p), e[1]); t = t.replace(e[0], `<script type="module" src="${jsIn.get(k)}"></script>`);
+      if (pre[k].length) t = t.replace('</head>', pre[k].map((f) => `  <link rel="modulepreload" href="${f}">`).join('\n') + '\n</head>');
+      if (!/<body>\s*<main/.test(t)) throw new Error(`${p}: <main> is not the first element of <body>: update tools/build-demos.mjs`);
+      // the demo's page head (not on the gallery, which has its own hero)
+      const id = relative(out, dirname(p)).split(sep)[0]; const d = ALL.find((x) => x.id === id);
+      const head = d ? `<div class="wrap pghead"><div class="pg-h"><h1>${iconSvg(d.icon, 28)}${esc(d.name)}</h1><div class="r"><span class="chip live">${iconSvg('radio', 14)}Live API</span>${(d.stacks || []).map(chipOf).join('')}</div></div><p class="ra-lead">${esc(d.what)}</p></div>` : '';
+      t = t.replace(/<body>(\s*)<main/, `<body>$1<header class="top" data-ph aria-hidden="true"></header>$1${head}${head ? '$1' : ''}<main`);
+    }
+    writeFileSync(p, t);
+  }
   // Content-Security-Policy per route. Our own pages: no inline script, no inline style. The widget examples keep their
   // inline scripts (allowed by hash, computed here) and the widget's own inline styles.
   // img-src: official chain and venue marks served by routerhouse.xyz (the widget's and the templates' logos)
