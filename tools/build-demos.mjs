@@ -19,7 +19,7 @@
 // examples/demo-kit is copied as is, except sdk.js: the site runs the SDK of this commit from its own origin.
 import { build } from 'esbuild';
 import { cpSync, mkdirSync, rmSync, readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -174,11 +174,22 @@ async function main() {
   //    real one replaces it;
   //  - demo.css carries the tokens itself (no @import: one round trip less before the first paint).
   const PRELOAD = ['geist-sans-latin-400-normal', 'geist-sans-latin-600-normal', 'sora-latin-600-normal'];
+  const moduleGraph = (file, seen = new Set()) => { file = resolve(file); if (seen.has(file) || !existsSync(file)) return [...seen]; seen.add(file);
+    const src = readFileSync(file, 'utf8');
+    for (const m of src.matchAll(/(?:^|\n)\s*(?:import|export)\s[^'";]*?from\s*['"](\.{1,2}\/[^'"]+)['"]|(?:^|\n)\s*import\s*['"](\.{1,2}\/[^'"]+)['"]/g)) moduleGraph(join(dirname(file), m[1] || m[2]), seen);
+    return [...seen]; };
   const firstPaint = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) { if (f !== 'app') firstPaint(p); continue; } if (!f.endsWith('.html')) continue;
     let t = readFileSync(p, 'utf8'); const m = t.match(/<link rel="stylesheet" href="((\/|(?:\.\.\/|\.\/)*))demo-kit\/demo\.css">/); if (!m || t.includes('demo-kit/boot.js')) continue;
     const css = [...t.matchAll(/<link rel="stylesheet" href="[^"]+">/g)].pop()[0]; // boot.js runs once the page CSS is in
     t = t.replace(m[0], PRELOAD.map((n) => `<link rel="preload" href="${m[1]}demo-kit/fonts/${n}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n  ') + '\n  ' + m[0]);
     t = t.replace(css, `${css}\n  <script src="${m[1]}demo-kit/boot.js"></script>`);
+    // every module the page imports, listed up front (modulepreload): the browser fetches the whole graph at once
+    // instead of one import level per round trip (main.js -> ui.js -> core.js -> sdk.js was 3-4 round trips)
+    const entry = t.match(/<script type="module" src="([^"]+)"><\/script>/);
+    if (entry) {
+      const graph = moduleGraph(join(dirname(p), entry[1])).filter((f) => f !== join(dirname(p), entry[1]));
+      if (graph.length) t = t.replace('</head>', graph.map((f) => `  <link rel="modulepreload" href="${relative(dirname(p), f).split(sep).join('/')}">`).join('\n') + '\n</head>');
+    }
     if (/<script type="module" src=/.test(t)) {
       if (!/<body>\s*<main/.test(t)) throw new Error(`${p}: <main> is not the first element of <body>: update tools/build-demos.mjs`);
       t = t.replace(/<body>(\s*)<main/, '<body>$1<header class="top" data-ph aria-hidden="true"></header>$1<main');
