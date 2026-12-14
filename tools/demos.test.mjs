@@ -97,10 +97,8 @@ test('the build preloads the kit fonts every page paints first (the page is show
 test('boot.js sets the theme and asks for the preloaded fonts; the page shows after the shell and the fonts, a same-size header waits for ui.js', () => {
   const b = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'build-demos.mjs'), 'utf8');
   const boot = readFileSync(ex('demo-kit/boot.js'), 'utf8');
-  const pre = [...b.match(/const PRELOAD = \[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
-  // every preloaded font is one boot.js waits for (and nothing else), max 2.5 s
-  const want = [...boot.match(/const want = \[([^\]]+)\]/)[1].matchAll(/'(\d+) 16px ([^']+)'/g)].map((x) => `${x[2] === 'Geist' ? 'geist-sans' : x[2].toLowerCase()}-latin-${x[1]}-normal`);
-  assert.deepEqual(want.sort(), [...pre].sort());
+  // boot.js waits for exactly the fonts the page preloads (read from its own <link rel="preload">), max 1.5 s for the head
+  assert.match(boot, /querySelectorAll\('link\[rel="preload"\]\[as="font"\]'\)/);
   // the page shows in ui.js, after the shell is drawn, once those fonts are in (max 2.5 s); boot.js never shows it
   assert.doesNotMatch(boot, /rh-ready/);
   assert.match(readFileSync(ex('demo-kit/ui.js'), 'utf8'), /Promise\.race\(\[window\.rhFonts[^\n]*setTimeout\(r, 2500\)[^\n]*rh-ready/);
@@ -128,7 +126,8 @@ test('every own page is Blueprint, loads hashed CSS and scripts from /_b/, prelo
     assert.doesNotMatch(t, /href="[^"]*demo-kit\/demo\.css"/, `${f}: the kit CSS comes from /_b/`);
     assert.match(t, /<link rel="stylesheet" href="\/_b\/demo-[A-Z0-9]+\.css">/, f);
     const pre = [...t.matchAll(/<link rel="preload" href="\/_b\/([a-z0-9-]+)-[A-Z0-9]+\.woff2" as="font" type="font\/woff2" crossorigin>/g)].map((m) => m[1]);
-    assert.deepEqual(pre.sort(), ['geist-sans-latin-400-normal', 'geist-sans-latin-600-normal', 'sora-latin-600-normal'], `${f}: the three first-paint fonts`);
+    const base = ['geist-sans-latin-400-normal', 'geist-sans-latin-600-normal', 'sora-latin-600-normal'];
+    assert.deepEqual(pre.sort(), (/pghead/.test(t) ? base : [...base, 'sora-latin-700-normal']).sort(), `${f}: the first-paint fonts (the gallery and 404 titles are Sora 700)`);
     assert.match(t, /<script src="\/_b\/boot-[0-9a-f]+\.js"><\/script>/, f);
     for (const m of t.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)) assert.equal(m[1].trim(), '', `${f}: no inline script (CSP script-src 'self')`);
     for (const m of t.matchAll(/(?:href|src)="(\/_b\/[^"]+)"/g)) assert.ok(existsSync(join(out, m[1])), `${f}: ${m[1]} is built`);

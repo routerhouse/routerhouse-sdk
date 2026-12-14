@@ -275,7 +275,7 @@ dialog.sheet.rvs{margin-top:84px;max-height:calc(100dvh - 100px)}
 .ra-up.down .ra-dot{background:var(--rh-warn)}
 @keyframes ra-beat{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--rh-up) 60%,transparent)}80%,100%{box-shadow:0 0 0 8px transparent}}
 .ra-nk{display:inline-flex;align-items:center;gap:6px;min-height:44px}
-.ra-nk .ic{color:var(--rh-muted)}.ra-nk b{color:var(--rh-ink);font-size:14px}.ra-nk small{font-size:13px;color:var(--rh-muted)}
+.ra-nk .ic{color:var(--rh-muted)}.ra-nk b{color:var(--rh-ink);font-size:14px;display:inline-block;min-width:4ch;text-align:right}.ra-nk small{font-size:13px;color:var(--rh-muted)}
 .ra-f7{width:70px;height:24px}.ra-f7 .b{fill:var(--rh-s1)}
 .ra-last{flex:1 1 260px;min-width:0}.ra-last span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ra-fgrid{display:grid;gap:32px;padding:32px 0}

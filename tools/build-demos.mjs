@@ -203,7 +203,7 @@ async function main() {
   const cssB = await build({ entryPoints: [...cssIn.keys()], bundle: true, minify: true, write: true, outdir: B, entryNames: '[name]-[hash]', assetNames: '[name]-[hash]', loader: { '.woff2': 'file' }, metafile: true, logLevel: 'silent' });
   for (const [o, v] of Object.entries(cssB.metafile.outputs)) if (v.entryPoint) cssIn.set(resolve(root, v.entryPoint), '/' + rel(resolve(root, o)));
   const fontOut = {}; for (const [o, v] of Object.entries(cssB.metafile.outputs)) { const i = Object.keys(v.inputs)[0]; if (i && i.endsWith('.woff2')) fontOut[i.split('/').pop().replace('.woff2', '')] = '/' + rel(resolve(root, o)); }
-  for (const n of PRELOAD) if (!fontOut[n]) throw new Error(`the preloaded font ${n} is not used by demo.css: update PRELOAD in tools/build-demos.mjs`);
+  for (const n of [...PRELOAD, 'sora-latin-700-normal']) if (!fontOut[n]) throw new Error(`the preloaded font ${n} is not used by demo.css: update PRELOAD in tools/build-demos.mjs`);
   const KITDIR = join(out, 'demo-kit');
   const jsB = await build({ entryPoints: Object.fromEntries([...jsIn.keys()].map((k) => [(relative(out, dirname(k)).split(sep).join('-') || 'home') + '-' + k.split(sep).pop().replace(/\.m?js$/, ''), k])), bundle: true, splitting: true, format: 'esm', minify: true, write: true, outdir: B, entryNames: '[name]-[hash]', chunkNames: 'c-[hash]', target: 'es2022', external: ['node:*'], platform: 'browser', charset: 'utf8', legalComments: 'none', metafile: true, logLevel: 'silent',
     // the kit finds its marks next to its own file (import.meta.url); bundled, it names that place itself
@@ -218,7 +218,9 @@ async function main() {
     const links = [...t.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)];
     for (const l of links) t = t.replace(l[0], `<link rel="stylesheet" href="${cssIn.get(resolve(dirname(p), l[1].startsWith('/') ? join(out, l[1]) : l[1]))}">`);
     const kit = t.match(/<link rel="stylesheet" href="\/_b\/demo-[^"]+">/)[0];
-    t = t.replace(kit, PRELOAD.map((n) => `<link rel="preload" href="${fontOut[n]}" as="font" type="font/woff2" crossorigin>`).join('\n  ') + '\n  ' + kit);
+    // a page without the demo page head (the gallery, 404) paints its big title in Sora 700 first
+    const id0 = relative(out, dirname(p)).split(sep)[0]; const faces = ALL.some((x) => x.id === id0) ? PRELOAD : [...PRELOAD, 'sora-latin-700-normal'];
+    t = t.replace(kit, faces.map((n) => `<link rel="preload" href="${fontOut[n]}" as="font" type="font/woff2" crossorigin>`).join('\n  ') + '\n  ' + kit);
     const last = [...t.matchAll(/<link rel="stylesheet" href="[^"]+">/g)].pop()[0]; // boot.js runs once the page CSS is in
     t = t.replace(last, `${last}\n  <script src="${bootOut}"></script>`);
     const e = t.match(/<script type="module" src="([^"]+)"><\/script>/);
