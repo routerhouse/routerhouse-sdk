@@ -114,6 +114,9 @@ test('sparse token (DEEP on Solana), card: a stepped area with the trades, never
     assert.ok(t.marks.some((u) => u.endsWith('/marks/venues/deep.png')), 'DeepSwap shows its official mark');
     assert.ok(await host.locator('[data-feature~="holders"]').count() === 1 || DEEP.token.holders == null);
     const box = await host.locator('.box').boundingBox(); assert.ok(box.height <= 760, `card is ${box.height} px at 390`);
+    // an unknown or unloadable token logo is the RouterHouse kit mark, never an empty circle
+    await host.locator('.logos .logo').first().waitFor();
+    assert.equal(await host.locator('.logos .logo:not(.kit):not([src])').count(), 0, 'no empty logo circle');
     await shot(t.page, 'card-390-deep');
   } finally { await t.close(); }
 });

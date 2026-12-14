@@ -1,6 +1,6 @@
 {
   "name": "@routerhouse/widget",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "RouterHouse by Gully Core swap widget and Kit parts (token picker, chain picker, route viewer, order status, fee preview): script tags or React components. Never signs for the user.",
   "keywords": [
     "routerhouse",

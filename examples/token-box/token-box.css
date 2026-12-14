@@ -1,6 +1,6 @@
 .tb { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 16px; }
 .tb-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.tb-head h1 { margin: 0; font: 600 24px/32px var(--rh-display, var(--rh-text, system-ui)); }
+.tb-head .tb-lab { margin: 0; font: 600 13px/20px var(--rh-text, system-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--rh-muted, #8A8370); }
 .tb-seg { display: inline-flex; border: 1px solid var(--rh-line-2, #48422F); border-radius: 8px; overflow: hidden; }
 .tb-seg button { min-height: 44px; min-width: 44px; padding: 0 16px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .tb-seg button[aria-pressed="true"] { background: var(--rh-accent, #FD7716); color: var(--rh-on-accent, #0F0E0B); font-weight: 600; }

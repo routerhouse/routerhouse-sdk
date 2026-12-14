@@ -156,8 +156,8 @@ export class RouterHouseTokenElement extends Base {
   private by(): HTMLElement { return h('div', { class: 'by', 'data-feature': 'attribution' }, 'Routed by ', h('a', { href: 'https://routerhouse.xyz/', target: '_blank', rel: 'noopener noreferrer' }, 'RouterHouse'), h('div', { class: 'sp' }), 'Chart: ', this.layout === 'terminal' ? h('a', { href: 'https://github.com/klinecharts/KLineChart', target: '_blank', rel: 'noopener noreferrer' }, 'KLineChart') : h('a', { href: 'https://www.tradingview.com/lightweight-charts/', target: '_blank', rel: 'noopener noreferrer' }, 'Lightweight Charts')); }
   private header(): HTMLElement {
     const t = this.tokenA!; const ch = t.change24hPct ?? change24hFromCandles(this.candles); const p = t.price?.usd ?? null;
-    const logo = t.logo && /^https:\/\//.test(t.logo) ? h('img', { class: 'logo', src: t.logo, alt: '', referrerpolicy: 'no-referrer' }) : h('div', { class: 'logo' });
-    (logo as HTMLImageElement).onerror = () => logo.replaceWith(h('div', { class: 'logo' }));
+    const logo = t.logo && /^https:\/\//.test(t.logo) ? h('img', { class: 'logo', src: t.logo, alt: '', referrerpolicy: 'no-referrer' }) : h('div', { class: 'logo kit' });
+    (logo as HTMLImageElement).onerror = () => logo.replaceWith(h('div', { class: 'logo kit' }));
     const cm = this.chainKey === null ? null : routerHouseChainMark(this.chainKey);
     const test = (t.notes ?? []).some((n) => /^Test token/.test(n));
     const old = this.lastPrice; this.lastPrice = p ?? 0;

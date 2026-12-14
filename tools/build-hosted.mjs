@@ -15,7 +15,7 @@
 //   node tools/build-hosted.mjs --out <dir>
 import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -38,7 +38,13 @@ export async function hostedFiles() {
     return Buffer.from(r.outputFiles[0].contents);
   };
   const widgetFile = (f) => { const p = join(root, 'packages/widget/dist', f); if (!existsSync(p)) throw new Error(`${p} is missing: run npm run build first`); return lf(readFileSync(p)); };
+  // The token box: an ES module entry plus its lazy chunks (the chart engines); the chunks are imported by relative path, so they sit beside it.
+  const tdir = join(root, 'packages/widget/dist/token');
+  if (!existsSync(tdir)) throw new Error(`${tdir} is missing: run npm run build first`);
+  const tokenFiles = readdirSync(tdir).filter((n) => /^(routerhouse-token|chunk-[A-Z0-9]+)\.js(\.LEGAL\.txt)?$/.test(n)).sort()
+    .map((n) => ({ path: `sdk/${widget.version}/${n}`, package: '@routerhouse/widget', version: widget.version, format: n.endsWith('.txt') ? 'text' : 'esm', ...(n === 'routerhouse-token.js' ? { element: 'routerhouse-token' } : {}), bytes: lf(readFileSync(join(tdir, n))) }));
   return [
+    ...tokenFiles,
     { path: `sdk/${sdk.version}/routerhouse-sdk.mjs`, package: '@routerhouse/sdk', version: sdk.version, format: 'esm', bytes: await bundle('esm') },
     { path: `sdk/${sdk.version}/routerhouse-sdk.js`, package: '@routerhouse/sdk', version: sdk.version, format: 'script', global: 'RouterHouseSDK', bytes: await bundle('iife', 'RouterHouseSDK') },
     { path: `sdk/${widget.version}/routerhouse-widget.js`, package: '@routerhouse/widget', version: widget.version, format: 'script', element: 'routerhouse-swap', bytes: widgetFile('routerhouse-widget.js') },
@@ -61,6 +67,7 @@ export function manifest(files) {
       widget: `<script src="${ORIGIN}/${w.path}" integrity="${sri(w.bytes)}" crossorigin="anonymous" defer></script>\n<routerhouse-swap chain="8453" sell="ETH" buy="USDC"></routerhouse-swap>`,
       coin: `<script src="${ORIGIN}/${w.path}" integrity="${sri(w.bytes)}" crossorigin="anonymous" defer></script>\n<routerhouse-swap chain="8453" buy="0xYourToken" lock="buy"></routerhouse-swap>`,
       buy: `<script src="${ORIGIN}/${w.path}" integrity="${sri(w.bytes)}" crossorigin="anonymous" defer></script>\n<routerhouse-buy chain="8453" buy="0xYourToken"></routerhouse-buy>`,
+      token: `<script type="module" src="${ORIGIN}/sdk/${w.version}/routerhouse-token.js"></script>\n<routerhouse-token chain="base" token="0xYourToken"></routerhouse-token>`,
       sdk: `<script type="module">\n  import { RouterHouse } from '${ORIGIN}/${s.path}';\n  const rh = new RouterHouse();\n</script>`,
     },
   };
