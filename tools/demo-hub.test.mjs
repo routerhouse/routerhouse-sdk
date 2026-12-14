@@ -21,7 +21,7 @@ const { DEMOS } = await import(pathToFileURL(join(root, 'examples/demo-kit/demos
 
 // dated ratchet 2026-12-14: demos whose preview cannot be captured on a laptop (the Next.js static export needs the Linux build box).
 // The list may only shrink: capture it with `node tools/demo-previews.mjs` after `node tools/build-demos.mjs --with vite,nextjs` there.
-const NO_PREVIEW_YET = ['nextjs'];
+const NO_PREVIEW_YET = [];
 test('every demo has a dark and a light preview image in the repo, or is on the shrinking list', () => {
   for (const d of DEMOS) if (NO_PREVIEW_YET.includes(d.id)) assert.ok(!existsSync(join(root, 'examples/demos/previews', `${d.id}-dark.jpg`)), `${d.id} has a preview now: remove it from NO_PREVIEW_YET`); else for (const t of ['dark', 'light']) { const f = join(root, 'examples/demos/previews', `${d.id}-${t}.jpg`); assert.ok(existsSync(f) && statSync(f).size > 5000, `examples/demos/previews/${d.id}-${t}.jpg (node tools/demo-previews.mjs)`); }
 });
