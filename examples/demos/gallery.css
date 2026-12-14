@@ -7,6 +7,7 @@ body:has(main.hub){background-image:linear-gradient(var(--bp-grid) 1px,transpare
 /* hero: the claim + API state + filters, the live quote on a plan frame */
 .hero{display:grid;gap:32px;grid-template-columns:minmax(0,1fr);align-items:center;margin-bottom:32px}
 @media (min-width:1000px){.hero{grid-template-columns:minmax(0,1fr) 440px}}
+@media (min-width:1280px){.hero{grid-template-columns:minmax(0,1fr) 540px}}
 .hl{display:grid;gap:20px;align-content:center}
 .hero h1{font:700 40px/48px var(--rh-display);letter-spacing:-.03em}
 @media (min-width:768px){.hero h1{font-size:56px;line-height:64px}}
@@ -36,31 +37,17 @@ body:has(main.hub){background-image:linear-gradient(var(--bp-grid) 1px,transpare
 .grp{display:grid;gap:16px;margin-bottom:32px;scroll-margin-top:72px}.grp[hidden]{display:none}
 .grp-h{display:flex;gap:12px;align-items:center}
 .grp-h h2{font:600 22px/28px var(--rh-display);display:flex;align-items:baseline;gap:8px}.grp-h h2 small{font-size:13px;color:var(--rh-muted)}
-.grp-h p{font-size:13px;line-height:20px}
 .cards{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 @media (min-width:700px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:1000px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:1200px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.card{display:grid;grid-template-rows:auto auto 1fr auto auto;gap:12px;padding:16px;background:var(--rh-surface);border:1px solid var(--rh-line);border-radius:var(--rh-r-3);min-width:0;transition:border-color var(--rh-t) var(--rh-ease),transform var(--rh-t) var(--rh-ease),box-shadow var(--rh-t) var(--rh-ease)}
+.card{display:grid;grid-template-rows:auto auto auto 1fr auto auto;gap:12px;padding:16px;background:var(--rh-surface);border:1px solid var(--rh-line);border-radius:var(--rh-r-3);min-width:0;transition:border-color var(--rh-t) var(--rh-ease),transform var(--rh-t) var(--rh-ease),box-shadow var(--rh-t) var(--rh-ease)}
 .card:hover{border-color:var(--rh-line-2);transform:translateY(-2px);box-shadow:var(--rh-shadow)}
 .card-h{display:flex;gap:12px;align-items:center;min-width:0}
 .card-i{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:var(--rh-r-2);background:var(--rh-bg);box-shadow:inset 0 0 0 1px var(--rh-line);color:var(--rh-accent-text)}
 .card h3{font:600 15px/20px var(--rh-display);flex:1;min-width:0}
 .card p{font-size:13px;line-height:20px}
-.thumb{position:relative;height:96px;border-radius:var(--rh-r-2);border:1px dashed var(--rh-line-2);background:var(--rh-surface-2) linear-gradient(var(--bp-grid) 1px,transparent 1px) 0 0/12px 12px;display:grid;align-content:center;gap:6px;padding:12px;overflow:hidden}
-.thumb>svg{display:block;width:100%;height:72px}
-.thumb .b{fill:var(--rh-line-2)}.thumb .on{fill:var(--rh-accent)}
-.thumb rect{transform-box:fill-box;transform-origin:left center;animation:growx .7s var(--rh-ease) both}
-.thumb[data-thumb="steps"] rect{transform-origin:bottom;animation-name:growy}
-.thumb .ln{fill:none;stroke:var(--rh-s1);stroke-width:2;vector-effect:non-scaling-stroke;stroke-dasharray:600;stroke-dashoffset:600;animation:draw 1s var(--rh-ease) forwards}
-.thumb .tag{position:absolute;top:6px;right:6px;background:var(--rh-surface)}
-.thumb:has(.tag){padding-top:28px}.thumb:has(.tag)>svg{height:56px}
-@keyframes growx{from{transform:scaleX(0)}}@keyframes growy{from{transform:scaleY(0)}}@keyframes draw{to{stroke-dashoffset:0}}
-.bub{justify-self:start;display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 10px;border-radius:12px 12px 12px 4px;background:var(--rh-surface);border:1px solid var(--rh-line);font-size:12px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:bub .5s var(--rh-ease) both}
-.bub.me{justify-self:end;border-radius:12px 12px 4px 12px;background:var(--rh-accent-soft);border-color:var(--rh-accent)}
-.bub+.bub{animation-delay:.35s}
 @keyframes bub{from{opacity:0;transform:translateY(6px)}}
-.wbox{justify-self:center;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:var(--rh-r-2);background:var(--rh-surface);border:1px solid var(--rh-line-2);box-shadow:var(--rh-shadow);font-size:12px;max-width:100%;overflow:hidden;animation:bub .5s var(--rh-ease) both}
 .stks{display:flex;gap:6px;flex-wrap:wrap}
 .chip.stk{height:24px;gap:6px;border:1px solid var(--rh-line)}
 .chip.stk .im{border-radius:0}
@@ -75,4 +62,19 @@ body:has(main.hub){background-image:linear-gradient(var(--bp-grid) 1px,transpare
 @media (min-width:700px){.fl-list{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (min-width:1200px){.fl-list{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .fl-list li{display:grid;gap:2px;padding:10px 0 9px;border-bottom:1px solid var(--rh-line)}
 .fl-list b{font-size:13px;line-height:20px}.fl-list span{font-size:13px;line-height:20px;color:var(--rh-ink-2)}
-@media (prefers-reduced-motion:reduce){.ldot,.thumb rect,.thumb .ln,.bub,.wbox{animation:none}.thumb .ln{stroke-dashoffset:0}.card:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){.ldot{animation:none}.card:hover{transform:none}}
+
+/* previews: a real screenshot of the running demo (tools/demo-previews.mjs), the one for the page's theme, lazy-loaded at a reserved 16:10 */
+.shotw{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;border-radius:var(--rh-r-2);box-shadow:inset 0 0 0 1px var(--rh-line);background:var(--rh-surface-2)}
+.shot{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
+.shot.l{display:none}:root[data-theme="light"] .shot.l{display:block}:root[data-theme="light"] .shot.d{display:none}
+.shot-tag{position:absolute;top:8px;right:8px;background:var(--rh-surface)}
+/* the featured demo: large, with the live quote */
+.feat{padding:12px 12px 40px;display:grid;gap:12px;min-width:0}
+.feat .shotw{box-shadow:inset 0 0 0 1px var(--rh-line-2)}
+.feat-b{display:grid;gap:12px;min-width:0}
+.feat-b h2{font:600 22px/28px var(--rh-display);flex:1;min-width:0}
+.feat .livebox{min-height:112px}
+.feat .livebox .lq{font-size:28px;line-height:36px}
+.feeline{margin:0 0 48px;color:var(--rh-muted);font-size:13px;line-height:20px}.feeline a{color:var(--rh-accent-text);font-weight:600}
+.shotw.empty{display:grid;place-content:center;justify-items:center;gap:8px;color:var(--rh-muted);font-size:13px;border:1px dashed var(--rh-line-2);box-shadow:none}
