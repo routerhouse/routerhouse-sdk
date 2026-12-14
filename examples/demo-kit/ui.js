@@ -183,7 +183,7 @@ export function shell(demo) {
     group('home', 'Company', [row('file', 'Blog', 'https://blog.routerhouse.xyz/', true), row('shield', 'Security', 'https://docs.routerhouse.xyz/security/', true), row('link', 'All links', 'https://linktr.ee/routerhouse', true)]));
   const SOC = [['X', 'x-white.png', 'x-black.png', 'https://x.com/RouterHouse', '@RouterHouse'], ['Channel', 'telegram.svg', null, 'https://t.me/Router_House', '@Router_House'], ['Bot', 'telegram.svg', null, 'https://t.me/routerhousebot', '@routerhousebot'],
     ['Discord', 'discord.svg', null, 'https://discord.gg/nN5ZBJpZVm', 'Developer chat'], ['GitHub', 'github-white.svg', 'github-black.svg', 'https://github.com/routerhouse', 'routerhouse'], ['Medium', 'medium-white.svg', 'medium-black.svg', 'https://medium.com/@routerhouse', '@routerhouse'],
-    ['YouTube', 'youtube.png', null, 'https://www.youtube.com/@Router_House', '@Router_House'], ['Facebook', 'facebook.png', null, 'https://facebook.com/routerhouseapp', 'routerhouseapp']];
+    ['YouTube', 'youtube.png', null, 'https://www.youtube.com/@Router_House', '@Router_House'], ['Facebook', 'facebook.png', null, 'https://www.facebook.com/routerhouseapp', 'routerhouseapp']];
   const follow = h('div', { class: 'ra-follow' }, h('h3', {}, icon('megaphone'), 'Follow'), h('ul', { class: 'ra-soc' }, SOC.map(([n, d, l, u, sub]) => h('li', {}, h('a', { href: u, ...ext }, smark(d, l), h('span', {}, h('b', {}, n), h('small', {}, sub)))))));
   const foot = h('footer', { class: 'ra-foot' }, h('div', { class: 'ra-fw' }, strip,
     h('div', { class: 'ra-fgrid' },
