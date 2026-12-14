@@ -202,7 +202,7 @@ if (!LIVE && (!ONLY || ONLY.split(',').includes('swap'))) for (const fam of ['ev
   if (got.dead) fail(w, 'the old dead-end "No wallet found" text is back');
   // the header stays live over the scrim: a tap on the theme button closes the sheet and changes the theme
   const before = await page.evaluate(() => document.documentElement.dataset.themePref);
-  const tb = await page.locator('header .ib').last().boundingBox();
+  const tb = await page.locator('header .ra-theme').last().boundingBox();
   await page.mouse.click(tb.x + tb.width / 2, tb.y + tb.height / 2); await page.waitForTimeout(300);
   const after = await page.evaluate(() => ({ pref: document.documentElement.dataset.themePref, open: document.querySelectorAll('dialog.sheet[open]').length }));
   if (after.open) fail(w, 'a tap on the header left the sheet open');
