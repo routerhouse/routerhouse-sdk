@@ -206,7 +206,7 @@ export class RouterHouseTokenElement extends Base {
   private toolbar(): HTMLElement {
     return h('div', { class: 'toolbar' }, h('div', { class: 'tabs', role: 'group', 'aria-label': 'Range' }, ...(['6h', '12h', '24h'] as const).map((r) => h('button', { type: 'button', 'aria-pressed': String(this.range === r), 'data-feature': 'ranges', onclick: () => { this.range = r; this.paint(); } }, r.toUpperCase()))),
       h('div', { class: 'sp' }), this.live(),
-      h('button', { class: 'ibtn', type: 'button', 'aria-label': 'Open pro chart', title: 'Open pro chart', 'data-feature': 'pro-open', onclick: () => void this.mountPro(true) }, icon(ICONS.ind, 16), 'Pro'),
+      h('button', { class: 'ibtn', type: 'button', 'aria-label': 'Open pro chart', title: 'Open pro chart', 'data-feature': 'pro-open', onclick: () => void this.mountPro(true) }, icon(ICONS.ind, 16), h('span', { class: 'lbl' }, 'Pro')),
       h('button', { class: 'ibtn', type: 'button', 'aria-label': 'Copy share link', title: 'Copy share link', 'data-feature': 'share', onclick: () => void navigator.clipboard?.writeText(linkPage(this.chainKey ?? 'base', this.address)) }, icon(ICONS.share, 16)));
   }
   private unread(): HTMLElement {
