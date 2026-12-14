@@ -415,8 +415,8 @@ export class RouterHouseSwapElement extends Base {
     this.busy = true; this.updateButton();
     try {
       const { hash } = await executeOrder(this.client, eip1193Sender(this.wallet.provider), { chainId: this.chainId, inputToken: sell.address, outputToken: buy.address, amount: raw, taker: this.account, ...this.feeParams() }, {
-        onStep: (s) => this.say(s.kind === 'approval' ? 'Approve in your wallet (one time for this token)…' : 'Confirm the swap in your wallet…', 'muted'),
-        onSent: (s) => { if (s.kind === 'approval') this.say('Approval sent; waiting for it…', 'muted'); },
+        onStep: (s) => this.say(s.kind === 'approval' ? 'Approve in your wallet…' : 'Confirm the swap in your wallet…', 'muted'),
+        onSent: (s) => { if (s.kind === 'approval') this.say('Waiting for the approval…', 'muted'); },
       });
       this.say('Swap sent. Waiting for the chain…', 'muted');
       this.emit('sent', { hash, chainId: this.chainId });
@@ -454,7 +454,7 @@ export class RouterHouseSwapElement extends Base {
         if (p.href) grid.append(el('a', { class: 'pw', href: p.href, rel: 'noopener' }, img, p.name));
         else { const t = el('span', {}, `${p.name}: copy link`); grid.append(el('button', { type: 'button', class: 'pw', onclick: async () => { try { await navigator.clipboard.writeText(url); t.textContent = `Copied. Paste it in ${p.name}.`; } catch { t.textContent = `Open this page in ${p.name}.`; } } }, img, t)); }
       }
-      box.append(el('div', { class: 'phone' }, el('strong', {}, 'Open this swap in your wallet app'), grid));
+      box.append(el('div', { class: 'phone' }, el('strong', {}, 'Open this swap in a wallet app'), grid));
     }
     box.hidden = false;
   }

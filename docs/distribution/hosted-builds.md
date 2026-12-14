@@ -5,7 +5,7 @@ changes, so you can pin it with a hash.
 
 | File | What | Hash (sha384) |
 |---|---|---|
-| `https://routerhouse.xyz/sdk/0.4.0/routerhouse-widget.js` | `<routerhouse-swap>` swap box, classic script | `sha384-j1pVge1Q+sShYbKw4hbD2cbPNfsdqIWaMzAVS4Q2zQ/XNcGFx355o/oUWYsErfSX` |
+| `https://routerhouse.xyz/sdk/0.4.0/routerhouse-widget.js` | `<routerhouse-swap>` swap box, classic script | `sha384-gidIIv91vGO/3GGAX5xqJJ3EBgGTV5p1X+S7S13iwEscgLAnN0y/TroD8PUsBgu5` |
 | `https://routerhouse.xyz/sdk/0.4.0/routerhouse-kit.js` | Kit parts (token picker, route viewer, order status), classic script | `sha384-IaVsThnYmhcYTB+JZrzSf9JxDUvW3P2XprtcU0xKGiKULMbQUbGnJ1meKpE714Lt` |
 | `https://routerhouse.xyz/sdk/0.4.0/routerhouse-sdk.mjs` | The SDK as one ES module | `sha384-fsz6D/EO2iVelbj2qGBxHy3dV14AhIreTG5tvGuUXbbufp5VHwr9LwOKG6i5YaVG` |
 | `https://routerhouse.xyz/sdk/0.4.0/routerhouse-sdk.js` | The SDK as a classic script (`window.RouterHouseSDK`) | `sha384-8KHRJoSWMMgRU0kWFj2GZ7KdYN3sOvrC636UxbjpBGOJv5ikgOFPfNl47KYazWBQ` |
@@ -16,7 +16,7 @@ changes, so you can pin it with a hash.
 
 ```html
 <script src="https://routerhouse.xyz/sdk/0.4.0/routerhouse-widget.js"
-        integrity="sha384-j1pVge1Q+sShYbKw4hbD2cbPNfsdqIWaMzAVS4Q2zQ/XNcGFx355o/oUWYsErfSX"
+        integrity="sha384-gidIIv91vGO/3GGAX5xqJJ3EBgGTV5p1X+S7S13iwEscgLAnN0y/TroD8PUsBgu5"
         crossorigin="anonymous" defer></script>
 <routerhouse-swap chain="8453" sell="ETH" buy="USDC"></routerhouse-swap>
 ```
