@@ -30,13 +30,14 @@ function lockIcon(): SVGElement {
 export function siteFee(feeBps: string | null, recipient: string | null, chain: { name?: string; integratorFees?: { open: boolean; maxBps: number } } | undefined): { bps: number; state: 'none' | 'ok' | 'closed' | 'over' | 'norecipient' | 'unknown'; text: string; maxBps?: number } {
   const bps = Number(feeBps ?? '');
   if (!Number.isFinite(bps) || bps <= 0) return { bps: 0, state: 'none', text: '' };
-  const pct = `${(bps / 100).toFixed(2).replace(/\.?0+$/, '')}%`;
-  const f = chain?.integratorFees;
-  if (!f) return { bps, state: 'unknown', text: `Site fee ${pct}: this chain did not say whether fees are open, so it is not sent.` };
-  if (!f.open) return { bps, state: 'closed', text: `Site fee ${pct} not charged: fees are not open on ${chain?.name ?? 'this chain'} yet.` };
-  if (bps > f.maxBps) return { bps, state: 'over', maxBps: f.maxBps, text: `Site fee ${pct} refused: ${chain?.name ?? 'this chain'} allows up to ${(f.maxBps / 100).toFixed(2).replace(/\.?0+$/, '')}%.` };
-  if (!isAddr(recipient)) return { bps, state: 'norecipient', text: `Site fee ${pct} not sent: set fee-recipient to a 0x address.` };
-  return { bps, state: 'ok', text: `Site fee ${pct}, paid to ${recipient.slice(0, 6)}…${recipient.slice(-4)} in the same transaction` };
+  const pc = (n: number) => `${(n / 100).toFixed(2).replace(/\.?0+$/, '')}%`;
+  const f = chain?.integratorFees; const nm = chain?.name ?? 'this chain'; const t = `Site fee ${pc(bps)}`;
+  const r = (state: 'unknown' | 'closed' | 'over' | 'norecipient', text: string, maxBps?: number) => ({ bps, state, text: `${t} ${text}`, maxBps });
+  if (!f) return r('unknown', 'is not sent: this chain did not say if fees are open.');
+  if (!f.open) return r('closed', `not charged: fees are not open on ${nm} yet.`);
+  if (bps > f.maxBps) return r('over', `refused: ${nm} allows up to ${pc(f.maxBps)}.`, f.maxBps);
+  if (!isAddr(recipient)) return r('norecipient', 'not sent: set fee-recipient to a 0x address.');
+  return { bps, state: 'ok', text: `${t}, paid to ${recipient.slice(0, 6)}…${recipient.slice(-4)} in the same transaction` };
 }
 
 let shared: CSSStyleSheet | null | undefined;

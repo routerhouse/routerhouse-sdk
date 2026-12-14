@@ -44,11 +44,11 @@ export async function hostedFiles() {
   const tokenFiles = readdirSync(tdir).filter((n) => /^(routerhouse-token|chunk-[A-Z0-9]+)\.js(\.LEGAL\.txt)?$/.test(n)).sort()
     .map((n) => ({ path: `sdk/${widget.version}/${n}`, package: '@routerhouse/widget', version: widget.version, format: n.endsWith('.txt') ? 'text' : 'esm', ...(n === 'routerhouse-token.js' ? { element: 'routerhouse-token' } : {}), bytes: lf(readFileSync(join(tdir, n))) }));
   return [
-    ...tokenFiles,
     { path: `sdk/${sdk.version}/routerhouse-sdk.mjs`, package: '@routerhouse/sdk', version: sdk.version, format: 'esm', bytes: await bundle('esm') },
     { path: `sdk/${sdk.version}/routerhouse-sdk.js`, package: '@routerhouse/sdk', version: sdk.version, format: 'script', global: 'RouterHouseSDK', bytes: await bundle('iife', 'RouterHouseSDK') },
     { path: `sdk/${widget.version}/routerhouse-widget.js`, package: '@routerhouse/widget', version: widget.version, format: 'script', element: 'routerhouse-swap', bytes: widgetFile('routerhouse-widget.js') },
     { path: `sdk/${widget.version}/routerhouse-kit.js`, package: '@routerhouse/widget', version: widget.version, format: 'script', bytes: widgetFile('routerhouse-kit.js') },
+    ...tokenFiles,
   ];
 }
 

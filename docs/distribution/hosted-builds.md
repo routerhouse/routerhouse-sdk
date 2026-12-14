@@ -5,10 +5,10 @@ changes, so you can pin it with a hash.
 
 | File | What | Hash (sha384) |
 |---|---|---|
-| `https://routerhouse.xyz/sdk/0.4.0/routerhouse-widget.js` | `<routerhouse-swap>` swap box, classic script | `sha384-ntcCBOjwVt8ocVbaoEvlbcMcCix7MTKiAGyXV+wRthVJvA4r5JZY5E8r+tt8UGO6` |
+| `https://routerhouse.xyz/sdk/0.4.0/routerhouse-widget.js` | `<routerhouse-swap>` swap box, classic script | `sha384-iPxpBoh/MDAcerQmk0mKpTuc/43KcKc4E5Mbg171EfNuB/RAOyQQcmWSFySIg+Lv` |
 | `https://routerhouse.xyz/sdk/0.4.0/routerhouse-kit.js` | Kit parts (token picker, route viewer, order status), classic script | `sha384-YoQUi1SpfkOd/pSZkeuUKDCJw/iolbUeaQ+2ZGgZ6d4WhPROaciyGqyUAEngzlA+` |
-| `https://routerhouse.xyz/sdk/0.3.0/routerhouse-sdk.mjs` | The SDK as one ES module | `sha384-QGowkS9ytVqZckZ5az+ZtByrcxRYWhny6pBfr5NpCn7zSANQ5CRaeipeu0HHbNqN` |
-| `https://routerhouse.xyz/sdk/0.3.0/routerhouse-sdk.js` | The SDK as a classic script (`window.RouterHouseSDK`) | `sha384-hFPPxBYwBHrIeWbovElvVvUdGIn/SgXSbouVTD9sOBmQlpWk9F0aqLvAjPVsxyuS` |
+| `https://routerhouse.xyz/sdk/0.4.0/routerhouse-sdk.mjs` | The SDK as one ES module | `sha384-40C89ZT09F/LOqw6KC3Y1jIwDWUDPbJbYTnu9NSZTX4OCAWqkMy4kuNTopuKoiq/` |
+| `https://routerhouse.xyz/sdk/0.4.0/routerhouse-sdk.js` | The SDK as a classic script (`window.RouterHouseSDK`) | `sha384-E5XXzCmg/ymdzlPCEaceXzjiw5x6rHTR+Aj485nghQFBI7UzCY6jqRF+EAXMutR/` |
 | `https://routerhouse.xyz/sdk/manifest.json` | Every file, size and hash; which version is the latest | changes with releases |
 | `https://routerhouse.xyz/w.js` | The latest widget | changes with releases |
 
@@ -16,7 +16,7 @@ changes, so you can pin it with a hash.
 
 ```html
 <script src="https://routerhouse.xyz/sdk/0.4.0/routerhouse-widget.js"
-        integrity="sha384-ntcCBOjwVt8ocVbaoEvlbcMcCix7MTKiAGyXV+wRthVJvA4r5JZY5E8r+tt8UGO6"
+        integrity="sha384-iPxpBoh/MDAcerQmk0mKpTuc/43KcKc4E5Mbg171EfNuB/RAOyQQcmWSFySIg+Lv"
         crossorigin="anonymous" defer></script>
 <routerhouse-swap chain="8453" sell="ETH" buy="USDC"></routerhouse-swap>
 ```
@@ -25,7 +25,7 @@ changes, so you can pin it with a hash.
 
 ```html
 <script type="module">
-  import { RouterHouse } from 'https://routerhouse.xyz/sdk/0.3.0/routerhouse-sdk.mjs';
+  import { RouterHouse } from 'https://routerhouse.xyz/sdk/0.4.0/routerhouse-sdk.mjs';
   const rh = new RouterHouse();
   const q = await rh.quote({ chainId: 8453, inputToken: '0x0000000000000000000000000000000000000000',
     outputToken: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', amount: '1000000000000000' });

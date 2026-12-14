@@ -1,8 +1,8 @@
 # Changelog: create-routerhouse
 
-## 0.3.1
+## 0.4.0
 
-- Web starters load @routerhouse/widget `0.4` (the token box release); the vite template pins the 0.4.0 hosted files.
+- New projects depend on @routerhouse/sdk `^0.4.0` and load @routerhouse/widget `0.4` (the token box release); the vite template pins the 0.4.0 hosted files.
 
 ## 0.3.0
 

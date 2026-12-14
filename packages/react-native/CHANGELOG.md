@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/react-native
 
+## 0.4.0
+
+- Version in step with @routerhouse/sdk 0.4.0 (token box release); no change in this package besides the dependency.
+
 ## 0.3.0
 
 - Version in step with @routerhouse/sdk 0.3.0 (EVM integrator fees open on Base, BNB Chain and Robinhood Chain);

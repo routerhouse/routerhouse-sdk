@@ -16,6 +16,19 @@
     "sdk/0.3.0/routerhouse-kit.js": "sha384-YoQUi1SpfkOd/pSZkeuUKDCJw/iolbUeaQ+2ZGgZ6d4WhPROaciyGqyUAEngzlA+",
     "sdk/0.3.0/routerhouse-sdk.js": "sha384-hFPPxBYwBHrIeWbovElvVvUdGIn/SgXSbouVTD9sOBmQlpWk9F0aqLvAjPVsxyuS",
     "sdk/0.3.0/routerhouse-sdk.mjs": "sha384-QGowkS9ytVqZckZ5az+ZtByrcxRYWhny6pBfr5NpCn7zSANQ5CRaeipeu0HHbNqN",
-    "sdk/0.3.0/routerhouse-widget.js": "sha384-9hRcD7WKSMMZzj7idZFuN4w5CJix8elxcl90kVIVD+HqOuxsoAh+2380mEYOkbkV"
+    "sdk/0.3.0/routerhouse-widget.js": "sha384-9hRcD7WKSMMZzj7idZFuN4w5CJix8elxcl90kVIVD+HqOuxsoAh+2380mEYOkbkV",
+    "sdk/0.4.0/chunk-2N2XC7WW.js": "sha384-Joc5K/BkimaJvc9dncI9J8Mjdp0jAAWG9FZSoeKVOIxW2SUDCTVPgiJE7wiFKIRK",
+    "sdk/0.4.0/chunk-2N2XC7WW.js.LEGAL.txt": "sha384-mENLEQjuICIaUkoXDZA1LZc5qvbtUsTLFWgzCCiqyIJBFSQ9m/Wk5mE5v2tw7olQ",
+    "sdk/0.4.0/chunk-3H722XA7.js": "sha384-gjtPkJpWhox3ePj+dYVwbJuY5D3UwLcSc+pRJzx9Fb613LWYG7jpy+GZmRxkaqyk",
+    "sdk/0.4.0/chunk-DKCMTUQN.js": "sha384-TacgxeZvoc6DEpIsJiIGh6cTIf7IprOlv0xqvDwXk5c06+Xx/Cdyhicul/cKSSm2",
+    "sdk/0.4.0/chunk-MNHAGWMZ.js": "sha384-19yWB0vvR48QpJSakkQL0mQm/hXOoBAj5QBYEQJwapZBVGxrrnRPOeE6QHlXdPaf",
+    "sdk/0.4.0/chunk-VYM5O6U4.js": "sha384-88cVuPVzGPr7G+Bzx2v9hMphGkgVNzEm5usT8Y7SohjszUc+G5IP5Ynt9EOqww7K",
+    "sdk/0.4.0/chunk-VYM5O6U4.js.LEGAL.txt": "sha384-WQ/exFcuwwc7WLL/dBZsuSBRMqGjpzYVPXxO3zc3E8alIwK/VxVYc+qrtPyKm7M8",
+    "sdk/0.4.0/chunk-WOT6VMZA.js": "sha384-Vymqy8tEwXQXLpQMucQfX6bMq9vtMjMaih3Q8p7CSnukcGgCrZy1DQPDYnppj1fe",
+    "sdk/0.4.0/routerhouse-kit.js": "sha384-YoQUi1SpfkOd/pSZkeuUKDCJw/iolbUeaQ+2ZGgZ6d4WhPROaciyGqyUAEngzlA+",
+    "sdk/0.4.0/routerhouse-sdk.js": "sha384-E5XXzCmg/ymdzlPCEaceXzjiw5x6rHTR+Aj485nghQFBI7UzCY6jqRF+EAXMutR/",
+    "sdk/0.4.0/routerhouse-sdk.mjs": "sha384-40C89ZT09F/LOqw6KC3Y1jIwDWUDPbJbYTnu9NSZTX4OCAWqkMy4kuNTopuKoiq/",
+    "sdk/0.4.0/routerhouse-token.js": "sha384-2UYq+HXdF/YTLnS6AFx+BYj6gkHq9bjgEWFWgJOSH4HT4VGx/TldMMlUmGf5/EiC",
+    "sdk/0.4.0/routerhouse-widget.js": "sha384-ntcCBOjwVt8ocVbaoEvlbcMcCix7MTKiAGyXV+wRthVJvA4r5JZY5E8r+tt8UGO6"
   }
 }

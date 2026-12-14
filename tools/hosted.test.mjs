@@ -12,13 +12,15 @@ import { repin } from './hosted-pins.mjs';
 const files = await hostedFiles();
 const tool = (n) => fileURLToPath(new URL(n, import.meta.url));
 
-test('four files under versioned paths, with sizes and sha384 hashes in the manifest', () => {
+test('four files and the token box (entry + chunks) under versioned paths, with sizes and sha384 hashes in the manifest', () => {
   const m = manifest(files);
-  assert.deepEqual(m.files.map((f) => f.path.split('/').pop()).sort(), ['routerhouse-kit.js', 'routerhouse-sdk.js', 'routerhouse-sdk.mjs', 'routerhouse-widget.js']);
+  const names = m.files.map((f) => f.path.split('/').pop());
+  assert.deepEqual(names.filter((n) => !/^(chunk-[A-Z0-9]+\.js(\.LEGAL\.txt)?|routerhouse-token\.js)$/.test(n)).sort(), ['routerhouse-kit.js', 'routerhouse-sdk.js', 'routerhouse-sdk.mjs', 'routerhouse-widget.js']);
+  assert.ok(names.includes('routerhouse-token.js'), 'the token box entry is hosted');
   for (const f of m.files) {
-    assert.match(f.path, /^\/sdk\/\d+\.\d+\.\d+[0-9A-Za-z.-]*\/routerhouse-[a-z]+\.m?js$/);
+    assert.match(f.path, /^\/sdk\/\d+\.\d+\.\d+[0-9A-Za-z.-]*\/(routerhouse-[a-z]+\.m?js|chunk-[A-Z0-9]+\.js(\.LEGAL\.txt)?)$/);
     assert.match(f.integrity, /^sha384-[A-Za-z0-9+/]{64}$/);
-    assert.ok(f.bytes > 1000 && f.url === ORIGIN + f.path);
+    assert.ok(f.bytes > 50 && f.url === ORIGIN + f.path);
   }
   assert.equal(m.alias['/w.js'], m.files.find((f) => f.path.endsWith('routerhouse-widget.js')).path);
   assert.ok(m.snippets.widget.includes(m.files.find((f) => f.path.endsWith('routerhouse-widget.js')).integrity));
