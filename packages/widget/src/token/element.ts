@@ -273,7 +273,6 @@ export class RouterHouseTokenElement extends Base {
     const strip = this.box.querySelector('[data-strip]'); if (!strip) return;
     if (!this.chart || this.getAttribute('markers') === 'off') { strip.replaceChildren(); return; }
     const pts = this.tradesA.filter((x) => x.time && x.venue).map((x) => ({ x: this.chart!.xOf(Math.floor(x.time! / 1000 / 900) * 900) ?? NaN, venue: x.venue as string, side: x.side ?? 'buy', t: x })).filter((p) => Number.isFinite(p.x));
-    this.chart.setMarkers(this.tradesA);
     strip.replaceChildren(...groupMarkers(pts).map((g) => {
       const lab = g.items.length === 1 ? `${g.items[0].side === 'buy' ? 'Bought' : 'Sold'} ${g.items[0].t.usd ? usd(g.items[0].t.usd) : ''} at ${g.venues[0][0]} · ${pt(g.items[0].t.time ?? 0, true)} PT` : `${g.items.length} trades: ${g.venues.map(([n, c]) => `${c} at ${n}`).join(', ')}`;
       return h('button', { class: `vm ${g.side}${g.items.some((p) => p.t === this.fresh) ? ' fresh' : ''}`, type: 'button', style: `left:${g.x}px`, title: lab, 'aria-label': lab, 'data-feature': 'venue-markers' }, ...g.venues.slice(0, 3).map(([n]) => venueImg(n)), g.items.length > 1 ? h('b', {}, String(g.items.length)) : null);
