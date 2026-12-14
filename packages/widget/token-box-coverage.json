@@ -239,8 +239,8 @@
   "source": "launchpad token: markets[]",
   "terminal": "y",
   "card": "n",
-  "state": "soon",
-  "note": "Built in the design preview, not in the component yet"
+  "state": "built",
+  "note": "Pools read for this token with venue marks, quote, 24 h volume and trades; Card: folded"
  },
  {
   "id": "safety",
@@ -637,5 +637,14 @@
   "card": "n",
   "state": "soon",
   "note": "Soon: shown disabled until the route is live"
+ },
+ {
+  "id": "info-popovers",
+  "feature": "Info popovers: the API's own explanation of each figure behind a small i button (no sentences in the layout)",
+  "source": "launchpad token: price/marketCap/liquidity/volume24h text",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
  }
 ]

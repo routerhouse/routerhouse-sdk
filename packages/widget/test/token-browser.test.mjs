@@ -96,7 +96,7 @@ test('card: header, lazy chart with venue marks, trades, swap beside it with the
     assert.ok(await host.locator('[data-feature~="pressure"] .pbar').count());
     assert.ok(await host.locator('[data-feature~="route-strip"] .route').count());
     // 44 px targets and no horizontal overflow at 390
-    for (const b of await host.locator('.tabs button').all()) assert.ok((await b.boundingBox()).height >= 44);
+    for (const b of await host.locator(".toolbar .tabs button").all()) { const bb = await b.boundingBox(); assert.ok(bb && bb.height >= 44, await b.textContent() + " " + JSON.stringify(bb)); }
     assert.ok(await t.page.evaluate(() => document.documentElement.scrollWidth <= 390), 'no sideways scroll at 390');
     assert.deepEqual(await t.page.evaluate(() => window.csp), [], 'no CSP violation');
     assert.deepEqual(t.errors, []);

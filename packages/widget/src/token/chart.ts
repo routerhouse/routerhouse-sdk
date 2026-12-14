@@ -8,6 +8,10 @@ export interface ChartHandle {
   setWindow(fromSec: number, toSec: number): void;
   /** Screen x (px) of a unix-seconds time, or null when it is off the visible range. */
   xOf(sec: number): number | null;
+  /** Move the last candle (a live trade landed in the current bucket, or opened a new one). */
+  update(c: Candle): void;
+  /** Pixel position of the last close inside the chart box, or null when off screen. */
+  lastPoint(): { x: number; y: number } | null;
   setMarkers(trades: Trade[]): void;
   onRange(fn: () => void): void;
   destroy(): void;
@@ -34,11 +38,12 @@ export function mountChart(box: HTMLElement, host: HTMLElement, _reduced: boolea
   const rangeFns: Array<() => void> = [];
   chart.timeScale().subscribeVisibleTimeRangeChange(() => rangeFns.forEach((f) => f()));
   const t = (s: number) => s as UTCTimestamp;
+  let last: Candle | null = null; let isArea = false;
   return {
     setData(cs, { area }) {
       if (main) { chart.removeSeries(main); main = null; }
       if (vol) { chart.removeSeries(vol); vol = null; }
-      mk = null;
+      mk = null; last = cs[cs.length - 1] ?? null; isArea = area;
       if (area) {
         const s = chart.addSeries(AreaSeries, { lineColor: c.accent, topColor: c.accent + '33', bottomColor: c.accent + '00', lineWidth: 2, lineType: LineType.WithSteps, priceLineColor: c.accent });
         s.setData(cs.map((x) => ({ time: t(x.t), value: x.c }))); main = s;
@@ -49,6 +54,16 @@ export function mountChart(box: HTMLElement, host: HTMLElement, _reduced: boolea
         chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
         vol.setData(cs.map((x) => ({ time: t(x.t), value: x.v, color: (x.c >= x.o ? c.up : c.down) + '55' })));
       }
+    },
+    update(x) {
+      if (!main) return; last = x;
+      if (isArea) (main as ISeriesApi<'Area'>).update({ time: t(x.t), value: x.c });
+      else { (main as ISeriesApi<'Candlestick'>).update({ time: t(x.t), open: x.o, high: x.h, low: x.l, close: x.c }); vol?.update({ time: t(x.t), value: x.v, color: (x.c >= x.o ? c.up : c.down) + '55' }); }
+    },
+    lastPoint() {
+      if (!main || !last) return null;
+      const x = chart.timeScale().timeToCoordinate(t(last.t)); const y = main.priceToCoordinate(last.c);
+      return x === null || y === null ? null : { x: x as number, y: y as number };
     },
     setWindow(from, to) { try { chart.timeScale().setVisibleRange({ from: t(from), to: t(to) }); } catch { chart.timeScale().fitContent(); } },
     xOf(sec) { const x = chart.timeScale().timeToCoordinate(t(sec)); return x === null ? null : (x as number); },
