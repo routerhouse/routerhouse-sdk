@@ -87,7 +87,7 @@ test('embed: lock, coin facts, site fee coming soon, curve note, buy button shee
     assert.equal(await coin.locator('[data-fact="curve"]').count(), 0);
     // the site fee: Base has integrator fees open (read from /v1/chains), so it is shown as part of the quote and sent
     await w.locator('.venues .v.on').waitFor();
-    assert.match(await w.locator('[data-fee="ok"]').textContent(), /Site fee 0\.5%, paid to 0x1111…1111 in the same transactionshown in the quote before you sign/);
+    assert.match(await w.locator('[data-fee="ok"]').textContent(), /Site fee 0\.5%, paid to 0x1111…1111 in the same transaction/);
     assert.ok(seen.some((s) => s.startsWith('/v1/quote')), 'a quote was asked');
     assert.ok(seen.some((s) => s.startsWith('/v1/quote') && /platformFeeBps=50/.test(s) && /feeRecipient=0x1111111111111111111111111111111111111111/i.test(s)), 'the fee reaches the quote');
     assert.match(await w.locator('.venues').textContent(), /after network fee/);

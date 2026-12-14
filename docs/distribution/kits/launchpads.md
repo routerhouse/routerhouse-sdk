@@ -4,7 +4,7 @@ Put a swap box on every token page, opened on your token.
 
 ```html
 <script src="https://routerhouse.xyz/sdk/0.4.0/routerhouse-widget.js"
-        integrity="sha384-iPxpBoh/MDAcerQmk0mKpTuc/43KcKc4E5Mbg171EfNuB/RAOyQQcmWSFySIg+Lv"
+        integrity="sha384-gDLwssyqCd2l2/Y2c2bewBefxDihIPDZDRTNxwE1zL+fUI27JW3L9b2A6zoXa5ql"
         crossorigin="anonymous" defer></script>
 <routerhouse-swap chain="8453" sell="ETH" buy="0xYourToken" theme="dark" accent="#FD7716"></routerhouse-swap>
 ```

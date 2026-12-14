@@ -130,7 +130,7 @@
     "THIRD-PARTY-NOTICES.txt"
   ],
   "scripts": {
-    "build": "tsup --format esm,cjs --dts --clean --target es2020 --no-splitting src/index.ts src/react.ts src/theme.ts src/kit.ts src/kit-react.ts src/token-icons.ts src/token.ts && esbuild src/index.ts --bundle --format=iife --minify --target=es2020 --legal-comments=inline --outfile=dist/routerhouse-widget.js && esbuild src/kit.ts --bundle --format=iife --minify --target=es2020 --legal-comments=inline --outfile=dist/routerhouse-kit.js && esbuild src/token.ts --bundle --splitting --format=esm --minify --target=es2020 --legal-comments=linked --outdir=dist/token --entry-names=routerhouse-token --chunk-names=chunk-[hash]",
+    "build": "tsup --format esm,cjs --dts --clean --target es2020 --no-splitting src/index.ts src/react.ts src/theme.ts src/kit.ts src/kit-react.ts src/token-icons.ts src/token.ts && node scripts/bundle.mjs",
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {

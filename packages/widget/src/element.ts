@@ -8,7 +8,8 @@ import {
 import { CSS } from './styles.js';
 import { phoneWallets } from './phone.js';
 import { routerHouseChainMark } from './marks.js';
-import { readFacts, factsCard, shareUrl, FACTS_CSS, type CoinFacts } from './facts.js';
+import { readFacts, type CoinFacts } from './facts.js';
+import { loadFactsUi } from './facts-load.js';
 
 interface Eip1193 { request(a: { method: string; params?: unknown[] }): Promise<unknown> }
 interface WalletEntry { name: string; icon: string | null; rdns: string; provider: Eip1193 }
@@ -18,12 +19,11 @@ const GULLY_RDNS = 'xyz.gullyid.wallet';
 const SOLANA_APP = 'https://app.routerhouse.xyz/?chain=solana';
 const ZERO = '0x0000000000000000000000000000000000000000';
 const isAddr = (v: string | null): v is string => !!v && /^0x[0-9a-fA-F]{40}$/.test(v);
-const SVGNS = 'http://www.w3.org/2000/svg';
+const svg = (tag: string, at: Record<string, string>): SVGElement => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
 function lockIcon(): SVGElement {
-  const s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('viewBox', '0 0 16 16'); s.setAttribute('width', '12'); s.setAttribute('height', '12'); s.setAttribute('aria-hidden', 'true');
-  const b = document.createElementNS(SVGNS, 'rect'); b.setAttribute('x', '3'); b.setAttribute('y', '7'); b.setAttribute('width', '10'); b.setAttribute('height', '7'); b.setAttribute('rx', '1.5'); b.setAttribute('fill', 'currentColor');
-  const a = document.createElementNS(SVGNS, 'path'); a.setAttribute('d', 'M5 7V5a3 3 0 0 1 6 0v2'); a.setAttribute('fill', 'none'); a.setAttribute('stroke', 'currentColor'); a.setAttribute('stroke-width', '1.5');
-  s.append(a, b); return s;
+  const s = svg('svg', { viewBox: '0 0 16 16', width: '12', height: '12', 'aria-hidden': 'true' });
+  s.append(svg('path', { d: 'M5 7V5a3 3 0 0 1 6 0v2', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.5' }), svg('rect', { x: '3', y: '7', width: '10', height: '7', rx: '1.5', fill: 'currentColor' }));
+  return s;
 }
 
 /** The site fee a box may send: only where /v1/chains says integratorFees.open (cap maxBps), with a 0x recipient. Never silently dropped: any other case says why. */
@@ -33,19 +33,22 @@ export function siteFee(feeBps: string | null, recipient: string | null, chain: 
   const pc = (n: number) => `${(n / 100).toFixed(2).replace(/\.?0+$/, '')}%`;
   const f = chain?.integratorFees; const nm = chain?.name ?? 'this chain'; const t = `Site fee ${pc(bps)}`;
   const r = (state: 'unknown' | 'closed' | 'over' | 'norecipient', text: string, maxBps?: number) => ({ bps, state, text: `${t} ${text}`, maxBps });
-  if (!f) return r('unknown', 'is not sent: this chain did not say if fees are open.');
-  if (!f.open) return r('closed', `not charged: fees are not open on ${nm} yet.`);
+  if (!f) return r('unknown', 'not sent: fees not confirmed open here.');
+  if (!f.open) return r('closed', `not charged: not open on ${nm} yet.`);
   if (bps > f.maxBps) return r('over', `refused: ${nm} allows up to ${pc(f.maxBps)}.`, f.maxBps);
-  if (!isAddr(recipient)) return r('norecipient', 'not sent: set fee-recipient to a 0x address.');
+  if (!isAddr(recipient)) return r('norecipient', 'not sent: fee-recipient is not a 0x address.');
   return { bps, state: 'ok', text: `${t}, paid to ${recipient.slice(0, 6)}…${recipient.slice(-4)} in the same transaction` };
 }
 
+const werr = (e: unknown) => ((e as { code?: number }).code === 4001 ? 'You declined in your wallet.' : (e as Error).message);
+const lvl = (v: string) => (v === 'risk' || v === 'refuse' ? 'bad' : v === 'caution' || v === 'warn' ? 'warn' : 'ok');
 let shared: CSSStyleSheet | null | undefined;
+let factsCss = ''; // the coin card's rules, added when the card module first loads
 function sheet(): CSSStyleSheet | null {
   if (shared !== undefined) return shared;
   try {
     const s = new CSSStyleSheet();
-    s.replaceSync(CSS + FACTS_CSS);
+    s.replaceSync(CSS + factsCss);
     shared = 'adoptedStyleSheets' in Document.prototype ? s : null;
   } catch { shared = null; }
   return shared;
@@ -71,7 +74,6 @@ function mark(u: string | null | undefined, size: number): HTMLElement {
   im.onerror = () => im.replaceWith(el('span', { class: 'dot' }));
   return im;
 }
-const SVG = 'http://www.w3.org/2000/svg';
 const ICONS: Record<string, string[]> = {
   down: ['m6 9 6 6 6-6'],
   flip: ['m21 16-4 4-4-4', 'M17 20V4', 'm3 8 4-4 4 4', 'M7 4v16'],
@@ -82,10 +84,9 @@ const ICONS: Record<string, string[]> = {
 };
 /** A small line icon (Lucide paths, ISC), drawn with DOM calls only. */
 function icon(name: keyof typeof ICONS | string, size = 16): SVGSVGElement {
-  const s = document.createElementNS(SVG, 'svg');
-  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: String(size), height: String(size), fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) s.setAttribute(k, v);
-  for (const d of ICONS[name] ?? []) { const p = document.createElementNS(SVG, 'path'); p.setAttribute('d', d); s.append(p); }
-  return s;
+  const s = svg('svg', { viewBox: '0 0 24 24', width: String(size), height: String(size), fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' });
+  for (const d of ICONS[name] ?? []) s.append(svg('path', { d }));
+  return s as SVGSVGElement;
 }
 
 /** Wallets announced through EIP-6963, the Gully Wallet first; window.ethereum when nothing announces. */
@@ -221,20 +222,20 @@ export class RouterHouseSwapElement extends Base {
       if (this.factsFor !== k) return;
       this.facts = f;
       this.paintFacts();
-      if (f) this.dispatchEvent(new CustomEvent('routerhouse:facts', { detail: f, bubbles: true, composed: true }));
+      if (f) this.emit('facts', f);
     });
   }
-  private paintFacts() {
-    const box = this.ui?.coin; if (!box) return;
-    box.replaceChildren();
+  private async paintFacts() {
     const f = this.facts;
-    if (!f || !this.factsOn()) { box.hidden = true; return; }
-    box.hidden = false;
-    const canShare = this.getAttribute('share') !== 'off';
-    box.append(factsCard(el, f, canShare ? { share: () => this.share(f) } : {}));
+    if (!f || !this.factsOn()) { const b = this.ui?.coin; if (b) { b.replaceChildren(); b.hidden = true; } return; }
+    const m = await loadFactsUi();
+    if (!factsCss) { factsCss = m.FACTS_CSS; if (shared) shared.replaceSync(CSS + factsCss); else this.root.querySelector('style')?.append(factsCss); }
+    const box = this.ui?.coin; if (!box || this.facts !== f) return;
+    box.replaceChildren(); box.hidden = false;
+    box.append(m.factsCard(el, f, this.getAttribute('share') !== 'off' ? { share: () => this.share(f) } : {}));
   }
   private async share(f: CoinFacts): Promise<string> {
-    const url = shareUrl(this.client.baseUrl, this.chainId, f.address, this.lock ?? 'buy');
+    const url = (await loadFactsUi()).shareUrl(this.client.baseUrl, this.chainId, f.address, this.lock ?? 'buy');
     const title = `Buy $${f.symbol ?? ''} on ${chainName(this.chainId, this.chains)}`;
     const nav = navigator as Navigator & { share?: (d: { title?: string; url?: string }) => Promise<void> };
     try { if (nav.share) { await nav.share({ title, url }); return ''; } } catch { /* fall through to copy */ }
@@ -268,7 +269,7 @@ export class RouterHouseSwapElement extends Base {
     const wallets = el('div', { class: 'wallets', hidden: true });
     const sf = this.siteFee();
     const feeRow = sf.state !== 'none'
-      ? el('div', { class: 'fee', 'data-fee': sf.state }, el('span', {}, sf.text), el('span', { class: sf.state === 'ok' ? '' : 'muted' }, sf.state === 'ok' ? 'shown in the quote before you sign' : 'not charged'))
+      ? el('div', { class: 'fee', 'data-fee': sf.state }, el('span', {}, sf.text))
       : null;
     const coin = el('div', { class: 'coinbox', hidden: true });
     const flip = el('button', { class: 'flip', type: 'button', hidden: lock !== null, 'aria-label': 'Swap sell and buy', onclick: () => { this.setAttribute('sell', buy.address); this.setAttribute('buy', sell.address); } }, icon('flip', 16));
@@ -281,8 +282,8 @@ export class RouterHouseSwapElement extends Base {
       flip,
       el('div', { class: 'side' }, el('label', {}, 'You get (about)'), el('div', { class: 'row' }, out, tokSel('buy', buy))),
       facts, feeRow, venues, wallets, go, msg,
-      ...(this.hasAttribute('compact') ? [] : [el('div', { class: 'note' }, 'Routed by RouterHouse. Your own wallet signs every step.')]),
-      ...(this.hasAttribute('compact') ? [] : [el('a', { class: 'docs', href: 'https://docs.routerhouse.xyz/', target: '_blank', rel: 'noopener noreferrer' }, icon('book', 16), el('span', {}, 'RouterHouse docs'), icon('out', 14))]),
+      el('div', { class: 'note' }, 'Routed by RouterHouse. Your own wallet signs every step.'),
+      el('a', { class: 'docs', href: 'https://docs.routerhouse.xyz/', target: '_blank', rel: 'noopener noreferrer' }, icon('book', 16), el('span', {}, 'RouterHouse docs'), icon('out', 14)),
       sheetBox);
     // A constructed stylesheet works under a strict Content-Security-Policy (no 'unsafe-inline' for styles); a <style>
     // element is the fallback for browsers without adoptedStyleSheets.
@@ -291,7 +292,7 @@ export class RouterHouseSwapElement extends Base {
       this.root.replaceChildren(card);
     } else {
       const style = document.createElement('style');
-      style.textContent = CSS + FACTS_CSS;
+      style.textContent = CSS + factsCss;
       this.root.replaceChildren(style, card);
     }
     this.updateButton();
@@ -300,7 +301,7 @@ export class RouterHouseSwapElement extends Base {
 
   private lockedToken(which: 'sell' | 'buy', t: TokenInfo & { logo?: string | null }): HTMLElement {
     const logo = t.logo && /^https:\/\//.test(t.logo) ? el('img', { src: t.logo, alt: '', width: 20, height: 20, referrerPolicy: 'no-referrer' }) : null;
-    return el('span', { class: 'tok-locked', role: 'img', 'aria-label': `${which === 'sell' ? 'You sell' : 'You buy'} ${t.symbol}, set by this site`, title: 'Set by this site', 'data-locked': which }, logo, t.symbol, el('span', { class: 'lock' }, lockIcon()));
+    return el('span', { class: 'tok-locked', role: 'img', 'aria-label': `${which === 'sell' ? 'Token you sell' : 'Token you buy'}: ${t.symbol}. Set by this site`, title: 'Set by this site', 'data-locked': which }, logo, t.symbol, el('span', { class: 'lock' }, lockIcon()));
   }
 
   /** A list to pick from, over the card: rows are buttons, Escape or the close button dismisses it. */
@@ -349,7 +350,7 @@ export class RouterHouseSwapElement extends Base {
         if (ac.signal.aborted) return;
         this.quote = q; this.say('', '');
         this.showQuote();
-        this.dispatchEvent(new CustomEvent('routerhouse:quote', { detail: q, bubbles: true, composed: true }));
+        this.emit('quote', q);
       } catch (e) {
         if (ac.signal.aborted) return;
         const noRoute = e instanceof RouterHouseError && e.code === 'NO_ROUTE';
@@ -378,12 +379,12 @@ export class RouterHouseSwapElement extends Base {
       );
       // Shown before anything is signed: the fair-price verdict and the safety checks, in the API's own words.
       const fp = q.fairPrice;
-      if (fp) facts.append(el('div', { class: 'check ' + (fp.verdict === 'refuse' ? 'bad' : fp.verdict === 'warn' ? 'warn' : 'ok'), 'data-check': 'fair-price' },
+      if (fp) facts.append(el('div', { class: 'check ' + lvl(fp.verdict), 'data-check': 'fair-price' },
         el('strong', {}, fp.verdict === 'ok' ? 'Fair price' : fp.verdict === 'warn' ? 'Price warning' : fp.verdict === 'refuse' ? 'Price refused' : 'No reference price'), ' ', fp.text));
       const sf = q.safety;
       if (sf) {
-        facts.append(el('div', { class: 'check ' + (sf.summary === 'risk' ? 'bad' : sf.summary === 'caution' ? 'warn' : 'ok'), 'data-check': 'safety' }, el('strong', {}, 'Checks'), ' ', sf.summaryText));
-        for (const r of (sf.risks ?? []).slice(0, 3)) facts.append(el('div', { class: 'check ' + (r.level === 'risk' ? 'bad' : r.level === 'caution' ? 'warn' : 'ok'), 'data-check': 'risk' }, r.text));
+        facts.append(el('div', { class: 'check ' + lvl(sf.summary), 'data-check': 'safety' }, el('strong', {}, 'Checks'), ' ', sf.summaryText));
+        for (const r of (sf.risks ?? []).slice(0, 3)) facts.append(el('div', { class: 'check ' + lvl(r.level), 'data-check': 'risk' }, r.text));
       }
       if (q.tradable === false) facts.append(el('div', { class: 'check bad', 'data-check': 'not-tradable' }, el('strong', {}, 'Not tradable'), ' ', q.tradableReason ?? 'No transaction is built for this route.'));
       // ranked on netOutAmount (the amount out minus that route's network fee), as the API ranks them
@@ -402,6 +403,7 @@ export class RouterHouseSwapElement extends Base {
     go.disabled = this.busy || (!!this.account && (!this.quote || blocked));
   }
 
+  private emit(n: string, detail: unknown) { this.dispatchEvent(new CustomEvent('routerhouse:' + n, { detail, bubbles: true, composed: true })); }
   private say(text: string, cls: string) { this.ui.msg.className = cls; this.ui.msg.textContent = text; }
 
   private async onGo() {
@@ -417,13 +419,13 @@ export class RouterHouseSwapElement extends Base {
         onSent: (s) => { if (s.kind === 'approval') this.say('Approval sent; waiting for it…', 'muted'); },
       });
       this.say('Swap sent. Waiting for the chain…', 'muted');
-      this.dispatchEvent(new CustomEvent('routerhouse:sent', { detail: { hash, chainId: this.chainId }, bubbles: true, composed: true }));
+      this.emit('sent', { hash, chainId: this.chainId });
       const st = await this.client.waitForStatus(hash, this.chainId);
       this.say(st.status === 'success' ? 'Swap done.' : 'The swap reverted on chain.', st.status === 'success' ? 'ok' : 'err');
     } catch (e) {
-      const m = (e as { code?: number }).code === 4001 ? 'You declined in your wallet.' : (e as Error).message;
+      const m = werr(e);
       this.say(m, 'err');
-      this.dispatchEvent(new CustomEvent('routerhouse:error', { detail: e, bubbles: true, composed: true }));
+      this.emit('error', e);
     } finally {
       this.busy = false; this.updateButton(); this.ask();
     }
@@ -440,7 +442,7 @@ export class RouterHouseSwapElement extends Base {
           const acc = (await w.provider.request({ method: 'eth_requestAccounts' })) as string[];
           if (!acc?.[0]) throw new Error('The wallet gave no account');
           this.account = acc[0] as Address; this.wallet = w; box.hidden = true; this.say('', ''); this.updateButton();
-        } catch (e) { this.say((e as { code?: number }).code === 4001 ? 'You declined in your wallet.' : (e as Error).message, 'err'); }
+        } catch (e) { this.say(werr(e), 'err'); }
       } }, w.icon ? el('img', { src: w.icon, alt: '' }) : null, w.rdns === GULLY_RDNS ? 'Gully Wallet' : w.name));
     }
     // on a phone, or with no wallet but the Gully Wallet here: open this page in a wallet app's own browser
@@ -450,7 +452,7 @@ export class RouterHouseSwapElement extends Base {
       for (const p of phoneWallets(this.chainId, url)) {
         const img = el('img', { src: p.mark, alt: '' });
         if (p.href) grid.append(el('a', { class: 'pw', href: p.href, rel: 'noopener' }, img, p.name));
-        else { const t = el('span', {}, `${p.name}: copy link`); grid.append(el('button', { type: 'button', class: 'pw', onclick: async () => { try { await navigator.clipboard.writeText(url); t.textContent = `Copied. Open ${p.name}, then its browser, and paste.`; } catch { t.textContent = `Open ${p.name}'s browser and go to this page.`; } } }, img, t)); }
+        else { const t = el('span', {}, `${p.name}: copy link`); grid.append(el('button', { type: 'button', class: 'pw', onclick: async () => { try { await navigator.clipboard.writeText(url); t.textContent = `Copied. Paste it in ${p.name}.`; } catch { t.textContent = `Open this page in ${p.name}.`; } } }, img, t)); }
       }
       box.append(el('div', { class: 'phone' }, el('strong', {}, 'Open this swap in your wallet app'), grid));
     }

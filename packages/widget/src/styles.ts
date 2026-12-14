@@ -54,7 +54,7 @@ input, button { font: inherit; color: inherit; }
 .facts div { display: flex; justify-content: space-between; gap: 8px; }
 .facts span:last-child { font-family: var(--rh-mono); text-align: right; }
 .facts[hidden] { display: none; }
-:host([compact]) .facts, :host([compact]) .venues { min-height: 0; }
+:host([compact]) .facts, :host([compact]) .venues { min-height: 0; } :host([compact]) .note, :host([compact]) .docs { display: none; }
 .venues { display: grid; gap: 2px; font-size: 12px; line-height: 16px; align-content: start; min-height: 128px; }
 /* the quote's lines and up to four venues have their room from the first paint, so the card does not grow when a quote arrives */
 .venues .v { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; padding: 4px 8px; border-radius: 8px; }
