@@ -5,8 +5,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 
 const FILES = [
-  ['https://routerhouse.xyz/sdk/0.4.0/routerhouse-sdk.mjs', 'sha384-40C89ZT09F/LOqw6KC3Y1jIwDWUDPbJbYTnu9NSZTX4OCAWqkMy4kuNTopuKoiq/', 'src/vendor/routerhouse-sdk.mjs'],
-  ['https://routerhouse.xyz/sdk/0.4.0/routerhouse-widget.js', 'sha384-gDLwssyqCd2l2/Y2c2bewBefxDihIPDZDRTNxwE1zL+fUI27JW3L9b2A6zoXa5ql', 'public/routerhouse-widget.js'],
+  ['https://routerhouse.xyz/sdk/0.4.0/routerhouse-sdk.mjs', 'sha384-fsz6D/EO2iVelbj2qGBxHy3dV14AhIreTG5tvGuUXbbufp5VHwr9LwOKG6i5YaVG', 'src/vendor/routerhouse-sdk.mjs'],
+  ['https://routerhouse.xyz/sdk/0.4.0/routerhouse-widget.js', 'sha384-j1pVge1Q+sShYbKw4hbD2cbPNfsdqIWaMzAVS4Q2zQ/XNcGFx355o/oUWYsErfSX', 'public/routerhouse-widget.js'],
 ];
 for (const [url, integrity, to] of FILES) {
   if (existsSync(to)) continue;
