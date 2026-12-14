@@ -1,7 +1,7 @@
 {
  "view": "public",
  "schema": 1,
- "registrySha256": "488def4277743cd09f9ce5d18df97ccf0e6474cd981d3774d4202a8add049c16",
+ "registrySha256": "431e295a7eebfc3a64861dccbdf6959f3d5799e0df615b1d189680c13f9cda52",
  "stackCheck": {
   "sha256": "5dd83e3959cfd601a4f9246922568ef2db2eac7bcb915285d83ed249dcc761c4"
  },
@@ -824,56 +824,56 @@
     {
      "package": "@routerhouse/sdk",
      "path": "packages/sdk",
-     "published": "0.2.0",
-     "next": "0.2.1",
+     "published": "0.2.1",
+     "next": "0.3.0",
      "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
      "repo": "routerhouse-sdk"
     },
     {
      "package": "@routerhouse/mcp",
      "path": "packages/mcp",
-     "published": "0.2.0",
-     "next": "0.2.1",
+     "published": "0.2.1",
+     "next": "0.3.0",
      "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
      "repo": "routerhouse-sdk"
     },
     {
      "package": "@routerhouse/react",
      "path": "packages/react",
-     "published": "0.2.0",
-     "next": "0.2.1",
+     "published": "0.2.1",
+     "next": "0.3.0",
      "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
      "repo": "routerhouse-sdk"
     },
     {
      "package": "@routerhouse/widget",
      "path": "packages/widget",
-     "published": "0.2.0",
-     "next": "0.2.1",
+     "published": "0.2.1",
+     "next": "0.3.0",
      "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
      "repo": "routerhouse-sdk"
     },
     {
      "package": "@routerhouse/react-native",
      "path": "packages/react-native",
-     "published": "0.2.0",
-     "next": "0.2.1",
+     "published": "0.2.1",
+     "next": "0.3.0",
      "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
      "repo": "routerhouse-sdk"
     },
     {
      "package": "routerhouse",
      "path": "packages/cli",
-     "published": "0.2.0",
-     "next": "0.2.1",
+     "published": "0.2.1",
+     "next": "0.3.0",
      "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
      "repo": "routerhouse-sdk"
     },
     {
      "package": "create-routerhouse",
      "path": "packages/create-routerhouse",
-     "published": "0.2.0",
-     "next": "0.2.1",
+     "published": "0.2.1",
+     "next": "0.3.0",
      "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
      "repo": "routerhouse-sdk"
     },
@@ -881,7 +881,7 @@
      "package": "@routerhouse/stealth",
      "path": "packages/stealth",
      "published": null,
-     "next": "0.2.0-experimental.0",
+     "next": "0.3.0-experimental.0",
      "distTag": "experimental",
      "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
      "repo": "routerhouse-sdk"
@@ -1061,56 +1061,56 @@
    {
     "package": "@routerhouse/sdk",
     "path": "packages/sdk",
-    "published": "0.2.0",
-    "next": "0.2.1",
+    "published": "0.2.1",
+    "next": "0.3.0",
     "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
     "repo": "routerhouse-sdk"
    },
    {
     "package": "@routerhouse/mcp",
     "path": "packages/mcp",
-    "published": "0.2.0",
-    "next": "0.2.1",
+    "published": "0.2.1",
+    "next": "0.3.0",
     "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
     "repo": "routerhouse-sdk"
    },
    {
     "package": "@routerhouse/react",
     "path": "packages/react",
-    "published": "0.2.0",
-    "next": "0.2.1",
+    "published": "0.2.1",
+    "next": "0.3.0",
     "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
     "repo": "routerhouse-sdk"
    },
    {
     "package": "@routerhouse/widget",
     "path": "packages/widget",
-    "published": "0.2.0",
-    "next": "0.2.1",
+    "published": "0.2.1",
+    "next": "0.3.0",
     "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
     "repo": "routerhouse-sdk"
    },
    {
     "package": "@routerhouse/react-native",
     "path": "packages/react-native",
-    "published": "0.2.0",
-    "next": "0.2.1",
+    "published": "0.2.1",
+    "next": "0.3.0",
     "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
     "repo": "routerhouse-sdk"
    },
    {
     "package": "routerhouse",
     "path": "packages/cli",
-    "published": "0.2.0",
-    "next": "0.2.1",
+    "published": "0.2.1",
+    "next": "0.3.0",
     "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
     "repo": "routerhouse-sdk"
    },
    {
     "package": "create-routerhouse",
     "path": "packages/create-routerhouse",
-    "published": "0.2.0",
-    "next": "0.2.1",
+    "published": "0.2.1",
+    "next": "0.3.0",
     "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
     "repo": "routerhouse-sdk"
    },
@@ -1118,7 +1118,7 @@
     "package": "@routerhouse/stealth",
     "path": "packages/stealth",
     "published": null,
-    "next": "0.2.0-experimental.0",
+    "next": "0.3.0-experimental.0",
     "distTag": "experimental",
     "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
     "repo": "routerhouse-sdk"
@@ -3790,6 +3790,11 @@
     "state": "live"
    },
    {
+    "id": "rewards",
+    "title": "Rewards for integrators and traders",
+    "state": "soon"
+   },
+   {
     "id": "discord",
     "title": "RouterHouse on Discord: server set-up from the admin console, slash commands (/quote, /chains, /venues, /status, /docs, /link, /founding), the news mirror in #announcements, status notices in #status",
     "state": "soon"
@@ -3880,7 +3885,7 @@
     "reason": "same as solana"
    }
   ],
-  "contentSha256": "73334e7976cb0a413d938ddad2cb1f1418b0bf361ca8cbf385408967a6f85bdf"
+  "contentSha256": "3a03858a36fe3315f4160ba916a1e5cb454bafa4153ea7eb164788b0b25eaec6"
  },
  "routerhouseContracts": [
   {
