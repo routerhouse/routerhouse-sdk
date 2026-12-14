@@ -65,7 +65,7 @@
   },
   "dependencies": {
     "@routerhouse/sdk": "0.4.0",
-    "@routerhouse/mcp": "0.3.0"
+    "@routerhouse/mcp": "0.4.0"
   },
   "engines": {
     "node": ">=20"
