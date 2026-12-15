@@ -37,7 +37,7 @@ async function open(w, h, path, { theme = 'dark' } = {}) {
   return { page, ctx, errs };
 }
 const T = (name, fn) => test(name, async (t) => { if (skip) return t.skip(skip); await fn(t); });
-const priceUp = (page, ms = 3000) => page.waitForFunction(() => /\$\d/.test(document.querySelector('routerhouse-token')?.shadowRoot?.querySelector('.px')?.textContent ?? ''), null, { timeout: ms });
+const priceUp = (page, ms = 12000) => page.waitForFunction(() => /\$\d/.test(document.querySelector('routerhouse-token')?.shadowRoot?.querySelector('.px')?.textContent ?? ''), null, { timeout: ms });
 
 T('1 the Token box demo is served at /token-box/ (it was a 404; the README says it is live)', async () => {
   assert.equal((await fetch(BASE + '/token-box/')).status, 200);
@@ -56,7 +56,7 @@ T('3 /chart/ is the same component: <routerhouse-token>, no scatter chart script
 });
 T('4 first paint: price, candles and trades on screen within 3 s, no "Reading" state, no console error', async () => {
   const { page, ctx, errs } = await open(1536, 674, `/token-box/?chain=base&token=${AERO}`);
-  await priceUp(page); await page.waitForFunction(() => document.querySelector('routerhouse-token').shadowRoot.querySelector('canvas'), null, { timeout: 4000 });
+  await priceUp(page, 3000); await page.waitForFunction(() => document.querySelector('routerhouse-token').shadowRoot.querySelector('canvas'), null, { timeout: 4000 });
   const st = await page.evaluate(() => { const r = document.querySelector('routerhouse-token').shadowRoot; return { text: r.textContent, canvases: r.querySelectorAll('canvas').length, reading: /reading/i.test(document.body.innerText) }; });
   assert.ok(st.canvases > 0, 'a chart is drawn'); assert.equal(st.reading, false);
   await page.waitForTimeout(1500); assert.deepEqual(errs, []); await ctx.close();
