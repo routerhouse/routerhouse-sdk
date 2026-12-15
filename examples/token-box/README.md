@@ -1,6 +1,6 @@
 # Token box
 
-A live chart and the RouterHouse swap box in one tag: `<routerhouse-token chain="base" token="0x...">`. Each trade lands on the chart as the official mark of the venue it filled at. `?chain=<id or name>&token=<address>&layout=card|terminal` picks the token and the layout. No sample data.
+A live chart and the RouterHouse swap box in one tag: `<routerhouse-token chain="base" token="0x...">`. Each trade lands on the chart as the official mark of the venue it filled at. `?chain=<id or name>&token=<address>` picks the token (the page has a token search with recent and common tokens, and the header's chain switch lists the live `/v1/chains`); the box takes its layout from its own width (`layout="auto"`); the width presets resize a real frame; "Customise and copy the tag" is a closed drawer. No sample data.
 
 Live: https://demo.routerhouse.xyz/token-box/ (see `../demos/README.md` for the address of each demo).
 

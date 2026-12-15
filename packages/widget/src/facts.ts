@@ -24,7 +24,8 @@ export function readFacts(baseUrl: string, apiKey: string | null, chainId: numbe
   if (hit && Date.now() - hit.at < 30000) return hit.p;
   const p = fetchFn(`${baseUrl.replace(/\/$/, '')}/v1/tokens/${chainId}/${address}`, { headers: { accept: 'application/json', ...(apiKey ? { 'x-api-key': apiKey } : {}) } })
     .then(async (r) => (r.ok ? ((await r.json()) as CoinFacts) : null))
-    .catch(() => null);
+    .catch(() => null)
+    .then((v) => { if (!v) memo.delete(k); return v; }); // a failed read (the keyless 429) is asked again, never kept as "not found"
   memo.set(k, { at: Date.now(), p });
   return p;
 }

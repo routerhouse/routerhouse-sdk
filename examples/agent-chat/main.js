@@ -8,7 +8,7 @@ import { quote, findToken, tokenByAddress, fmt, pct, toDemoError, chainOf } from
 import { put, shell, h, icon, venueTable, checks, feeLines, amounts, review, empty, setChain, srcTag, recordedNote, routeBeams } from '../demo-kit/ui.js';
 
 const $ = (id) => document.getElementById(id);
-const app = shell({ id: 'agent', chains: [8453, 56, 4663, 99901], showChain: true });
+const app = shell({ id: 'agent', showChain: true });
 const log = $('log');
 const say = (who, ...kids) => { const m = h('div', { class: `msg ${who}` }, who === 'b' ? h('span', { class: 'who' }, icon('bot', 14), 'Agent · fixed rules, no model') : null, ...kids); log.append(m); log.scrollTop = log.scrollHeight; return m; };
 const steps = () => { const box = h('div', { class: 'toolsteps' }); log.append(box); return (text, ok = true) => { box.append(h('span', { class: ok ? '' : 'no' }, icon(ok ? 'check' : 'x', 14), text)); log.scrollTop = log.scrollHeight; }; };

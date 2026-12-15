@@ -24,10 +24,14 @@ export const CHAINS = [
   { id: 56, key: 'bnb', name: 'BNB Chain', family: 'evm', mark: 'bnb.svg', native: 'BNB', explorer: 'https://bscscan.com' },
   { id: 4663, key: 'robinhood', name: 'Robinhood Chain', family: 'evm', mark: 'robinhood.svg', native: 'ETH', explorer: 'https://robinhoodchain.blockscout.com' },
   { id: 99901, key: 'elysium', name: 'Kinetiq Elysium', family: 'evm', mark: 'elysium.svg', native: 'HYPE', explorer: 'https://elysium.kinetiq.xyz/explorer' },
+  // Anubis is offered only while the live /v1/chains lists it (servedChains): no list on the page is hard-coded
+  { id: 6714, key: 'anubis', name: 'Anubis', family: 'evm', mark: 'anubis.svg', native: 'gasDAI', explorer: '', liveOnly: true },
   { id: 'solana', key: 'solana', name: 'Solana', family: 'solana', mark: 'solana.svg', native: 'SOL', explorer: 'https://solscan.io' },
 ];
+/** The chains the live /v1/chains answer lists as live, in the API's order, each with its official mark. Nothing else is offered. */
+export const servedChains = (list) => (list ?? []).filter((c) => c.status === 'live').map((c) => chainOf(c.chainId)).filter(Boolean);
 export const chainOf = (id) => CHAINS.find((c) => String(c.id) === String(id) || c.key === String(id).toLowerCase()) ?? null;
-export const txUrl = (chain, hash) => `${chain.explorer}/tx/${hash}`;
+export const txUrl = (chain, hash) => (chain.explorer ? `${chain.explorer}/tx/${hash}` : '');
 
 const TOKEN_MARK = { ETH: 'eth.svg', WETH: 'eth.svg', USDC: 'usdc.svg', USDT: 'usdt.svg', USDG: 'usdg.png', BNB: 'bnb.svg', WBNB: 'bnb.svg', SOL: 'sol.svg', DEEP: 'deep.png' };
 const EXTRA = { 99901: [{ address: '0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65', symbol: 'USDC', decimals: 6 }] };

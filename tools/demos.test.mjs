@@ -127,7 +127,7 @@ test('every own page is Blueprint, loads hashed CSS and scripts from /_b/, prelo
     assert.match(t, /<link rel="stylesheet" href="\/_b\/demo-[A-Z0-9]+\.css">/, f);
     const pre = [...t.matchAll(/<link rel="preload" href="\/_b\/([a-z0-9-]+)-[A-Z0-9]+\.woff2" as="font" type="font\/woff2" crossorigin>/g)].map((m) => m[1]);
     const base = ['geist-sans-latin-400-normal', 'geist-sans-latin-600-normal', 'sora-latin-600-normal'];
-    assert.deepEqual(pre.sort(), (/pghead/.test(t) ? base : [...base, 'sora-latin-700-normal']).sort(), `${f}: the first-paint fonts (the gallery and 404 titles are Sora 700)`);
+    assert.deepEqual(pre.sort(), (/pghead|<main[^>]*data-tool/.test(t) ? base : [...base, 'sora-latin-700-normal']).sort(), `${f}: the first-paint fonts (the gallery and 404 titles are Sora 700)`);
     assert.match(t, /<script src="\/_b\/boot-[0-9a-f]+\.js"><\/script>/, f);
     for (const m of t.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)) assert.equal(m[1].trim(), '', `${f}: no inline script (CSP script-src 'self')`);
     for (const m of t.matchAll(/(?:href|src)="(\/_b\/[^"]+)"/g)) assert.ok(existsSync(join(out, m[1])), `${f}: ${m[1]} is built`);
@@ -142,6 +142,7 @@ test('the module graph of a page is one bundle + its chunks, all listed as modul
     const chunks = [...readFileSync(join(out, e[1]), 'utf8').matchAll(/from"\.\/(c-[A-Z0-9]+\.js)"/g)].map((m) => '/_b/' + m[1]);
     for (const c of chunks) assert.match(t, new RegExp(`<link rel="modulepreload" href="${c.replace(/[.]/g, '\\.')}">`), `${r}: ${c}`);
     assert.match(t, /<header class="top" data-ph aria-hidden="true"><\/header>/, `${r}: the same-size empty header`);
+    if (/<main[^>]*data-tool/.test(t)) continue; // a tool page (the Token box) gives the screen to the tool: no title block
     assert.match(t, /<div class="wrap pghead"><div class="pg-h"><h1><svg[^>]*class="ic"/, `${r}: the page head with its icon, in the HTML`);
   }
   const all = readdirSync(join(out, '_b')).filter((f) => f.endsWith('.js')).map((f) => readFileSync(join(out, '_b', f), 'utf8')).join('\n');

@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="./terminal.css">
 </head>
 <body>
-  <main class="lay">
+  <main class="lay" data-tool>
     <div class="left">
       <div class="head">
         <div class="pairbox"><span class="muted" id="pair">&nbsp;</span><h1 id="price">&nbsp;</h1></div>
@@ -33,8 +33,8 @@
         <div class="field"><label for="amt">You pay</label><div class="frow"><input id="amt" inputmode="decimal" autocomplete="off" value="25"><span class="tok" id="tin"></span></div></div>
         <div class="field"><span class="lb">You get</span><div class="frow"><output id="out" for="amt" aria-live="polite">0</output><span class="tok" id="tout"></span></div></div>
         <p class="risk" id="hint" aria-live="polite">&nbsp;</p>
-        <div id="fees" class="feesbox"></div>
         <button class="btn p big" id="go" type="button" disabled>Review in wallet</button>
+        <div id="fees" class="feesbox"></div>
         <p class="risk">You sign every trade with your own wallet. Trades can lose money.</p>
       </div>
       <div class="dbody" id="p-route" hidden></div>

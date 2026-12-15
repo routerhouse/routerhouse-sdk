@@ -4,25 +4,39 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Token box · RouterHouse demo</title>
-  <meta name="description" content="A live chart and the RouterHouse swap box in one tag.">
+  <meta name="description" content="A live chart and the RouterHouse swap box for one token, in one tag.">
   <link rel="icon" href="../demo-kit/favicon.svg">
   <link rel="stylesheet" href="../demo-kit/demo.css">
   <link rel="stylesheet" href="./token-box.css">
 </head>
 <body>
-  <main class="tb">
-    <header class="tb-head">
-      <span class="tb-lab">Layout</span>
-      <div class="tb-seg" role="group" aria-label="Layout">
-        <button type="button" data-layout="card" aria-pressed="true">Card</button>
-        <button type="button" data-layout="terminal" aria-pressed="false">Terminal</button>
+  <main class="tb" data-tool>
+    <div class="tb-bar">
+      <div class="tb-pick" data-picker>
+        <label class="tb-s" for="tb-q"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="tb-q" type="search" role="combobox" aria-expanded="false" aria-controls="tb-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Search a name, ticker or address"></label>
+        <ul id="tb-list" class="tb-list" role="listbox" aria-label="Tokens" hidden></ul>
       </div>
-    </header>
-    <routerhouse-token id="box" chain="base" token="0x940181a94A35A4569E4529A3CDfB74e38FD98631"></routerhouse-token>
-    <section class="tb-code" aria-label="Code">
-      <div class="tb-bar"><span>HTML</span><button type="button" id="copy">Copy</button></div>
-      <pre id="code"></pre>
-    </section>
+      <div class="tb-recent" data-recent aria-label="Recent and common tokens"></div>
+      <div class="tb-sp"></div>
+      <div class="tb-presets" role="group" aria-label="Box width">
+        <button type="button" data-preset="phone" aria-pressed="false">Phone</button><button type="button" data-preset="tablet" aria-pressed="false">Tablet</button><button type="button" data-preset="laptop" aria-pressed="false">Laptop</button><button type="button" data-preset="wide" aria-pressed="true">Wide</button>
+        <output class="mono" data-frame-width aria-live="off">0 px</output>
+      </div>
+      <button type="button" class="btn tb-cust" data-customise aria-expanded="false" aria-controls="tb-drawer">Customise and copy the tag</button>
+    </div>
+    <div class="tb-stage">
+      <div class="tb-frame" data-frame><routerhouse-token id="box" layout="auto" fit chain="base" token="0x940181a94A35A4569E4529A3CDfB74e38FD98631"></routerhouse-token></div>
+      <aside class="customise" id="tb-drawer" aria-label="Customise and copy the tag" hidden>
+        <div class="tb-dh"><b>Customise and copy the tag</b><button type="button" class="btn g" data-close aria-label="Close">Close</button></div>
+        <label>Layout<select data-opt="layout"><option value="auto">Auto (by its width)</option><option value="card">Card</option><option value="terminal">Terminal</option></select></label>
+        <label>Range<select data-opt="range"><option value="">24 h</option><option value="12h">12 h</option><option value="6h">6 h</option></select></label>
+        <label class="tb-ck"><input type="checkbox" data-opt="trades" checked> Latest trades table</label>
+        <label>Referral code<input data-opt="referral" maxlength="32" autocomplete="off" spellcheck="false"></label>
+        <div class="tb-bar2"><span>HTML</span><button type="button" class="btn" id="copy">Copy the tag</button></div>
+        <pre id="code" tabindex="0"></pre>
+      </aside>
+    </div>
   </main>
   <script type="module" src="./main.js"></script>
 </body>

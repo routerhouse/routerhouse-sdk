@@ -318,3 +318,34 @@ html[data-design="blueprint"] .wrap{max-width:1312px}
 
 .hb.sw{min-width:0;flex:0 1 auto;overflow:hidden}.hb.sw span{overflow:hidden;text-overflow:ellipsis}.hb.sw .ic:first-child{color:var(--rh-accent-text)}
 @media (max-width:520px){.hb{padding:0 10px;gap:6px}.act{gap:6px}}
+
+/* an unknown token or a missing mark shows the RouterHouse kit mark, never an empty circle */
+.kitmark{display:inline-grid;place-items:center;flex:none;border-radius:50%;background:var(--rh-surface-2)}.kitmark svg,.kitmark img{display:block}
+.top .logo{min-width:44px}
+
+/* ---- compact scale (owner 2026-12-15: "made for someone who needs glasses"): body 13-14 px, no control over 40 px on a
+   laptop (44 px stays on a phone), a one-line page title, the main action inside the first screen. ---- */
+.pg-h h1,.pg-h h1{font:600 20px/28px var(--rh-display);gap:8px;letter-spacing:-.01em}
+@media (min-width:1100px){.pg-h h1{font-size:20px;line-height:28px}}
+.pg-h h1 .ic{width:20px;height:20px}
+.pg-h .chip{height:24px;padding:0 8px;font-size:12px}
+.pghead{padding-top:4px}
+.ra-lead{font-size:13px;line-height:20px;margin-top:0;color:var(--rh-ink-2)}
+.pb{padding:12px}
+.ph h3{font:600 14px/20px var(--rh-display)}
+.vn{min-width:0;overflow:visible;max-width:100%}.vn>*:first-child{flex:none}
+@media (max-width:520px){.hb.sw span{display:none}.hb.sw{max-width:none;padding:0 12px}}
+@media (min-width:700px) and (pointer:fine){
+  .btn.big{height:40px;font-size:14px}.btn{font-size:14px}
+  .field{padding:8px 12px;gap:2px}.field .frow{min-height:36px}
+  .field input,.field output{font:500 20px/28px var(--rh-mono);height:36px}
+  .tok{height:32px}
+}
+@media (max-width:520px){.bmid ul{padding:0 8%}.bmid li span{white-space:normal;overflow:visible;text-align:center;line-height:14px}}
+@media (min-width:700px){.hb.sw{flex:none;max-width:none}}
+h1,h2,h3,.ph h3{word-spacing:.08em}
+.ra-last span{white-space:normal}
+/* embed mode (?embed=1, the lazy iframes in the docs): the tool alone */
+html.embed header.top,html.embed .top,html.embed .ra-foot,html.embed .pghead,html.embed .toasts-hint{display:none}
+html.embed body,html.embed .wrap{padding-top:0}html.embed main.wrap{padding-top:8px}
+html.embed .ra-foot{display:none}

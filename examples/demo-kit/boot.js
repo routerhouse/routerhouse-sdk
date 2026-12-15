@@ -11,6 +11,8 @@
   let pref = new URLSearchParams(location.search).get('theme');
   if (!ok.includes(pref)) { try { pref = localStorage.getItem('rh-demo-theme'); } catch { pref = null; } }
   if (!ok.includes(pref)) pref = 'dark';
+  // ?embed=1: the page inside a docs page (lazy iframe): no site header, footer or title block, only the tool
+  if (new URLSearchParams(location.search).get('embed') === '1') root.classList.add('embed');
   root.dataset.themePref = pref;
   root.dataset.theme = pref === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : pref;
   const fonts = document.fonts;

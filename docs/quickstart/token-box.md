@@ -14,7 +14,9 @@ Charts, Apache-2.0) loads from the same folder when the box is on screen.
 |---|---|---|
 | `chain` | `base` | `base`, `bnb`, `robinhood`, `elysium`, `anubis`, `solana` or the chain id |
 | `token` | | Token address (0x...) or Solana mint |
-| `layout` | `card` | `card`, `terminal`, `chart` (no swap), `swap` (no chart) |
+| `layout` | `card` | `auto` (the box's own width decides: two columns from 1100 px, the card under it), `card`, `terminal`, `chart` (no swap), `swap` (no chart) |
+| `fit` | off | The box fills the height its parent gives it, so chart and buy box are in one screen; the tables scroll inside it |
+| `logos` | on | `off` draws the RouterHouse mark instead of token pictures from other hosts (for a page whose `img-src` allows only your own origin) |
 | `theme` | `dark` | `dark`, `light`, `auto` (follows the visitor's setting) |
 | `accent` | `ember` | `ember`, `lime`, `rail`; or set `--rh-accent` |
 | `range` | `24h` | `6h`, `12h`, `24h` |

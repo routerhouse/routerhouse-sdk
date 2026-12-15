@@ -37,3 +37,6 @@
 @media (max-width:1099px){.sugg{min-height:61px}}
 /* no shift when the order lands in the side panel: the chat keeps its own height and the panel scrolls inside the same height */
 @media (min-width:1000px){.chat{align-self:start}.side{max-height:calc(100dvh - 182px);overflow-y:auto}}
+/* compact scale (2026-12-15): on a phone the log leaves room for the form and its main button in the first screen */
+@media (max-width:699px){.log{height:min(32dvh,260px);min-height:160px;max-height:none;padding:12px}.chat{min-height:0}.sugg{min-height:61px}}
+@media (min-width:1000px) and (pointer:fine){.sugg .chip{height:28px}.cmdform .inp{height:36px}}

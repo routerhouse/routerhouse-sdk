@@ -20,11 +20,6 @@ const SOLANA_APP = 'https://app.routerhouse.xyz/?chain=solana';
 const ZERO = '0x0000000000000000000000000000000000000000';
 const isAddr = (v: string | null): v is string => !!v && /^0x[0-9a-fA-F]{40}$/.test(v);
 const svg = (tag: string, at: Record<string, string>): SVGElement => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
-function lockIcon(): SVGElement {
-  const s = svg('svg', { viewBox: '0 0 16 16', width: '12', height: '12', 'aria-hidden': 'true' });
-  s.append(svg('path', { d: 'M5 7V5a3 3 0 0 1 6 0v2', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.5' }), svg('rect', { x: '3', y: '7', width: '10', height: '7', rx: '1.5', fill: 'currentColor' }));
-  return s;
-}
 
 /** The site fee a box may send: only where /v1/chains says integratorFees.open (cap maxBps), with a 0x recipient. Never silently dropped: any other case says why. */
 export function siteFee(feeBps: string | null, recipient: string | null, chain: { name?: string; integratorFees?: { open: boolean; maxBps: number } } | undefined): { bps: number; state: 'none' | 'ok' | 'closed' | 'over' | 'norecipient' | 'unknown'; text: string; maxBps?: number } {
@@ -278,7 +273,7 @@ export class RouterHouseSwapElement extends Base {
     const card = el('div', { class: 'card', part: 'card' },
       el('div', { class: 'top' }, el('div', { class: 'brand' }, lock ? `Buy $${buy.symbol}` : 'Swap'), chainSel),
       coin,
-      el('div', { class: 'side' }, el('label', {}, 'You sell'), el('div', { class: 'row' }, amount, tokSel('sell', sell))),
+      el('div', { class: 'side' }, el('label', {}, lock ? 'You pay' : 'You sell'), el('div', { class: 'row' }, amount, tokSel('sell', sell))),
       flip,
       el('div', { class: 'side' }, el('label', {}, 'You get (about)'), el('div', { class: 'row' }, out, tokSel('buy', buy))),
       facts, feeRow, venues, wallets, go, msg,
@@ -300,8 +295,8 @@ export class RouterHouseSwapElement extends Base {
   }
 
   private lockedToken(which: 'sell' | 'buy', t: TokenInfo & { logo?: string | null }): HTMLElement {
-    const logo = t.logo && /^https:\/\//.test(t.logo) ? el('img', { src: t.logo, alt: '', width: 20, height: 20, referrerPolicy: 'no-referrer' }) : null;
-    return el('span', { class: 'tok-locked', role: 'img', 'aria-label': `${which === 'sell' ? 'Token you sell' : 'Token you buy'}: ${t.symbol}. Set by this site`, title: 'Set by this site', 'data-locked': which }, logo, t.symbol, el('span', { class: 'lock' }, lockIcon()));
+    const logo = t.logo && this.getAttribute('logos') !== 'off' && /^https:\/\//.test(t.logo) ? el('img', { src: t.logo, alt: '', width: 20, height: 20, referrerPolicy: 'no-referrer' }) : null;
+    return el('span', { class: 'tok-locked', role: 'img', 'aria-label': `${which === 'sell' ? 'Token you sell' : 'Token you buy'}: ${t.symbol}. Set by this site`, title: 'Set by this site', 'data-locked': which }, logo, t.symbol);
   }
 
   /** A list to pick from, over the card: rows are buttons, Escape or the close button dismisses it. */
@@ -380,7 +375,7 @@ export class RouterHouseSwapElement extends Base {
       // Shown before anything is signed: the fair-price verdict and the safety checks, in the API's own words.
       const fp = q.fairPrice;
       if (fp) facts.append(el('div', { class: 'check ' + lvl(fp.verdict), 'data-check': 'fair-price' },
-        el('strong', {}, fp.verdict === 'ok' ? 'Fair price' : fp.verdict === 'warn' ? 'Price warning' : fp.verdict === 'refuse' ? 'Price refused' : 'No reference price'), ' ', fp.text));
+        ...(() => { const lb = fp.verdict === 'ok' ? 'Fair price' : fp.verdict === 'warn' ? 'Price warning' : fp.verdict === 'refuse' ? 'Price refused' : 'No reference price'; return /^no reference price/i.test(fp.text) && lb === 'No reference price' ? [fp.text] : [el('strong', {}, lb), ' ', fp.text]; })()));
       const sf = q.safety;
       if (sf) {
         facts.append(el('div', { class: 'check ' + lvl(sf.summary), 'data-check': 'safety' }, el('strong', {}, 'Checks'), ' ', sf.summaryText));

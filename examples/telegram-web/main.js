@@ -8,7 +8,7 @@ import { put, shell, h, icon, review, tag, setChain } from '../demo-kit/ui.js';
 import { connection } from '../demo-kit/wallet.js';
 
 const $ = (id) => document.getElementById(id);
-shell({ id: 'telegram', chains: [8453, 56, 4663, 99901] });
+shell({ id: 'telegram' });
 const log = $('log');
 const say = (who, ...kids) => { const m = h('div', { class: `msg ${who}` }, who === 'b' ? h('span', { class: 'who' }, icon('send', 14), 'Your trading bot') : null, ...kids); log.append(m); log.scrollTop = log.scrollHeight; return m; };
 put($('sugg'), ...['/start', '/quote 0.1 ETH USDC base', '/quote 0.5 BNB USDT bnb', '/quote 1 HYPE USDC elysium', '/order 0.01 ETH USDC base'].map((s) => h('button', { class: 'chip', type: 'button', onclick: () => send(s) }, s)));

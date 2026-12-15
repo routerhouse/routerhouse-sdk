@@ -1,7 +1,7 @@
 // RouterHouse demo kit, the shared screen parts: top bar, wallet and token pickers, the venue table, the checks,
 // the fee lines and the review sheet every demo opens before a swap is signed.
 // Plain DOM. API and wallet strings always go in as text nodes, never as markup.
-import { CHAINS, KIT, REPO, chainOf, tokensOf, tokenByAddress, fmt, pct, short, txUrl, shareLink, toDemoError, liveChains, onOffline, rh } from './core.js';
+import { CHAINS, servedChains, KIT, REPO, chainOf, tokensOf, tokenByAddress, fmt, pct, short, txUrl, shareLink, toDemoError, liveChains, onOffline, rh } from './core.js';
 import { discover, listWallets, connect, disconnect, connection, onWallets, send } from './wallet.js';
 import { DEMOS } from './demos.js';
 import { ICON_PATHS } from './icons.js';
@@ -41,7 +41,8 @@ export function mark(size = 28) {
   return s;
 }
 export const img = (src, size = 20, alt = '') => h('img', { src, width: size, height: size, alt, class: 'im', loading: 'lazy', decoding: 'async' });
-export const tokenMark = (t, size = 24) => (t?.mark ? img(t.mark, size) : h('i', { class: 'dot', style: `width:${size}px;height:${size}px` }));
+// an unknown token shows the RouterHouse kit mark (owner rule 2026-12-13), never an empty circle or a letter
+export const tokenMark = (t, size = 24) => (t?.mark ? img(t.mark, size) : h('span', { class: 'kitmark', 'data-kit-mark': '', 'aria-hidden': 'true' }, mark(size)));
 export const chainMark = (c, size = 20) => img(`${KIT}marks/chains/${c.mark}`, size);
 const VENUE_MARK = [[/uniswap/i, 'uniswap.svg'], [/pancake/i, 'pancakeswap.svg'], [/aerodrome|slipstream/i, 'aerodrome.png'], [/ramses/i, 'ramses.png'], [/gully/i, 'gully-core.svg'], [/peddle/i, 'peddleswap.png'], [/elyspump/i, 'elyspump.svg'], [/deep/i, 'deep.png'], [/raydium/i, 'raydium.png'], [/meteora/i, 'meteora.svg']];
 export const venueMark = (name, size = 16) => img(`${KIT}marks/venues/${(VENUE_MARK.find(([re]) => re.test(name)) ?? [0, 'venue.svg'])[1]}`, size);
@@ -114,7 +115,8 @@ export function shell(demo) {
   discover();
   demo = { ...(DEMOS.find((d) => d.id === demo.id) ?? {}), ...demo };
   const home = demo.home ?? '../';
-  const offered = CHAINS.filter((c) => !demo.chains || demo.chains.includes(c.id));
+  const wanted = (c) => !demo.chains || demo.chains.includes(c.id);
+  const offered = CHAINS.filter((c) => wanted(c) && !c.liveOnly); // until the live /v1/chains answers; then exactly its list (checkApi)
   state.chain = offered.find((c) => c.key === qs.get('chain')) ?? offered[0];
   const chainBtn = h('button', { class: 'hb chainb', type: 'button', 'aria-haspopup': 'dialog', onclick: () => pickChain(offered) });
   const walletBtn = h('button', { class: 'hb', type: 'button', onclick: () => walletSheet(state.chain.family) });
@@ -160,7 +162,7 @@ export function shell(demo) {
   const p50 = h('b', { class: 'mono' }, '–'), ven = h('b', { class: 'mono' }, '–'), last = h('span', {}, 'Waiting for the latest route');
   const spark = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); spark.setAttribute('class', 'ra-f7'); spark.setAttribute('viewBox', '0 0 70 24'); spark.setAttribute('preserveAspectRatio', 'none'); spark.setAttribute('role', 'img'); spark.setAttribute('aria-label', 'Quotes a day, last 7 days');
   const strip = h('div', { class: 'ra-now', 'data-live-chart': 'RouterHouse right now', 'data-chart-unit': 'API uptime, median quote time, venues, quotes a day', 'data-chart-range': 'last 7 days' },
-    apiChip, h('span', { class: 'ra-nk' }, icon('timer'), p50, h('small', {}, 'ms median quote')), h('span', { class: 'ra-nk' }, icon('store'), ven, h('small', {}, 'venues routed')),
+    apiChip, h('span', { class: 'ra-nk' }, icon('timer'), p50, h('small', {}, 'ms median quote')), h('span', { class: 'ra-nk' }, icon('store'), ven, h('small', {}, 'venues switched on')),
     h('span', { class: 'ra-nk' }, icon('chartcol'), spark, h('small', {}, 'quotes a day, 7 days')), h('span', { class: 'ra-nk ra-last' }, icon('route'), last));
   let figs = null;
   const readFigures = async () => {
@@ -199,8 +201,11 @@ export function shell(demo) {
   matchMedia('(max-width: 767px)').addEventListener?.('change', (e) => foot.querySelectorAll('details.ra-g').forEach((d) => { d.open = !e.matches; }));
   if ('IntersectionObserver' in window) { const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); readFigures(); } }, { rootMargin: '400px 0px' }); io.observe(foot); } else readFigures();
   // every demo ends with what its template includes and the code to start from (a page can place its own #inc)
-  if (demo.folder && !document.getElementById('inc')) document.body.append(h('div', { class: 'wrap incwrap' }, includesPanel(demo, demo.snippet)));
-  document.body.append(foot);
+  if (demo.compact) document.body.classList.add('tool');
+  else {
+    if (demo.folder && !document.getElementById('inc')) document.body.append(h('div', { class: 'wrap incwrap' }, includesPanel(demo, demo.snippet)));
+    document.body.append(foot);
+  }
   // the page shows once the shell is drawn (this line runs after it) and the kit fonts are in, at most 2.5 s: late
   // module content and a font landing after first paint never move a shown page (boot.js asked for the fonts early)
   Promise.race([window.rhFonts ?? document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 2500))]).then(() => document.body.classList.add('rh-ready'));
@@ -209,6 +214,7 @@ export function shell(demo) {
   async function checkApi(force) {
     const list = await liveChains(force);
     setDown(!list);
+    if (list?.length) { const next = servedChains(list).filter(wanted); if (next.length) { offered.splice(0, offered.length, ...next); if (!offered.includes(state.chain)) setChain(offered[0].id); chainBtn.hidden = false; paint(); } }
     if (list && force) state.subs.forEach((f) => f(state.chain));
     return Boolean(list);
   }
