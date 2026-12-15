@@ -2869,7 +2869,7 @@
   "api": {
    "title": "RouterHouse Order API",
    "version": "1.0.0",
-   "openapiSha256": "9f07b88e182dc21d223b711e3b57cf619f9bc89d79163da95fbcb48f81b858d9",
+   "openapiSha256": "c7ebbe6911378e2b53fd507ff445b83e35e61445a083320120cc4ca4dc4c99ec",
    "operations": [
     {
      "op": "DELETE /v1/alerts/{id}",
@@ -2970,6 +2970,10 @@
     {
      "op": "GET /v1/stocks",
      "operationId": "getStocks"
+    },
+    {
+     "op": "GET /v1/stocks/{ticker}/perp-implied",
+     "operationId": "getStockPerpImplied"
     },
     {
      "op": "GET /v1/stocks/quote",
@@ -3153,12 +3157,12 @@
     "nativeToken": "ETH",
     "routerFeeBps": 15,
     "gullyCorePoolFeeBps": 0,
-    "fillRouter": "0x7577aEcB9862a7a6022Dcf1D3a3623ED91EdD9c6",
+    "fillRouter": "0xCAdD4bCB372a721f71244908c0a1DB9F490C5263",
     "integratorFees": {
      "open": true,
      "maxBps": 100
     },
-    "outsideVenues": 9,
+    "outsideVenues": 6,
     "venues": [
      {
       "id": "AERODROME_SLIPSTREAM",
@@ -3178,12 +3182,14 @@
      {
       "id": "GULLYCORE_INFINITY_BIN",
       "name": "Gully Core Bin",
-      "routed": true
+      "routed": false,
+      "status": "no-pools"
      },
      {
       "id": "GULLYCORE_INFINITY_CL",
       "name": "Gully Core CL",
-      "routed": true
+      "routed": false,
+      "status": "no-pools"
      },
      {
       "id": "PANCAKESWAP_V3",
@@ -3193,12 +3199,14 @@
      {
       "id": "PEDDLESWAP_V2",
       "name": "PeddleSwap V2",
-      "routed": true
+      "routed": false,
+      "status": "no-pools"
      },
      {
       "id": "PEDDLESWAP_V3",
       "name": "PeddleSwap V3",
-      "routed": true
+      "routed": false,
+      "status": "no-pools"
      },
      {
       "id": "UNISWAP_V2",
@@ -3213,7 +3221,8 @@
      {
       "id": "UNISWAP_V4",
       "name": "Uniswap v4",
-      "routed": true
+      "routed": false,
+      "status": "paused"
      }
     ]
    },
@@ -3225,22 +3234,24 @@
     "nativeToken": "BNB",
     "routerFeeBps": 15,
     "gullyCorePoolFeeBps": 0,
-    "fillRouter": "0x7577aEcB9862a7a6022Dcf1D3a3623ED91EdD9c6",
+    "fillRouter": "0xCAdD4bCB372a721f71244908c0a1DB9F490C5263",
     "integratorFees": {
      "open": true,
      "maxBps": 100
     },
-    "outsideVenues": 5,
+    "outsideVenues": 4,
     "venues": [
      {
       "id": "GULLYCORE_INFINITY_BIN",
       "name": "Gully Core Bin",
-      "routed": true
+      "routed": false,
+      "status": "no-pools"
      },
      {
       "id": "GULLYCORE_INFINITY_CL",
       "name": "Gully Core CL",
-      "routed": true
+      "routed": false,
+      "status": "no-pools"
      },
      {
       "id": "PANCAKESWAP_V2",
@@ -3260,7 +3271,8 @@
      {
       "id": "PEDDLESWAP_V3",
       "name": "PeddleSwap V3",
-      "routed": true
+      "routed": false,
+      "status": "no-pools"
      },
      {
       "id": "UNISWAP_V3",
@@ -3277,22 +3289,24 @@
     "nativeToken": "ETH",
     "routerFeeBps": 15,
     "gullyCorePoolFeeBps": 0,
-    "fillRouter": "0x7577aEcB9862a7a6022Dcf1D3a3623ED91EdD9c6",
+    "fillRouter": "0xCAdD4bCB372a721f71244908c0a1DB9F490C5263",
     "integratorFees": {
      "open": true,
      "maxBps": 100
     },
-    "outsideVenues": 6,
+    "outsideVenues": 4,
     "venues": [
      {
       "id": "GULLYCORE_INFINITY_BIN",
       "name": "Gully Core Bin",
-      "routed": true
+      "routed": false,
+      "status": "no-pools"
      },
      {
       "id": "GULLYCORE_INFINITY_CL",
       "name": "Gully Core CL",
-      "routed": true
+      "routed": false,
+      "status": "no-pools"
      },
      {
       "id": "PEDDLESWAP_V2",
@@ -3302,7 +3316,8 @@
      {
       "id": "PEDDLESWAP_V3",
       "name": "PeddleSwap V3",
-      "routed": true
+      "routed": false,
+      "status": "no-pools"
      },
      {
       "id": "RAMSES_CL",
@@ -3322,7 +3337,8 @@
      {
       "id": "UNISWAP_V4",
       "name": "Uniswap v4",
-      "routed": true
+      "routed": false,
+      "status": "paused"
      }
     ]
    },
@@ -3336,10 +3352,10 @@
     "gullyCorePoolFeeBps": 0,
     "fillRouter": "0x7577aEcB9862a7a6022Dcf1D3a3623ED91EdD9c6",
     "integratorFees": {
-     "open": false,
+     "open": true,
      "maxBps": 100
     },
-    "outsideVenues": 8,
+    "outsideVenues": 6,
     "venues": [
      {
       "id": "AERODROME_SLIPSTREAM",
@@ -3359,7 +3375,8 @@
      {
       "id": "GULLYCORE_INFINITY_BIN",
       "name": "Gully Core Bin",
-      "routed": true
+      "routed": false,
+      "status": "no-pools"
      },
      {
       "id": "GULLYCORE_INFINITY_CL",
@@ -3374,7 +3391,8 @@
      {
       "id": "PEDDLESWAP_V3",
       "name": "PeddleSwap V3",
-      "routed": true
+      "routed": false,
+      "status": "no-pools"
      },
      {
       "id": "RAMSES_CL",
@@ -3384,7 +3402,8 @@
      {
       "id": "UNISWAP_V2",
       "name": "Uniswap v2",
-      "routed": true
+      "routed": false,
+      "status": "no-pools"
      },
      {
       "id": "UNISWAP_V3",
@@ -3555,16 +3574,24 @@
     },
     "developer": {
      "usdMonthly": 42,
-     "usdYearly": 408
+     "usdYearly": 408,
+     "checkout": true
     },
     "business": {
      "usdMonthly": 169,
-     "usdYearly": 1692
+     "usdYearly": 1692,
+     "checkout": true
+    },
+    "payg": {
+     "usdMonthly": null,
+     "usdYearly": null,
+     "usdPerMillion": 5.1,
+     "checkout": true
     },
     "scale": {
      "usdMonthly": 425,
      "usdYearly": 4250,
-     "status": "whenLive"
+     "checkout": true
     },
     "dataAddon": {
      "usdMonthly": 25,
@@ -3780,7 +3807,7 @@
    },
    {
     "id": "integrator-fee",
-    "title": "Integrator fee on routed fills (FillRouter v2): live on Base, BNB Chain and Robinhood Chain; Kinetiq Elysium and Anubis soon",
+    "title": "Integrator fee on routed fills (FillRouter v2): live on Base, BNB Chain, Robinhood Chain and Kinetiq Elysium; Anubis soon",
     "state": "live"
    },
    {
@@ -3845,6 +3872,11 @@
    {
     "id": "autopost",
     "title": "Automatic posts: 3 a day at 9 AM, 1 PM and 5 PM Pacific, the same post on X, the Telegram channel and Discord with its own animated picture from live figures (admin Socials > Daily posts, first 3 days as drafts), plus Bluesky, Mastodon, Facebook, Instagram, YouTube Shorts, TikTok and Tumblr (animated clips), a daily routing report on the blog, cross-posts to DEV and Hashnode with the canonical link",
+    "state": "soon"
+   },
+   {
+    "id": "payouts",
+    "title": "Developer payouts: Founding rebates and referral shares paid automatically every day at 9 AM PT from a payout wallet ($10 minimum, a smaller balance rolls over, no cap), Claim now on the Business and Scale plans, a dashboard panel with what is owed, the next payout and the paid history with explorer links, and an admin Payouts page with the kill switch, the payout float and held payouts",
     "state": "soon"
    }
   ],
@@ -3933,7 +3965,7 @@
     "reason": "same as solana"
    }
   ],
-  "contentSha256": "2ebcadb1e138cea659e71a5930653b7c504d1ef164cafb48ca591e6b37ba7b15"
+  "contentSha256": "b646fb85fa3b2e822c4c0359f17977d6167b146b3b9e8bec2b92a8e63ffa47e5"
  },
  "routerhouseContracts": [
   {

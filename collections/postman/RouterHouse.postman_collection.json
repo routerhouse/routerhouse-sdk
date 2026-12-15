@@ -524,6 +524,40 @@
               ]
             }
           }
+        },
+        {
+          "name": "Cairn perp-implied price of a stock ticker, last 24 h",
+          "request": {
+            "method": "GET",
+            "description": "The last 24 hours of Cairn's perp-implied price for the ticker (Kinetiq Elysium feed <ticker>-usd-perp-implied), oldest first, as [unix ms, usd] points. Perp-implied: not the official exchange price. Beta. 404 when Cairn has no feed for the ticker.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/stocks/:ticker/perp-implied",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stocks",
+                ":ticker",
+                "perp-implied"
+              ],
+              "variable": [
+                {
+                  "key": "ticker",
+                  "value": ""
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -534,7 +568,7 @@
           "name": "Find a token by name, symbol or address",
           "request": {
             "method": "GET",
-            "description": "Every RouterHouse chain, Solana included. Names come from public token lists (Base: Optimism superchain + Uniswap default; BNB Chain: PancakeSwap extended + Uniswap default; Solana: Raydium mint list + Uniswap default), the Gully Core reference book and stock list, the DEEP venues on Solana, and the chain itself for a full address. Ranked by how well the query matches, then pool depth in dollars where read for this search (top 5, EVM), then how many sources name the token (said in rankedBy). Gully test tokens are left out. Being listed is not a check of the token.",
+            "description": "Every RouterHouse chain, Solana included. Names come from public token lists (Base: Optimism superchain + Uniswap default; BNB Chain: PancakeSwap extended + Uniswap default; Solana: Raydium mint list + Uniswap default), the Gully Core reference book and stock list, the DEEP venues on Solana, and the chain itself for a full address. Ranked by how well the query matches, then pool depth in dollars where read for this search (top 5, EVM), then how many sources name the token (said in rankedBy). A Gully test token is marked testToken and listed last. Being listed is not a check of the token.",
             "header": [
               {
                 "key": "Accept",

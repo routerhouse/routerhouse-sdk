@@ -27,10 +27,10 @@
     "sdk/0.4.0/chunk-W55LMZM4.js": "sha384-5vxp2f7ItkLvh4YGbSPbP5sUCt1uFJTEC6GnuLUL6iWw622koe1W2mxaW1m9HdBS",
     "sdk/0.4.0/chunk-WOT6VMZA.js": "sha384-Vymqy8tEwXQXLpQMucQfX6bMq9vtMjMaih3Q8p7CSnukcGgCrZy1DQPDYnppj1fe",
     "sdk/0.4.0/chunk-YBHJRSL5.js": "sha384-WfcYS+Y+ssRy97mJgyQ6UXLl3nqc02aQ8onZBbEBuzH8B69O67tSNT4gHqJnIQxZ",
-    "sdk/0.4.0/routerhouse-kit.js": "sha384-IaVsThnYmhcYTB+JZrzSf9JxDUvW3P2XprtcU0xKGiKULMbQUbGnJ1meKpE714Lt",
-    "sdk/0.4.0/routerhouse-sdk.js": "sha384-8KHRJoSWMMgRU0kWFj2GZ7KdYN3sOvrC636UxbjpBGOJv5ikgOFPfNl47KYazWBQ",
-    "sdk/0.4.0/routerhouse-sdk.mjs": "sha384-fsz6D/EO2iVelbj2qGBxHy3dV14AhIreTG5tvGuUXbbufp5VHwr9LwOKG6i5YaVG",
-    "sdk/0.4.0/routerhouse-token.js": "sha384-PKr96qAwfbrPcvfBVUtlO2y0ldKJsScue+lPdNuvuvj0nspyGv0mcT7iLusH4pTL",
-    "sdk/0.4.0/routerhouse-widget.js": "sha384-j35TeDBAhOC331FNpkAN75FrlV4pMwdF3qIyQ0LqMFH68BiyEWPfkhbZkhGA/Aca"
+    "sdk/0.4.0/routerhouse-kit.js": "sha384-sGcfq+ffaidAL4EEQYmVzvxbvOtpiZ99Y9u4y+OymHqgiA0r0m6ivJVhgS7E/Gv2",
+    "sdk/0.4.0/routerhouse-sdk.js": "sha384-ZouecANj97o5ORgHaxbgtJL2Jqvj8vMxtRTpf7JpgtJ0iGWOeVypsgQZBbPtqhRx",
+    "sdk/0.4.0/routerhouse-sdk.mjs": "sha384-LB64cOUtdTg+9Ibc+07tDjjuHCG1szrWAHGn/Lz3Y78x4CKyz8ZlFCFCJJBJyks7",
+    "sdk/0.4.0/routerhouse-token.js": "sha384-iVnM6OB8kcAZyzb8U3f0+nL0WT07nyFkl59ha+M71J7pxtPhJO6uiqxRlaERZMA6",
+    "sdk/0.4.0/routerhouse-widget.js": "sha384-XiAVIYXZqhlQY5KRpHuSzuBDS4tYAM4fOR2EnBYUgF3BBEEAwMGpHfRkgWZ/uEUj"
   }
 }

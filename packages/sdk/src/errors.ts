@@ -111,10 +111,10 @@ export function isRouterHouseError(e: unknown): e is RouterHouseError {
  * `evmIntegratorFee` entry is the error on the other EVM chains.
  */
 export const NOT_OPEN_YET = {
-  signedOrders: 'Signed limit orders and DCA are not open yet (the order book is not live).',
+  signedOrders: 'Signed limit orders and DCA are not open yet.',
   crossChain: 'Cross-chain orders are not open yet.',
   evmIntegratorFee: 'Integrator fees are not open on this chain yet (open: Base, BNB Chain, Robinhood Chain).',
-  stealth: 'Stealth receive addresses are experimental and switched off.',
+  stealth: 'Stealth addresses are experimental and off.',
 } as const;
 export type NotOpenYetFeature = keyof typeof NOT_OPEN_YET;
 

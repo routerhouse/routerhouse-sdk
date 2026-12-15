@@ -60,7 +60,7 @@ user's own wallet.
   <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/chains-dark-narrow.svg">
   <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/chains-light-narrow.svg">
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/chains-dark.svg">
-  <img alt="Live on six chains: Base, BNB Chain, Robinhood Chain, Kinetiq Elysium, Solana, Anubis." src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/chains-light.svg" width="100%">
+  <img alt="Chains RouterHouse serves: Base, BNB Chain, Robinhood Chain, Kinetiq Elysium, Solana; Anubis is connected and waits for its first pool." src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/chains-light.svg" width="100%">
 </picture>
 
 <picture>
@@ -78,7 +78,7 @@ user's own wallet.
 |---|---|---|
 | **Live** | Chains | Base, BNB Chain, Robinhood Chain, Kinetiq Elysium, Solana and Anubis (`GET /v1/chains`) |
 | **Live** | Venue comparison | Every quote lists the venues it compared, ranked on `netOutAmount`: what you receive after that route's network fee |
-| **Live** | Price and token checks | A fair-price check and token safety checks on every quote, before anyone signs |
+| **Live** | Price and token checks | Every quote says if a fair price was found and what the token checks saw, before anyone signs |
 | **Live** | Unsigned orders | Simulated first; your user signs in their own wallet. `batch=true` returns approvals and the swap as one batch |
 | **Live** | Tokenised stock orders | Robinhood Chain, BNB Chain and Base, with a reference-price guard (`/v1/stocks`) |
 | **Live** | Exact output | `amountOut` / `swapMode=ExactOut`: ask for the amount to receive (EVM chains) |
@@ -134,7 +134,7 @@ No npm needed: the widget and the SDK are also hosted, version-pinned, with hash
 
 ```html
 <script src="https://routerhouse.xyz/sdk/0.4.0/routerhouse-widget.js"
-        integrity="sha384-j35TeDBAhOC331FNpkAN75FrlV4pMwdF3qIyQ0LqMFH68BiyEWPfkhbZkhGA/Aca"
+        integrity="sha384-XiAVIYXZqhlQY5KRpHuSzuBDS4tYAM4fOR2EnBYUgF3BBEEAwMGpHfRkgWZ/uEUj"
         crossorigin="anonymous" defer></script>
 <routerhouse-swap chain="8453" sell="ETH" buy="USDC"></routerhouse-swap>
 ```
