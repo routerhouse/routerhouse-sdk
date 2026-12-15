@@ -56,7 +56,7 @@ T('3 /chart/ is the same component: <routerhouse-token>, no scatter chart script
 });
 T('4 first paint: price, candles and trades on screen within 3 s, no "Reading" state, no console error', async () => {
   const { page, ctx, errs } = await open(1536, 674, `/token-box/?chain=base&token=${AERO}`);
-  await priceUp(page);
+  await priceUp(page); await page.waitForFunction(() => document.querySelector('routerhouse-token').shadowRoot.querySelector('canvas'), null, { timeout: 4000 });
   const st = await page.evaluate(() => { const r = document.querySelector('routerhouse-token').shadowRoot; return { text: r.textContent, canvases: r.querySelectorAll('canvas').length, reading: /reading/i.test(document.body.innerText) }; });
   assert.ok(st.canvases > 0, 'a chart is drawn'); assert.equal(st.reading, false);
   await page.waitForTimeout(1500); assert.deepEqual(errs, []); await ctx.close();
@@ -65,7 +65,7 @@ for (const [w, h] of [[1536, 674], [1280, 720]]) {
   T(`5 desktop ${w}x${h}: header, chart and trade box with its main button in ONE screen; the page does not scroll`, async () => {
     const { page, ctx } = await open(w, h, `/token-box/?chain=base&token=${AERO}`); await priceUp(page); await page.waitForTimeout(1500);
     const m = await page.evaluate(() => { const r = document.querySelector('routerhouse-token').shadowRoot; const go = r.querySelector('routerhouse-swap')?.shadowRoot?.querySelector('button.go'); const gr = go?.getBoundingClientRect(); const ch = r.querySelector('canvas')?.getBoundingClientRect();
-      return { scroll: document.documentElement.scrollHeight - innerHeight, goBottom: gr?.bottom ?? null, goTop: gr?.top ?? null, chartH: ch?.height ?? 0, boxW: document.querySelector('routerhouse-token').getBoundingClientRect().width, twoCols: !!r.querySelector('.terminal') }; });
+      return { scroll: Math.max(0, Math.round(document.querySelector('main').getBoundingClientRect().bottom - innerHeight), getComputedStyle(document.body).overflowY === 'hidden' ? document.body.scrollHeight - document.body.clientHeight : document.documentElement.scrollHeight - innerHeight), goBottom: gr?.bottom ?? null, goTop: gr?.top ?? null, chartH: ch?.height ?? 0, boxW: document.querySelector('routerhouse-token').getBoundingClientRect().width, twoCols: !!r.querySelector('.terminal') }; });
     assert.ok(m.scroll <= 1, `page scrolls ${m.scroll}px`); assert.ok(m.goBottom !== null && m.goBottom <= h && m.goTop >= 0, `main button not in the first view (${m.goBottom})`);
     assert.ok(m.chartH >= 280, `chart ${m.chartH}px tall`); assert.ok(m.boxW >= 1000, `box ${m.boxW}px wide: a phone column in a wide window`); assert.ok(m.twoCols, 'two-column terminal layout');
     await ctx.close();

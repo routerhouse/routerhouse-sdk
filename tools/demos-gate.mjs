@@ -89,8 +89,13 @@ function scan({ main, venues, skip, paused }) {
   const text = all.filter((e) => vis(e) && !e.closest('script,style')).map(ownText).filter(Boolean).join('\n');
   const listed = [];
   if (venues && paused?.length) for (const c of all.filter((e) => e.matches?.(venues))) for (const e of [c, ...c.querySelectorAll('*')]) { const t = ownText(e); if (t && paused.includes(t) && vis(e) && !(skip && e.closest(skip))) listed.push(t); }
-  const scrollY = document.documentElement.scrollHeight - vh; const hs = document.documentElement.scrollWidth - vw;
-  const small = innerWidth < 700 ? all.filter((e) => /^(BUTTON|A|SELECT|INPUT)$/.test(e.tagName) && vis(e) && !e.closest('.sr,.skip')).filter((e) => { const r = e.getBoundingClientRect(); return (r.height < 43.5 || r.width < 43.5) && !(e.tagName === 'A' && getComputedStyle(e).display === 'inline'); }).map((e) => name(e) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)).slice(0, 6) : [];
+  const mn = document.querySelector('main'); const bodyHidden = getComputedStyle(document.body).overflowY === 'hidden' || getComputedStyle(document.documentElement).overflowY === 'hidden';
+  // a tool page that holds its own height must not cut its content either: body overflow hidden + content taller than the body
+  const cut = bodyHidden ? Math.max(0, document.body.scrollHeight - document.body.clientHeight) : 0;
+  const scrollY = Math.max(cut, bodyHidden ? 0 : document.documentElement.scrollHeight - vh, mn ? Math.round(mn.getBoundingClientRect().bottom - vh) : 0); const hs = document.documentElement.scrollWidth - vw;
+  const small = innerWidth < 700 ? all.filter((e) => /^(BUTTON|A|SELECT|INPUT)$/.test(e.tagName) && vis(e) && !e.closest('.sr,.skip')).filter((e) => { const r = e.getBoundingClientRect(); if (!(r.height < 43.5 || r.width < 43.5) || (e.tagName === 'A' && getComputedStyle(e).display === 'inline')) return false;
+    const pa = getComputedStyle(e, '::after'); if (pa.position === 'absolute' && parseFloat(pa.width) >= 43.5 && parseFloat(pa.height) >= 43.5) return false; // a 44 px hit area drawn around it
+    const lb = e.tagName === 'INPUT' ? e.closest('label') : null; return !(lb && lb.getBoundingClientRect().height >= 43.5); }).map((e) => name(e) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)).slice(0, 6) : [];
   return { clipped: [...new Set(clipped)].slice(0, 6), outside: [...new Set(outside)].slice(0, 6), main: mainEl ? { top: mr.top, bottom: mr.bottom, ok: mr.top >= 0 && mr.bottom <= vh } : null, broken: broken.slice(0, 5), dots: dots.slice(0, 5), text, listed: [...new Set(listed)], pageScroll: scrollY, sideways: hs, small };
 }
 
@@ -123,6 +128,7 @@ export async function runGate({ base = 'http://127.0.0.1:4890', only = null, siz
       await ctx.addInitScript((t) => { try { localStorage.setItem('rh-demo-theme', t); } catch { /* none */ } }, theme);
       await ctx.route('**/__events', (r) => r.abort());
       if (apiOverride) await ctx.route('https://api.routerhouse.xyz/**', apiOverride);
+      await new Promise((r) => setTimeout(r, Number(process.env.GATE_PACE_MS ?? 2500)));
       const page = await ctx.newPage(); const errs = [];
       page.on('console', (m) => { if (m.type() === 'error' && !/status of (429|503) /.test(m.text())) errs.push(m.text().slice(0, 220)); });
       page.on('pageerror', (e) => errs.push('pageerror ' + String(e).slice(0, 200)));

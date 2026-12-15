@@ -27,7 +27,7 @@ export const PRO_CSS = `
 .pro::before { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; background-repeat: no-repeat; background-image: var(--corners); background-size: var(--c) 2px, 2px var(--c), var(--c) 2px, 2px var(--c), var(--c) 2px, 2px var(--c), var(--c) 2px, 2px var(--c); background-position: var(--pos); --c: 12px; }
 .pb { transition: background .12s, color .12s, border-color .12s; } .pb:hover { color: var(--rh-accent-text); border-color: var(--rh-line-2); } .pb:active { transform: translateY(1px); } .pb[aria-pressed="true"]:hover { color: var(--rh-on-accent); }
 .prail { background-image: linear-gradient(var(--rh-line) 1px, transparent 1px); background-size: 100% 24px; }
-.ptip { position: absolute; z-index: 30; padding: 4px 8px; border: 1px solid var(--rh-line-2); border-radius: 4px; background: var(--rh-surface-2); color: var(--rh-ink); font: 500 11px/16px var(--rh-mono); white-space: nowrap; pointer-events: none; box-shadow: 0 6px 16px rgba(0,0,0,.35); } .ptip[hidden] { display: none; }
+.ptip { position: absolute; z-index: 30; padding: 4px 8px; border: 1px solid var(--rh-line-2); border-radius: 4px; background: var(--rh-surface-2); color: var(--rh-ink); font: 500 12px/16px var(--rh-mono); white-space: nowrap; pointer-events: none; box-shadow: 0 6px 16px rgba(0,0,0,.35); } .ptip[hidden] { display: none; }
 .pmenu .plist .pt { width: 100%; }
 @media (prefers-reduced-motion: reduce) { .pro * { transition: none !important; animation: none !important; } }
 `;

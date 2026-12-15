@@ -321,3 +321,4 @@ html[data-design="blueprint"] .wrap{max-width:1312px}
 
 /* an unknown token or a missing mark shows the RouterHouse kit mark, never an empty circle */
 .kitmark{display:inline-grid;place-items:center;flex:none;border-radius:50%;background:var(--rh-surface-2)}.kitmark svg,.kitmark img{display:block}
+.top .logo{min-width:44px}

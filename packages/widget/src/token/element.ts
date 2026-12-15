@@ -92,10 +92,12 @@ export class RouterHouseTokenElement extends Base {
     if (!this.valid()) { this.state = 'unknown'; this.paint(); return; }
     const chain = this.chainKey as Chain; const signal = this.ac.signal;
     try {
-      const [tk, cs, tr] = await Promise.all([
+      const [tk, cs, tr, pv] = await Promise.all([
         this.client.launchpadToken(chain, this.address, signal),
         this.client.launchpadCandles(chain, this.address, { interval: '15m', limit: 96, signal }).catch(() => null),
-        this.client.launchpadTrades(chain, this.address, { limit: 30, signal }).catch(() => null)]);
+        this.client.launchpadTrades(chain, this.address, { limit: 30, signal }).catch(() => null),
+        this.pausedVenueNames(signal)]);
+      this.paused = pv;
       this.tokenA = tk as TokenAnswer; this.candles = toCandles(cs?.candles);
       this.tradesA = (tr?.trades ?? []) as Trade[]; this.tradesA.forEach((x) => x.id && this.seen.add(x.id));
       this.ms = marketState(this.tokenA as never, this.candles); this.state = this.ms === 'read' ? 'ok' : 'unread'; this.liveAt = Date.now();
@@ -108,6 +110,17 @@ export class RouterHouseTokenElement extends Base {
       if (signal.aborted) return;
       this.state = e instanceof RouterHouseError && (e.status === 404 || e.code === 'TOKEN_NOT_FOUND') ? 'unknown' : 'down'; this.paint();
     }
+  }
+  /** Venues the router has paused, from the live /v1/chains/<id>/venues (never a list kept here): their pools are not offered in Markets. */
+  private paused = new Set<string>();
+  private async pausedVenueNames(signal: AbortSignal): Promise<Set<string>> {
+    const id = this.chainKey === null ? null : CHAIN_ID[String(this.chainKey)]; if (typeof id !== 'number') return new Set();
+    try {
+      const key = this.getAttribute('api-key');
+      const r = await fetch(`${this.client.baseUrl}/v1/chains/${id}/venues`, { headers: { accept: 'application/json', ...(key ? { 'x-api-key': key } : {}) }, signal });
+      const j = r.ok ? ((await r.json()) as { venues?: Array<{ name?: string; paused?: boolean }> }) : null;
+      return new Set((j?.venues ?? []).filter((v) => v.paused === true && v.name).map((v) => v.name as string));
+    } catch { return new Set(); }
   }
   private async loadSafety() {
     try {
@@ -257,7 +270,7 @@ export class RouterHouseTokenElement extends Base {
     this.fillTrades(body); return f;
   }
   private marketsFold(open: boolean): HTMLElement | null {
-    const ms = (this.tokenA?.markets ?? []).filter((m) => m.venue).slice().sort((a, b) => (b.volume24hUsd ?? 0) - (a.volume24hUsd ?? 0)); if (ms.length < 1) return null;
+    const ms = (this.tokenA?.markets ?? []).filter((m) => m.venue && !this.paused.has(m.venue)).slice().sort((a, b) => (b.volume24hUsd ?? 0) - (a.volume24hUsd ?? 0)); if (ms.length < 1) return null;
     const rows = ms.slice(0, 8).map((m) => h('div', { class: 'tr mk' }, venueImg(m.venue), h('span', {}, m.venue), h('span', { class: 'muted' }, m.quote?.symbol ?? ''), h('div', { class: 'sp' }), h('span', { class: 'mono' }, m.volume24hUsd ? usd(m.volume24hUsd) : '–'), h('span', { class: 'mono muted' }, m.trades24h ? `${m.trades24h}` : '–')));
     return h('details', { class: 'fold', ...(open ? { open: true } : {}), 'data-feature': 'markets' }, h('summary', {}, 'Markets ', h('span', { class: 'muted small' }, String(ms.length)), h('div', { class: 'sp' }), info('Pools read for this token: 24 h volume in USD and trades')), h('div', { class: 'in' }, ...rows, ms.length > 8 ? h('div', { class: 'small muted' }, `+${ms.length - 8} more`) : null));
   }
