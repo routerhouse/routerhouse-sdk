@@ -140,13 +140,13 @@ if (!ONLY || ONLY.split(',').includes('gallery')) {
   await page.route('https://api.routerhouse.xyz/**', (r) => (LIVE ? r.continue() : api(r, 'fixtures'))); await page.route('**/__events', (r) => r.abort());
   await page.goto(`${BASE}/`, { waitUntil: 'load' }); await page.waitForTimeout(800);
   const links = await page.evaluate(() => ({ demo: [...document.querySelectorAll('a[data-demo]')].map((a) => new URL(a.href).pathname), code: [...document.querySelectorAll('a[data-code]')].map((a) => a.href) }));
-  for (const r of built.routes) {
+  for (const r of built.routes.filter((x) => !(built.aliases || []).includes(x))) { // an alias (/chart/ = the Token box) is served, not listed
     if (!links.demo.includes(`/${r}/`)) fail('/ home', `demo /${r}/ is built but the home page does not link it (Demo)`);
     if (!links.code.some((u) => u.includes('/tree/main/examples/'))) fail('/ home', 'no Code links on the home page');
   }
   await page.locator('header .hb.sw').click(); await page.waitForTimeout(300);
   const sw = await page.evaluate(() => [...document.querySelectorAll('dialog.sheet[open] .pick.demos a[href]')].map((a) => new URL(a.href).pathname));
-  for (const r of built.routes) if (!sw.includes(`/${r}/`)) fail('/ switcher', `the demo switcher has no link to /${r}/`);
+  for (const r of built.routes.filter((x) => !(built.aliases || []).includes(x))) if (!sw.includes(`/${r}/`)) fail('/ switcher', `the demo switcher has no link to /${r}/`);
   await page.close();
 }
 // ---- phones with no wallet in the browser: "Open in <wallet>" links that open THIS page (same query) in the wallet ----

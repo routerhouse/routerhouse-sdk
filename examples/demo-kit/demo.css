@@ -335,7 +335,7 @@ html[data-design="blueprint"] .wrap{max-width:1312px}
 .ph h3{font:600 14px/20px var(--rh-display)}
 .vn{min-width:0;overflow:visible;max-width:100%}.vn>*:first-child{flex:none}
 @media (max-width:520px){.hb.sw span{display:none}.hb.sw{max-width:none;padding:0 12px}}
-@media (min-width:700px) and (pointer:fine){
+@media (min-width:769px) and (pointer:fine){
   .btn.big{height:40px;font-size:14px}.btn{font-size:14px}
   .field{padding:8px 12px;gap:2px}.field .frow{min-height:36px}
   .field input,.field output{font:500 20px/28px var(--rh-mono);height:36px}

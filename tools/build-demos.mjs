@@ -267,7 +267,7 @@ async function main() {
   // what is in this build (the gallery greys out a route that was not built)
   const built = [...Object.keys(ROUTES), ...Object.keys(FRAMED), ...Object.keys(BUILT)].filter((r) => existsSync(join(out, r, 'index.html')));
   let commit = 'unknown'; try { commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: root }).toString().trim(); } catch { /* not a git checkout */ }
-  writeFileSync(join(out, 'build.json'), JSON.stringify({ commit, builtAt: new Date().toISOString(), routes: built }, null, 2));
+  writeFileSync(join(out, 'build.json'), JSON.stringify({ commit, builtAt: new Date().toISOString(), routes: built, aliases: ['chart'] }, null, 2));
   const size = (d) => readdirSync(d).reduce((s, f) => { const p = join(d, f); const st = statSync(p); return s + (st.isDirectory() ? size(p) : st.size); }, 0);
   console.log(`demos: ${built.length} routes, ${(size(out) / 1024).toFixed(0)} KB -> ${out}`);
 }
