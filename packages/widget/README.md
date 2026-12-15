@@ -96,7 +96,7 @@ React: `import { RouterHouseSwap } from '@routerhouse/widget/react'`.
 | `lock` | `buy`, `pair` | `buy`: the token bought and the chain cannot be changed. `pair`: the token sold cannot either. Locked sides show as a fixed label with a lock mark. |
 | `facts` | `on`, `off` | The coin card: USD price, 24 h change, a mini price line, market cap (price x total supply), liquidity with a Thin chip under $500, "On curve" when the route is a launchpad bonding curve. On with a lock. From `GET /v1/tokens/{chainId}/{address}`; what the API cannot read shows as "unpriced" or "not read", never zero. |
 | `share` | `off` | Hides the Share button (it shares a card link that opens the coin's swap page; chat apps show a preview). |
-| `fee-bps`, `fee-recipient` | | Your site fee. The swap box shows it as "coming soon" and does not charge or send it yet. Integrator fees are open in the API and the SDK on Base, BNB Chain and Robinhood Chain (`integratorFeeBps` + `integrator`, see `@routerhouse/sdk`). |
+| `fee-bps`, `fee-recipient` | | Your site fee, 1 to the chain's cap in bps, paid to `fee-recipient` in the same transaction. The box reads `/v1/chains`: where `integratorFees.open` is true (today Base, BNB Chain, Robinhood Chain) the fee is added to the quote and shown before you sign; on any other chain, above the cap, or with no 0x recipient it says why and is not sent. |
 
 `sell` and `buy` also take any token address (symbol, decimals and logo are read from the API). React:
 `RouterHouseBuy` from `@routerhouse/widget/react`. A hosted page for chat apps and Telegram:
@@ -172,3 +172,7 @@ write to team@gullylabs.xyz, not a public issue. Service health: https://status.
 
 MIT. RouterHouse by Gully Core.
 <!-- /rh:foot -->
+
+## Token box
+
+`<routerhouse-token chain="base" token="0x...">`: a live chart and this swap box in one tag. See `docs/quickstart/token-box.md`.

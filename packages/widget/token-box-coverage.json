@@ -1,0 +1,686 @@
+[
+ {
+  "id": "header-marks",
+  "feature": "Token header: token logo + chain mark",
+  "source": "launchpad token: logo; kit chains",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "price-roll",
+  "feature": "Price in USD with roll animation, or \"unpriced\"",
+  "source": "launchpad token: price.usd",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "change24h",
+  "feature": "24 h change",
+  "source": "launchpad token: change24hPct",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "mcap",
+  "feature": "Market cap",
+  "source": "launchpad token: marketCap",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "liquidity",
+  "feature": "Liquidity and thin flag",
+  "source": "launchpad token: liquidity",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "volume24h",
+  "feature": "24 h volume and trade count",
+  "source": "launchpad token: volume24h",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "holders",
+  "feature": "Holders",
+  "source": "launchpad token: holders (API answers null today)",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": "Hidden when the API answers null (large tokens); shown when it answers a count"
+ },
+ {
+  "id": "top-holders",
+  "feature": "Top holders mini-list",
+  "source": "(not in the API)",
+  "terminal": "y",
+  "card": "n",
+  "state": "soon",
+  "note": "API work: no holders list route or field (needs holders.top[]: address, share)"
+ },
+ {
+  "id": "test-token",
+  "feature": "\"Test token\" label",
+  "source": "launchpad token: notes[] \"Test token ...\" / tokens facts testToken",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "candles",
+  "feature": "Candle chart",
+  "source": "candles route",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "area",
+  "feature": "Area chart",
+  "source": "candles route",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "ranges",
+  "feature": "Ranges 6 h / 12 h / 24 h (interval 15m); 1d and 7d use the 1h and 4h intervals",
+  "source": "candles route: interval",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "volume-bars",
+  "feature": "Volume bars",
+  "source": "candles route: volumeUsd",
+  "terminal": "y",
+  "card": "n",
+  "state": "built",
+  "note": "Card: compact, no volume bars"
+ },
+ {
+  "id": "crosshair",
+  "feature": "Crosshair with an open / high / low / close / volume / change legend",
+  "source": "candles route",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": "Pro chart: legend row follows the crosshair, long-press on a phone"
+ },
+ {
+  "id": "fullscreen",
+  "feature": "Fullscreen chart",
+  "source": "-",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": "Pro chart: full screen button (native full screen; in place on browsers without it)"
+ },
+ {
+  "id": "venue-markers",
+  "feature": "Each trade lands on the chart as the official mark of the venue it filled at",
+  "source": "trades route: venue, pool",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "route-strip",
+  "feature": "Route strip: path of the newest fill (quote token, venue pool, token)",
+  "source": "trades route: venue, pool, quoteSymbol, side",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "pressure",
+  "feature": "Buy / sell pressure bar (by USD of recent trades)",
+  "source": "trades route: side, usd",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "trades-tape",
+  "feature": "Live trades tape with tx links",
+  "source": "trades route: explorerUrl, tx",
+  "terminal": "y",
+  "card": "n",
+  "state": "built",
+  "note": "Card: collapsible strip of 5"
+ },
+ {
+  "id": "trades-strip",
+  "feature": "Collapsible trades strip",
+  "source": "trades route",
+  "terminal": "n",
+  "card": "y",
+  "state": "soon",
+  "note": "Built in the design preview, not in the component yet"
+ },
+ {
+  "id": "trade-filters",
+  "feature": "Tape filters: all, buys, sells, over $100",
+  "source": "trades route",
+  "terminal": "y",
+  "card": "n",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "toasts",
+  "feature": "Toasts for live trades",
+  "source": "trades route",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "milestones",
+  "feature": "Milestone toasts: new range high, big buy",
+  "source": "trades + candles",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "milestone-liq",
+  "feature": "Milestone toast: liquidity added",
+  "source": "(not in the API)",
+  "terminal": "y",
+  "card": "y",
+  "state": "soon",
+  "note": "API work: no liquidity events feed (needs liquidity history or events)"
+ },
+ {
+  "id": "live-poll",
+  "feature": "Live: trades every 8 s, candles and token every 30 s; replay only as labelled fallback",
+  "source": "all three routes",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "curve-progress",
+  "feature": "Launch-curve progress bar and graduation state",
+  "source": "launchpad token: curve (onCurve, progressPct, graduatesTo, text)",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": "Shown only when curve.onCurve is true"
+ },
+ {
+  "id": "markets",
+  "feature": "Markets list (pool, venue, quote, trades24h) ",
+  "source": "launchpad token: markets[]",
+  "terminal": "y",
+  "card": "n",
+  "state": "built",
+  "note": "Pools read for this token with venue marks, quote, 24 h volume and trades; Card: folded"
+ },
+ {
+  "id": "safety",
+  "feature": "Safety checklist (compact, expands)",
+  "source": "GET /v1/safety/{chain}/{token}",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "safety-solana",
+  "feature": "Safety checklist on Solana",
+  "source": "safety route (EVM answers recorded; Solana answer not recorded)",
+  "terminal": "y",
+  "card": "y",
+  "state": "soon",
+  "note": "Shown when /v1/safety answers; the Solana answer was not recorded here"
+ },
+ {
+  "id": "swap-box",
+  "feature": "Swap box (our swap widget, preset to the token)",
+  "source": "@routerhouse/widget <routerhouse-swap>",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "fees-breakdown",
+  "feature": "Fees in plain words and USD: router fee, launchpad fee, referral",
+  "source": "chains: routerFeeBps, gullyCorePoolFeeBps, integratorFees",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": "built: USD from the bought amount at the live token price (about), basis points from the quote amounts; router fee, app fee, referral code"
+ },
+ {
+  "id": "integrator-fee",
+  "feature": "fee-bps + fee-recipient only where integratorFees.open; refused with a message elsewhere",
+  "source": "chains: integratorFees",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "referral",
+  "feature": "Referral code carried on the app link and event detail",
+  "source": "swap widget",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "slippage",
+  "feature": "Slippage (auto, price protection shown)",
+  "source": "quote: slippageBps, slippageMode",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "exact-out",
+  "feature": "Exact output",
+  "source": "(swap widget has none)",
+  "terminal": "n",
+  "card": "n",
+  "state": "n/a",
+  "note": "The 0.3.0 swap widget has no exact-output mode; not added here"
+ },
+ {
+  "id": "wallet-connect",
+  "feature": "Wallet connect: EIP-6963, Gully Wallet first, phone wallets",
+  "source": "swap widget",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "wallet-solana",
+  "feature": "Solana wallets",
+  "source": "swap widget: opens the app on Solana",
+  "terminal": "y",
+  "card": "y",
+  "state": "soon",
+  "note": "The widget signs EVM only; Solana opens the RouterHouse app (same as the swap widget)"
+ },
+ {
+  "id": "simulate",
+  "feature": "Simulation before the wallet prompt; plain review",
+  "source": "quote: safety, fairPrice, tradable",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "approvals",
+  "feature": "Exact-amount approvals",
+  "source": "executeOrder",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "fair-price",
+  "feature": "Fair-price guard (refuse blocks the button)",
+  "source": "quote: fairPrice",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "stock-rules",
+  "feature": "Stock-token rules (tradable flag and reason)",
+  "source": "quote: tradable, tradableReason",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "xchain",
+  "feature": "Cross-chain",
+  "source": "features.json xchain (per route)",
+  "terminal": "n",
+  "card": "n",
+  "state": "soon",
+  "note": "Soon: 0 of 12 routes open until solver float is funded"
+ },
+ {
+  "id": "errors",
+  "feature": "Error states: unknown token, no pool, API down, no price",
+  "source": "routes: TOKEN_NOT_FOUND",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "loading",
+  "feature": "Loading skeletons",
+  "source": "-",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "empty-anim",
+  "feature": "Animated empty states",
+  "source": "-",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "share",
+  "feature": "Share: copies the token link page URL (X card)",
+  "source": "app /t/{chain}/{address}/",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": "Link page ships in the gully-ops PR"
+ },
+ {
+  "id": "copy-address",
+  "feature": "Copy address",
+  "source": "-",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "alert",
+  "feature": "Price alert entry (opens app Alerts)",
+  "source": "features.json alerts-portfolio-follow (app Alerts page not live yet)",
+  "terminal": "y",
+  "card": "y",
+  "state": "soon",
+  "note": "Soon: the app Alerts page is not live"
+ },
+ {
+  "id": "language",
+  "feature": "Language switch (en, es, de)",
+  "source": "-",
+  "terminal": "y",
+  "card": "y",
+  "state": "soon",
+  "note": "Built in the design preview, not in the component yet"
+ },
+ {
+  "id": "theme",
+  "feature": "Light and dark, accent, radius, font, auto theme from host page",
+  "source": "CSS variables",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "attribution",
+  "feature": "\"Routed by RouterHouse\" visible",
+  "source": "-",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "creator",
+  "feature": "Creator",
+  "source": "(not in the API)",
+  "terminal": "y",
+  "card": "n",
+  "state": "soon",
+  "note": "API work: no creator field on the launchpad token"
+ },
+ {
+  "id": "socials",
+  "feature": "Socials",
+  "source": "(not in the API)",
+  "terminal": "y",
+  "card": "n",
+  "state": "soon",
+  "note": "API work: no socials field"
+ },
+ {
+  "id": "supply",
+  "feature": "Total supply",
+  "source": "(not in the API; market cap only)",
+  "terminal": "y",
+  "card": "n",
+  "state": "soon",
+  "note": "API work: supply is not returned (marketCap = price x supply, basis text only)"
+ },
+ {
+  "id": "age",
+  "feature": "Token age",
+  "source": "(launchBlock only)",
+  "terminal": "y",
+  "card": "n",
+  "state": "soon",
+  "note": "API work: market.backfill.launchBlock is a block, not a date; needs launchedAt"
+ },
+ {
+  "id": "pool-venue",
+  "feature": "Pool and venue of the main market",
+  "source": "launchpad token: market",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "limit-dca",
+  "feature": "Limit orders and DCA from the box",
+  "source": "features.json limit-orders-dca (soon)",
+  "terminal": "n",
+  "card": "n",
+  "state": "soon",
+  "note": "Soon: feature is not live"
+ },
+ {
+  "id": "pro-engine",
+  "feature": "Pro chart engine: KLineChart 10.1.1 (Apache-2.0, NOTICE kept in the bundle), a lazy chunk",
+  "source": "licence files",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": "Chosen over Lightweight Charts 5 plus our own plugins: licence Apache-2.0 read in the package LICENSE and NOTICE; 71.8 kB gz chunk (limit 76); built-in drawing overlays (segment, ray, horizontal, rectangle, Fibonacci) with touch and magnet; built-in MA, EMA, BOLL, RSI, MACD, VOL in panes; log and percent axes; styles take the kit tokens. Our code adds VWAP, Heikin Ashi, baseline, measure, text, compare. Lightweight Charts stays for the Card chart (60 kB gz)"
+ },
+ {
+  "id": "pro-fullscreen",
+  "feature": "Pro mode fullscreen overlay with left tool rail and top bar",
+  "source": "-",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": "Pro mode: left tool rail and top bar in the Blueprint kit; on a phone the rail is a bottom row"
+ },
+ {
+  "id": "pro-intervals",
+  "feature": "Intervals 1m 5m 15m 1h 4h 1d (the six the candles route serves)",
+  "source": "candles route: interval 1m,5m,15m,1h,4h,1d (OpenAPI enum)",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "pro-types",
+  "feature": "Chart types: candles, hollow, Heikin Ashi, bars, line, area, baseline",
+  "source": "-",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": "Heikin Ashi is computed from the real candles; baseline fills around the first visible close"
+ },
+ {
+  "id": "pro-scale",
+  "feature": "Log and percent scale; market cap / price toggle",
+  "source": "-",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": "Market cap = price x today's supply (marketCap / price from the token answer); supply history is not in the API"
+ },
+ {
+  "id": "pro-indicators",
+  "feature": "Indicators: MA, EMA, VWAP, Bollinger, RSI, MACD in stacked panes",
+  "source": "computed from the candles",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": "MA 20/50, EMA 12/26, VWAP (restarts each UTC day), Bollinger, volume, RSI 14, MACD in stacked panes"
+ },
+ {
+  "id": "pro-drawing",
+  "feature": "Drawing tools: trend line, horizontal line, ray, rectangle, Fibonacci, measure, text; undo; local save per token",
+  "source": "-",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": "Saved in the browser per chain and token (localStorage); undo with Ctrl+Z; snap (magnet) toggle"
+ },
+ {
+  "id": "pro-fills",
+  "feature": "Own fills as markers when a wallet is connected",
+  "source": "wallet swaps route /v1/wallets/{addr}/swaps",
+  "terminal": "y",
+  "card": "y",
+  "state": "soon",
+  "note": "Not built yet"
+ },
+ {
+  "id": "pro-alert-line",
+  "feature": "Price alert line handing off to app Alerts",
+  "source": "app Alerts (not live)",
+  "terminal": "y",
+  "card": "y",
+  "state": "soon",
+  "note": "Soon: app Alerts page is not live"
+ },
+ {
+  "id": "pro-compare",
+  "feature": "Compare with another token of the same chain (rebased to the same start)",
+  "source": "candles route for a second token",
+  "terminal": "y",
+  "card": "n",
+  "state": "built",
+  "note": "Chain-coin compare is API work: no coin price candles route"
+ },
+ {
+  "id": "pro-shortcuts",
+  "feature": "Keyboard shortcuts; settings kept in the browser",
+  "source": "-",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": "Intervals 1-6, tools by letter, c chart type, l log, p percent, e full screen, Ctrl+Z undo"
+ },
+ {
+  "id": "liquidity-landscape",
+  "feature": "Three.js Liquidity landscape (3D surface of pool liquidity by price)",
+  "source": "(not in the API)",
+  "terminal": "y",
+  "card": "n",
+  "state": "soon",
+  "note": "API work: no liquidity-by-price (tick / bin depth) route; no surface is drawn without it. 2D depth chart fallback also needs it"
+ },
+ {
+  "id": "unread-state",
+  "feature": "Honest state for a token on an unread launchpad curve (\"not read yet\" + Request it); swap stays usable",
+  "source": "launchpad coverage route; coverage state field from the adapters lane (pending)",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": "Detected from no markets + no candles until the API field exists (one function: marketState)"
+ },
+ {
+  "id": "check-launchpad",
+  "feature": "Builder: \"Check my launchpad\" input",
+  "source": "GET /v1/launchpad/check/{chain}/{address} (not live)",
+  "terminal": "n",
+  "card": "n",
+  "state": "soon",
+  "note": "Soon: shown disabled until the route is live"
+ },
+ {
+  "id": "info-popovers",
+  "feature": "Info popovers: the API's own explanation of each figure behind a small i button (no sentences in the layout)",
+  "source": "launchpad token: price/marketCap/liquidity/volume24h text",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "screenshot",
+  "feature": "Save a picture of the chart (JPEG)",
+  "source": "chart canvas",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "pro-undo",
+  "feature": "Undo and remove all drawings",
+  "source": "local",
+  "terminal": "y",
+  "card": "y",
+  "state": "built",
+  "note": ""
+ },
+ {
+  "id": "pro-open",
+  "feature": "Open pro chart button on the Card (loads the pro chunk only then)",
+  "source": "local",
+  "terminal": "n",
+  "card": "y",
+  "state": "built",
+  "note": "Terminal mounts the pro chart by default"
+ },
+ {
+  "id": "pro-quote",
+  "feature": "Price in the quote token (WETH, SOL) instead of USD",
+  "source": "(not in the API)",
+  "terminal": "y",
+  "card": "y",
+  "state": "soon",
+  "note": "API work: the candles route answers priceIn usd only (needs a priceIn=quote option)"
+ }
+]

@@ -1,0 +1,11 @@
+.tb { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 16px; }
+.tb-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.tb-head .tb-lab { margin: 0; font: 600 13px/20px var(--rh-text, system-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--rh-muted, #8A8370); }
+.tb-seg { display: inline-flex; border: 1px solid var(--rh-line-2, #48422F); border-radius: 8px; overflow: hidden; }
+.tb-seg button { min-height: 44px; min-width: 44px; padding: 0 16px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.tb-seg button[aria-pressed="true"] { background: var(--rh-accent, #FD7716); color: var(--rh-on-accent, #0F0E0B); font-weight: 600; }
+routerhouse-token { justify-self: center; width: 100%; }
+.tb-code { border: 1px solid var(--rh-line, #332F25); border-radius: 12px; background: var(--rh-surface, #181611); }
+.tb-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 4px 16px; border-bottom: 1px solid var(--rh-line, #332F25); }
+.tb-bar button { min-height: 44px; min-width: 64px; border: 0; border-radius: 8px; background: var(--rh-accent, #FD7716); color: var(--rh-on-accent, #0F0E0B); font-weight: 600; cursor: pointer; }
+.tb-code pre { margin: 0; padding: 16px; overflow: auto; font: 400 13px/20px var(--rh-mono, ui-monospace, monospace); white-space: pre-wrap; word-break: break-all; }

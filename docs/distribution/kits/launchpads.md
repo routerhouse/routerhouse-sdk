@@ -3,8 +3,8 @@
 Put a swap box on every token page, opened on your token.
 
 ```html
-<script src="https://routerhouse.xyz/sdk/0.3.0/routerhouse-widget.js"
-        integrity="sha384-9hRcD7WKSMMZzj7idZFuN4w5CJix8elxcl90kVIVD+HqOuxsoAh+2380mEYOkbkV"
+<script src="https://routerhouse.xyz/sdk/0.4.0/routerhouse-widget.js"
+        integrity="sha384-gidIIv91vGO/3GGAX5xqJJ3EBgGTV5p1X+S7S13iwEscgLAnN0y/TroD8PUsBgu5"
         crossorigin="anonymous" defer></script>
 <routerhouse-swap chain="8453" sell="ETH" buy="0xYourToken" theme="dark" accent="#FD7716"></routerhouse-swap>
 ```

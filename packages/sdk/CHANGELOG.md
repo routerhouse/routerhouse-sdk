@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/sdk
 
+## 0.4.0
+
+- Version in step with @routerhouse/widget 0.4.0 (the token box); no change in the SDK.
+
 ## 0.3.0
 
 - **EVM integrator fees are open** on Base (8453), BNB Chain (56) and Robinhood Chain (4663): `integratorFeeBps`

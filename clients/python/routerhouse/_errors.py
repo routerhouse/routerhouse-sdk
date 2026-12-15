@@ -84,7 +84,7 @@ ERROR_CLASSES: Dict[str, Type[RouterHouseError]] = {
     "TOO_MANY_STREAMS": RateLimitedError,
     "BUSY": BusyError,
     **{c: AuthError for c in ("INVALID_KEY", "KEY_REQUIRED", "ORIGIN_NOT_ALLOWED", "SERVER_ONLY")},
-    **{c: BadRequestError for c in ("BAD_REQUEST", "METHOD_NOT_ALLOWED", "SLIPPAGE_TOO_HIGH", "APPROVAL_REQUIRED", "TOO_MANY_ALERTS", "TOO_MANY_FOLLOWS",
+    **{c: BadRequestError for c in ("BAD_REQUEST", "AMOUNT_TOO_SMALL", "METHOD_NOT_ALLOWED", "SLIPPAGE_TOO_HIGH", "APPROVAL_REQUIRED", "TOO_MANY_ALERTS", "TOO_MANY_FOLLOWS",
                                     "TOO_MANY_WALLETS", "TOO_MANY_ENDPOINTS", "DUPLICATE_ENDPOINT", "ALERTS_OFF", "FOLLOWS_OFF", "XCHAIN_OVER_LIMIT",
                                     "XCHAIN_HYPE_ONLY", "XCHAIN_ASSET_NOT_ACCEPTED", "XCHAIN_AMOUNT_TOO_SMALL", "XCHAIN_LEG_REFUSED",
                                     "RECIPIENTS_EXCEED_MIN_OUT", "NOT_SUPPORTED")},

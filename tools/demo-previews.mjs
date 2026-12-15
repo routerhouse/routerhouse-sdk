@@ -31,7 +31,7 @@ for (const theme of ['dark', 'light']) {
   await ctx.route('https://api.routerhouse.xyz/**', (r) => api(r, 'fixtures')); await ctx.route('https://routerhouse.xyz/**', (r) => marks(r)); await ctx.route('**/__events', (r) => r.abort());
   for (const route of built.routes.filter((r) => !ONLY || ONLY.includes(r))) {
     const page = await ctx.newPage();
-    await page.goto(`${BASE}/${route}/?theme=${theme}`, { waitUntil: 'load' }); await page.waitForTimeout(route === 'terminal' || route === 'chart' ? 12500 : 2600); // the chart line starts with the second quote (every 10 s)
+    await page.goto(`${BASE}/${route}/?theme=${theme}`, { waitUntil: 'load' }); await page.waitForTimeout(route === "terminal" || route === "chart" || route === "token" ? 12500 : 2600); // the chart line starts with the second quote (every 10 s)
     const png = await page.screenshot({ type: 'png' }); await page.close();
     const p2 = await ctx.newPage(); await p2.setViewportSize({ width: 640, height: 400 });
     await p2.setContent(`<body style="margin:0"><img src="data:image/png;base64,${png.toString('base64')}" width="640" height="400" style="display:block">`); await p2.waitForTimeout(150);

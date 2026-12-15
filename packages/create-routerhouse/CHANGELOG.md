@@ -1,5 +1,9 @@
 # Changelog: create-routerhouse
 
+## 0.4.0
+
+- New projects depend on @routerhouse/sdk `^0.4.0` and load @routerhouse/widget `0.4` (the token box release); the vite template pins the 0.4.0 hosted files.
+
 ## 0.3.0
 
 - New projects depend on @routerhouse/sdk `^0.3.0` and load @routerhouse/widget `0.3` (EVM integrator fees open on

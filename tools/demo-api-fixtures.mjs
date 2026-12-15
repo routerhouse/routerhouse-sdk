@@ -11,6 +11,7 @@ export async function marks(route) {
   if (!m) return route.abort('connectionrefused');
   try { return route.fulfill({ status: 200, contentType: m[3] === 'svg' ? 'image/svg+xml' : 'image/png', body: readFileSync(join(MARKS, m[1] === 'chains' ? 'chains' : 'venues', m[2])) }); } catch { return route.fulfill({ status: 404, body: '' }); }
 }
+const aero = JSON.parse(readFileSync(join(root, 'packages/widget/test/fixtures/token-live-aero-base.json'), 'utf8'));
 const fx = JSON.parse(readFileSync(join(root, 'tools/fixtures/demos-api.json'), 'utf8'));
 const QUOTE_DELAY = Number(process.env.DEMOS_QUOTE_DELAY_MS ?? 700);
 const json = (route, status, body) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
@@ -37,6 +38,10 @@ export async function api(route, mode) {
     return json(route, 200, p === '/v1/order' ? { ...body, taker: q.get('taker'), recipient: q.get('taker'), approvals: [], transaction: { chainId: Number(chain), to: rec.route.contract, data: '0x', value: '0' }, simulated: true, next: 'sign' } : body);
   }
   const tk = p.match(/^\/v1\/tokens\/([^/]+)\/([^/]+)$/); if (tk) { const rec = fx.tokens?.[`${tk[1]}:${tk[2].toLowerCase()}`]; return json(route, 200, rec ?? { chainId: Number(tk[1]), address: tk[2], symbol: 'TOKEN', decimals: 18, chart: { range: '24h', points: [], source: 'none', text: 'No price history yet.' } }); }
+  // the Token box (examples/token-box): AERO on Base, the answers recorded from the live API on 2026-12-14 (widget test fixtures)
+  const tb = p.match(/^\/v1\/launchpad\/tokens\/8453\/0x940181a94a35a4569e4529a3cdfb74e38fd98631(\/candles|\/trades)?$/i);
+  if (tb) return json(route, 200, !tb[1] ? aero.token : tb[1] === '/candles' ? aero.candles : aero.trades);
+  if (/^\/v1\/safety\/8453\//.test(p)) return json(route, 200, aero.safety);
   // the Token chart reads a token's trades; an unrecorded token has none (the API's own empty answer)
   const lt = p.match(/^\/v1\/launchpad\/tokens\/([^/]+)\/([^/]+)\/trades$/); if (lt) return json(route, 200, fx.launchpadTrades?.[`${lt[1]}:${lt[2].toLowerCase()}`] ?? { chainId: Number(lt[1]) || lt[1], address: lt[2].toLowerCase(), trades: [] });
   // the footer's live strip (Blueprint): the public figures, recorded

@@ -10,6 +10,7 @@ comparison; the fill router contract is described once, on the Fees page (docs.r
 | Quickstart: TypeScript SDK | `quickstart/sdk.md` |
 | Quickstart: React hooks | `quickstart/react.md` |
 | Quickstart: swap widget (+ configurator) | `quickstart/widget.md`, `widget-configurator.html` |
+| Token box (chart + swap in one tag; Launchpad kit) | `quickstart/token-box.md` |
 | Quickstart: CLI | `quickstart/cli.md` |
 | Quickstart: React Native | `quickstart/react-native.md` |
 | Quickstart: Python | `quickstart/python.md` |
