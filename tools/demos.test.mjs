@@ -18,6 +18,14 @@ test('every route has its example folder and page', () => {
 test('agent-chat/parse.js is the MCP parser of this commit', async () => {
   assert.equal(readFileSync(ex('agent-chat/parse.js'), 'utf8').replace(/\r\n/g, '\n'), await parserBundle(), 'run: node tools/build-demos.mjs --gen');
 });
+test('demo-kit files carry no internal wording (they are served publicly)', () => {
+  const dir = ex('demo-kit');
+  const bad = /owner decision|needs the owner|owner's OK|owner OK|owner-approved|owner-only/i;
+  for (const f of readdirSync(dir)) {
+    if (!/\.(json|js|css|md|html|svg)$/.test(f)) continue;
+    assert.doesNotMatch(readFileSync(join(dir, f), 'utf8'), bad, `examples/demo-kit/${f} has internal wording`);
+  }
+});
 test('the demo fee: 10 bps to the RouterHouse Squad on Solana, EVM off (owner decision)', () => {
   const f = JSON.parse(readFileSync(ex('demo-kit/fees.json'), 'utf8'));
   assert.equal(f.bps, 10); assert.equal(f.solana.enabled, true); assert.equal(f.solana.wallet, SQUAD);
