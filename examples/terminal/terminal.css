@@ -48,3 +48,6 @@ span.tok{cursor:default}
 
 /* a quote arriving in the drawer must not move the chart and the figures: the chart has its own height on a laptop */
 @media (min-width:1000px){.lay{align-items:start}.left{grid-template-rows:auto auto auto auto}.chartwrap{height:clamp(280px,48dvh,520px)}}
+
+/* stacked layouts (the trade box sits above the chart): the fee lines have their room before the quote arrives, so the chart does not move */
+@media (max-width:999px){.feesbox{min-height:156px}}

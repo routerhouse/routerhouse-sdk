@@ -2,7 +2,7 @@
 // so a strict Content-Security-Policy without 'unsafe-inline' for styles works). Override any --rh-* on the tag to theme it.
 export const TOKEN_CSS = `
 :host { --corners: linear-gradient(var(--rh-accent), var(--rh-accent)), linear-gradient(var(--rh-accent), var(--rh-accent)), linear-gradient(var(--rh-accent), var(--rh-accent)), linear-gradient(var(--rh-accent), var(--rh-accent)), linear-gradient(var(--rh-accent), var(--rh-accent)), linear-gradient(var(--rh-accent), var(--rh-accent)), linear-gradient(var(--rh-accent), var(--rh-accent)), linear-gradient(var(--rh-accent), var(--rh-accent)); --pos: left top, left top, right top, right top, left bottom, left bottom, right bottom, right bottom; all: initial; display: block; max-width: 480px; container-type: inline-size; font-family: var(--rh-font, "Geist", system-ui, -apple-system, "Segoe UI", sans-serif);
-  --rh-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; --rh-display: "Sora", "Geist", system-ui, sans-serif;
+  --rh-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, SFMono-Regular, Menlo, monospace; --rh-display: "Sora", "Sora Fallback", "Geist", "Geist Fallback", system-ui, sans-serif;
   --rh-bg: #0F0E0B; --rh-surface: #181611; --rh-surface-2: #211E17; --rh-line: #332F25; --rh-line-2: #48422F;
   --rh-ink: #FEF4E3; --rh-ink-2: #E6DAC3; --rh-muted: #B5AA94; --rh-accent: #FD7716; --rh-on-accent: #0F0E0B; --rh-accent-text: #FF8A3D;
   --rh-up: #5BC26A; --rh-down: #FF5C73; --rh-warn: #F5B547; --rh-radius: 8px; color-scheme: dark; }
@@ -128,4 +128,7 @@ details.fees-d > summary::after { content: ""; width: 6px; height: 6px; border-r
 .by a { position: relative; } .by a::after { content: ""; position: absolute; inset: -14px -6px; }
 .tabs button, .ibtn { min-height: 44px; }
 button.inf { position: relative; } button.inf::after { content: ""; position: absolute; inset: -15px; }
+/* no shift while the box loads (terminal): the pro chart's 620 px and the swap box with its quote details (checks + venues) have their room before they arrive */
+:host([layout="terminal"]) [data-pro] > .skeleton, :host([data-l="terminal"]) [data-pro] > .skeleton { height: 620px; }
+@container (min-width: 1100px) { .terminal .dock routerhouse-swap { display: block; min-height: 722px; } }
 `;

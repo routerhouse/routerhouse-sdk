@@ -28,7 +28,7 @@ const STUB = `(() => { const p = { request: async ({ method }) => { if (method =
   const reg = (api) => api.register(sw);
   window.addEventListener('wallet-standard:app-ready', (e) => reg(e.detail));
   try { window.dispatchEvent(new CustomEvent('wallet-standard:register-wallet', { detail: reg })); } catch {}
-  window.__cls = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) { window.__cls += e.value; (window.__clsSrc ??= []).push(e.value.toFixed(3) + ' ' + e.sources.map((x) => (x.node?.id ? '#' + x.node.id : (x.node?.nodeName ?? '?').toLowerCase() + (typeof x.node?.className === 'string' && x.node.className ? '.' + x.node.className.split(' ')[0] : '')) + ' y' + Math.round(x.previousRect.y) + '>' + Math.round(x.currentRect.y)).join(', ')); } }).observe({ type: 'layout-shift', buffered: true }); } catch {} })();`;
+  window.__cls = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) { window.__cls += e.value; (window.__clsSrc ??= []).push(e.value.toFixed(3) + ' t' + Math.round(e.startTime) + ' ' + e.sources.map((x) => (x.node?.id ? '#' + x.node.id : (x.node?.nodeName ?? '?').toLowerCase() + (typeof x.node?.className === 'string' && x.node.className ? '.' + x.node.className.split(' ')[0] : '')) + ' y' + Math.round(x.previousRect.y) + '>' + Math.round(x.currentRect.y)).join(', ')); } }).observe({ type: 'layout-shift', buffered: true }); } catch {} })();`;
 
 const built = await fetch(BASE + '/build.json').then((r) => r.json());
 const fails = []; const fail = (where, what) => { fails.push(`${where}: ${what}`); console.log(`FAIL ${where}: ${what}`); };
@@ -121,10 +121,10 @@ for (const mode of MODES) for (const width of WIDTHS) for (const theme of mode =
         if (FLOWS[route] && theme === 'dark') await FLOWS[route](page, w);
       }
       await page.waitForTimeout(400);
-      const m = await page.evaluate((phone) => ({ sx: document.documentElement.scrollWidth - window.innerWidth, cls: window.__cls ?? 0, clsSrc: (window.__clsSrc ?? []).slice(0, 4).join(' | '),
+      const m = await page.evaluate((phone) => ({ sx: document.documentElement.scrollWidth - window.innerWidth, cls: window.__cls ?? 0, clsSrc: (window.__clsSrc ?? []).join(' ~ '),
         sheets: document.querySelectorAll('dialog.sheet[open]').length, small: phone ? [...document.querySelectorAll('button,a.btn,a.fl,select,input')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.height < 43.5 && !e.closest('dialog:not([open])'); }).map((e) => `${e.tagName.toLowerCase()}.${e.className || e.id} ${Math.round(e.getBoundingClientRect().height)}px`).slice(0, 6) : [] }), TAPS(width));
       if (m.sx > 1) fail(w, `sideways scroll ${m.sx}px`);
-      if (m.cls > 0.01) fail(w, `layout shift ${m.cls.toFixed(3)} (${m.clsSrc})`);
+      if (m.cls > 0.01) fail(w, `layout shift ${m.cls.toFixed(3)} (${m.clsSrc.split(' ~ ').slice(0, process.env.CLS_ALL ? 40 : 4).join(' | ')})`);
       if (m.sheets > 1) fail(w, `${m.sheets} sheets open at once`);
       if (m.small.length) fail(w, `tap targets under 44px: ${m.small.join(', ')}`);
       for (const e of errs) fail(w, `console: ${e}`);

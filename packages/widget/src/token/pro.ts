@@ -164,6 +164,7 @@ export function mountPro(slot: HTMLElement, ctx: ProCtx): ProHandle {
     const hide = () => { tip.hidden = true; }; b.addEventListener('mouseenter', show); b.addEventListener('focus', show); b.addEventListener('mouseleave', hide); b.addEventListener('blur', hide); });
   slot.append(pro);
   pro.style.setProperty('--ph', `${ctx.height}px`);
+  { const w0 = pro.getBoundingClientRect().width; if (w0 > 0) { pro.classList.toggle('narrow', w0 < 640); pro.classList.toggle('compact', w0 < 1000); } } // the width classes are set before the first paint: the toolbar labels must not change when the observer first fires
 
   // ---------- chart ----------
   const styles = (type: CType) => ({

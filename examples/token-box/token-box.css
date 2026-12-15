@@ -38,3 +38,6 @@
 .tb-dh,.tb-bar2{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .customise pre{margin:0;padding:8px;border:1px solid var(--rh-line);border-radius:6px;background:var(--rh-bg);color:var(--rh-ink-2);font:400 12px/16px var(--rh-mono);white-space:pre-wrap;word-break:break-all;overflow:auto;max-height:200px}
 .kitmark{display:inline-grid;place-items:center;flex:none;border-radius:50%;background:var(--rh-surface-2)}
+
+/* the page is a tool: on a tablet (no hover) every control is 44 px, as on a phone */
+@media (max-width:1099px){.tb-recent button{height:44px}.tb-presets button{height:44px}}
