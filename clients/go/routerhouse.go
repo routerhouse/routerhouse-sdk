@@ -303,6 +303,8 @@ type Chain struct {
 	Status              string                     `json:"status,omitempty"`
 	Venues              *int64                     `json:"venues,omitempty"`
 	OutsideVenues       *int64                     `json:"outsideVenues,omitempty"`
+	PausedVenues        *int64                     `json:"pausedVenues,omitempty"`
+	VenuesWithoutPools  *int64                     `json:"venuesWithoutPools,omitempty"`
 	RouterFeeBps        *int64                     `json:"routerFeeBps,omitempty"`
 	GullyCorePoolFeeBps int64                      `json:"gullyCorePoolFeeBps,omitempty"`
 	FillRouter          map[string]json.RawMessage `json:"fillRouter,omitempty"`
@@ -632,6 +634,10 @@ type Venue struct {
 	Programs     map[string]json.RawMessage `json:"programs,omitempty"`
 	Enabled      bool                       `json:"enabled,omitempty"`
 	Status       string                     `json:"status,omitempty"`
+	StatusWords  string                     `json:"statusWords,omitempty"`
+	Paused       bool                       `json:"paused,omitempty"`
+	PauseReason  string                     `json:"pauseReason,omitempty"`
+	PausedSince  string                     `json:"pausedSince,omitempty"`
 	Default      bool                       `json:"default,omitempty"`
 	GraduatesTo  string                     `json:"graduatesTo,omitempty"`
 	RouterFeeBps *int64                     `json:"routerFeeBps,omitempty"`
@@ -1104,6 +1110,15 @@ func (c *Client) GetStockQuote(ctx context.Context, p StockQuoteParams) (*StockQ
 	return &out, nil
 }
 
+// GetStockPerpImplied: Cairn perp-implied price of a stock ticker, last 24 h. The last 24 hours of Cairn's perp-implied price for the ticker (Kinetiq Elysium feed <ticker>-usd-perp-implied), oldest first, as [unix ms, usd] points. Perp-implied: not the official exchange price. Beta. 404 when Cairn has no feed for the ticker.
+func (c *Client) GetStockPerpImplied(ctx context.Context, ticker string) (*json.RawMessage, error) {
+	var out json.RawMessage
+	if err := c.do(ctx, http.MethodGet, "/v1/stocks/"+url.PathEscape(ticker)+"/perp-implied", nil, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // SearchTokensParams are the query parameters of GET /v1/tokens/search.
 type SearchTokensParams struct {
 	// Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714, or "solana" (alias: chain=solana).
@@ -1133,7 +1148,7 @@ func (p SearchTokensParams) values() url.Values {
 	return q
 }
 
-// SearchTokens: Find a token by name, symbol or address. Every RouterHouse chain, Solana included. Names come from public token lists (Base: Optimism superchain + Uniswap default; BNB Chain: PancakeSwap extended + Uniswap default; Solana: Raydium mint list + Uniswap default), the Gully Core reference book and stock list, the DEEP venues on Solana, and the chain itself for a full address. Ranked by how well the query matches, then pool depth in dollars where read for this search (top 5, EVM), then how many sources name the token (said in rankedBy). Gully test tokens are left out. Being listed is not a check of the token.
+// SearchTokens: Find a token by name, symbol or address. Every RouterHouse chain, Solana included. Names come from public token lists (Base: Optimism superchain + Uniswap default; BNB Chain: PancakeSwap extended + Uniswap default; Solana: Raydium mint list + Uniswap default), the Gully Core reference book and stock list, the DEEP venues on Solana, and the chain itself for a full address. Ranked by how well the query matches, then pool depth in dollars where read for this search (top 5, EVM), then how many sources name the token (said in rankedBy). A Gully test token is marked testToken and listed last. Being listed is not a check of the token.
 func (c *Client) SearchTokens(ctx context.Context, p SearchTokensParams) (*TokenSearch, error) {
 	var out TokenSearch
 	if err := c.do(ctx, http.MethodGet, "/v1/tokens/search", p.values(), nil, &out); err != nil {

@@ -314,6 +314,8 @@ Chain = TypedDict("Chain", {
     "status": str,
     "venues": Optional[int],
     "outsideVenues": Optional[int],
+    "pausedVenues": Optional[int],
+    "venuesWithoutPools": Optional[int],
     "routerFeeBps": Optional[int],
     "gullyCorePoolFeeBps": int,
     "fillRouter": Optional[Dict[str, Any]],
@@ -638,6 +640,10 @@ Venue = TypedDict("Venue", {
     "programs": Dict[str, Any],
     "enabled": bool,
     "status": str,
+    "statusWords": str,
+    "paused": bool,
+    "pauseReason": str,
+    "pausedSince": str,
     "default": bool,
     "graduatesTo": str,
     "routerFeeBps": Optional[int],
@@ -754,8 +760,12 @@ class RouterHouse:
         """Quote a tokenised stock against its reference price. On chainId=solana: the RouterHouse Solana route for a Sunrise tokenized stock against USDC, judged against Cairn's perp-implied price of the same ticker (no feed = quote only; a sell needs the feed to size it). Elsewhere: the Gully stock router's route and venue comparison, judged against the official price feed while the US market is open and, while it is closed, against Cairn's perp-implied price for the ticker (labelled perp-implied) where Cairn has it, else the last close. tradable says whether this quote can be ordered through /v1/order."""
         return self._get("/v1/stocks/quote", {"chainId": chain_id, "token": token, "side": side, "amountUsd": amount_usd})
 
+    def get_stock_perp_implied(self, ticker: str) -> Any:
+        """Cairn perp-implied price of a stock ticker, last 24 h. The last 24 hours of Cairn's perp-implied price for the ticker (Kinetiq Elysium feed <ticker>-usd-perp-implied), oldest first, as [unix ms, usd] points. Perp-implied: not the official exchange price. Beta. 404 when Cairn has no feed for the ticker."""
+        return self._get("/v1/stocks/" + urllib.parse.quote(str(ticker), safe="") + "/perp-implied", {})
+
     def search_tokens(self, chain_id: Union[int, str], q: str, limit: Optional[int] = None, depth: Optional[bool] = None) -> "TokenSearch":
-        """Find a token by name, symbol or address. Every RouterHouse chain, Solana included. Names come from public token lists (Base: Optimism superchain + Uniswap default; BNB Chain: PancakeSwap extended + Uniswap default; Solana: Raydium mint list + Uniswap default), the Gully Core reference book and stock list, the DEEP venues on Solana, and the chain itself for a full address. Ranked by how well the query matches, then pool depth in dollars where read for this search (top 5, EVM), then how many sources name the token (said in rankedBy). Gully test tokens are left out. Being listed is not a check of the token."""
+        """Find a token by name, symbol or address. Every RouterHouse chain, Solana included. Names come from public token lists (Base: Optimism superchain + Uniswap default; BNB Chain: PancakeSwap extended + Uniswap default; Solana: Raydium mint list + Uniswap default), the Gully Core reference book and stock list, the DEEP venues on Solana, and the chain itself for a full address. Ranked by how well the query matches, then pool depth in dollars where read for this search (top 5, EVM), then how many sources name the token (said in rankedBy). A Gully test token is marked testToken and listed last. Being listed is not a check of the token."""
         return self._get("/v1/tokens/search", {"chainId": chain_id, "q": q, "limit": limit, "depth": depth})
 
     def get_solana_token_facts(self, mint: str) -> "SolanaTokenFacts":

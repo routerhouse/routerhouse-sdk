@@ -65,7 +65,7 @@ test('every response field in the spec is typed in the SDK', () => {
 // Every operation (path + method) of the spec -> the code in client.ts that calls it. A new path or method in the
 // spec fails here until the SDK has a client method for it.
 const OPS = {
-  getChains: 'chains(', getVenues: 'venues(', getQuote: '/v1/quote?', getOrder: '/v1/order?', getStocks: 'stocks(', getStockQuote: 'stockQuote(',
+  getChains: 'chains(', getVenues: 'venues(', getQuote: '/v1/quote?', getOrder: '/v1/order?', getStocks: 'stocks(', getStockQuote: 'stockQuote(', getStockPerpImplied: 'stockPerpImplied(',
   getTokenFacts: 'tokenFacts(', getPublicFigure: 'publicFigure(', getStatus: 'status(', getPrices: 'prices(', getPortfolio: 'portfolio(',
   getTokenChecks: 'tokenChecks(', listAlerts: "this.get('/v1/alerts', signal)", createAlert: "this.get('/v1/alerts', signal, 'POST'",
   getAlert: "get: (id: string, signal?: AbortSignal): Promise<PriceAlert", updateAlert: "/v1/alerts/${encodeURIComponent(id)}`, signal, 'PATCH'",
