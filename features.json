@@ -9,7 +9,7 @@
         "chains",
         "getChains"
       ],
-      "notes": "Every chain GET /v1/chains lists; each quote carries fairPrice and safety."
+      "notes": "The chains GET /v1/chains lists; each quote carries fairPrice and safety, which say when no independent price was found."
     },
     {
       "feature": "Ready-to-sign orders, run in the user's own wallet",

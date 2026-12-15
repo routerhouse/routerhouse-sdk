@@ -531,10 +531,10 @@
       "name": "tokens",
       "item": [
         {
-          "name": "Find a token by name, symbol or address",
+          "name": "Find a listed token by name or symbol, or any token by address",
           "request": {
             "method": "GET",
-            "description": "Every RouterHouse chain, Solana included. Names come from public token lists (Base: Optimism superchain + Uniswap default; BNB Chain: PancakeSwap extended + Uniswap default; Solana: Raydium mint list + Uniswap default), the Gully Core reference book and stock list, the DEEP venues on Solana, and the chain itself for a full address. Ranked by how well the query matches, then pool depth in dollars where read for this search (top 5, EVM), then how many sources name the token (said in rankedBy). Gully test tokens are left out. Being listed is not a check of the token.",
+            "description": "Finds a listed token by name or symbol on the chains RouterHouse serves, Solana included, or any token by its full address. New pools are still being indexed: a recently launched coin is not always found by name. Names come from public token lists (Base: Optimism superchain + Uniswap default; BNB Chain: PancakeSwap extended + Uniswap default; Solana: Raydium mint list + Uniswap default), the Gully Core reference book and stock list, the DEEP venues on Solana, and the chain itself for a full address. Ranked by how well the query matches, then pool depth in dollars where read for this search (top 5, EVM), then how many sources name the token (said in rankedBy). Gully test tokens are left out. Being listed is not a check of the token.",
             "header": [
               {
                 "key": "Accept",

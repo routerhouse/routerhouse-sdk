@@ -40,7 +40,7 @@ export function art() {
   return [
     picture('how-it-works', 'How RouterHouse works: 1 your app asks for a quote, 2 RouterHouse compares every venue on the chain ranked after fees, 3 you get one unsigned order simulated first, 4 your user signs in their own wallet.'),
     '',
-    picture('chains', 'Live on six chains: Base, BNB Chain, Robinhood Chain, Kinetiq Elysium, Solana, Anubis.'),
+    picture('chains', 'Chains RouterHouse serves: Base, BNB Chain, Robinhood Chain, Kinetiq Elysium, Solana; Anubis is connected and waits for its first pool.'),
     '',
     picture('features', 'What RouterHouse does today: every venue compared, ranked on what you receive after fees, price and token checks, your user signs, webhooks, free to integrate.'),
   ].join('\n');
@@ -54,7 +54,7 @@ export function art() {
 export const LIVE = [
   ['Live', 'Chains', 'Base, BNB Chain, Robinhood Chain, Kinetiq Elysium, Solana and Anubis (`GET /v1/chains`)'],
   ['Live', 'Venue comparison', 'Every quote lists the venues it compared, ranked on `netOutAmount`: what you receive after that route\'s network fee'],
-  ['Live', 'Price and token checks', 'A fair-price check and token safety checks on every quote, before anyone signs'],
+  ['Live', 'Price and token checks', 'Every quote says if a fair price was found and what the token checks saw, before anyone signs'],
   ['Live', 'Unsigned orders', 'Simulated first; your user signs in their own wallet. `batch=true` returns approvals and the swap as one batch'],
   ['Live', 'Tokenised stock orders', 'Robinhood Chain, BNB Chain and Base, with a reference-price guard (`/v1/stocks`)'],
   ['Live', 'Exact output', '`amountOut` / `swapMode=ExactOut`: ask for the amount to receive (EVM chains)'],
