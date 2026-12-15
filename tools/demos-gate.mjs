@@ -45,8 +45,8 @@ export const DEMOS = {
   gallery: { path: '', ready: () => /\d/.test(q('#live .lq')?.textContent ?? ''), main: '.acts a.btn', chain: 8453 },
   swap: { path: 'swap/', ready: () => /[1-9]/.test(q('#out')?.textContent ?? ''), main: '#go', chain: 8453, venues: '#venues' },
   terminal: { path: 'terminal/', ready: () => /\$\d/.test(q('#price')?.textContent ?? ''), main: '#go', chain: 8453, venues: '#p-route' },
-  'token-box': { path: 'token-box/', ready: () => /\$\d/.test(q('.px')?.textContent ?? ''), main: 'button.go, [data-buybar], details.swapd > summary', chain: 8453, fit: true, venues: '[data-feature="markets"], [data-venues]', skip: '[data-trades], .tt' },
-  chart: { path: 'chart/', ready: () => /\$\d/.test(q('.px')?.textContent ?? ''), main: 'button.go, [data-buybar], details.swapd > summary', chain: 8453, fit: true, venues: '[data-feature="markets"], [data-venues]', skip: '[data-trades], .tt' },
+  'token-box': { path: 'token-box/', ready: () => /\$\d/.test(q('.px')?.textContent ?? ''), main: '[data-buybar], details.swapd > summary, button.go', chain: 8453, fit: true, venues: '[data-feature="markets"], [data-venues]', skip: '[data-trades], .tt' },
+  chart: { path: 'chart/', ready: () => /\$\d/.test(q('.px')?.textContent ?? ''), main: '[data-buybar], details.swapd > summary, button.go', chain: 8453, fit: true, venues: '[data-feature="markets"], [data-venues]', skip: '[data-trades], .tt' },
   dca: { path: 'dca/', ready: () => document.querySelectorAll('#plans tr, #plans .btn').length > 0, main: '#plans .btn.p', chain: 8453 },
   agent: { path: 'agent/', ready: () => !!q('#in'), main: '#in', chain: 8453 },
   telegram: { path: 'telegram/', ready: () => !!q('#in'), main: '#in', chain: 8453 },
@@ -94,7 +94,7 @@ function scan({ main, venues, skip, paused }) {
   const cut = bodyHidden ? Math.max(0, document.body.scrollHeight - document.body.clientHeight) : 0;
   const scrollY = Math.max(cut, bodyHidden ? 0 : document.documentElement.scrollHeight - vh, mn ? Math.round(mn.getBoundingClientRect().bottom - vh) : 0); const hs = document.documentElement.scrollWidth - vw;
   const small = innerWidth < 700 ? all.filter((e) => /^(BUTTON|A|SELECT|INPUT)$/.test(e.tagName) && vis(e) && !e.closest('.sr,.skip')).filter((e) => { const r = e.getBoundingClientRect(); if (!(r.height < 43.5 || r.width < 43.5) || (e.tagName === 'A' && getComputedStyle(e).display === 'inline')) return false;
-    const pa = getComputedStyle(e, '::after'); if (pa.position === 'absolute' && parseFloat(pa.width) >= 43.5 && parseFloat(pa.height) >= 43.5) return false; // a 44 px hit area drawn around it
+    const pa = getComputedStyle(e, '::after'); if (pa.position === 'absolute' && pa.content !== 'none') { const g = (k) => -Math.min(0, parseFloat(pa[k]) || 0); const pw = parseFloat(pa.width), ph = parseFloat(pa.height); const hw = Number.isFinite(pw) && pw > r.width ? pw : r.width + g('left') + g('right'); const hh = Number.isFinite(ph) && ph > r.height ? ph : r.height + g('top') + g('bottom'); if (hw >= 43.5 && hh >= 43.5) return false; } // a 44 px hit area drawn around it
     const lb = e.tagName === 'INPUT' ? e.closest('label') : null; return !(lb && lb.getBoundingClientRect().height >= 43.5); }).map((e) => name(e) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)).slice(0, 6) : [];
   return { clipped: [...new Set(clipped)].slice(0, 6), outside: [...new Set(outside)].slice(0, 6), main: mainEl ? { top: mr.top, bottom: mr.bottom, ok: mr.top >= 0 && mr.bottom <= vh } : null, broken: broken.slice(0, 5), dots: dots.slice(0, 5), text, listed: [...new Set(listed)], pageScroll: scrollY, sideways: hs, small };
 }

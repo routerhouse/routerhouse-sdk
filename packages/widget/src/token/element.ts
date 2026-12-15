@@ -117,7 +117,8 @@ export class RouterHouseTokenElement extends Base {
     const id = this.chainKey === null ? null : CHAIN_ID[String(this.chainKey)]; if (typeof id !== 'number') return new Set();
     try {
       const key = this.getAttribute('api-key');
-      const r = await fetch(`${this.client.baseUrl}/v1/chains/${id}/venues`, { headers: { accept: 'application/json', ...(key ? { 'x-api-key': key } : {}) }, signal });
+      const ask = () => fetch(`${this.client.baseUrl}/v1/chains/${id}/venues`, { headers: { accept: 'application/json', ...(key ? { 'x-api-key': key } : {}) }, signal });
+      let r = await ask(); if (r.status === 429) { await new Promise((z) => setTimeout(z, 1200)); r = await ask(); }
       const j = r.ok ? ((await r.json()) as { venues?: Array<{ name?: string; paused?: boolean }> }) : null;
       return new Set((j?.venues ?? []).filter((v) => v.paused === true && v.name).map((v) => (v.name as string).toLowerCase()));
     } catch { return new Set(); }
