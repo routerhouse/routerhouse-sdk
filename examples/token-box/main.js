@@ -1,6 +1,6 @@
 // The Token box demo page: the real <routerhouse-token> element at the width the window gives it, a token picker (live search,
 // recent and common tokens, ?chain=&token= deep links), width presets that resize a real frame, and a closed drawer with the tag
-// to copy. The chain comes from the header's chain switch, which lists the live /v1/chains. No sample data.
+// to copy. The chain comes from the header's chain switch, which lists the live /v1/chains. Every figure is read live.
 // The element: this repo's build when the demos site serves one (../demo-kit/token), else the hosted file the snippet shows.
 const SRC = 'https://routerhouse.xyz/sdk/0.4.0/routerhouse-token.js';
 const LOCAL = '../demo-kit/token/routerhouse-token.js';

@@ -230,7 +230,7 @@ async function main() {
     for (const l of links) t = t.replace(l[0], `<link rel="stylesheet" href="${cssIn.get(resolve(dirname(p), l[1].startsWith('/') ? join(out, l[1]) : l[1]))}">`);
     const kit = t.match(/<link rel="stylesheet" href="\/_b\/demo-[^"]+">/)[0];
     // a page without the demo page head (the gallery, 404) paints its big title in Sora 700 first
-    const id0 = relative(out, dirname(p)).split(sep)[0]; const faces = ALL.some((x) => x.id === id0) ? PRELOAD : [...PRELOAD, 'sora-latin-700-normal'];
+    const id0 = relative(out, dirname(p)).split(sep)[0]; const faces = (ALL.some((x) => x.id === id0) || /<main[^>]*data-tool/.test(t)) ? PRELOAD : [...PRELOAD, 'sora-latin-700-normal'];
     t = t.replace(kit, faces.map((n) => `<link rel="preload" href="${fontOut[n]}" as="font" type="font/woff2" crossorigin>`).join('\n  ') + '\n  ' + kit);
     const last = [...t.matchAll(/<link rel="stylesheet" href="[^"]+">/g)].pop()[0]; // boot.js runs once the page CSS is in
     t = t.replace(last, `${last}\n  <script src="${bootOut}"></script>`);
