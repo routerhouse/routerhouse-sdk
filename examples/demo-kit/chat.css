@@ -40,3 +40,6 @@
 /* compact scale (2026-12-15): on a phone the log leaves room for the form and its main button in the first screen */
 @media (max-width:699px){.log{height:min(32dvh,260px);min-height:160px;max-height:none;padding:12px}.chat{min-height:0}.sugg{min-height:61px}}
 @media (min-width:1000px) and (pointer:fine){.sugg .chip{height:28px}.cmdform .inp{height:36px}}
+
+/* the review panel under the chat has room for an order from the first paint: nothing below it (the footer) moves when the order lands */
+@media (max-width:999px){.side[aria-label="Review the order"]{min-height:480px}}

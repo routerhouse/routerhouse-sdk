@@ -4,9 +4,9 @@
 .tb-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .tb-sp{flex:1}
 .tb-pick{position:relative;flex:1 1 280px;max-width:420px;min-width:0}
-.tb-s{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border:1px solid var(--rh-line-2);border-radius:8px;background:var(--rh-surface);color:var(--rh-muted)}
+.tb-s{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 12px;border:1px solid var(--rh-line-2);border-radius:8px;background:var(--rh-surface);color:var(--rh-muted)}
 .tb-s .ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex:none}
-.tb-s input{flex:1;min-width:0;align-self:stretch;border:0;background:none;color:var(--rh-ink);font:400 13px/20px var(--rh-text);outline:none}
+.tb-s input{height:44px;flex:1;min-width:0;align-self:stretch;border:0;background:none;color:var(--rh-ink);font:400 13px/20px var(--rh-text);outline:none}
 .tb-s:focus-within{border-color:var(--rh-accent)}
 .tb-list{position:absolute;z-index:20;left:0;right:0;top:48px;margin:0;padding:4px;list-style:none;max-height:min(360px,60dvh);overflow:auto;border:1px solid var(--rh-line-2);border-radius:8px;background:var(--rh-surface);box-shadow:0 12px 32px rgba(0,0,0,.35)}
 .tb-list[hidden]{display:none}
@@ -38,3 +38,6 @@
 .tb-dh,.tb-bar2{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .customise pre{margin:0;padding:8px;border:1px solid var(--rh-line);border-radius:6px;background:var(--rh-bg);color:var(--rh-ink-2);font:400 12px/16px var(--rh-mono);white-space:pre-wrap;word-break:break-all;overflow:auto;max-height:200px}
 .kitmark{display:inline-grid;place-items:center;flex:none;border-radius:50%;background:var(--rh-surface-2)}
+
+/* the page is a tool: on a tablet (no hover) every control is 44 px, as on a phone */
+@media (max-width:1099px){.tb-recent button{height:44px}.tb-presets button{height:44px}}

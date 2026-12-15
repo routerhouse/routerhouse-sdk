@@ -89,3 +89,6 @@ body:has(main.hub){background-image:linear-gradient(var(--bp-grid) 1px,transpare
 .feat-b{gap:8px}.feat-b h2{font:600 16px/24px var(--rh-display)}
 @media (min-width:700px) and (pointer:fine){.filters .chip.f{height:36px}.hero h1{font-size:36px;line-height:40px}}
 @media (max-width:699px){.hero .lead{display:none}.feat .shotw{display:none}}
+
+/* no shift when the live quote arrives: on a phone the quote card has its loaded height from the first paint */
+@media (max-width:699px){.feat .livebox{min-height:140px}}
