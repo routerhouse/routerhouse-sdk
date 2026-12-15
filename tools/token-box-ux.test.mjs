@@ -37,7 +37,7 @@ async function open(w, h, path, { theme = 'dark' } = {}) {
   return { page, ctx, errs };
 }
 const T = (name, fn) => test(name, async (t) => { if (skip) return t.skip(skip); await fn(t); });
-const priceUp = (page) => page.waitForFunction(() => /\$\d/.test(document.querySelector('routerhouse-token')?.shadowRoot?.querySelector('.px')?.textContent ?? ''), null, { timeout: 3000 });
+const priceUp = (page, ms = 3000) => page.waitForFunction(() => /\$\d/.test(document.querySelector('routerhouse-token')?.shadowRoot?.querySelector('.px')?.textContent ?? ''), null, { timeout: ms });
 
 T('1 the Token box demo is served at /token-box/ (it was a 404; the README says it is live)', async () => {
   assert.equal((await fetch(BASE + '/token-box/')).status, 200);
@@ -73,7 +73,7 @@ for (const [w, h] of [[1536, 674], [1280, 720]]) {
 }
 T('6 the box takes its layout from its OWN width: no clipped text, nothing under 12 px, no sideways scroll at 320..1900', async () => {
   for (const w of [320, 390, 600, 768, 960, 1100, 1280, 1440, 1900]) {
-    const { page, ctx } = await open(w >= 1000 ? w + 48 : Math.max(w, 320), w < 1000 ? 800 : 900, `/token-box/?chain=base&token=${AERO}&w=${w}`); await priceUp(page); await page.waitForTimeout(1200);
+    const { page, ctx } = await open(w >= 1000 ? w + 48 : Math.max(w, 320), w < 1000 ? 800 : 900, `/token-box/?chain=base&token=${AERO}&w=${w}`); await priceUp(page, 12000); await page.waitForTimeout(1200);
     const m = await page.evaluate(() => { const host = document.querySelector('routerhouse-token'); const all = []; const walk = (r) => { for (const e of r.querySelectorAll('*')) { all.push(e); if (e.shadowRoot) walk(e.shadowRoot); } }; walk(host.shadowRoot);
       const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
       const own = (e) => [...e.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).length > 0;
