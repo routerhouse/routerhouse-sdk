@@ -36,7 +36,9 @@ async function open(w, h, path, { theme = 'dark' } = {}) {
   await page.goto(BASE + path, { waitUntil: 'domcontentloaded' });
   return { page, ctx, errs };
 }
-const T = (name, fn) => test(name, async (t) => { if (skip) return t.skip(skip); await fn(t); });
+// The live API answers 429 now and then for a keyless IP; a visitor reloads once. A test runs a second time only when the first run threw
+// a timeout (never on an assertion), so a real layout failure still fails at once.
+const T = (name, fn) => test(name, async (t) => { if (skip) return t.skip(skip); try { await fn(t); } catch (e) { if (!/Timeout/.test(String(e?.name) + String(e?.message))) throw e; await new Promise((r) => setTimeout(r, 5000)); await fn(t); } });
 const priceUp = (page, ms = 12000) => page.waitForFunction(() => /\$\d/.test(document.querySelector('routerhouse-token')?.shadowRoot?.querySelector('.px')?.textContent ?? ''), null, { timeout: ms });
 
 T('1 the Token box demo is served at /token-box/ (it was a 404; the README says it is live)', async () => {
