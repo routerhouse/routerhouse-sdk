@@ -151,6 +151,8 @@ export async function runGate({ base = 'http://127.0.0.1:4890', only = null, siz
         while (Date.now() < stop) { ok = await page.evaluate(`(() => { ${q.toString()} return (${readyFn})(); })()`).catch(() => false); if (ok) break; await page.waitForTimeout(100); }
         if (!ok) fail(id, where, `no data on screen within 3 s (empty or "reading" state); API answers: ${apiLog.join(', ') || 'none yet'}`);
         await page.waitForTimeout(1800);
+        // lazy marks in view finish loading before they are judged (a busy box delays the fetch; a missing file still fails)
+        await page.waitForFunction(() => [...document.images].every((i) => { const r = i.getBoundingClientRect(); return r.bottom <= 0 || r.top >= innerHeight || i.complete; }), null, { timeout: 4000 }).catch(() => {});
         const pausedNames = (venueLists[D.chain] ?? []).filter((v) => v.paused || v.enabled === false).map((v) => v.name);
         const s = await page.evaluate(`(() => { ${q.toString()} return (${scan.toString()})(${JSON.stringify({ main: D.main, venues: D.venues, skip: D.skip, paused: pausedNames })}); })()`);
         for (const c of s.clipped) fail(id, where, `clipped text: ${c}`);
