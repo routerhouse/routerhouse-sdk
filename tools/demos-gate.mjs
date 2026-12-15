@@ -110,6 +110,13 @@ export async function runGate({ base = 'http://127.0.0.1:4890', only = null, siz
   if (!chromium) throw new Error('playwright-core not found (npm ci, or set PLAYWRIGHT_PATH)');
   const browser = await launchBrowser(chromium);
   const fails = []; const per = {};
+  // Pace like a visitor (2026-12-15): a page of the Token box asks the API 5-6 times at once, the keyless per-IP limit is 2/s with a burst of 6,
+  // so two such pages 400 ms apart draw a 429 from OUR OWN gate and the widget's retry (Retry-After 1 s) pushes its data past 3 s: a false red.
+  // A copy of that limit's bucket (refilled at 1.5/s, under the 2/s) counts every request of the pages; each page opens only when the bucket is full,
+  // as for a visitor arriving fresh. The checks and the 3 s limit are unchanged.
+  const PACE = { rps: 1.5, burst: 6 }; const bucket = { tokens: PACE.burst, at: Date.now() };
+  const refill = () => { const now = Date.now(); bucket.tokens = Math.min(PACE.burst, bucket.tokens + ((now - bucket.at) / 1000) * PACE.rps); bucket.at = now; };
+  const visitorPace = async () => { if (apiOverride) return; for (;;) { refill(); if (bucket.tokens >= PACE.burst - 0.01) return; await new Promise((r) => setTimeout(r, Math.ceil(((PACE.burst - bucket.tokens) / PACE.rps) * 1000))); } };
   const fail = (demo, where, what) => { (per[demo] ??= []).push(`${where}: ${what}`); fails.push(`${demo} ${where}: ${what}`); if (!quiet) console.log(`FAIL ${demo} ${where}: ${what}`); };
   // the live facts, read once by the browser
   const ctx0 = await browser.newContext(); const p0 = await ctx0.newPage(); await p0.goto('about:blank');
@@ -130,6 +137,7 @@ export async function runGate({ base = 'http://127.0.0.1:4890', only = null, siz
       await ctx.route('**/__events', (r) => r.abort());
       if (apiOverride) await ctx.route('https://api.routerhouse.xyz/**', apiOverride);
       await new Promise((r) => setTimeout(r, Number(process.env.GATE_PACE_MS ?? 2500)));
+      await visitorPace(); ctx.on('request', (q) => { if (q.url().startsWith('https://api.routerhouse.xyz')) { refill(); bucket.tokens -= 1; } });
       const page = await ctx.newPage(); const errs = [];
       page.on('console', (m) => { if (m.type() === 'error' && !/status of (429|503) /.test(m.text())) errs.push(m.text().slice(0, 220)); });
       page.on('pageerror', (e) => errs.push('pageerror ' + String(e).slice(0, 200)));
