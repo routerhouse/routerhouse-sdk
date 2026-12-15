@@ -380,7 +380,7 @@ export class RouterHouseSwapElement extends Base {
       // Shown before anything is signed: the fair-price verdict and the safety checks, in the API's own words.
       const fp = q.fairPrice;
       if (fp) facts.append(el('div', { class: 'check ' + lvl(fp.verdict), 'data-check': 'fair-price' },
-        el('strong', {}, fp.verdict === 'ok' ? 'Fair price' : fp.verdict === 'warn' ? 'Price warning' : fp.verdict === 'refuse' ? 'Price refused' : 'No reference price'), ' ', fp.text));
+        ...(() => { const lb = fp.verdict === 'ok' ? 'Fair price' : fp.verdict === 'warn' ? 'Price warning' : fp.verdict === 'refuse' ? 'Price refused' : 'No reference price'; return /^no reference price/i.test(fp.text) && lb === 'No reference price' ? [fp.text] : [el('strong', {}, lb), ' ', fp.text]; })()));
       const sf = q.safety;
       if (sf) {
         facts.append(el('div', { class: 'check ' + lvl(sf.summary), 'data-check': 'safety' }, el('strong', {}, 'Checks'), ' ', sf.summaryText));
