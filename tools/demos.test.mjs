@@ -175,3 +175,9 @@ test('the header and footer use the official Roofline mark files (byte-identical
   const top = ui.slice(ui.indexOf("const top = h('header'"), ui.indexOf("const down = h('div'"));
   assert.doesNotMatch(top, /\bmark\(/, 'the header does not draw the mark');
 });
+
+test('the featured quote box reserves the venue line before the quote arrives (no layout shift on load)', () => {
+  const src = readFileSync(join(root, 'tools', 'build-demos.mjs'), 'utf8');
+  const box = src.split('\n').find((l) => l.includes('id="live"'));
+  assert.ok(box && box.includes('class="vline"'), 'the skeleton of #live has the vline row that liveQuote() fills');
+});
