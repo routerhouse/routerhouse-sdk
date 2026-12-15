@@ -352,6 +352,20 @@ export interface StockList {
   notes: string[];
 }
 
+/** Cairn perp-implied price series of a stock ticker (last 24 h). Not the official exchange price. */
+export interface StockPerpImplied {
+  ticker: string;
+  feed: string;
+  address: string | null;
+  chainId: number;
+  source: 'cairn-perp-implied';
+  label: string;
+  session: string | null;
+  /** [unix ms, usd], oldest first. */
+  points: [number, number][];
+  readAt: string;
+}
+
 export interface StockQuoteParams {
   /** Robinhood 4663, BNB 56, Base 8453, or 'solana' (Sunrise tokenized stocks). */
   chainId: ChainId | 'solana';
@@ -659,6 +673,10 @@ export interface Chain {
   status: 'live' | 'unavailable';
   venues: number | null;
   outsideVenues: number | null;
+  /** Venues set aside because a buy or a sell failed the venue-roundtrip check. Not counted in venues. */
+  pausedVenues?: number | null;
+  /** Venues with no pool on this chain yet. Not counted in venues. */
+  venuesWithoutPools?: number | null;
   routerFeeBps: number | null;
   gullyCorePoolFeeBps: number;
   fillRouter: { address: Address | null } | null;
@@ -682,7 +700,13 @@ export interface Venue {
   /** Solana: used when the caller names no dexes. */
   default?: boolean;
   /** Solana: the venue registry status. testing = routed, with an open point in its written review; off = not routed. */
-  status?: 'on' | 'testing' | 'off';
+  status?: 'on' | 'testing' | 'off' | 'paused' | 'no-pools';
+  /** Plain words for status, e.g. Paused or No pool found. */
+  statusWords?: string;
+  /** true when the venue is paused: no quote or order goes through it. */
+  paused?: boolean;
+  pauseReason?: string;
+  pausedSince?: string;
   type?: string;
   graduatesTo?: string;
   enabled: boolean;

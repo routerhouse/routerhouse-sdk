@@ -2,7 +2,8 @@
 
 ## 0.4.0
 
-- Version in step with @routerhouse/widget 0.4.0 (the token box); no change in the SDK.
+- Version in step with @routerhouse/widget 0.4.0 (the token box).
+- Types follow the live API (additive, nothing removed): `Chain.pausedVenues` and `Chain.venuesWithoutPools` (counts not included in `venues`); `Venue.status` also `paused` and `no-pools`, with `statusWords`, `paused`, `pauseReason`, `pausedSince`. A paused venue takes no quote or order. The Python and Go clients and the OpenAPI copy are regenerated; new `stockPerpImplied(ticker)` for `GET /v1/stocks/{ticker}/perp-implied` (Cairn perp-implied price, last 24 h, beta).
 
 ## 0.3.0
 

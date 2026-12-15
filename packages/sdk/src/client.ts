@@ -4,7 +4,7 @@ import { xchainQuery, xchainBody } from './xchain.js';
 import { openOrderStream } from './stream.js';
 import type { OrderStream, OrderStreamOptions, WebSocketCtor } from './stream.js';
 import type { XchainPairs, XchainQuote, XchainQuoteParams, XchainOrder, XchainOrderParams, XchainStatus, XchainChainId } from './xchain.js';
-import type { SolanaOrder, SolanaOrderParams, SolanaQuote, SolanaQuoteParams, Chain, Order, OrderParams, Quote, QuoteParams, StockList, StockQuote, StockQuoteParams, TokenFacts, TokenChecks, Price, Portfolio, PriceAlert, PriceAlertInput, RateLimitInfo, TxStatus, VenueList, Hex, Transaction, Address, ApprovalStep, OrderState, OrderIssue, TokenSearchResult, SolanaTokenFacts, LaunchpadChain, LaunchpadCoverage, LaunchpadToken, LaunchpadTrades, LaunchpadCandles, LaunchpadInterval, DeepMarkets, DocsSearch, SolanaOrder as SolanaOrderT, WebhookEndpoint, WebhookEndpointWithSecret, WebhookDelivery, WebhookEventType } from './types.js';
+import type { SolanaOrder, SolanaOrderParams, SolanaQuote, SolanaQuoteParams, Chain, Order, OrderParams, Quote, QuoteParams, StockList, StockQuote, StockQuoteParams, StockPerpImplied, TokenFacts, TokenChecks, Price, Portfolio, PriceAlert, PriceAlertInput, RateLimitInfo, TxStatus, VenueList, Hex, Transaction, Address, ApprovalStep, OrderState, OrderIssue, TokenSearchResult, SolanaTokenFacts, LaunchpadChain, LaunchpadCoverage, LaunchpadToken, LaunchpadTrades, LaunchpadCandles, LaunchpadInterval, DeepMarkets, DocsSearch, SolanaOrder as SolanaOrderT, WebhookEndpoint, WebhookEndpointWithSecret, WebhookDelivery, WebhookEventType } from './types.js';
 
 export const DEFAULT_BASE_URL = 'https://api.routerhouse.xyz';
 
@@ -186,6 +186,11 @@ export class RouterHouse {
     if (p.side) q.set('side', p.side);
     if (p.amountUsd !== undefined) q.set('amountUsd', String(p.amountUsd));
     return this.get(`/v1/stocks/quote?${q.toString()}`, signal);
+  }
+
+  /** Cairn's perp-implied price of a stock ticker over the last 24 h, oldest first, as [unix ms, usd] points. Perp-implied: not the official exchange price. Beta; a ticker Cairn has no feed for gives NotFoundError. */
+  stockPerpImplied(ticker: string, signal?: AbortSignal): Promise<StockPerpImplied> {
+    return this.get(`/v1/stocks/${encodeURIComponent(ticker)}/perp-implied`, signal);
   }
 
   /**

@@ -1,0 +1,19 @@
+meta {
+  name: Cairn perp-implied price of a stock ticker, last 24 h
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/v1/stocks/:ticker/perp-implied
+  body: none
+  auth: none
+}
+
+params:path {
+  ticker: 
+}
+
+headers {
+  Accept: application/json
+}
