@@ -119,7 +119,7 @@ export class RouterHouseTokenElement extends Base {
       const key = this.getAttribute('api-key');
       const r = await fetch(`${this.client.baseUrl}/v1/chains/${id}/venues`, { headers: { accept: 'application/json', ...(key ? { 'x-api-key': key } : {}) }, signal });
       const j = r.ok ? ((await r.json()) as { venues?: Array<{ name?: string; paused?: boolean }> }) : null;
-      return new Set((j?.venues ?? []).filter((v) => v.paused === true && v.name).map((v) => v.name as string));
+      return new Set((j?.venues ?? []).filter((v) => v.paused === true && v.name).map((v) => (v.name as string).toLowerCase()));
     } catch { return new Set(); }
   }
   private async loadSafety() {
@@ -270,7 +270,7 @@ export class RouterHouseTokenElement extends Base {
     this.fillTrades(body); return f;
   }
   private marketsFold(open: boolean): HTMLElement | null {
-    const ms = (this.tokenA?.markets ?? []).filter((m) => m.venue && !this.paused.has(m.venue)).slice().sort((a, b) => (b.volume24hUsd ?? 0) - (a.volume24hUsd ?? 0)); if (ms.length < 1) return null;
+    const ms = (this.tokenA?.markets ?? []).filter((m) => m.venue && !this.paused.has(m.venue.toLowerCase())).slice().sort((a, b) => (b.volume24hUsd ?? 0) - (a.volume24hUsd ?? 0)); if (ms.length < 1) return null;
     const rows = ms.slice(0, 8).map((m) => h('div', { class: 'tr mk' }, venueImg(m.venue), h('span', {}, m.venue), h('span', { class: 'muted' }, m.quote?.symbol ?? ''), h('div', { class: 'sp' }), h('span', { class: 'mono' }, m.volume24hUsd ? usd(m.volume24hUsd) : '–'), h('span', { class: 'mono muted' }, m.trades24h ? `${m.trades24h}` : '–')));
     return h('details', { class: 'fold', ...(open ? { open: true } : {}), 'data-feature': 'markets' }, h('summary', {}, 'Markets ', h('span', { class: 'muted small' }, String(ms.length)), h('div', { class: 'sp' }), info('Pools read for this token: 24 h volume in USD and trades')), h('div', { class: 'in' }, ...rows, ms.length > 8 ? h('div', { class: 'small muted' }, `+${ms.length - 8} more`) : null));
   }

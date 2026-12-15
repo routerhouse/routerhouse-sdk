@@ -45,8 +45,8 @@ export const DEMOS = {
   gallery: { path: '', ready: () => /\d/.test(q('#live .lq')?.textContent ?? ''), main: '.acts a.btn', chain: 8453 },
   swap: { path: 'swap/', ready: () => /[1-9]/.test(q('#out')?.textContent ?? ''), main: '#go', chain: 8453, venues: '#venues' },
   terminal: { path: 'terminal/', ready: () => /\$\d/.test(q('#price')?.textContent ?? ''), main: '#go', chain: 8453, venues: '#p-route' },
-  'token-box': { path: 'token-box/', ready: () => /\$\d/.test(q('.px')?.textContent ?? ''), main: 'button.go', chain: 8453, fit: true, venues: '[data-feature="markets"], [data-venues]', skip: '[data-trades], .tt' },
-  chart: { path: 'chart/', ready: () => /\$\d/.test(q('.px')?.textContent ?? ''), main: 'button.go', chain: 8453, fit: true, venues: '[data-feature="markets"], [data-venues]', skip: '[data-trades], .tt' },
+  'token-box': { path: 'token-box/', ready: () => /\$\d/.test(q('.px')?.textContent ?? ''), main: 'button.go, [data-buybar], details.swapd > summary', chain: 8453, fit: true, venues: '[data-feature="markets"], [data-venues]', skip: '[data-trades], .tt' },
+  chart: { path: 'chart/', ready: () => /\$\d/.test(q('.px')?.textContent ?? ''), main: 'button.go, [data-buybar], details.swapd > summary', chain: 8453, fit: true, venues: '[data-feature="markets"], [data-venues]', skip: '[data-trades], .tt' },
   dca: { path: 'dca/', ready: () => document.querySelectorAll('#plans tr, #plans .btn').length > 0, main: '#plans .btn.p', chain: 8453 },
   agent: { path: 'agent/', ready: () => !!q('#in'), main: '#in', chain: 8453 },
   telegram: { path: 'telegram/', ready: () => !!q('#in'), main: '#in', chain: 8453 },
@@ -88,7 +88,7 @@ function scan({ main, venues, skip, paused }) {
   const dots = all.filter((e) => /(^|\s)(dot|ph)(\s|$)/.test(typeof e.className === 'string' ? e.className : '') && e.tagName !== 'SPAN' || (/(^|\s)dot(\s|$)/.test(typeof e.className === 'string' ? e.className : '') && !e.childElementCount && !ownText(e))).filter((e) => vis(e) && !e.closest('.live-dot,.ldot,.ra-dot') && e.getBoundingClientRect().width >= 12).map(name);
   const text = all.filter((e) => vis(e) && !e.closest('script,style')).map(ownText).filter(Boolean).join('\n');
   const listed = [];
-  if (venues && paused?.length) for (const c of all.filter((e) => e.matches?.(venues))) for (const e of [c, ...c.querySelectorAll('*')]) { const t = ownText(e); if (t && paused.includes(t) && vis(e) && !(skip && e.closest(skip))) listed.push(t); }
+  if (venues && paused?.length) for (const c of all.filter((e) => e.matches?.(venues))) for (const e of [c, ...c.querySelectorAll('*')]) { const t = ownText(e); if (t && paused.includes(t) && vis(e) && !(skip && e.closest(skip))) listed.push(t + (e.parentElement ? ' in ' + e.tagName.toLowerCase() + '.' + e.className + ' < ' + e.parentElement.tagName.toLowerCase() + '.' + e.parentElement.className : '')); }
   const mn = document.querySelector('main'); const bodyHidden = getComputedStyle(document.body).overflowY === 'hidden' || getComputedStyle(document.documentElement).overflowY === 'hidden';
   // a tool page that holds its own height must not cut its content either: body overflow hidden + content taller than the body
   const cut = bodyHidden ? Math.max(0, document.body.scrollHeight - document.body.clientHeight) : 0;

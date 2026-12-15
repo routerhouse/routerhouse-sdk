@@ -126,4 +126,5 @@ details.fees-d > summary::after { content: ""; width: 6px; height: 6px; border-r
 @container (max-width: 520px) { .head { flex-wrap: wrap; row-gap: 4px; } .head > div:first-of-type + div { flex: 1 1 140px; } .head .sp { display: none; } .head > div:last-child { margin-left: auto; } }
 .by a { position: relative; } .by a::after { content: ""; position: absolute; inset: -14px -6px; }
 .tabs button, .ibtn { min-height: 44px; }
+button.inf { position: relative; } button.inf::after { content: ""; position: absolute; inset: -14px; }
 `;
