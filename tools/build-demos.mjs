@@ -163,7 +163,7 @@ async function main() {
   const feat = ALL.find((d) => d.featured) || ALL[0];
   const featured = `<figure class="bpf livecard feat" data-featured><i class="cx tl" aria-hidden="true"></i><i class="cx tr" aria-hidden="true"></i><i class="cx bl" aria-hidden="true"></i><i class="cx br" aria-hidden="true"></i>`
     + `${shot(feat, false)}<div class="feat-b"><div class="card-h"><span class="card-i">${iconSvg(feat.icon, 20)}</span><h2>${esc(feat.name)}</h2><span class="chip">Start here</span></div>`
-    + `<div class="panel pb livebox" id="live" aria-live="polite"><div class="row"><span class="tag">0.1 ETH to USDC on Base</span></div><b class="lq">&nbsp;</b></div>`
+    + `<div class="panel pb livebox" id="live" aria-live="polite"><div class="row"><span class="tag">0.1 ETH to USDC on Base</span></div><b class="lq">&nbsp;</b><div class="vline"><span>&nbsp;</span></div></div>`
     + `<div class="acts">${openBtn(feat)}${codeLink(feat)}</div></div><figcaption class="dim mono" aria-hidden="true">refresh 30 s · ranked after network fee</figcaption></figure>`;
   const cards = GROUPS.map((g) => { const ds = ALL.filter((d) => d.group === g.id); if (!ds.length) return '';
     return `<section class="grp" id="${esc(g.id)}" data-g="${esc(g.id)}" aria-labelledby="h-${esc(g.id)}"><div class="grp-h"><span class="card-i">${iconSvg(g.icon, 20)}</span><span><h2 id="h-${esc(g.id)}">${esc(g.name)} <small class="mono">${ds.length}</small></h2></span></div><div class="cards">${ds.map(card).join('')}</div></section>`; }).join('')
