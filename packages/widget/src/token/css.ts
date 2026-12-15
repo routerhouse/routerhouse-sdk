@@ -9,8 +9,8 @@ export const TOKEN_CSS = `
 :host([theme="light"]) { --rh-bg: #FBF5E9; --rh-surface: #FFFDF8; --rh-surface-2: #F4EAD6; --rh-line: #E2D5BC; --rh-line-2: #CDBD9E;
   --rh-ink: #0F0E0B; --rh-ink-2: #3B372D; --rh-muted: #645C4E; --rh-accent-text: #A63F00; --rh-up: #296D2D; --rh-down: #C81E3A; --rh-warn: #8F5B00; color-scheme: light; }
 @media (prefers-color-scheme: light) { :host([theme="auto"]) { --rh-bg: #FBF5E9; --rh-surface: #FFFDF8; --rh-surface-2: #F4EAD6; --rh-line: #E2D5BC; --rh-line-2: #CDBD9E; --rh-ink: #0F0E0B; --rh-ink-2: #3B372D; --rh-muted: #645C4E; --rh-accent-text: #A63F00; --rh-up: #296D2D; --rh-down: #C81E3A; --rh-warn: #8F5B00; color-scheme: light; } }
-:host([layout="terminal"]) { max-width: 1320px; }
-:host([layout="chart"]), :host([layout="swap"]) { max-width: 480px; }
+:host([layout="terminal"]), :host([data-l="terminal"]) { max-width: 1320px; }
+:host([layout="chart"]), :host([layout="swap"]) { max-width: 480px; } :host([layout="auto"]), :host([fit]) { max-width: none; }
 * { box-sizing: border-box; }
 button, input { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--rh-accent-text); outline-offset: 2px; }
@@ -36,7 +36,7 @@ button, input { font: inherit; color: inherit; }
 .tabs button, .ibtn { min-width: 44px; min-height: 44px; padding: 0 12px; border: 0; border-radius: calc(var(--rh-radius) - 2px); background: none; cursor: pointer; color: var(--rh-ink-2); font: 500 12px/16px var(--rh-mono); }
 .tabs button[aria-pressed="true"] { background: var(--rh-accent); color: var(--rh-on-accent); }
 .ibtn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; border: 1px solid transparent; font-family: inherit; } .ibtn:hover { background: var(--rh-surface-2); border-color: var(--rh-line-2); }
-.chartbox { position: relative; height: 196px; } :host([layout="terminal"]) .chartbox { height: 440px; } .cb { position: relative; }
+.chartbox { position: relative; height: 196px; } :host([layout="terminal"]) .chartbox , :host([data-l="terminal"]) .chartbox  { height: 440px; } .cb { position: relative; }
 .toolbar { display: flex; align-items: center; gap: 8px; }
 .last { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--rh-accent); pointer-events: none; z-index: 2; box-shadow: 0 0 0 2px var(--rh-surface); }
 .last::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--rh-accent); animation: ping 1.8s ease-out infinite; }
@@ -44,7 +44,7 @@ button, input { font: inherit; color: inherit; }
 .infw { position: relative; display: inline-flex; vertical-align: middle; } .inf { position: relative; width: 16px; height: 16px; margin-left: 4px; padding: 0; border: 1px solid var(--rh-line-2); border-radius: 50%; background: none; color: var(--rh-muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; } .inf::after { content: ""; position: absolute; inset: -14px; }
 .pop { position: absolute; z-index: 6; right: -8px; top: 22px; width: max-content; max-width: min(260px, 70vw); padding: 8px 10px; border: 1px solid var(--rh-line-2); border-radius: var(--rh-radius); background: var(--rh-surface-2); color: var(--rh-ink-2); font: 400 12px/16px var(--rh-font, inherit); text-transform: none; letter-spacing: 0; text-align: left; box-shadow: 0 8px 24px rgba(0,0,0,.35); } .pop[hidden] { display: none; }
 .head .row { flex-wrap: nowrap; gap: 4px; }
-.mid { display: grid; gap: 4px; } @container (min-width: 761px) { :host([layout="terminal"]) .mid { grid-template-columns: 1fr 1fr; gap: 16px; align-items: center; } }
+.mid { display: grid; gap: 4px; } @container (min-width: 761px) { :host([layout="terminal"]) .mid , :host([data-l="terminal"]) .mid  { grid-template-columns: 1fr 1fr; gap: 16px; align-items: center; } }
 .mid .chip { justify-self: start; }
 .prow, .rt { display: flex; align-items: center; gap: 8px; min-height: 24px; } .rt .route { flex: 1; min-width: 0; }
 .tr.mk img { width: 20px; height: 20px; } .tr.mk .dot { flex: none; }
@@ -94,4 +94,27 @@ details.swapd > summary { justify-content: space-between; } .qs { font: 500 12px
 .tr.mk { min-height: 28px; } .ck > summary { min-height: 24px; } .dock details.fold > summary { min-height: 36px; }
 .pb:focus-visible, .btn:focus-visible, .lnk:focus-visible { outline-offset: -2px; }
 @media (prefers-reduced-motion: reduce) { .btn, .lnk { transition: none; } .dot, .vm.fresh, .tr.fresh, .toast, .state svg, .skeleton { animation: none; } .px { transition: none; } }
+/* compact scale, fit-to-window and width-driven layouts (the box reads ITS OWN width; the page never decides) */
+.box { font-size: 13px; line-height: 20px; gap: 8px; padding: 12px; }
+.sym { font-size: 16px; line-height: 20px; } .px { font-size: 20px; line-height: 24px; }
+.stats { grid-template-columns: repeat(auto-fit, minmax(72px, max-content)); gap: 4px 20px; } .stats dd { font-size: 13px; }
+.stats dt { font-size: 11px; }
+.tabs button[aria-pressed="false"], .ibtn { color: var(--rh-ink-2); }
+.chip.curve { color: var(--rh-accent-text); border-color: var(--rh-accent-text); } .chip.flag { font-family: var(--rh-mono); }
+details.fees-d { border: 0; } details.fees-d > summary { display: flex; align-items: center; gap: 8px; min-height: 32px; cursor: pointer; list-style: none; font: 500 12px/16px var(--rh-mono); color: var(--rh-ink-2); } details.fees-d > summary::-webkit-details-marker { display: none; } details.fees-d > summary .sp { flex: 1; }
+details.fees-d > summary::after { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); margin: -3px 2px 0 0; } details.fees-d[open] > summary::after { transform: rotate(225deg); margin-top: 3px; }
+.kit { display: block; }
+:host([fit]) { display: block; height: 100%; min-height: 0; }
+:host([fit]) .box { height: 100%; min-height: 0; overflow: auto; }
+:host([fit]) .chartbox { height: clamp(300px, calc(100dvh - 330px), 560px); }
+:host([layout="auto"]) .chartbox, :host([fit]) .chartbox { min-height: 280px; }
+:host([fit][data-l="terminal"]) .box, :host([fit][layout="terminal"]) .box { overflow: hidden; }
+@container (min-width: 1100px) {
+  :host([fit]) .terminal { height: 100%; min-height: 0; align-items: stretch; }
+  :host([fit]) .terminal > .main, :host([fit]) .terminal > .dock { overflow: auto; min-height: 0; align-content: start; scrollbar-width: thin; }
+  .terminal { grid-template-columns: minmax(0, 1fr) 380px; }
+}
+@container (min-width: 720px) and (max-width: 1099px) { .chartbox { height: 320px; } details.swapd { position: static; } .stats { gap: 4px 28px; } }
+@container (max-width: 719px) { details.swapd { position: sticky; bottom: 0; } }
+
 `;

@@ -300,7 +300,7 @@ export class RouterHouseSwapElement extends Base {
   }
 
   private lockedToken(which: 'sell' | 'buy', t: TokenInfo & { logo?: string | null }): HTMLElement {
-    const logo = t.logo && /^https:\/\//.test(t.logo) ? el('img', { src: t.logo, alt: '', width: 20, height: 20, referrerPolicy: 'no-referrer' }) : null;
+    const logo = t.logo && this.getAttribute('logos') !== 'off' && /^https:\/\//.test(t.logo) ? el('img', { src: t.logo, alt: '', width: 20, height: 20, referrerPolicy: 'no-referrer' }) : null;
     return el('span', { class: 'tok-locked', role: 'img', 'aria-label': `${which === 'sell' ? 'Token you sell' : 'Token you buy'}: ${t.symbol}. Set by this site`, title: 'Set by this site', 'data-locked': which }, logo, t.symbol, el('span', { class: 'lock' }, lockIcon()));
   }
 

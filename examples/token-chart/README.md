@@ -1,23 +1,35 @@
-# Token chart + swap
+# Token chart + swap (the Token box, embedded)
 
-One token's live chart with a Trade / Route / Orders drawer beside it. The chart is a "Route tape": every trade the API reports for the token, drawn at the venue it filled at, with new trades read every 15 seconds. The drawer quotes, compares every venue after its network fee, shows the fees and opens the swap in the visitor's own wallet. `?chain=<id>&token=<address>` picks the token (default: AERO on Base). No sample data.
+The smallest page that embeds the [Token box](../token-box): a live chart and the RouterHouse swap box for one token, in one tag. This page is also the reference for a launchpad's coin page.
 
-Live: https://demo.routerhouse.xyz/ (see `../demos/README.md` for the address of each demo).
+    <script type="module" src="https://routerhouse.xyz/sdk/0.4.0/routerhouse-token.js"></script>
+    <routerhouse-token chain="base" token="0x940181a94A35A4569E4529A3CDfB74e38FD98631" layout="auto" fit></routerhouse-token>
+
+| Attribute | What it does |
+|---|---|
+| `chain`, `token` | The chain (`base`, `bnb`, `robinhood`, `elysium`, `anubis`, `solana` or the id) and the token address (mint on Solana). Required. |
+| `layout` | `auto` (the box's own width decides: two columns from 1100 px, the card under it), `card`, `terminal`, `chart`, `swap`. |
+| `fit` | The box fills the height its parent gives it (chart and trade box in one screen); the tables scroll inside. Give the parent a height. |
+| `theme` | `dark`, `light`, `auto`. |
+| `range`, `trades="off"`, `referral`, `sell`, `amount` | Start range, hide the trades table, referral code, the coin and amount the buy box starts with. |
+| `fee-bps` + `fee-recipient` | Your own fee, sent only where the chain has integrator fees open (`GET /v1/chains`, `integratorFees.open`). |
+| `logos="off"` | Draw the RouterHouse mark instead of a token picture from another host (for a page whose `img-src` allows only your own origin). |
+
+`?chain=<name or id>&token=<address>` on this page choose the token. The coin page of a launchpad sets the two attributes from its own route. A token that is still on a launch curve shows an "On curve" badge with the launchpad, the progress to graduation and, where the API sends them, whether buying and selling are open.
+
+No sample data: every figure is read from the RouterHouse API.
+
+Live: https://demo.routerhouse.xyz/chart/ (the full demo with the token picker is https://demo.routerhouse.xyz/token-box/).
 
 ## Run it
-
-The page is static files that import `../demo-kit/`, so serve the `examples` folder:
 
     git clone https://github.com/routerhouse/routerhouse-sdk.git
     cd routerhouse-sdk/examples
     npx serve .        # then open /token-chart/
 
-`../demo-kit/sdk.js` loads the RouterHouse SDK from the hosted, version-pinned build (nothing to install). In the repo, `node tools/serve-demos.mjs` serves every demo with the SDK of the checkout and live reload.
+`node tools/serve-demos.mjs` serves every demo with the widget of the checkout.
 
 ## Keep these
 
 - The visitor signs in their own wallet. Never ask for a key or a seed phrase.
-- Show the fair-price verdict, the token checks and the fees before the wallet opens (`review()` in `demo-kit/ui.js` does).
-- No made-up numbers: when the API cannot be reached, say so; a token with no reported trades shows an empty chart with that said.
-- Your own fee: `demo-kit/fees.json` (Solana today. Integrator fees are open on Base, BNB Chain and Robinhood Chain; the
-  demos do not charge one on EVM yet).
+- Your own fee goes on the tag only where integrator fees are open.
