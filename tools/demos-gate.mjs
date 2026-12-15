@@ -45,16 +45,16 @@ export const DEMOS = {
   gallery: { path: '', ready: () => /\d/.test(q('#live .lq')?.textContent ?? ''), main: '.acts a.btn', chain: 8453 },
   swap: { path: 'swap/', ready: () => /[1-9]/.test(q('#out')?.textContent ?? ''), main: '#go', chain: 8453, venues: '#venues' },
   terminal: { path: 'terminal/', ready: () => /\$\d/.test(q('#price')?.textContent ?? ''), main: '#go', chain: 8453, venues: '#p-route' },
-  'token-box': { path: 'token-box/', ready: () => /\$\d/.test(q('.px')?.textContent ?? ''), main: '[data-buybar], details.swapd > summary, button.go', chain: 8453, fit: true, venues: '[data-feature="markets"], [data-venues]', skip: '[data-trades], .tt' },
-  chart: { path: 'chart/', ready: () => /\$\d/.test(q('.px')?.textContent ?? ''), main: '[data-buybar], details.swapd > summary, button.go', chain: 8453, fit: true, venues: '[data-feature="markets"], [data-venues]', skip: '[data-trades], .tt' },
+  'token-box': { path: 'token-box/', ready: () => /\$\d/.test(q('.px')?.textContent ?? ''), main: '[data-buybar], details.swapd > summary, button.go', chain: 8453, fit: true, venues: '[data-feature="markets"], [data-venues]', skip: '[data-trades], .tt, .tr' },
+  chart: { path: 'chart/', ready: () => /\$\d/.test(q('.px')?.textContent ?? ''), main: '[data-buybar], details.swapd > summary, button.go', chain: 8453, fit: true, venues: '[data-feature="markets"], [data-venues]', skip: '[data-trades], .tt, .tr' },
   dca: { path: 'dca/', ready: () => document.querySelectorAll('#plans tr, #plans .btn').length > 0, main: '#plans .btn.p', chain: 8453 },
   agent: { path: 'agent/', ready: () => !!q('#in'), main: '#in', chain: 8453 },
   telegram: { path: 'telegram/', ready: () => !!q('#in'), main: '#in', chain: 8453 },
-  discord: { path: 'discord/', ready: () => !!q('#in'), main: '#f button[type=submit], #in', chain: 8453 },
-  html: { path: 'html/', ready: () => document.querySelectorAll('#venues table.t tbody tr').length > 0, main: 'iframe, routerhouse-swap', chain: 8453, venues: '#venues' },
-  'html-widget': { path: 'html-widget/', ready: () => document.querySelectorAll('#venues table.t tbody tr').length > 0, main: 'iframe, routerhouse-swap', chain: 8453, venues: '#venues' },
-  vite: { path: 'vite/', ready: () => document.querySelectorAll('#venues table.t tbody tr').length > 0, main: 'iframe, routerhouse-swap', chain: 8453, venues: '#venues' },
-  nextjs: { path: 'nextjs/', ready: () => document.querySelectorAll('#venues table.t tbody tr').length > 0, main: 'iframe, routerhouse-swap', chain: 8453, venues: '#venues' },
+  discord: { path: 'discord/', ready: () => !!q('#log .embed'), main: '#f button[type=submit], #in', chain: 8453 },
+  html: { path: 'html/', ready: () => document.querySelectorAll('#venues table.t tbody tr').length > 0, main: 'button.go, iframe', chain: 8453, venues: '#venues' },
+  'html-widget': { path: 'html-widget/', ready: () => document.querySelectorAll('#venues table.t tbody tr').length > 0, main: 'button.go, iframe', chain: 8453, venues: '#venues' },
+  vite: { path: 'vite/', ready: () => document.querySelectorAll('#venues table.t tbody tr').length > 0, main: 'button.go, iframe', chain: 8453, venues: '#venues' },
+  nextjs: { path: 'nextjs/', ready: () => document.querySelectorAll('#venues table.t tbody tr').length > 0, main: 'button.go, iframe', chain: 8453, venues: '#venues' },
 };
 // in-page helper: querySelector that looks inside shadow roots
 function q(sel, rootEl = document) {
@@ -85,7 +85,7 @@ function scan({ main, venues, skip, paused }) {
   const mr = mainEl?.getBoundingClientRect();
   const imgs = all.filter((e) => e.tagName === 'IMG' && vis(e) && e.getBoundingClientRect().top < vh && e.getBoundingClientRect().bottom > 0);
   const broken = imgs.filter((i) => !(i.complete && i.naturalWidth > 0)).map((i) => (i.currentSrc || i.src).slice(-60));
-  const dots = all.filter((e) => /(^|\s)(dot|ph)(\s|$)/.test(typeof e.className === 'string' ? e.className : '') && e.tagName !== 'SPAN' || (/(^|\s)dot(\s|$)/.test(typeof e.className === 'string' ? e.className : '') && !e.childElementCount && !ownText(e))).filter((e) => vis(e) && !e.closest('.live-dot,.ldot,.ra-dot') && e.getBoundingClientRect().width >= 12).map(name);
+  /* an EMPTY circle or box standing in for a mark (a `.ph` panel head with a title is not one) */ const cls = (e) => (typeof e.className === 'string' ? e.className : ''); const dots = all.filter((e) => /(^|\s)(dot|ph)(\s|$)/.test(cls(e)) && !e.childElementCount && !ownText(e)).filter((e) => vis(e) && !e.closest('.live-dot,.ldot,.ra-dot') && e.getBoundingClientRect().width >= 12).map(name);
   const text = all.filter((e) => vis(e) && !e.closest('script,style')).map(ownText).filter(Boolean).join('\n');
   const listed = [];
   if (venues && paused?.length) for (const c of all.filter((e) => e.matches?.(venues))) for (const e of [c, ...c.querySelectorAll('*')]) { const t = ownText(e); if (t && paused.includes(t) && vis(e) && !(skip && e.closest(skip))) listed.push(t + (e.parentElement ? ' in ' + e.tagName.toLowerCase() + '.' + e.className + ' < ' + e.parentElement.tagName.toLowerCase() + '.' + e.parentElement.className : '')); }
@@ -124,8 +124,8 @@ export async function runGate({ base = 'http://127.0.0.1:4890', only = null, siz
   for (const id of ids) {
     const D = DEMOS[id];
     for (const size of sizes) {
-      const [w, h] = size.split('x').map(Number); const where = `${w}x${h}`;
-      const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 700, isMobile: w < 700, reducedMotion: 'reduce' });
+      const [dim, dsf = '1'] = size.split('@'); const [w, h] = dim.split('x').map(Number); const where = `${w}x${h}${dsf !== '1' ? '@' + dsf : ''} ${theme}`;
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: Number(dsf), hasTouch: w < 700, isMobile: w < 700, reducedMotion: 'reduce' });
       await ctx.addInitScript((t) => { try { localStorage.setItem('rh-demo-theme', t); } catch { /* none */ } }, theme);
       await ctx.route('**/__events', (r) => r.abort());
       if (apiOverride) await ctx.route('https://api.routerhouse.xyz/**', apiOverride);
@@ -180,7 +180,13 @@ export async function runGate({ base = 'http://127.0.0.1:4890', only = null, siz
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   const a = process.argv.slice(2); const o = (n, d) => { const i = a.indexOf('--' + n); return i >= 0 ? a[i + 1] : d; };
-  const { fails, per } = await runGate({ base: o('base', 'http://127.0.0.1:4890'), only: o('only', null)?.split(','), sizes: o('sizes', '390x800,1536x674,1920x1080').split(',') });
+  // every size in light and dark (the full matrix the owner asked for); --themes dark limits it
+  const all = { fails: [], per: {} };
+  for (const theme of o('themes', 'dark,light').split(',')) {
+    const r = await runGate({ base: o('base', 'http://127.0.0.1:4890'), only: o('only', null)?.split(','), sizes: o('sizes', '390x800,768x1024,1280x720,1536x600@1.25,1536x674,1920x1080').split(','), theme });
+    all.fails.push(...r.fails.map((f) => `${f}`)); for (const [k, v] of Object.entries(r.per)) (all.per[k] ??= []).push(...v.map((x) => `[${theme}] ${x}`));
+  }
+  const { fails, per } = all;
   if (o('json', null)) (await import('node:fs')).writeFileSync(o('json'), JSON.stringify(per, null, 2));
   console.log(fails.length ? `\n${fails.length} failure(s) in ${Object.keys(per).length} demo(s)` : '\nthe demos gate is green');
   process.exit(fails.length ? 1 : 0);

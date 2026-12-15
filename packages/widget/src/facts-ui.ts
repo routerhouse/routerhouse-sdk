@@ -101,7 +101,6 @@ export const FACTS_CSS = `
 .chip.on { border-color: var(--rh-accent); color: var(--rh-accent-text); }
 .share { height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--rh-line); background: var(--rh-surface); cursor: pointer; font-size: 12px; }
 @media (pointer: coarse) { .share { height: 44px; padding: 0 16px; } }
-.lock { font-size: 12px; color: var(--rh-muted); display: inline-flex; align-items: center; gap: 4px; }
 .tok-locked { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 10px; border: 1px dashed var(--rh-line-2); border-radius: 8px; font-weight: 600; white-space: nowrap; }
 .tok-locked img { width: 20px; height: 20px; border-radius: 50%; }
 .fee { font-size: 12px; line-height: 16px; color: var(--rh-muted); display: flex; justify-content: space-between; gap: 8px; }

@@ -41,7 +41,7 @@ export function solanaBox(c: SolanaCtx): HTMLElement {
   input.addEventListener('input', ask); queueMicrotask(ask);
   return h('div', { class: 'sbox' },
     h('div', { class: 'row' }, h('strong', {}, `Buy $${sym}`), h('div', { class: 'sp' }), h('span', { class: 'chip' }, cm ? h('img', { src: cm, alt: '', width: 16, height: 16, referrerpolicy: 'no-referrer' }) : null, 'Solana')),
-    h('div', { class: 'fld' }, h('span', { class: 'small muted' }, 'You sell'), h('div', { class: 'row nw' }, input, h('span', { class: 'chip big' }, cm ? h('img', { src: cm, alt: '', width: 20, height: 20, referrerpolicy: 'no-referrer' }) : null, 'SOL'))),
+    h('div', { class: 'fld' }, h('span', { class: 'small muted' }, 'You pay'), h('div', { class: 'row nw' }, input, h('span', { class: 'chip big' }, cm ? h('img', { src: cm, alt: '', width: 20, height: 20, referrerpolicy: 'no-referrer' }) : null, 'SOL'))),
     h('div', { class: 'fld' }, h('span', { class: 'small muted' }, 'You get (about)'), h('div', { class: 'row nw' }, outEl, h('span', { class: 'chip big' }, tokLogo, sym))),
     status, facts, venues, fees, go,
     h('div', { class: 'small muted' }, 'Solana swaps are signed in the RouterHouse app, with your own wallet.'));

@@ -129,3 +129,21 @@ T('11 the demo page: width presets resize a real frame; Customise is a collapsed
 T('12 the demos gate is green for the Token box and /chart/ at 390, 1536x674, 1920', async () => {
   const { fails } = await runGate({ base: BASE, only: ['token-box', 'chart'], quiet: true }); assert.deepEqual(fails, []);
 });
+
+// 2026-12-15, the owner's look at the 1536x600 @1.25 shot: (a) AERO showed the house mark, not its own logo (the demos CSP did not allow the
+// token-metadata image hosts); (b) a header of two rows; (c) "You sell" on a Buy; (d) a lock glyph with no explanation.
+T('13 header on one row, token\'s own logo, "You pay" wording, no unexplained lock glyph', async () => {
+  const { page, ctx, errs } = await open(1536, 674, `/token-box/?chain=base&token=${AERO}`); await priceUp(page);
+  await page.waitForFunction(() => { const s = document.querySelector('routerhouse-token').shadowRoot; return !!s.querySelector('routerhouse-swap') || !!s.querySelector('.dock'); }, null, { timeout: 12000 });
+  await page.waitForTimeout(2500);
+  const m = await page.evaluate(() => {
+    const s = document.querySelector('routerhouse-token').shadowRoot; const head = s.querySelector('.head'); const logo = s.querySelector('.logos .logo');
+    const sw = s.querySelector('routerhouse-swap')?.shadowRoot;
+    return { headH: head.getBoundingClientRect().height, stats: !!head.querySelector('.stats'), px: !!head.querySelector('.px'), logoTag: logo.tagName, logoOk: logo.tagName === 'IMG' && logo.complete && logo.naturalWidth > 0,
+      labels: [...(sw?.querySelectorAll('label') ?? [])].map((l) => l.textContent.trim()), lock: !!sw?.querySelector('.tok-locked .lock') };
+  });
+  assert.ok(m.stats && m.px, 'name, figures and price share one row'); assert.ok(m.headH <= 64, `header is ${m.headH}px high`);
+  assert.equal(m.logoTag, 'IMG', 'AERO shows its own logo, not the RouterHouse mark'); assert.ok(m.logoOk, 'the logo loaded');
+  assert.ok(m.labels.includes('You pay') && !m.labels.includes('You sell'), `the pay field says "You pay" (${m.labels})`); assert.equal(m.lock, false, 'no lock glyph');
+  assert.deepEqual(errs.filter((e) => /Content Security Policy|Refused to load/.test(e)), [], 'no mark blocked by the CSP'); await ctx.close();
+});

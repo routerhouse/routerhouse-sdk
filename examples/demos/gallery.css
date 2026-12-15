@@ -78,3 +78,14 @@ body:has(main.hub){background-image:linear-gradient(var(--bp-grid) 1px,transpare
 .feat .livebox .lq{font-size:28px;line-height:36px}
 .feeline{margin:0 0 48px;color:var(--rh-muted);font-size:13px;line-height:20px}.feeline a{color:var(--rh-accent-text);font-weight:600}
 .shotw.empty{display:grid;place-content:center;justify-items:center;gap:8px;color:var(--rh-muted);font-size:13px;border:1px dashed var(--rh-line-2);box-shadow:none}
+
+/* compact scale (owner 2026-12-15): the claim, one featured demo and its main action fit the first screen */
+.hub{padding-top:16px}
+.hero{gap:16px;margin-bottom:24px}.hl{gap:12px}
+.hero h1{font:700 28px/34px var(--rh-display);letter-spacing:-.02em}
+@media (min-width:768px){.hero h1{font-size:40px;line-height:44px}}
+.lead{font-size:14px;line-height:20px}
+.feat{padding:12px 12px 32px;gap:8px}.feat .shotw{aspect-ratio:16/6}.feat .livebox{min-height:84px}.feat .livebox .lq{font-size:24px;line-height:32px}
+.feat-b{gap:8px}.feat-b h2{font:600 16px/24px var(--rh-display)}
+@media (min-width:700px) and (pointer:fine){.filters .chip.f{height:36px}.hero h1{font-size:36px;line-height:40px}}
+@media (max-width:699px){.hero .lead{display:none}.feat .shotw{display:none}}

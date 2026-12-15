@@ -71,7 +71,7 @@ test('Solana: mints, route legs, one link button (the card link is for EVM token
 
 test('venues embed: only what is routed today; a venue that is off is left out', () => {
   const m = venuesMessage('base', VENUES); const e = m.embeds[0];
-  assert.equal(e.title, 'Venues on Base'); assert.match(e.description, /^3 routed today/);
+  assert.equal(e.title, 'Venues on Base'); assert.match(e.description, /^3 switched on now/);
   assert.deepEqual(e.fields, [{ name: 'Venues (2)', value: '• Uniswap v3\n• Trial (testing)' }, { name: 'Gully Core pools (1)', value: '• Gully Core CL' }]);
   assert.ok(!JSON.stringify(m).includes('Switched Off') && !JSON.stringify(m).includes('Off By Status'));
   assert.match(venuesMessage('anubis' in CHAINS ? 'anubis' : 'base', { venues: [] }).embeds[0].description, /No venue is routed/);

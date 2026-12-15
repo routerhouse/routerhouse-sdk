@@ -162,7 +162,7 @@ export function shell(demo) {
   const p50 = h('b', { class: 'mono' }, '–'), ven = h('b', { class: 'mono' }, '–'), last = h('span', {}, 'Waiting for the latest route');
   const spark = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); spark.setAttribute('class', 'ra-f7'); spark.setAttribute('viewBox', '0 0 70 24'); spark.setAttribute('preserveAspectRatio', 'none'); spark.setAttribute('role', 'img'); spark.setAttribute('aria-label', 'Quotes a day, last 7 days');
   const strip = h('div', { class: 'ra-now', 'data-live-chart': 'RouterHouse right now', 'data-chart-unit': 'API uptime, median quote time, venues, quotes a day', 'data-chart-range': 'last 7 days' },
-    apiChip, h('span', { class: 'ra-nk' }, icon('timer'), p50, h('small', {}, 'ms median quote')), h('span', { class: 'ra-nk' }, icon('store'), ven, h('small', {}, 'venues routed')),
+    apiChip, h('span', { class: 'ra-nk' }, icon('timer'), p50, h('small', {}, 'ms median quote')), h('span', { class: 'ra-nk' }, icon('store'), ven, h('small', {}, 'venues switched on')),
     h('span', { class: 'ra-nk' }, icon('chartcol'), spark, h('small', {}, 'quotes a day, 7 days')), h('span', { class: 'ra-nk ra-last' }, icon('route'), last));
   let figs = null;
   const readFigures = async () => {

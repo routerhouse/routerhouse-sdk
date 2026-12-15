@@ -19,6 +19,7 @@ export const CHAINS = {
   bnb: { id: 56, name: 'BNB Chain' },
   robinhood: { id: 4663, name: 'Robinhood Chain' },
   elysium: { id: 99901, name: 'Kinetiq Elysium' },
+  anubis: { id: 6714, name: 'Anubis' },
   solana: { id: 'solana', name: 'Solana' },
 };
 const ALIAS = { bsc: 'bnb', sol: 'solana', rh: 'robinhood', hyperevm: null };
@@ -28,6 +29,7 @@ export const TOKENS = {
   bnb: { BNB: [NATIVE, 18], USDT: ['0x55d398326f99059fF775485246999027B3197955', 18] },
   robinhood: { ETH: [NATIVE, 18], USDG: ['0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168', 6] },
   elysium: { HYPE: [NATIVE, 18], USDC: ['0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65', 6] },
+  anubis: { gasDAI: [NATIVE, 18], DAI: ['0x83fd06f0846d9d90b3016bf670efe2e0b11cde14', 18] },
   solana: { SOL: ['So11111111111111111111111111111111111111112', 9], USDC: ['EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 6] },
 };
 /** The pairs behind the buttons: [amount, sell, buy] per chain. */
@@ -36,6 +38,7 @@ export const PRESETS = {
   bnb: [['0.05', 'BNB', 'USDT'], ['25', 'USDT', 'BNB']],
   robinhood: [['0.01', 'ETH', 'USDG'], ['25', 'USDG', 'ETH']],
   elysium: [['0.5', 'HYPE', 'USDC'], ['25', 'USDC', 'HYPE']],
+  anubis: [['5', 'gasDAI', 'DAI'], ['5', 'DAI', 'gasDAI']],
   solana: [['0.1', 'SOL', 'USDC'], ['25', 'USDC', 'SOL']],
 };
 const RULE = 'I never ask for a private key or seed phrase and never sign: you sign in your own wallet.';
@@ -61,13 +64,13 @@ export function parse(text) {
   const cmd = cmdRaw.replace(/@\w+$/, '');
   const chain = chainKey(chainWord);
   if (!chain) return { error: `Unknown chain. Use: ${Object.keys(CHAINS).join(', ')}` };
-  const t = TOKENS[chain]; const ti = t[String(a).toUpperCase()]; const to = t[String(b).toUpperCase()];
+  const t = TOKENS[chain]; const sym = (x) => Object.keys(t).find((k) => k.toUpperCase() === String(x).toUpperCase()) ?? String(x).toUpperCase(); const ti = t[sym(a)]; const to = t[sym(b)];
   if (!ti || !to) return { error: `Tokens on ${CHAINS[chain].name}: ${Object.keys(t).join(', ')}` };
   const units = toUnits(amount, ti[1]);
   if (!units) return { error: 'That is not an amount.' };
   const okTaker = chain === 'solana' ? /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(taker)) : /^0x[0-9a-fA-F]{40}$/.test(String(taker));
   if (cmd === '/order' && !okTaker) return { error: `Add your own wallet address at the end: /order ${amount} ${a} ${b} ${chain} ${chain === 'solana' ? '<your Solana address>' : '0x…'}` };
-  return { cmd, chain, chainId: CHAINS[chain].id, input: ti[0], output: to[0], inDec: ti[1], outDec: to[1], units, symbols: [String(a).toUpperCase(), String(b).toUpperCase()], amount: String(amount), taker };
+  return { cmd, chain, chainId: CHAINS[chain].id, input: ti[0], output: to[0], inDec: ti[1], outDec: to[1], units, symbols: [sym(a), sym(b)], amount: String(amount), taker };
 }
 
 /** The API's parameter names: mints on Solana, token addresses elsewhere. */

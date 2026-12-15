@@ -30,6 +30,7 @@ button, input { font: inherit; color: inherit; }
 .chip.ok { color: var(--rh-up); } .chip.warn { color: var(--rh-warn); }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rh-up); animation: pulse 2s ease-out infinite; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--rh-up) 55%, transparent); } 80%, 100% { box-shadow: 0 0 0 8px transparent; } }
+:host([layout="terminal"]) .head .stats, :host([data-l="terminal"]) .head .stats { display: flex; gap: 4px 20px; margin-left: 12px; flex: 0 1 auto; } .head .stats > div { min-width: 0; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 4px 12px; margin: 0; }
 .stats div { display: grid; gap: 2px; } .stats dt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis;  font-size: 12px; line-height: 16px; letter-spacing: .06em; text-transform: uppercase; color: var(--rh-muted); } .stats dd { margin: 0; white-space: nowrap; display: flex; align-items: center; font: 500 14px/20px var(--rh-mono); }
 .tabs { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--rh-line-2); border-radius: var(--rh-radius); background: var(--rh-surface-2); }
@@ -114,7 +115,7 @@ details.fees-d > summary::after { content: ""; width: 6px; height: 6px; border-r
   :host([fit]) .terminal > .main, :host([fit]) .terminal > .dock { overflow: auto; min-height: 0; align-content: start; scrollbar-width: thin; }
   .terminal { grid-template-columns: minmax(0, 1fr) 380px; }
 }
-@container (min-width: 720px) and (max-width: 1099px) { .chartbox { height: 320px; } details.swapd { position: static; } .stats { gap: 4px 28px; } }
+@container (min-width: 720px) and (max-width: 1099px) { .chartbox { height: 320px; } :host([fit]) .chartbox { height: min(320px, 24dvh); } details.swapd { position: static; } .stats { gap: 4px 28px; } }
 @container (max-width: 719px) { details.swapd { position: sticky; bottom: 0; } }
 
 @container (max-width: 719px) {

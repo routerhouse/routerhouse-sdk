@@ -13,6 +13,7 @@ export const CHAINS = {
   bnb: { id: 56, name: 'BNB Chain' },
   robinhood: { id: 4663, name: 'Robinhood Chain' },
   elysium: { id: 99901, name: 'Kinetiq Elysium' },
+  anubis: { id: 6714, name: 'Anubis' },
   solana: { id: 'solana', name: 'Solana' },
 };
 /** chain key -> symbol -> [address or mint, decimals]. A 0x address (EVM) is accepted too when you pass its decimals. */
@@ -21,6 +22,7 @@ export const TOKENS = {
   bnb: { BNB: [NATIVE, 18], USDT: ['0x55d398326f99059fF775485246999027B3197955', 18] },
   robinhood: { ETH: [NATIVE, 18], USDG: ['0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168', 6] },
   elysium: { HYPE: [NATIVE, 18], USDC: ['0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65', 6] },
+  anubis: { gasDAI: [NATIVE, 18], DAI: ['0x83fd06f0846d9d90b3016bf670efe2e0b11cde14', 18] },
   solana: { SOL: ['So11111111111111111111111111111111111111112', 9], USDC: ['EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 6] },
 };
 const chainChoices = Object.entries(CHAINS).map(([value, c]) => ({ name: c.name, value }));
@@ -55,7 +57,7 @@ export function fromUnits(raw, dec) {
 export function parseQuote(o) {
   const chain = String(o.chain ?? '').toLowerCase();
   if (!CHAINS[chain]) return { error: `Unknown chain. Use: ${Object.keys(CHAINS).join(', ')}` };
-  const t = TOKENS[chain]; const a = String(o.sell ?? '').toUpperCase(); const b = String(o.buy ?? '').toUpperCase();
+  const t = TOKENS[chain]; const sym = (x) => Object.keys(t).find((k) => k.toUpperCase() === String(x ?? '').toUpperCase()) ?? String(x ?? '').toUpperCase(); const a = sym(o.sell); const b = sym(o.buy);
   if (!t[a] || !t[b] || a === b) return { error: `Tokens on ${CHAINS[chain].name}: ${Object.keys(t).join(', ')}` };
   const units = toUnits(o.amount, t[a][1]);
   if (!units) return { error: 'That is not an amount.' };
@@ -113,14 +115,14 @@ export function quoteMessage(p, q) {
 /** The message for /venues: what is routed today (`enabled`), by how it is reached. A venue that is off is left out. */
 export function venuesMessage(chain, list) {
   const all = Array.isArray(list) ? list : list?.venues ?? [];
-  const on = all.filter((v) => v.enabled !== false && v.status !== 'off');
+  const on = all.filter((v) => v.enabled !== false && v.status !== 'off' && !v.paused); // a paused venue is not switched on
   const line = (v) => `• ${v.name ?? v.id}${v.status === 'testing' ? ' (testing)' : ''}`;
   const core = on.filter((v) => v.via === 'gully-core-pools'); const outside = on.filter((v) => v.via !== 'gully-core-pools');
   const fields = [];
   if (outside.length) fields.push({ name: `Venues (${outside.length})`, value: cut(outside.map(line).join('\n'), 1024) });
   if (core.length) fields.push({ name: `Gully Core pools (${core.length})`, value: cut(core.map(line).join('\n'), 1024) });
   return {
-    embeds: [{ title: `Venues on ${CHAINS[chain].name}`, description: on.length ? `${on.length} routed today. Every quote compares them.` : 'No venue is routed on this chain right now.', fields }],
+    embeds: [{ title: `Venues on ${CHAINS[chain].name}`, description: on.length ? `${on.length} switched on now. Every quote compares them.` : 'No venue is routed on this chain right now.', fields }],
     components: linkRow([{ label: 'Open RouterHouse', url: APP }]),
   };
 }

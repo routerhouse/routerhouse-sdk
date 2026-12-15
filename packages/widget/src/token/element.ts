@@ -178,7 +178,7 @@ export class RouterHouseTokenElement extends Base {
     return h('div', { class: 'state', role: 'status', 'data-feature': 'errors empty-anim' }, icon(ICONS.ghost, 64), h('strong', {}, title), h('span', { class: 'small' }, text), retry ? h('button', { class: 'btn', type: 'button', onclick: retry }, 'Try again') : null);
   }
   private by(): HTMLElement { return h('div', { class: 'by', 'data-feature': 'attribution' }, 'Routed by ', h('a', { href: 'https://routerhouse.xyz/', target: '_blank', rel: 'noopener noreferrer' }, 'RouterHouse'), h('div', { class: 'sp' }), 'Chart: ', this.layout === 'terminal' ? h('a', { href: 'https://github.com/klinecharts/KLineChart', target: '_blank', rel: 'noopener noreferrer' }, 'KLineChart') : h('a', { href: 'https://www.tradingview.com/lightweight-charts/', target: '_blank', rel: 'noopener noreferrer' }, 'Lightweight Charts')); }
-  private header(): HTMLElement {
+  private header(inline?: HTMLElement): HTMLElement {
     const t = this.tokenA!; const ch = t.change24hPct ?? change24hFromCandles(this.candles); const p = t.price?.usd ?? null;
     const logo = t.logo && this.getAttribute('logos') !== 'off' && /^https:\/\//.test(t.logo) ? h('img', { class: 'logo', src: t.logo, alt: '', referrerpolicy: 'no-referrer' }) : h('div', { class: 'logo kit' });
     (logo as HTMLImageElement).onerror = () => logo.replaceWith(h('div', { class: 'logo kit' }));
@@ -191,7 +191,7 @@ export class RouterHouseTokenElement extends Base {
       h('div', { class: 'logos', 'data-feature': 'header-marks' }, logo, cm ? h('img', { class: 'chainmk', src: cm, alt: '', referrerpolicy: 'no-referrer' }) : null),
       h('div', { style: 'min-width:0' }, h('div', { class: 'sym' }, t.symbol ?? shortAddr(this.address), ' ', h('span', { class: 'nm' }, t.name && t.name !== t.symbol ? t.name : ''), test ? h('span', { class: 'chip warn', 'data-feature': 'test-token' }, 'Test token') : null),
         h('div', { class: 'row small muted' }, h('span', { class: 'mono' }, shortAddr(this.address)), h('button', { class: 'ibtn', type: 'button', 'aria-label': 'Copy address', 'data-feature': 'copy-address', onclick: () => void navigator.clipboard?.writeText(this.address) }, icon(ICONS.copy, 14)))),
-      h('div', { class: 'sp' }), h('div', {}, pxEl, ch == null ? null : h('div', { class: 'small mono ' + (ch >= 0 ? 'up' : 'down'), 'data-feature': 'change24h', style: 'text-align:right' }, `${ch >= 0 ? '+' : ''}${ch.toFixed(2)}% 24 h`, info(t.price?.text)))));
+      inline ?? null, h('div', { class: 'sp' }), h('div', {}, pxEl, ch == null ? null : h('div', { class: 'small mono ' + (ch >= 0 ? 'up' : 'down'), 'data-feature': 'change24h', style: 'text-align:right' }, `${ch >= 0 ? '+' : ''}${ch.toFixed(2)}% 24 h`, info(t.price?.text)))));
   }
   private stats(): HTMLElement {
     const t = this.tokenA!; const dl = h('dl', { class: 'stats' });
@@ -221,7 +221,7 @@ export class RouterHouseTokenElement extends Base {
   }
   private body(): Kid[] {
     const lay = this.layout; const t = this.tokenA!; const unread = this.state === 'unread'; const term = lay === 'terminal';
-    const head = [this.header(), this.stats(), this.curve(t)];
+    const head = term ? [this.header(this.stats()), this.curve(t)] : [this.header(), this.stats(), this.curve(t)]; // the terminal keeps name, figures and price on ONE row
     const chart = unread ? this.unread() : term ? h('div', { class: 'chartwrap prowrap', 'data-prowrap': '' }, h('div', { 'data-pro': '' }, h('div', { class: 'skeleton', role: 'status', 'aria-label': 'Loading the chart' }))) : h('div', { class: 'chartwrap' }, this.toolbar(), h('div', { class: 'cb' }, h('div', { class: 'chartbox', 'data-chart': '', 'data-feature': 'candles area volume-bars', role: 'img', 'aria-label': `${t.symbol ?? 'Token'} price chart in US dollars` }), h('i', { class: 'last', 'data-last': '', hidden: true })), h('div', { class: 'vstrip', 'data-strip': '', role: 'group', 'aria-label': 'Where each trade filled: official venue marks' }));
     const mid = h('div', { class: 'mid', 'data-mid': '' }); mid.append(...(term ? [this.live()] : []), this.pressBox(), this.routeStrip());
     const swap = this.swapBox();

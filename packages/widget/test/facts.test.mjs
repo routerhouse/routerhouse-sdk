@@ -34,3 +34,11 @@ test('readFacts: one request per token for 30 s; a failed read is null (never a 
   assert.equal(await readFacts('https://t2', 'k', 8453, '0x2', async () => ({ ok: false, json: async () => ({}) })), null);
   assert.equal(await readFacts('https://t3', 'k', 8453, '0x2', async () => { throw new Error('net'); }), null);
 });
+
+test('readFacts: a failed read (the keyless 429) is not kept for 30 s as "not found"; the next ask goes to the API again', async () => {
+  let calls = 0;
+  const f = async () => (++calls === 1 ? new Response('{}', { status: 429 }) : new Response(JSON.stringify({ decimals: 18, symbol: 'X' }), { status: 200 }));
+  assert.equal(await readFacts('https://x.test', null, 8453, '0x00000000000000000000000000000000000000aa', f), null);
+  const again = await readFacts('https://x.test', null, 8453, '0x00000000000000000000000000000000000000aa', f);
+  assert.equal(again?.decimals, 18); assert.equal(calls, 2);
+});
