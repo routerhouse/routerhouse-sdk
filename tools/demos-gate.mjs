@@ -113,11 +113,12 @@ export async function runGate({ base = 'http://127.0.0.1:4890', only = null, siz
   const fail = (demo, where, what) => { (per[demo] ??= []).push(`${where}: ${what}`); fails.push(`${demo} ${where}: ${what}`); if (!quiet) console.log(`FAIL ${demo} ${where}: ${what}`); };
   // the live facts, read once by the browser
   const ctx0 = await browser.newContext(); const p0 = await ctx0.newPage(); await p0.goto('about:blank');
-  const get = (path) => p0.evaluate(async (u) => { try { const r = await fetch('https://api.routerhouse.xyz' + u); return r.ok ? await r.json() : null; } catch { return null; } }, path);
+  // the keyless per-IP limit answers 429 now and then: wait as a visitor's page would and ask again
+  const get = async (path) => { for (let i = 0; i < 5; i++) { const r = await p0.evaluate(async (u) => { try { const x = await fetch('https://api.routerhouse.xyz' + u); return { status: x.status, body: x.ok ? await x.json() : null }; } catch { return { status: 0, body: null }; } }, path); if (r.body) return r.body; await new Promise((z) => setTimeout(z, 1500 * (i + 1))); } return null; };
   const chains = (await get('/v1/chains'))?.chains ?? [];
   const venueLists = {}; for (const c of chains.filter((x) => x.family === 'evm')) venueLists[c.chainId] = (await get(`/v1/chains/${c.chainId}/venues`))?.venues ?? [];
   await ctx0.close();
-  if (!chains.length) throw new Error('the live /v1/chains answered nothing: the gate cannot compare figures');
+  if (!chains.length) { await browser.close(); throw new Error('the live /v1/chains answered nothing: the gate cannot compare figures'); }
   const banned = [...BANNED, ...extraBanned()];
   const ids = Object.keys(DEMOS).filter((d) => !only || only.includes(d));
   for (const id of ids) {
