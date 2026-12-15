@@ -114,7 +114,7 @@ export const loadFees = () => (feesP ??= fetch(`${KIT}fees.json`).then((r) => r.
  * The integrator fee parameters for one swap, and what to tell the visitor.
  *   Solana: 10 bps to the RouterHouse Squad. SOL is paid as lamports to the Squad wallet; another token goes to the
  *           Squad's token account of that mint. A pair with neither is quoted without the demo fee, and says so.
- *   EVM:    off (owner decision). Integrator fees are open on Base, BNB Chain and Robinhood Chain; the demos do not
+ *   EVM:    off for now. Integrator fees are open on Base, BNB Chain and Robinhood Chain; the demos do not
  *           charge one there yet. Kinetiq Elysium and Anubis answer 422 NOT_SUPPORTED_YET until they open.
  */
 export function feeParams(fees, chain, tin, tout) {

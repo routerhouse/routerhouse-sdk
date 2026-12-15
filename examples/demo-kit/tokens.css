@@ -57,7 +57,7 @@
   --rh-s1: #C2410C; --rh-s2: #3754A0; --rh-s3: #0B8A5F; --rh-s4: #7B4DFF; --rh-s5: #9A5D00;
   --rh-shadow: 0 12px 32px rgba(15, 14, 11, .12);
 }
-/* ---------- accent variants (owner decision) ---------- */
+/* ---------- accent variants ---------- */
 :root[data-accent="lime"] { --rh-accent: #C6F432; --rh-accent-text: #C6F432; --rh-accent-soft: rgba(198, 244, 50, .13); }
 :root[data-accent="lime"][data-theme="light"] { --rh-accent-text: #4A5E00; --rh-accent-soft: rgba(150, 190, 0, .2); }
 :root[data-accent="rail"] { --rh-accent: #7C9BFF; --rh-accent-text: #9DB4FF; --rh-accent-soft: rgba(124, 155, 255, .15); }
