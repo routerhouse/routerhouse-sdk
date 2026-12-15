@@ -142,13 +142,14 @@ export async function runGate({ base = 'http://127.0.0.1:4890', only = null, siz
       page.on('console', (m) => { if (m.type() === 'error' && !/status of (429|503) /.test(m.text())) errs.push(m.text().slice(0, 220)); });
       page.on('pageerror', (e) => errs.push('pageerror ' + String(e).slice(0, 200)));
       page.on('response', (r) => { if (r.status() === 404 && r.url().startsWith(base)) errs.push(`404 ${r.url().slice(base.length)}`); });
+      const apiLog = []; let tStart = Date.now(); page.on('response', (r) => { if (r.url().startsWith('https://api.routerhouse.xyz')) apiLog.push(`${Date.now() - tStart} ms ${r.status()} ${r.url().replace('https://api.routerhouse.xyz', '').split('?')[0].slice(-34)}`); }); // evidence for a late page: which API answers came when (a 429 = the keyless limit, shared by every job on this IP)
       try {
-        const t0 = Date.now(); const res = await page.goto(`${base}/${D.path}?theme=${theme}`, { waitUntil: 'domcontentloaded' });
+        const t0 = Date.now(); tStart = t0; const res = await page.goto(`${base}/${D.path}?theme=${theme}`, { waitUntil: 'domcontentloaded' });
         if (res && res.status() >= 400) { fail(id, where, `the page answers ${res.status()}`); await ctx.close(); continue; }
         const readyFn = D.ready.toString();
         let ok = false; const stop = t0 + 3000;
         while (Date.now() < stop) { ok = await page.evaluate(`(() => { ${q.toString()} return (${readyFn})(); })()`).catch(() => false); if (ok) break; await page.waitForTimeout(100); }
-        if (!ok) fail(id, where, 'no data on screen within 3 s (empty or "reading" state)');
+        if (!ok) fail(id, where, `no data on screen within 3 s (empty or "reading" state); API answers: ${apiLog.join(', ') || 'none yet'}`);
         await page.waitForTimeout(1800);
         const pausedNames = (venueLists[D.chain] ?? []).filter((v) => v.paused || v.enabled === false).map((v) => v.name);
         const s = await page.evaluate(`(() => { ${q.toString()} return (${scan.toString()})(${JSON.stringify({ main: D.main, venues: D.venues, skip: D.skip, paused: pausedNames })}); })()`);
