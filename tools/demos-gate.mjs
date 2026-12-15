@@ -96,7 +96,7 @@ function scan({ main, venues, skip, paused }) {
 
 /** playwright-core from PLAYWRIGHT_PATH (the CI image), the repo, or the home folder. */
 export function loadChromium() {
-  for (const p of [process.env.PLAYWRIGHT_PATH, root, process.env.USERPROFILE, process.env.HOME].filter(Boolean)) { try { return createRequire(pathToFileURL(join(p, 'x.js')))('playwright-core').chromium; } catch { /* next */ } }
+  for (const p of [process.env.PLAYWRIGHT_PATH, root, process.env.USERPROFILE, process.env.HOME].filter(Boolean)) { for (const m of ['playwright-core', 'playwright']) { try { return createRequire(pathToFileURL(join(p, 'x.js')))(m).chromium; } catch { /* next */ } } }
   return null;
 }
 
