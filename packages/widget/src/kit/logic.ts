@@ -7,7 +7,7 @@ export type KitToken = TokenInfo & { name?: string; logoURI?: string; liquidityU
 /** Liquidity under this many dollars gets the Thin chip. */
 export const THIN_USD = 500;
 
-const TESTNET_IDS = new Set([485590, 421614, 84532, 97, 11155111, 46630, 17000, 998]);
+const TESTNET_IDS = new Set([421614, 84532, 97, 11155111, 46630, 17000, 998]);
 /** Test networks never appear in the Kit's pickers. */
 export function isTestnetChain(c: { chainId: number; name?: string; testnet?: boolean }): boolean {
   return c.testnet === true || TESTNET_IDS.has(c.chainId) || /testnet|sepolia|devnet|goerli|holesky/i.test(c.name ?? '');

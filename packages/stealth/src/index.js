@@ -17,7 +17,7 @@ export const SCHEME_ID = 1;
 /** Canonical CREATE2 deployments (same bytecode), read with eth_getCode on 2026-12-08. */
 export const ERC5564_ANNOUNCER = '0x55649E01B5Df198D18D95b5cc5051630cfD45564';
 export const ERC6538_REGISTRY = '0x6538E6bf4B0eBd30A8Ea093027Ac2422ce5d6538';
-export const DEPLOYED_ON = Object.freeze([1, 8453, 56, 4663, 99901]); // not on Anubis 6714 or Gully Chain testnet 485590
+export const DEPLOYED_ON = Object.freeze([1, 8453, 56, 4663, 99901]); // not on Anubis 6714
 
 const N = secp256k1.CURVE.n;
 const hex = (b) => '0x' + bytesToHex(b);

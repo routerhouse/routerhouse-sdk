@@ -52,5 +52,5 @@ test('calldata shapes and the Announcement topic', () => {
   assert.equal(ann.to, S.ERC5564_ANNOUNCER);
   assert.equal((ann.data.length - 2) / 2, 4 + 4 * 32 + (32 + 64) + (32 + 32));
   assert.equal(S.ANNOUNCEMENT_TOPIC, '0x5f0eab8057630ba7676c49b4f21a0231414e79474595be8e4c432fbf6bf0f4e7');
-  assert.ok(S.DEPLOYED_ON.includes(99901) && !S.DEPLOYED_ON.includes(485590));
+  assert.ok(S.DEPLOYED_ON.includes(99901) && !S.DEPLOYED_ON.includes(6714));
 });
