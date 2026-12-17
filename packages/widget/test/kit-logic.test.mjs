@@ -8,7 +8,6 @@ const tok = (o = {}) => ({ address: USDC, symbol: 'USDC', decimals: 6, name: 'US
 test('chain picker rows: test networks dropped, unserved chains say "Swaps open soon"', () => {
   const rows = chainRows([
     { chainId: 8453, name: 'Base', family: 'evm', nativeToken: 'ETH', status: 'live' },
-    { chainId: 485590, name: 'Gully Chain Testnet', family: 'evm', nativeToken: 'ETH', status: 'live' },
     { chainId: 84532, name: 'Base Sepolia', family: 'evm', nativeToken: 'ETH', status: 'live' },
     { chainId: 1, name: 'Ethereum', family: 'evm', nativeToken: 'ETH', status: 'unavailable' },
   ]);

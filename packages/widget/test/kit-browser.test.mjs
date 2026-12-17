@@ -16,7 +16,7 @@ const THIN = '0x1111111111111111111111111111111111111111';
 const TX_OK = '0x' + 'ab'.repeat(32), TX_BAD = '0x' + 'cd'.repeat(32);
 const CHAINS = { chains: [
   { chainId: 8453, name: 'Base', family: 'evm', nativeToken: 'ETH', status: 'live' },
-  { chainId: 485590, name: 'Gully Chain Testnet', family: 'evm', nativeToken: 'ETH', status: 'live' },
+  { chainId: 84532, name: 'Base Sepolia', family: 'evm', nativeToken: 'ETH', status: 'live' },
   { chainId: 56, name: 'BNB Chain', family: 'evm', nativeToken: 'BNB', status: 'live' },
   { chainId: 1, name: 'Ethereum', family: 'evm', nativeToken: 'ETH', status: 'unavailable' },
 ] };
@@ -95,7 +95,7 @@ window.ready = true;
     // Chain picker: the testnet is never listed; the unserved chain is shown, disabled, "Swaps open soon".
     const cp = page.locator('routerhouse-chain-picker');
     await cp.locator('[data-chain="56"]').waitFor();
-    assert.equal(await cp.locator('[data-chain="485590"]').count(), 0);
+    assert.equal(await cp.locator('[data-chain="84532"]').count(), 0);
     assert.equal(await cp.locator('[data-chain="1"]').isDisabled(), true);
     assert.match(await cp.locator('[data-chain="1"]').textContent(), /Swaps open soon/);
     await cp.locator('[data-chain="56"]').click();
