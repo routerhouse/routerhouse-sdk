@@ -258,8 +258,8 @@ async function main() {
   // Content-Security-Policy per route. Our own pages: no inline script, no inline style. The widget examples keep their
   // inline scripts (allowed by hash, computed here) and the widget's own inline styles.
   // img-src: official chain and venue marks served by routerhouse.xyz; a token's own mark as the token-metadata API names it (api.routerhouse.xyz for Solana, the Trust Wallet asset repo for EVM tokens)
-  const REST = "img-src 'self' data: https://routerhouse.xyz https://api.routerhouse.xyz https://raw.githubusercontent.com; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors https://docs.routerhouse.xyz https://routerhouse.xyz; object-src 'none'"; // our docs and landing may show a demo in a lazy iframe (?embed=1); nobody else may frame it
-  const REST_APP = REST.replace('frame-ancestors https://docs.routerhouse.xyz https://routerhouse.xyz', "frame-ancestors 'self'"); // the example runs inside our own shell page
+  const REST = "img-src 'self' data: https://routerhouse.xyz https://api.routerhouse.xyz https://raw.githubusercontent.com; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors https://docs.routerhouse.xyz; object-src 'none'"; // our docs and landing may show a demo in a lazy iframe (?embed=1); nobody else may frame it
+  const REST_APP = REST.replace('frame-ancestors https://docs.routerhouse.xyz', "frame-ancestors 'self'"); // the example runs inside our own shell page
   const csp = { default: `default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.routerhouse.xyz; frame-src 'self'; ${REST}`, routes: {} };
   for (const route of ['html', 'html-widget', 'vite', 'nextjs']) {
     if (!existsSync(join(out, route, 'app'))) continue;
