@@ -1,6 +1,6 @@
 // The places RouterHouse lives: ONE list in this repo. The README buttons (tools/brand/github.mjs BUTTONS, then
 // tools/readmes.mjs LINKS), the examples repo (tools/examples-repo.mjs) read it; tools/links.test.mjs holds the CLI
-// welcome screen (packages/cli/src/brand.ts) and the demo footer (examples/demo-kit/ui.js) to it.
+// welcome screen (packages/cli/src/brand.ts) to it. The demo header and footer are generated (examples/demo-kit/chrome).
 // The community links are the owner's list of 2026-12-13, in the owner's order (the same accounts as the gully-ops
 // registry `routerhouse.socials` and sites/routerhouse/links.json). Instagram is official since 2026-12-13.
 //

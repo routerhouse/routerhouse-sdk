@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 // The live demos (demo.routerhouse.xyz): what must stay true of the example folders it is built from.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,6 +12,7 @@ const ex = (...p) => join(root, 'examples', ...p);
 const OWN = ['swap-app', 'terminal', 'token-chart', 'token-box', 'dca-dashboard', 'agent-chat', 'telegram-web', 'discord-web', 'demos'];
 const SQUAD = '7S9b5c2vEYhiVzqijW2SehGzJ5DAio1X2KdN2fEXgykX';
 
+const CHROME = Object.fromEntries(['header', 'footer'].map((n) => [n, readFileSync(ex(`demo-kit/chrome/${n}.html`), 'utf8')]));
 test('every route has its example folder and page', () => {
   for (const folder of Object.values(ROUTES)) assert.ok(existsSync(ex(folder, 'index.html')), `examples/${folder}/index.html`);
   assert.ok(existsSync(ex('demos/index.html')));
@@ -112,7 +114,7 @@ test('boot.js sets the theme and asks for the preloaded fonts; the page shows af
   assert.match(readFileSync(ex('demo-kit/ui.js'), 'utf8'), /Promise\.race\(\[window\.rhFonts[^\n]*setTimeout\(r, 2500\)[^\n]*rh-ready/);
   assert.match(boot, /'rh-demo-theme'/, 'the same theme key as ui.js');
   assert.match(readFileSync(ex('demo-kit/ui.js'), 'utf8'), /const THEME_KEY = 'rh-demo-theme'/);
-  assert.match(readFileSync(ex('demo-kit/ui.js'), 'utf8'), /querySelector\('body>header\.top\[data-ph\]'\)/, 'ui.js replaces the empty header');
+  assert.match(readFileSync(ex('demo-kit/ui.js'), 'utf8'), /querySelector\('\.dbar\[data-ph\]'\)/, 'ui.js replaces the empty demo bar');
 });
 
 // The built site (2026-12-14, speed + Blueprint): built once into a temp folder and read as served
@@ -149,7 +151,8 @@ test('the module graph of a page is one bundle + its chunks, all listed as modul
     const e = t.match(/<script type="module" src="(\/_b\/[^"]+\.js)"><\/script>/); assert.ok(e, r);
     const chunks = [...readFileSync(join(out, e[1]), 'utf8').matchAll(/from"\.\/(c-[A-Z0-9]+\.js)"/g)].map((m) => '/_b/' + m[1]);
     for (const c of chunks) assert.match(t, new RegExp(`<link rel="modulepreload" href="${c.replace(/[.]/g, '\\.')}">`), `${r}: ${c}`);
-    assert.match(t, /<header class="top" data-ph aria-hidden="true"><\/header>/, `${r}: the same-size empty header`);
+    assert.ok(t.includes(CHROME.header.trim()), `${r}: the header of every RouterHouse site`); if (r) assert.match(t, /<div class="dbar" data-ph aria-hidden="true"><\/div>/, `${r}: the same-size empty demo bar`);
+    if (!/<main[^>]*data-tool/.test(t)) assert.ok(t.includes(CHROME.footer.trim()), `${r}: the footer of every RouterHouse site`);
     if (/<main[^>]*data-tool/.test(t)) continue; // a tool page (the Token box) gives the screen to the tool: no title block
     assert.match(t, /<div class="wrap pghead"><div class="pg-h"><h1><svg[^>]*class="ic"/, `${r}: the page head with its icon, in the HTML`);
   }
@@ -169,11 +172,12 @@ test('fonts: subset files, swap with metric-matched fallbacks, the page head wai
   assert.match(readFileSync(ex('demo-kit/demo.css'), 'utf8'), /html:not\(\.rh-fonts\) \.pghead\{visibility:hidden/);
 });
 
-test('the header and footer use the official Roofline mark files (byte-identical), never a drawn copy', () => {
-  const ui = readFileSync(ex('demo-kit/ui.js'), 'utf8');
-  assert.match(ui, /marks\/brand\/mark-roofline-on-dark\.svg/); assert.match(ui, /marks\/brand\/mark-roofline-on-light\.svg/);
-  const top = ui.slice(ui.indexOf("const top = h('header'"), ui.indexOf("const down = h('div'"));
-  assert.doesNotMatch(top, /\bmark\(/, 'the header does not draw the mark');
+test('the header and footer are the ones of every RouterHouse site: the generated files, unchanged, and no second copy in ui.js', () => {
+  const dir = ex('demo-kit/chrome'); const sums = readFileSync(join(dir, 'SHA256SUMS'), 'utf8').trim().split('\n').map((l) => l.split('  '));
+  assert.ok(sums.length >= 10);
+  for (const [sha, f] of sums) assert.equal(createHash('sha256').update(readFileSync(join(dir, f))).digest('hex'), sha, `${f}: written by gully-ops sites/routerhouse/export-chrome.mjs, never edited here`);
+  const ui = readFileSync(ex('demo-kit/ui.js'), 'utf8'); assert.doesNotMatch(ui, /h\('(header|footer)'/, 'ui.js draws no header or footer of its own');
+  for (const w of ['Swap', 'Venues', 'Explorer', 'Build', 'More', 'Open app', 'Theme: ']) assert.ok(CHROME.header.includes(w), w);
 });
 
 test('the featured quote box reserves the venue line before the quote arrives (no layout shift on load)', () => {

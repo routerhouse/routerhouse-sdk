@@ -5,6 +5,7 @@ import { CHAINS, servedChains, KIT, REPO, chainOf, tokensOf, tokenByAddress, fmt
 import { discover, listWallets, connect, disconnect, connection, onWallets, send } from './wallet.js';
 import { DEMOS } from './demos.js';
 import { ICON_PATHS } from './icons.js';
+import { menus } from './chrome/menus.js'; // the header's menus: the same file as on every RouterHouse site
 
 // ---------- DOM ----------
 export function h(tag, attrs = {}, ...kids) {
@@ -81,8 +82,9 @@ export function sheet(title, body, { wide = false } = {}) {
     const r = d.getBoundingClientRect(); const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
     if (inside) return;
     close();
-    const top = document.querySelector('header.top'); const tb = top?.getBoundingClientRect();
-    if (tb && e.clientY <= tb.bottom) { const t = document.elementFromPoint(e.clientX, e.clientY)?.closest('button,a'); if (t && top.contains(t)) t.click(); }
+    const tops = [document.querySelector('header.top'), document.querySelector('.dbar')].filter(Boolean);
+    const top = tops.find((t) => { const b = t.getBoundingClientRect(); return e.clientY >= b.top && e.clientY <= b.bottom; });
+    if (top) { const t = document.elementFromPoint(e.clientX, e.clientY)?.closest('button,a'); if (t && top.contains(t)) t.click(); }
   });
   document.body.append(d); d.showModal(); document.body.classList.add('has-sheet');
   return { el: d, close };
@@ -101,15 +103,11 @@ export function setChain(id) {
   state.subs.forEach((f) => f(c));
 }
 const THEMES = ['dark', 'light', 'system'];
-const THEME_ICON = { dark: 'moon', light: 'sun', system: 'monitor' };
 const THEME_NAME = { dark: 'Dark', light: 'Light', system: 'System' };
-const wordmark = (w = 160) => [h('img', { class: 'wm on-dark', src: `${KIT}marks/brand/wordmark-on-dark.svg`, width: w, height: w / 8, alt: 'RouterHouse' }), h('img', { class: 'wm on-light', src: `${KIT}marks/brand/wordmark-on-light.svg`, width: w, height: w / 8, alt: 'RouterHouse' })];
-// the official Roofline mark (orange dot), the kit files unchanged: one per theme
-const roofline = (size = 32) => [h('img', { class: 'mk on-dark', src: `${KIT}marks/brand/mark-roofline-on-dark.svg`, width: size, height: size, alt: '' }), h('img', { class: 'mk on-light', src: `${KIT}marks/brand/mark-roofline-on-light.svg`, width: size, height: size, alt: '' })];
-
 /**
- * The app shell of every demo: header (Roofline mark, "RouterHouse demo", demo switcher, chain, wallet, theme),
- * the "API not reachable" notice and the footer. `demo` = { id (or name + folder + run), chains?, wallet?, home? }.
+ * The shell of every demo. The site header and footer are in the page's HTML already (demo-kit/chrome, the same source as every
+ * RouterHouse site); this wires their menus, theme buttons and API line, and draws the demo's own bar under the header (demo
+ * switcher, chain, wallet) and the "API not reachable" notice. `demo` = { id (or name + folder + run), chains?, wallet?, home? }.
  */
 export function shell(demo) {
   discover();
@@ -129,88 +127,39 @@ export function shell(demo) {
     walletBtn.setAttribute('aria-label', c ? `Wallet ${short(c.address)}` : 'Connect wallet');
   };
   onChain(paint); onWallets(paint); paint();
-  // Blueprint header (direction A pack, design/hybrid-directions-2026-12-13: lib/core.js header + rha.js top/themeCycle):
-  // logo (Roofline mark + wordmark), the demo switcher, the RouterHouse bar with Demos current, then the chain, the
-  // wallet, the one "Open app" action and the Dark -> Light -> System switch with its name
-  const themeBtn = h('button', { class: 'btn g ra-theme', type: 'button' });
-  const paintTheme = () => { const p = root.dataset.themePref; put(themeBtn, icon(THEME_ICON[p], 20), h('span', { class: 'ra-tl' }, THEME_NAME[p])); themeBtn.setAttribute('aria-label', `Theme: ${THEME_NAME[p]}. Change`); themeBtn.title = `Theme: ${THEME_NAME[p]}`; };
-  themeBtn.onclick = () => { const next = THEMES[(THEMES.indexOf(root.dataset.themePref) + 1) % 3]; localStorage.setItem(THEME_KEY, next); applyTheme(next); paintTheme(); };
-  paintTheme();
+  const themeBtns = [...document.querySelectorAll('[data-rh-theme]')];
+  const paintTheme = () => { const p = root.dataset.themePref, next = THEMES[(THEMES.indexOf(p) + 1) % 3]; for (const b of themeBtns) b.setAttribute('aria-label', `Theme: ${THEME_NAME[p].toLowerCase()}. Switch to ${THEME_NAME[next].toLowerCase()}`); for (const t of document.querySelectorAll('[data-rh-theme-t]')) t.textContent = `Theme: ${THEME_NAME[p]}`; };
+  for (const b of themeBtns) b.addEventListener('click', () => { const next = THEMES[(THEMES.indexOf(root.dataset.themePref) + 1) % 3]; localStorage.setItem(THEME_KEY, next); applyTheme(next); paintTheme(); });
+  paintTheme(); menus();
   const switchBtn = h('button', { class: 'hb sw', type: 'button', 'aria-haspopup': 'dialog', 'aria-label': `Demo: ${demo.name}. Switch demo`, onclick: () => pickDemo(demo, home) }, icon(demo.icon ?? 'grid', 18), h('span', {}, demo.name), icon('down', 14));
-  const NAV = [['swap', 'Swap', 'https://app.routerhouse.xyz/'], ['store', 'Venues', 'https://app.routerhouse.xyz/venues/'], ['terminal', 'Build', 'https://docs.routerhouse.xyz/'], ['cplay', 'Demos', home, true], ['activity', 'Status', 'https://status.routerhouse.xyz/']];
-  const top = h('header', { class: 'top' }, h('div', { class: 'twrap' },
-    h('a', { class: 'logo', href: home, 'aria-label': 'RouterHouse live demos: all demos', 'data-product-logo': '' }, roofline(32), h('span', { class: 'lkw' }, wordmark(160))),
-    switchBtn,
-    h('nav', { class: 'nav-items', 'aria-label': 'RouterHouse' }, NAV.map(([i, t, u, cur]) => h('a', { href: u, ...(cur ? { 'aria-current': 'page' } : {}) }, icon(i), t))),
-    h('div', { class: 'act' }, offered.length > 1 || demo.showChain ? chainBtn : null, demo.wallet === false ? null : walletBtn,
-      h('a', { class: 'btn p oapp', href: 'https://app.routerhouse.xyz/' }, icon('upright'), 'Open app'), themeBtn)));
+  const bar = h('nav', { class: 'dbar', 'aria-label': 'This demo' }, h('div', { class: 'dbar-in' }, switchBtn, h('span', { class: 'sp' }), offered.length > 1 || demo.showChain ? chainBtn : null, demo.wallet === false ? null : walletBtn));
   const down = h('div', { class: 'apidown', hidden: true, role: 'alert' }, icon('alert', 20), h('span', {}, h('b', {}, 'API not reachable. '), 'The RouterHouse servers do not answer right now. Live quotes come back by themselves; until then a quote is shown only where one was recorded, and it is labelled Recorded.'), h('button', { class: 'btn s', type: 'button', onclick: () => checkApi(true) }, icon('refresh'), 'Try again'));
-  // the page's own HTML holds an empty header of the same size (the build puts it there), so the page paints before
-  // this script arrives and nothing moves when the real header replaces it
-  const ph = document.querySelector('body>header.top[data-ph]');
-  if (ph) { ph.replaceWith(top); document.body.prepend(down); } else document.body.prepend(top, down);
-  // Blueprint footer (direction A pack: rha.js footA): a live "right now" strip from the public figures, four short groups
-  // with an icon on every row (folded on phones), the official social marks with their handles, legal + badges.
-  const ext = { target: '_blank', rel: 'noopener' };
-  const row = (ic, text, href, x) => h('li', {}, h('a', { href, ...(x ? ext : {}) }, icon(ic), h('span', {}, text), x ? icon('upright', 12) : null));
-  const smark = (dark, light) => light ? [h('img', { class: 'mk on-dark', src: `${KIT}marks/social/${dark}`, width: 20, height: 20, alt: '', loading: 'lazy' }), h('img', { class: 'mk on-light', src: `${KIT}marks/social/${light}`, width: 20, height: 20, alt: '', loading: 'lazy' })] : h('img', { class: 'mk', src: `${KIT}marks/social/${dark}`, width: 20, height: 20, alt: '', loading: 'lazy' });
-  const small = matchMedia('(max-width: 767px)').matches;
-  const group = (ic, title, items) => { items = items.filter(Boolean); return h('details', { class: 'ra-g', open: small ? null : '' }, h('summary', {}, icon(ic), h('span', {}, title), h('small', { class: 'mono' }, String(items.length)), icon('down', 14)), h('ul', {}, items)); };
-  // live strip: real public figures only (status uptime, median quote time, venues, quotes a day, the latest route);
-  // read once the footer comes near the screen, a dash until then and when the API does not answer
-  const apiChip = h('a', { class: 'ra-up', href: 'https://status.routerhouse.xyz/', ...ext }, h('i', { class: 'ra-dot', 'aria-hidden': 'true' }), icon('activity'), h('span', {}, 'Checking the API'));
-  const p50 = h('b', { class: 'mono' }, '–'), ven = h('b', { class: 'mono' }, '–'), last = h('span', {}, 'Waiting for the latest route');
-  const spark = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); spark.setAttribute('class', 'ra-f7'); spark.setAttribute('viewBox', '0 0 70 24'); spark.setAttribute('preserveAspectRatio', 'none'); spark.setAttribute('role', 'img'); spark.setAttribute('aria-label', 'Quotes a day, last 7 days');
-  const strip = h('div', { class: 'ra-now', 'data-live-chart': 'RouterHouse right now', 'data-chart-unit': 'API uptime, median quote time, venues, quotes a day', 'data-chart-range': 'last 7 days' },
-    apiChip, h('span', { class: 'ra-nk' }, icon('timer'), p50, h('small', {}, 'ms median quote')), h('span', { class: 'ra-nk' }, icon('store'), ven, h('small', {}, 'venues switched on')),
-    h('span', { class: 'ra-nk' }, icon('chartcol'), spark, h('small', {}, 'quotes a day, 7 days')), h('span', { class: 'ra-nk ra-last' }, icon('route'), last));
-  let figs = null;
-  const readFigures = async () => {
-    const get = (u) => fetch(`https://api.routerhouse.xyz/v1/public/${u}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    const [pr, imp, rt] = await Promise.all([get('proof'), get('improvement?days=7'), get('routes')]);
-    figs = { pr, imp, rt }; strip.dataset.chartUpdated = new Date().toISOString();
-    if (pr?.latency?.totalMs?.p50 != null) p50.textContent = String(pr.latency.totalMs.p50);
-    if (pr?.venuesLive != null) ven.textContent = String(pr.venuesLive);
-    if (imp?.daily?.length) { const m = new Map(); for (const d of imp.daily) m.set(d.day, (m.get(d.day) || 0) + d.quotes); const days = [...m].sort((x, y) => x[0].localeCompare(y[0])).slice(-7); const hi = Math.max(...days.map((d) => d[1]), 1);
-      spark.replaceChildren(...days.map(([day, n], i) => { const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); r.setAttribute('class', 'b'); r.setAttribute('x', i * 10 + 1); r.setAttribute('y', 24 - (n / hi) * 22); r.setAttribute('width', 8); r.setAttribute('height', (n / hi) * 22); r.setAttribute('rx', 1); const t = document.createElementNS('http://www.w3.org/2000/svg', 'title'); t.textContent = `${day}: ${n} quotes`; r.append(t); return r; })); }
-    const R = rt?.routes?.[0]; if (R) last.textContent = `Last route: ${R.inSymbol} → ${R.outSymbol} on ${R.chainName}, ${R.legs?.map((l) => l.venue).join(' + ') ?? ''}`;
-    paintUp();
-  };
-  const paintUp = () => { const u = figs?.pr?.status?.apiUptime7d; if (apiChip.classList.contains('down')) return; apiChip.lastChild.textContent = u != null ? `API up ${(u * 100).toFixed(2)} % over 7 days` : 'RouterHouse API answering'; };
-  const groups = h('nav', { class: 'ra-groups', 'aria-label': 'Footer' },
-    group('grid', 'This demo', [row('grid', 'All demos', home), demo.folder ? row('code', 'View code', `${REPO}/tree/main/examples/${demo.folder}`, true) : null,
-      demo.folder ? h('li', {}, h('button', { type: 'button', onclick: () => useTemplate(demo) }, icon('layers'), h('span', {}, 'Use this template'))) : null]),
-    group('terminal', 'Build', [row('book', 'Docs', 'https://docs.routerhouse.xyz/', true), row('bot', 'MCP for agents', 'https://mcp.routerhouse.xyz/', true), row('code', 'All examples', `${REPO}/tree/main/examples`, true)]),
-    group('layers', 'Product', [row('swap', 'Swap', 'https://app.routerhouse.xyz/', true), row('store', 'Venues', 'https://app.routerhouse.xyz/venues/', true), row('tag', 'Plans and pricing', 'https://app.routerhouse.xyz/pricing/', true), row('activity', 'Status', 'https://status.routerhouse.xyz/', true)]),
-    group('home', 'Company', [row('file', 'Blog', 'https://blog.routerhouse.xyz/', true), row('shield', 'Security', 'https://docs.routerhouse.xyz/security/', true), row('link', 'All links', 'https://linktr.ee/routerhouse', true)]));
-  const SOC = [['X', 'x-white.png', 'x-black.png', 'https://x.com/RouterHouse', '@RouterHouse'], ['Channel', 'telegram.svg', null, 'https://t.me/Router_House', '@Router_House'], ['Bot', 'telegram.svg', null, 'https://t.me/routerhousebot', '@routerhousebot'],
-    ['Discord', 'discord.svg', null, 'https://discord.gg/nN5ZBJpZVm', 'Developer chat'], ['GitHub', 'github-white.svg', 'github-black.svg', 'https://github.com/routerhouse', 'routerhouse'], ['Medium', 'medium-white.svg', 'medium-black.svg', 'https://medium.com/@routerhouse', '@routerhouse'],
-    ['YouTube', 'youtube.png', null, 'https://www.youtube.com/@Router_House', '@Router_House'], ['Facebook', 'facebook.png', null, 'https://www.facebook.com/routerhouseapp', 'routerhouseapp']];
-  const follow = h('div', { class: 'ra-follow' }, h('h3', {}, icon('megaphone'), 'Follow'), h('ul', { class: 'ra-soc' }, SOC.map(([n, d, l, u, sub]) => h('li', {}, h('a', { href: u, ...ext }, smark(d, l), h('span', {}, h('b', {}, n), h('small', {}, sub)))))));
-  const foot = h('footer', { class: 'ra-foot' }, h('div', { class: 'ra-fw' }, strip,
-    h('div', { class: 'ra-fgrid' },
-      h('div', { class: 'ra-fbrand' }, h('a', { class: 'ra-flogo', href: 'https://routerhouse.xyz/', ...ext, 'data-product-logo': '', 'aria-label': 'RouterHouse home' }, roofline(32), wordmark(160)),
-        h('p', {}, 'Swaps for your app, compared across every venue RouterHouse routes. You sign in your own wallet.'),
-        h('div', { class: 'row' }, h('a', { class: 'btn p', href: 'https://app.routerhouse.xyz/' }, icon('upright'), 'Open app'), h('a', { class: 'btn g', href: 'https://docs.routerhouse.xyz/', ...ext }, icon('book'), 'Read the docs'))),
-      groups, follow),
-    h('div', { class: 'ra-fbottom' },
-      h('p', { class: 'legal' }, h('span', {}, '© 2026 RouterHouse'), h('a', { href: 'https://routerhouse.xyz/terms/', ...ext }, icon('file'), 'Terms'), h('a', { href: 'https://routerhouse.xyz/privacy/', ...ext }, icon('lock'), 'Privacy'),
-        h('span', { class: 'risk' }, 'Real quotes and real swaps on mainnets. Router fee 0.15 % on venues outside Gully Core pools; demo fee 0.10 % on Solana. You sign in your own wallet; RouterHouse never holds a key. Swaps can lose money.')),
-      h('div', { class: 'fright' }, h('span', { class: 'pbadge' }, roofline(16), h('span', {}, 'RouterHouse by Gully Core')),
-        h('a', { class: 'labs', href: 'https://gullylabs.xyz/', ...ext, 'aria-label': 'Powered by Gully Labs' }, h('img', { class: 'on-dark', src: `${KIT}marks/labs/powered-by-gully-labs-dark-2x.png`, width: 127, height: 32, alt: '', loading: 'lazy' }), h('img', { class: 'on-light', src: `${KIT}marks/labs/powered-by-gully-labs-light-2x.png`, width: 127, height: 32, alt: '', loading: 'lazy' }))))));
-  matchMedia('(max-width: 767px)').addEventListener?.('change', (e) => foot.querySelectorAll('details.ra-g').forEach((d) => { d.open = !e.matches; }));
-  if ('IntersectionObserver' in window) { const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); readFigures(); } }, { rootMargin: '400px 0px' }); io.observe(foot); } else readFigures();
+  // the page's own HTML holds an empty bar of the same size (the build puts it there; the gallery has none), so nothing moves
+  // when the real one replaces it
+  const ph = document.querySelector('.dbar[data-ph]');
+  if (ph) ph.replaceWith(bar); else if (!demo.gallery) document.querySelector('main')?.before(bar);
+  document.body.prepend(down);
+  // the footer: its groups fold on phones, "All links" closes on Escape and outside, one line says whether the API is up
+  const foot = document.querySelector('[data-chrome="footer"]'); const small = matchMedia('(max-width: 767px)');
+  const fold = () => foot?.querySelectorAll('.ft-g').forEach((d) => { d.open = !small.matches; });
+  fold(); small.addEventListener?.('change', fold);
+  const all = foot?.querySelector('.ft-all');
+  if (all) { document.addEventListener('pointerdown', (e) => { if (all.open && !all.contains(e.target)) all.open = false; }); all.addEventListener('keydown', (e) => { if (e.key === 'Escape' && all.open) { all.open = false; all.querySelector('summary').focus(); } }); }
+  const upLine = foot?.querySelector('[data-ra-now]'), upText = foot?.querySelector('[data-now="up"]');
+  let uptime = null, isDown = false;
+  const paintUp = () => { if (!upLine) return; upLine.classList.toggle('down', isDown); upText.textContent = isDown ? 'RouterHouse API not reachable' : uptime != null ? `API up ${(uptime * 100).toFixed(2)}% over 7 days` : 'RouterHouse API answering'; };
+  const readUptime = () => fetch('https://api.routerhouse.xyz/v1/public/proof').then((r) => (r.ok ? r.json() : null)).then((j) => { uptime = j?.status?.apiUptime7d ?? null; paintUp(); }).catch(() => {});
+  if (foot && 'IntersectionObserver' in window) { const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); readUptime(); } }, { rootMargin: '400px 0px' }); io.observe(foot.firstElementChild); } else if (foot) readUptime();
   // every demo ends with what its template includes and the code to start from (a page can place its own #inc)
   if (demo.compact) document.body.classList.add('tool');
   else {
-    if (demo.folder && !document.getElementById('inc')) document.body.append(h('div', { class: 'wrap incwrap' }, includesPanel(demo, demo.snippet)));
-    document.body.append(foot);
+    if (demo.folder && !document.getElementById('inc')) { const inc = h('div', { class: 'wrap incwrap' }, includesPanel(demo, demo.snippet)); if (foot) foot.before(inc); else document.body.append(inc); }
   }
   // the page shows once the shell is drawn (this line runs after it) and the kit fonts are in, at most 2.5 s: late
   // module content and a font landing after first paint never move a shown page (boot.js asked for the fonts early)
   Promise.race([window.rhFonts ?? document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 2500))]).then(() => document.body.classList.add('rh-ready'));
   let timer;
-  const setDown = (v) => { apiChip.classList.toggle('down', v); if (v) apiChip.lastChild.textContent = 'RouterHouse API not reachable'; else { apiChip.lastChild.textContent = 'RouterHouse API answering'; paintUp(); } down.hidden = !v; document.body.classList.toggle('is-offline', v); clearTimeout(timer); if (v) timer = setTimeout(() => checkApi(true), 15000); };
+  const setDown = (v) => { isDown = v; paintUp(); down.hidden = !v; document.body.classList.toggle('is-offline', v); clearTimeout(timer); if (v) timer = setTimeout(() => checkApi(true), 15000); };
   async function checkApi(force) {
     const list = await liveChains(force);
     setDown(!list);
@@ -230,13 +179,6 @@ function pickDemo(cur, home) {
     h('li', {}, h('a', { href: home }, icon('grid', 20), h('span', {}, 'All demos', h('small', {}, 'The gallery')), icon('arrow')))));
 }
 export function templateLines(demo) { return `git clone ${REPO}.git\ncd routerhouse-sdk/examples/${demo.folder}\n${demo.run}`; }
-function useTemplate(demo) {
-  const lines = templateLines(demo);
-  sheet('Use this template', h('div', { class: 'stack' },
-    h('p', { class: 'muted' }, 'The code of this page is one folder in the public RouterHouse SDK repo (MIT). Copy it, change it, ship it. It is free to integrate; you can add your own fee where the chain supports one.'),
-    codeBox(lines, 'Commands'),
-    h('a', { class: 'btn', href: `${REPO}/tree/main/examples/${demo.folder}`, target: '_blank', rel: 'noopener' }, icon('code'), 'Open the folder on GitHub')));
-}
 /**
  * A picker instead of a native <select>: `btn` is a <button>; a press opens a sheet with the options (searchable when
  * there are many). The button keeps `.value` and fires 'change', so the rest of the page reads it like a select.

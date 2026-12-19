@@ -67,7 +67,7 @@ test('1440: one featured demo is large at the top with the live quote, and the h
   const f = await page.evaluate(() => { const e = document.querySelector('[data-featured]'); if (!e) return null; const r = e.getBoundingClientRect(); const img = e.querySelector('img.shot'); const ir = img?.getBoundingClientRect();
     return { top: r.top, w: r.width, imgW: ir?.width || 0, quote: !!e.querySelector('#live'), open: !!e.querySelector('a[data-demo]'), code: !!e.querySelector('a[data-code]'), n: document.querySelectorAll('[data-featured]').length }; });
   assert.ok(f, 'a [data-featured] block'); assert.equal(f.n, 1); assert.ok(f.top < 400 && f.imgW >= 400, `featured is large and high (top ${f.top}, image ${f.imgW})`); assert.ok(f.quote && f.open && f.code, 'live quote, Demo and Code in it');
-  const acts = await page.evaluate(() => [...document.querySelectorAll('header .btn.p, header a.btn-p, header .ra-open, header [data-open-app]')].map((a) => a.textContent.trim())); assert.deepEqual(acts, ['Open app']);
+  const acts = await page.evaluate(() => [...document.querySelectorAll('header .rh-btn-p, header .btn.p, header [data-open-app]')].filter((a) => a.getClientRects().length).map((a) => a.textContent.trim())); assert.deepEqual(acts, ['Open app']);
   await page.close();
 });
 

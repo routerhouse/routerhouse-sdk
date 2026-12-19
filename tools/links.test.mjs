@@ -27,15 +27,15 @@ test('every link has a button with an official mark or a Lucide icon', () => {
   }
 });
 
-test('the CLI welcome screen and the demo footer name only links from tools/links.mjs', () => {
+test('the CLI welcome screen names only links from tools/links.mjs, the demo footer only accounts of the registry', () => {
   const cli = [...read('packages/cli/src/brand.ts').matchAll(/\['[^']+', '(https:[^']+)'\]/g)].map((m) => m[1]);
   assert.ok(cli.length >= 8);
   for (const u of cli) assert.ok(hrefs.has(u), `packages/cli/src/brand.ts: ${u} is not in tools/links.mjs`);
-  const foot = read('examples/demo-kit/ui.js');
-  const follow = foot.slice(foot.indexOf('const SOC = ['), foot.indexOf('const follow = '));
-  const urls = [...follow.matchAll(/'(https:\/\/[^']+)'/g)].map((m) => m[1]);
-  assert.ok(urls.length >= 4);
-  for (const u of urls) assert.ok(hrefs.has(u), `examples/demo-kit/ui.js Follow: ${u} is not in tools/links.mjs`);
+  const urls = [...read('examples/demo-kit/chrome/footer.html').matchAll(/<a href="(https:\/\/[^"]+)"[^>]*data-social=/g)].map((m) => m[1]);
+  assert.ok(urls.length >= 5);
+  // the footer is the one of every RouterHouse site: its accounts come from the registry (the group chat is there, and has no README button)
+  const reg = new Set(Object.values(JSON.parse(read('.stack/snapshot.json')).socials.routerhouse));
+  for (const u of urls) assert.ok(reg.has(u), `examples/demo-kit/chrome/footer.html: ${u} is not an account in the registry`);
 });
 
 test('no "no Instagram" text is left', () => {
