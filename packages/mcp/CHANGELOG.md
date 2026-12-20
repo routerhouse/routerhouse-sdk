@@ -3,6 +3,8 @@
 ## 0.4.0
 
 - Version in step with @routerhouse/sdk 0.4.0 (token box release); no change in this package besides the dependency.
+- For the official MCP Registry: `mcpName` (`xyz.routerhouse/mcp`) in package.json and a `server.json` that lists the
+  npm package and the hosted server at `https://mcp.routerhouse.xyz/mcp`. No change to the tools.
 
 ## 0.3.0
 

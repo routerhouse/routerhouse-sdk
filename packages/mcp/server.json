@@ -1,0 +1,45 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "xyz.routerhouse/mcp",
+  "title": "RouterHouse",
+  "description": "Swap quotes with the venue comparison, venues, status and UNSIGNED orders. Never signs.",
+  "repository": {
+    "url": "https://github.com/routerhouse/routerhouse-sdk",
+    "source": "github",
+    "subfolder": "packages/mcp"
+  },
+  "websiteUrl": "https://docs.routerhouse.xyz/ai-agents/",
+  "version": "0.4.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.routerhouse.xyz/mcp",
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "description": "Optional key for your plan's limits. Without it the small limit per network address applies.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@routerhouse/mcp",
+      "version": "0.4.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "ROUTERHOUSE_API_KEY",
+          "description": "Optional key for your plan's limits. Without it the small limit per network address applies.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
