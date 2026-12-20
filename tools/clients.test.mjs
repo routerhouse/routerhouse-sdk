@@ -20,7 +20,8 @@ test('audit wording appears nowhere in this repo (it lives on docs.routerhouse.x
   const { readdirSync } = await import('node:fs');
   const root = new URL('../', import.meta.url);
   // Built files (dist/) are read too: what npm ships is what counts.
-  const SKIP = new Set(['node_modules', '.git', 'package-lock.json']);
+  // .stack/ is the vendored gully-ops registry snapshot (every product's own text, read by stack-check only; never shipped).
+  const SKIP = new Set(['node_modules', '.git', 'package-lock.json', '.stack']);
   const files = [];
   const walk = (dir) => {
     for (const e of readdirSync(new URL(dir || './', root), { withFileTypes: true })) {
