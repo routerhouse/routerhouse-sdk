@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/sdk
 
+## 0.4.1
+
+- Version in step with @routerhouse/widget 0.4.1. Docs and comments: keys are Railhaus keys (https://app.railhaus.xyz/dashboard/keys), not the old Gully RPC name; no retired Gully Chain examples. No API change.
+
 ## 0.4.0
 
 - Version in step with @routerhouse/widget 0.4.0 (the token box).

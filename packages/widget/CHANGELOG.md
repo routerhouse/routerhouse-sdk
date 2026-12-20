@@ -1,5 +1,11 @@
 # Changelog: @routerhouse/widget
 
+## 0.4.1
+
+- The Kit's testnet list no longer names the retired chain 485590 (Morion relaunch). The hosted 0.4.0 files stay byte-identical; this change ships as 0.4.1 with new hosted paths and hashes.
+- Docs: keys are Railhaus keys (app.railhaus.xyz).
+- Uses @routerhouse/sdk 0.4.1.
+
 ## 0.4.0
 
 - New `<routerhouse-token chain token>` (`@routerhouse/widget/token`, script `dist/token/routerhouse-token.js`): live candle chart (TradingView Lightweight Charts for the Card chart and KLineChart 10.1.1 for the pro chart, both Apache-2.0, lazy chunks), each trade drops on the chart as the official mark of the venue it filled at, token header, pressure bar, newest-fill route strip, trades list with filters and toasts, safety checklist, and the swap box preset to the token. Layouts `card`, `terminal`, `chart`, `swap`. States for unknown token, API down and a launchpad curve that is not read yet. Reads `coverage.state` when the API sends it. See docs/quickstart/token-box.md and TOKEN-BOX-COVERAGE.md.

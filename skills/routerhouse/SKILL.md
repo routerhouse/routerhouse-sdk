@@ -65,7 +65,7 @@ Read the live list first: `GET https://api.routerhouse.xyz/v1/chains`. Today it 
   `integratorFeeBps` (1..100) and `integrator` (your 0x address) together; the quote's `platformFee` shows bps, amount,
   token and recipient. On Solana: `platformFeeBps` + `feeAccount`. `/v1/chains` says where it is open
   (`integratorFees.open`); on Kinetiq Elysium and Anubis it is not open yet (422 `NOT_SUPPORTED_YET`).
-- A key is a Railhaus key (https://app.railhaus.xyz/dashboard/keys), sent as `X-API-Key` or
+- A key is a Gully RPC key (https://app.gullyrpc.xyz/dashboard/keys), sent as `X-API-Key` or
   `Authorization: Bearer`. Without one a small per-IP limit applies. Never put a key in a web page.
 - 503 `BUSY` carries `Retry-After`: wait, then retry once.
 
