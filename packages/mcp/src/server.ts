@@ -27,7 +27,7 @@ export const INSTRUCTIONS =
 export interface RouterHouseMcpOptions {
   /** RouterHouse API base (default https://api.routerhouse.xyz). */
   baseUrl?: string;
-  /** A Gully RPC key: your plan's limits instead of the small per-IP limit. Never logged. */
+  /** A Railhaus key: your plan's limits instead of the small per-IP limit. Never logged. */
   apiKey?: string;
   /** fetch used for every outside call (tests, proxies). */
   fetch?: typeof fetch;
@@ -116,6 +116,6 @@ export const DOCS = `# RouterHouse
 - MCP server: on your computer, npx routerhouse mcp (stdio). AI agents page: https://docs.routerhouse.xyz/ai-agents/
 - API reference: https://api.routerhouse.xyz/openapi.json
 - Fees: https://docs.routerhouse.xyz/fees/ (0.15 % on outside venues, 0 on Gully Core pools)
-- Keys (higher limits): https://app.gullyrpc.xyz/dashboard/keys
+- Keys (higher limits): https://app.railhaus.xyz/dashboard/keys
 - Status: https://status.routerhouse.xyz
 `;

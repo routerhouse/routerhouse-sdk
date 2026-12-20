@@ -63,7 +63,7 @@ npm install @routerhouse/sdk
 ```js
 import { RouterHouse, resolveToken, parseUnits, formatUnits } from '@routerhouse/sdk';
 
-const rh = new RouterHouse({ apiKey: process.env.GULLY_RPC_KEY }); // optional: your Gully RPC key
+const rh = new RouterHouse({ apiKey: process.env.GULLY_RPC_KEY }); // optional: your Railhaus key
 const chains = await rh.getChains();                               // every chain RouterHouse serves, from the API
 const eth = resolveToken(8453, 'ETH', chains);
 const usdc = resolveToken(8453, 'USDC', chains);
@@ -73,8 +73,8 @@ console.log(formatUnits(q.outAmount, usdc.decimals), 'USDC');
 for (const v of q.venues) console.log(v.chosen ? '>' : ' ', v.name, v.outAmount); // every route the router compared
 ```
 
-Run it with Node 18 or newer (save as `quote.mjs`, then `node quote.mjs`). No key is needed to try it; a Gully RPC key
-(https://app.gullyrpc.xyz/dashboard/keys) raises the limits.
+Run it with Node 18 or newer (save as `quote.mjs`, then `node quote.mjs`). No key is needed to try it; a Railhaus key
+(https://app.railhaus.xyz/dashboard/keys) raises the limits.
 
 ## What you get
 

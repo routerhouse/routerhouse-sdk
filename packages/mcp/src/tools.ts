@@ -156,7 +156,7 @@ function apiError(e: unknown): ToolError {
     const extra: Record<string, unknown> = { apiCode: e.code, status: e.status };
     if (e.retryAfter !== undefined) extra.retryAfterSec = e.retryAfter;
     if (e.details) extra.details = e.details;
-    if (e.status === 429) extra.hint = 'The per-IP limit without a key was reached. Add your Gully RPC key (https://app.gullyrpc.xyz/dashboard/keys) as the X-API-Key header of this MCP connection, or ROUTERHOUSE_API_KEY for the local server.';
+    if (e.status === 429) extra.hint = 'The per-IP limit without a key was reached. Add your Railhaus key (https://app.railhaus.xyz/dashboard/keys) as the X-API-Key header of this MCP connection, or ROUTERHOUSE_API_KEY for the local server.';
     const code = e.status === 429 ? 'rate_limited' : e.status === 503 || e.code === 'NETWORK' || e.code === 'TIMEOUT' ? 'unavailable' : e.status >= 400 && e.status < 500 ? 'refused' : 'upstream_error';
     return new ToolError(code, `RouterHouse answered ${e.code}: ${String(e.message).slice(0, 400)}`, extra);
   }

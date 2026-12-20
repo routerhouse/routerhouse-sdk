@@ -82,7 +82,7 @@ npm create routerhouse@latest my-app -- --template go         # quote + webhook 
 API). <!-- rh:npm create (generated from npm-state.json: node tools/npm-state.mjs --write) -->
 A new project installs the published `@routerhouse/sdk` and `@routerhouse/widget` from npm.
 <!-- /rh:npm --> The
-backend, nextjs, vite, bot, telegram, discord, python and go templates are the repo's `examples/`. It never asks for a key: put a Gully RPC
+backend, nextjs, vite, bot, telegram, discord, python and go templates are the repo's `examples/`. It never asks for a key: put a Railhaus
 key in `ROUTERHOUSE_API_KEY` if you have one. RouterHouse never signs.
 
 

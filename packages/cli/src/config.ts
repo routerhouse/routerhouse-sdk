@@ -1,5 +1,5 @@
 // CLI settings file. Holds the default chain, the API base URL and, only when you ask for it (`rh keys set`), your
-// Gully RPC key. The key is never printed: not by `keys`, not by `doctor`, not in errors.
+// Railhaus key. The key is never printed: not by `keys`, not by `doctor`, not in errors.
 import { readFileSync, writeFileSync, mkdirSync, chmodSync, existsSync, unlinkSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { homedir } from 'node:os';
