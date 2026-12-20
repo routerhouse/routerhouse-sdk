@@ -69,8 +69,8 @@ Other clients (Claude Desktop, Cursor, VS Code):
 ```
 
 Or run it straight: `npx @routerhouse/mcp`. For a local HTTP endpoint: `npx routerhouse mcp --http` (Streamable HTTP at
-`/mcp` on 127.0.0.1). Without a key the API's small per-IP limit applies; a Gully RPC key
-(https://app.gullyrpc.xyz/dashboard/keys) in `ROUTERHOUSE_API_KEY` gives your plan's limits. The same server is hosted at
+`/mcp` on 127.0.0.1). Without a key the API's small per-IP limit applies; a Railhaus key
+(https://app.railhaus.xyz/dashboard/keys) in `ROUTERHOUSE_API_KEY` gives your plan's limits. The same server is hosted at
 `https://mcp.routerhouse.xyz/mcp` (Streamable HTTP, nothing to install; your key goes in the `X-API-Key` header).
 
 ## Tools

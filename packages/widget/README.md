@@ -75,7 +75,7 @@ Or with npm: `npm install @routerhouse/widget`, then `import '@routerhouse/widge
 ## Guide
 
 Attributes: `chain` (a chain id; the chain menu lists every chain the API serves, read from `/v1/chains`), `sell`, `buy` (symbol or address from the token list), `amount`,
-`api-key` (a Gully RPC key), `base-url`, `theme` (`dark` | `light`), `accent` (`ember` | `lime` | `rail`). Property
+`api-key` (a Railhaus key), `base-url`, `theme` (`dark` | `light`), `accent` (`ember` | `lime` | `rail`). Property
 `tokens` adds tokens per chain. Every `--rh-*` colour can be overridden on the element. Events: `routerhouse:quote`,
 `routerhouse:sent`, `routerhouse:error`, `routerhouse:facts`.
 

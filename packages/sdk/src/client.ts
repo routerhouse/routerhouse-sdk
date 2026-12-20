@@ -9,7 +9,7 @@ import type { SolanaOrder, SolanaOrderParams, SolanaQuote, SolanaQuoteParams, Ch
 export const DEFAULT_BASE_URL = 'https://api.routerhouse.xyz';
 
 export interface RouterHouseOptions {
-  /** A Gully RPC key (https://app.gullyrpc.xyz/dashboard/keys). Optional: without one a small per-IP limit applies. */
+  /** A Railhaus key (https://app.railhaus.xyz/dashboard/keys). Optional: without one a small per-IP limit applies. */
   apiKey?: string;
   baseUrl?: string;
   /** Per-request timeout, ms (default 20000). */

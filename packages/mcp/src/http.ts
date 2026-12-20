@@ -66,7 +66,7 @@ export function createHttpHandler(o: HttpOptions = {}) {
   const info = {
     name: NAME, version: VERSION, transport: 'streamable-http', endpoint: '/mcp', stateless: true,
     tools: TOOLS.map((t) => t.name), docs: 'https://docs.routerhouse.xyz/ai-agents/',
-    note: 'Read-only: quotes, venues, status and UNSIGNED orders. Nothing is ever signed or sent. Add your Gully RPC key as the X-API-Key header for your plan\'s limits.',
+    note: 'Read-only: quotes, venues, status and UNSIGNED orders. Nothing is ever signed or sent. Add your Railhaus key as the X-API-Key header for your plan\'s limits.',
   };
   return async (req: http.IncomingMessage, res: http.ServerResponse) => {
     const send = (code: number, body: unknown, extra: Record<string, string> = {}) => {

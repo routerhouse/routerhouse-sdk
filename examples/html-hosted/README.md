@@ -8,4 +8,4 @@ no npm, no build step: open the file from any web server (`npx serve .`, `python
 - `https://routerhouse.xyz/w.js` always follows the latest widget (no fixed hash). Use it only if you accept moving
   with releases.
 - The widget never signs: the visitor's own wallet does. No key is needed to start (2 requests a second per address);
-  add a Gully RPC key on your server, never in a page, for more.
+  add a Railhaus key on your server, never in a page, for more.

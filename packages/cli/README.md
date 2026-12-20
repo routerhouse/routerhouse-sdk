@@ -84,7 +84,7 @@ npx routerhouse stocks list --chain robinhood          # tokenised stocks; wheth
 npx routerhouse stocks quote --chain robinhood --token NVDA --usd 100
 npx routerhouse launchpad token --chain base --token 0x...   # a token's price, market cap, liquidity, volume (USD)
 npx routerhouse init --chain elysium
-npx routerhouse keys set < key.txt   # Gully RPC key from stdin, never printed
+npx routerhouse keys set < key.txt   # Railhaus key from stdin, never printed
 ```
 
 

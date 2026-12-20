@@ -3,7 +3,7 @@ import { RouterHouse, RouterHouseError, type Order, type OrderParams, type Quote
 
 const Ctx = createContext<RouterHouse | null>(null);
 
-/** Optional: one client for the tree (your Gully RPC key, a base URL). Without it the hooks use a keyless client. */
+/** Optional: one client for the tree (your Railhaus key, a base URL). Without it the hooks use a keyless client. */
 export function RouterHouseProvider(props: { options?: RouterHouseOptions; client?: RouterHouse; children?: ReactNode }) {
   const client = useMemo(() => props.client ?? new RouterHouse(props.options), [props.client, props.options?.apiKey, props.options?.baseUrl]);
   return createElement(Ctx.Provider, { value: client }, props.children);

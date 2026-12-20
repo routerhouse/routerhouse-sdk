@@ -49,7 +49,7 @@ const usage = () => `Usage: routerhouse <command> [options]   (short name: rh)
   order   --chain base --in ETH --out USDC --amount 0.01 --taker 0x... --dry-run [--recipient 0x...]
   status  --chain base --tx 0x...
   init    [--chain base] [--base-url <url>]    save a default chain (and API URL) for this computer
-  keys    status | set | remove | check        your Gully RPC key (set reads it from stdin; never printed)
+  keys    status | set | remove | check        your Railhaus key (set reads it from stdin; never printed)
   doctor                                       check Node, the API, your key and your settings
   stocks  list --chain robinhood                tokenised stocks with the issuer's rules; says if stock orders are open
   stocks  quote --chain robinhood --token NVDA [--side buy|sell] [--usd 100]
@@ -307,7 +307,7 @@ export async function run(argv: string[], outOrEnv?: ((s: string) => void) | Run
       out(welcome(st, VERSION, env) + '\n');
       out(`settings saved: ${cfgPath}`);
       out(`default chain ${n.chain ?? 'none (pass --chain)'}; API ${n.baseUrl ?? DEFAULT_BASE_URL}; key ${n.apiKey ? 'saved' : source ? `from ${source}` : 'not set (a small per-IP limit applies)'}`);
-      next(n.apiKey || source ? 'routerhouse doctor' : 'routerhouse keys set < key.txt   (a Gully RPC key from https://app.gullyrpc.xyz/dashboard/keys)');
+      next(n.apiKey || source ? 'routerhouse doctor' : 'routerhouse keys set < key.txt   (a Railhaus key from https://app.railhaus.xyz/dashboard/keys)');
       return 0;
     }
     if (cmd === 'keys') {
@@ -322,7 +322,7 @@ export async function run(argv: string[], outOrEnv?: ((s: string) => void) | Run
         if (typeof f['api-key'] === 'string') throw new Usage('do not pass the key on the command line (it stays in shell history); pipe it: routerhouse keys set < key.txt');
         const raw = (await (re.readSecret ?? readStdin)()).trim();
         if (!raw) throw new Usage('no key on stdin');
-        if (!/^[A-Za-z0-9_.-]{16,200}$/.test(raw)) throw new Usage('that does not look like a Gully RPC key (letters, digits, _ . - only)');
+        if (!/^[A-Za-z0-9_.-]{16,200}$/.test(raw)) throw new Usage('that does not look like a Railhaus key (letters, digits, _ . - only)');
         writeSettings(cfgPath, { ...settings, apiKey: raw });
         if (json) return out(JSON.stringify({ saved: true, settingsFile: cfgPath })), 0;
         out(`key saved to ${cfgPath} (owner-only file)`);

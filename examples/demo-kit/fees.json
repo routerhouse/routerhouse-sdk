@@ -4,12 +4,9 @@
   "label": "Demo fee 0.10 %",
   "solana": {
     "enabled": true,
-    "wallet": "7S9b5c2vEYhiVzqijW2SehGzJ5DAio1X2KdN2fEXgykX",
-    "tokenAccounts": {
-      "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": "HDwZVGHq9mSdW4bgJX9MbV2mNMMgiKzoneNpLEcuRET5",
-      "DpyVL7crxmDAgKuCZ6heGVkPzGAWyx7fkRDRrASadeep": "2PuNvULpFoEC2aFFUMmfycJkqZTZbCMz9jMqXYj2J3YP",
-      "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB": "29VfJP7AdLtB7Y61PeGhGQQJN5ua6CSNdhrWvPYK21bn"
-    }
+    "wallet": "6hbgMtJxFruCv7nRm14qQeqsLirTs9Tat5QujYVYrc4r",
+    "tokenAccountsNote": "The RouterHouse Squads vault has no USDC, USDT or DEEP token account yet (read from Solana 2026-12-20). Until they exist, only SOL is taken as the demo fee; a pair with no SOL side is quoted without it.",
+    "tokenAccounts": {}
   },
   "evm": {
     "enabled": false,

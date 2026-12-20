@@ -26,7 +26,7 @@ node --test                                                 # the logic + the re
 
 - No dependencies and no build step (Node 18+).
 - Make the bot with @BotFather (`/newbot`); keep the token in your environment, never in the repo or a chat.
-- `ROUTERHOUSE_API_KEY` is optional (a Gully RPC key gives your plan's limits; without one a small per-IP limit applies).
+- `ROUTERHOUSE_API_KEY` is optional (a Railhaus key gives your plan's limits; without one a small per-IP limit applies).
 - `bot.mjs` is the logic with no network: one Telegram update in, a list of Bot API calls out. `index.mjs` is the wire
   (long polling, no server). `rh.mjs` is the RouterHouse client (plain fetch). Add tokens in `TOKENS`, pairs in `PRESETS`.
 - When the router is busy (`503 BUSY`, `429 RATE_LIMITED`) the bot says so with the wait from `Retry-After` and offers

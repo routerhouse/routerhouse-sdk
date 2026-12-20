@@ -157,7 +157,7 @@ function files(template, name, chain) {
 
 Made with \`create-routerhouse\`. RouterHouse by Gully Core: one swap API across chains (https://docs.routerhouse.xyz).
 
-- Free to integrate. Optional key: a Gully RPC key (https://app.gullyrpc.xyz/dashboard/keys) in \`ROUTERHOUSE_API_KEY\`;
+- Free to integrate. Optional key: a Railhaus key (https://app.railhaus.xyz/dashboard/keys) in \`ROUTERHOUSE_API_KEY\`;
   without one a small per-IP limit applies. Never commit your key.
 - RouterHouse never signs: transactions go to your user's own wallet.
 - Routes at outside venues pass through the fill router contract (https://docs.routerhouse.xyz/fees/).

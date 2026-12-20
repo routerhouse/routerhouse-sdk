@@ -4,7 +4,7 @@
 //   node bot.mjs                                   # 0.01 ETH -> USDC on Base, every 30 s
 //   PAIR=BNB/USDT CHAIN=56 AMOUNT=0.1 ABOVE=600 node bot.mjs
 //   PAIR=ETH/USDG CHAIN=4663 node bot.mjs          # Robinhood Chain;  PAIR=HYPE/USDC CHAIN=99901 = Kinetiq Elysium
-//   ROUTERHOUSE_API_KEY=... node bot.mjs           # a Gully RPC key lifts the keyless limit (keep it on your server)
+//   ROUTERHOUSE_API_KEY=... node bot.mjs           # a Railhaus key lifts the keyless limit (keep it on your server)
 const API = process.env.ROUTERHOUSE_API ?? 'https://api.routerhouse.xyz';
 const KEY = process.env.ROUTERHOUSE_API_KEY ?? '';
 

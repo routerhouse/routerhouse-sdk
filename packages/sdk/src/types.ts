@@ -204,7 +204,7 @@ export interface SolanaOrder extends SolanaQuote {
 export interface VenueQuote {
   venue: string;
   name: string;
-  /** Display only (e.g. "Official DEX of Gully Chain"). Never used to pick a route. */
+  /** Display only (e.g. "Official DEX of Base"). Never used to pick a route. */
   label?: string;
   via: 'gully-core-pools' | 'fill-router' | string;
   outAmount: string;
