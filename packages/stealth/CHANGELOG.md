@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/stealth
 
+## 0.4.2-experimental.0
+
+- Version in step with the 0.4.2 packages; no change. Still private, experimental and switched off.
+
 ## 0.4.1-experimental.0
 
 - Version in step with the 0.4.1 packages; no change. Still private, experimental and switched off.

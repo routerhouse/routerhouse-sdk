@@ -1,6 +1,6 @@
 {
   "name": "create-routerhouse",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Start a RouterHouse by Gully Core project: npm create routerhouse@latest my-app. Templates: node (quote script), web (swap widget page), backend (quote, order, webhooks), nextjs, python, go.",
   "keywords": [
     "routerhouse",
@@ -38,6 +38,7 @@
     "LICENSE"
   ],
   "scripts": {
+    "prepack": "node ../../scripts/domain-sweep.mjs --rules ../../scripts/domain-rules.json --pkg .",
     "test": "node --test test/*.test.mjs"
   },
   "engines": {

@@ -1,6 +1,6 @@
 {
   "name": "routerhouse",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "routerhouse (short name rh): the RouterHouse by Gully Core command line. Quote, order --dry-run, venues, status, chains, keys, doctor, mcp (the RouterHouse MCP server on stdio). Never signs.",
   "keywords": [
     "routerhouse",
@@ -60,12 +60,13 @@
     "LICENSE"
   ],
   "scripts": {
+    "prepack": "node ../../scripts/domain-sweep.mjs --rules ../../scripts/domain-rules.json --pkg .",
     "build": "tsc -p tsconfig.json",
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@routerhouse/sdk": "0.4.1",
-    "@routerhouse/mcp": "0.4.1"
+    "@routerhouse/sdk": "0.4.2",
+    "@routerhouse/mcp": "0.4.2"
   },
   "engines": {
     "node": ">=20"
