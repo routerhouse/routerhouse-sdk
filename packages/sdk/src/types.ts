@@ -514,12 +514,14 @@ export interface TokenSearchResult {
 }
 
 /** A chain the launchpad data API reads: an EVM chain id or 'solana'. */
-export type LaunchpadChain = 8453 | 56 | 4663 | 99901 | 6714 | 'solana';
+export type LaunchpadChain = 8453 | 56 | 4663 | 99901 | 6714 | 1 | 'solana';
 
 /** GET /v1/launchpad/coverage: what the launchpad data API reads on each chain, and what it does not. */
 export interface LaunchpadCoverage {
   chains?: Array<Record<string, unknown>>;
   intervals?: string[];
+  /** One row per launchpad adapter: covered or blocked, contracts with their source and date checked, fixtures, how graduation is read. */
+  adapters?: Array<Record<string, unknown>>;
   history?: Record<string, unknown>;
   limits?: Record<string, unknown>;
   notes?: string[];
@@ -541,7 +543,7 @@ export interface LaunchpadToken {
   market?: Record<string, unknown> | null;
   curve?: Record<string, unknown>;
   holders?: Record<string, unknown> | null;
-  coverage?: Record<string, unknown>;
+  coverage?: LaunchpadCoverageState;
   swap?: Record<string, unknown>;
   links?: Record<string, unknown>;
   updatedAt?: string;
@@ -562,6 +564,13 @@ export interface LaunchpadTrade {
   maker?: string | null;
   tx?: string;
   explorerUrl?: string | null;
+  /** How usd was priced: stable, at-trade (hourly or daily price series) or now (today's reference). */
+  usdBasis?: string | null;
+  makerKind?: string | null;
+  /** The venue or launchpad the trade came from. */
+  venue?: string | null;
+  /** The pool, pool manager or curve contract. */
+  pool?: string | null;
 }
 
 /** GET /v1/launchpad/tokens/{chain}/{address}/trades: newest first; pass `next` as `before` for the page before. */
@@ -575,6 +584,84 @@ export interface LaunchpadTrades {
   historyFrom?: string | null;
   notes?: string[];
 }
+
+/** The coverage object of a token answer: how well the token is read, and what to do when it is not. */
+export interface LaunchpadCoverageState {
+  trades?: 'live' | 'none';
+  candles?: 'live' | 'samples' | 'none';
+  holders?: string;
+  historyFrom?: string | null;
+  backfill?: string | null;
+  markets?: number;
+  text?: string;
+  /** read, curve-not-read (a launchpad curve that is not read), read-failed (ask again in a minute) or no-market. */
+  state?: 'read' | 'curve-not-read' | 'read-failed' | 'no-market';
+  launchpad?: string | null;
+  /** lpq_<12 hex>; null when state is read. */
+  requestId?: string | null;
+  requestUrl?: string | null;
+  checkUrl?: string | null;
+}
+
+/** GET /v1/launchpad/check/{chain}/{address}: whether a launchpad (or the launchpad of a token) is read, and why not. */
+export interface LaunchpadCheck {
+  chainId?: number | string;
+  address?: string;
+  covered?: boolean;
+  subject?: 'launchpad-contract' | 'token' | 'unknown';
+  launchpad?: string | null;
+  /** The adapter or reader id that reads it. */
+  source?: string | null;
+  sources?: Array<Record<string, unknown>>;
+  adapter?: Record<string, unknown>;
+  reason?: string | null;
+  needs?: string[];
+  /** lpq_<12 hex>; null when covered. */
+  requestId?: string | null;
+  requestUrl?: string;
+  checkUrl?: string;
+  requestApi?: string;
+  checkedAt?: string;
+}
+
+/** POST /v1/launchpad/requests body: ask for a launchpad to be read. contact = an email, an https link or an @handle. */
+export interface LaunchpadRequestBody {
+  launchpad: string;
+  chain: number | 'solana';
+  /** The launchpad contract (EVM) or program (Solana) address. */
+  contract: string;
+  contact: string;
+  note?: string;
+}
+
+/** POST /v1/launchpad/requests answer. */
+export interface LaunchpadRequestReceipt {
+  requestId?: string;
+  state?: 'new' | 'reading' | 'building' | 'done' | 'declined';
+  duplicate?: boolean;
+  asks?: number;
+  checkUrl?: string;
+  text?: string;
+}
+
+/** Chains of the bridge endpoints (Relay is a watched venue until RouterHouse's own cross-chain routes open). */
+export type BridgeChainId = 1 | 8453 | 56 | 4663 | 42161 | 99901;
+
+/** GET /v1/bridge/quote and /v1/bridge/order parameters. amount in the input token's smallest units; user is required for an order. */
+export interface BridgeParams {
+  originChainId: BridgeChainId;
+  destinationChainId: BridgeChainId;
+  inputToken?: string;
+  outputToken?: string;
+  amount: bigint | string;
+  user?: string;
+  recipient?: string;
+  integrator?: string;
+  slippageBps?: number;
+}
+
+/** GET /v1/bridge, /v1/bridge/quote, /v1/bridge/order and /v1/bridge/orders/{id} answers, as the API sends them. */
+export type BridgeAnswer = Record<string, unknown>;
 
 export type LaunchpadInterval = '1m' | '5m' | '15m' | '1h' | '4h' | '1d';
 
@@ -682,6 +769,8 @@ export interface Chain {
   fillRouter: { address: Address | null } | null;
   /** EVM chains: whether integrator fees are open there and their cap in bps (today open on 8453, 56, 4663; absent on Solana, where platformFeeBps + feeAccount work). */
   integratorFees?: { open: boolean; maxBps: number };
+  /** False on a chain served for quotes whose swaps are not open yet: POST /v1/order answers 422 NOT_OPEN_YET. */
+  ordersOpen?: boolean;
   /** Set when the entry comes from the list built into the SDK because the API could not be reached. */
   fallback?: true;
 }

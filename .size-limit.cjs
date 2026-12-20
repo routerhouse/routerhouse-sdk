@@ -8,6 +8,8 @@ module.exports = [
   { name: '@routerhouse/sdk: executeOrder + eip1193Sender', path: 'packages/sdk/dist/index.js', import: '{ RouterHouse, executeOrder, eip1193Sender }', limit: '8.5 kB', gzip: true },
   { name: '@routerhouse/sdk/viem', path: 'packages/sdk/dist/viem.js', import: '{ executeOrderWithViem }', limit: '4.5 kB', gzip: true },
   { name: '@routerhouse/sdk/ethers', path: 'packages/sdk/dist/ethers.js', import: '{ executeOrderWithEthers }', limit: '4.5 kB', gzip: true },
+  // @routerhouse/sdk/extra (2026-12-20): reads kept out of the core bundle (new tokens, token sources, launchpad check/request, bridge). Budget = measured size.
+  { name: '@routerhouse/sdk/extra', path: 'packages/sdk/dist/extra.js', import: '*', limit: '549 B', gzip: true },
   { name: '@routerhouse/sdk/solana', path: 'packages/sdk/dist/solana.js', import: '{ executeSolanaOrder }', limit: '2.5 kB', gzip: true },
   // 7 kB on purpose (2026-12-12): the hooks bundle the client, which gained the four launchpad data methods (6.55 kB).
   { name: '@routerhouse/react', path: 'packages/react/dist/index.js', import: '*', ignore: ['react', 'react/jsx-runtime'], limit: '7 kB', gzip: true },

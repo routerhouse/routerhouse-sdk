@@ -27,6 +27,7 @@ export const API = 'https://api.routerhouse.xyz';
  * keeps this equal to @routerhouse/sdk's generated FALLBACK_CHAINS.
  */
 export const FALLBACK_CHAINS = [
+  { chainId: 1, name: 'Ethereum', family: 'evm', nativeToken: 'ETH' },
   { chainId: 56, name: 'BNB Chain', family: 'evm', nativeToken: 'BNB' },
   { chainId: 4663, name: 'Robinhood Chain', family: 'evm', nativeToken: 'ETH' },
   { chainId: 6714, name: 'Anubis', family: 'evm', nativeToken: 'gasDAI' },

@@ -1,0 +1,19 @@
+meta {
+  name: Ask for a launchpad to be added
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/v1/launchpad/requests
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {}
+}
