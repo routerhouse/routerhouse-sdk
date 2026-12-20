@@ -191,7 +191,11 @@ async function main() {
   const PRELOAD = ['geist-sans-latin-400-normal', 'geist-sans-latin-600-normal', 'sora-latin-600-normal'];
   const kitCss = join(out, 'demo-kit/demo.css'); const kc = readFileSync(kitCss, 'utf8'); const imp = '@import url("./tokens.css");';
   if (!kc.includes(imp)) throw new Error('examples/demo-kit/demo.css no longer imports tokens.css: update tools/build-demos.mjs');
-  writeFileSync(kitCss, kc.replace(imp, readFileSync(join(out, 'demo-kit/tokens.css'), 'utf8').replace(/@charset[^;]*;/g, '')));
+  const imp2 = '@import url("./chrome/chrome.css");'; if (!kc.includes(imp2)) throw new Error('examples/demo-kit/demo.css no longer imports chrome/chrome.css: update tools/build-demos.mjs');
+  writeFileSync(kitCss, kc.replace(imp2, '').replace(imp, readFileSync(join(out, 'demo-kit/tokens.css'), 'utf8').replace(/@charset[^;]*;/g, '')) + '\n' + readFileSync(join(out, 'demo-kit/chrome/chrome.css'), 'utf8'));
+  // the header and footer of every RouterHouse site (gully-ops sites/routerhouse/export-chrome.mjs writes them; never edited here)
+  const CHROME = Object.fromEntries(['header', 'footer'].map((n) => [n, readFileSync(ex(`demo-kit/chrome/${n}.html`), 'utf8').replace(/\r\n/g, '\n')]));
+  for (const n of ['header.html', 'footer.html']) rmSync(join(out, 'demo-kit/chrome', n), { force: true });
   const pages = []; const walkPages = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) { if (f !== 'app' && f !== '_b') walkPages(p); continue; } if (f.endsWith('.html')) pages.push(p); } };
   walkPages(out);
   const chipOf = (k) => { const st = STACKS[k]; if (!st) return ''; return `<span class="chip">${st.mark ? `<img class="im sq" src="/demo-kit/marks/${esc(st.mark)}" width="${st.w || 16}" height="16" alt="${st.plate ? esc(st.name) : ''}">` : iconSvg(st.icon, 14)}${st.plate ? '' : esc(st.name)}</span>`; };
@@ -241,8 +245,9 @@ async function main() {
       if (!/<body>\s*<main/.test(t)) throw new Error(`${p}: <main> is not the first element of <body>: update tools/build-demos.mjs`);
       // the demo's page head (not on the gallery, which has its own hero)
       const id = relative(out, dirname(p)).split(sep)[0]; const d = ALL.find((x) => x.id === id);
-      const head = d && !/<main[^>]*data-tool/.test(t) ? `<div class="wrap pghead"><div class="pg-h"><h1>${iconSvg(d.icon, 28)}${esc(d.name)}</h1><div class="r"><span class="chip live">${iconSvg('radio', 14)}Live API</span>${(d.stacks || []).map(chipOf).join('')}</div></div><p class="ra-lead">${esc(d.what)}</p></div>` : '';
-      t = t.replace(/<body>(\s*)<main/, `<body>$1<header class="top" data-ph aria-hidden="true"></header>$1${head}${head ? '$1' : ''}<main`);
+      const tool = /<main[^>]*data-tool/.test(t); const head = d && !tool ? `<div class="wrap pghead"><div class="pg-h"><h1>${iconSvg(d.icon, 28)}${esc(d.name)}</h1><div class="r"><span class="chip live">${iconSvg('radio', 14)}Live API</span>${(d.stacks || []).map(chipOf).join('')}</div></div><p class="ra-lead">${esc(d.what)}</p></div>` : '';
+      t = t.replace(/<body>(\s*)<main/, () => `<body>\n${CHROME.header}${p === join(out, 'index.html') || p === join(out, '404.html') ? '' : '<div class="dbar" data-ph aria-hidden="true"></div>\n'}${head}${head ? '\n' : ''}<main`);
+      if (!tool) { const n = t.lastIndexOf('</body>'); t = t.slice(0, n) + CHROME.footer + t.slice(n); }
     }
     writeFileSync(p, t);
   }
@@ -253,8 +258,8 @@ async function main() {
   // Content-Security-Policy per route. Our own pages: no inline script, no inline style. The widget examples keep their
   // inline scripts (allowed by hash, computed here) and the widget's own inline styles.
   // img-src: official chain and venue marks served by routerhouse.xyz; a token's own mark as the token-metadata API names it (api.routerhouse.xyz for Solana, the Trust Wallet asset repo for EVM tokens)
-  const REST = "img-src 'self' data: https://routerhouse.xyz https://api.routerhouse.xyz https://raw.githubusercontent.com; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors https://docs.routerhouse.xyz https://routerhouse.xyz; object-src 'none'"; // our docs and landing may show a demo in a lazy iframe (?embed=1); nobody else may frame it
-  const REST_APP = REST.replace('frame-ancestors https://docs.routerhouse.xyz https://routerhouse.xyz', "frame-ancestors 'self'"); // the example runs inside our own shell page
+  const REST = "img-src 'self' data: https://routerhouse.xyz https://api.routerhouse.xyz https://raw.githubusercontent.com; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors https://docs.routerhouse.xyz; object-src 'none'"; // our docs and landing may show a demo in a lazy iframe (?embed=1); nobody else may frame it
+  const REST_APP = REST.replace('frame-ancestors https://docs.routerhouse.xyz', "frame-ancestors 'self'"); // the example runs inside our own shell page
   const csp = { default: `default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.routerhouse.xyz; frame-src 'self'; ${REST}`, routes: {} };
   for (const route of ['html', 'html-widget', 'vite', 'nextjs']) {
     if (!existsSync(join(out, route, 'app'))) continue;

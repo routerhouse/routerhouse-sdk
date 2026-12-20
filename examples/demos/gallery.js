@@ -5,7 +5,7 @@ import { quote, findToken, toUnits, fmt, toDemoError } from './demo-kit/core.js'
 import { put, shell, h, icon, tag, venueMark, srcTag } from './demo-kit/ui.js';
 import { DEMOS } from './demo-kit/demos.js';
 
-const app = shell({ name: 'All demos', icon: 'grid', home: './', chains: [8453], wallet: false });
+const app = shell({ name: 'All demos', icon: 'grid', home: './', gallery: true, chains: [8453], wallet: false });
 const built = await fetch('./build.json').then((r) => r.json()).catch(() => ({ routes: DEMOS.map((d) => d.id) }));
 
 // ---- the demo cards: written by the build into the served HTML; from the repo straight, a plain list ----

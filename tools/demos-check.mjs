@@ -144,7 +144,8 @@ if (!ONLY || ONLY.split(',').includes('gallery')) {
     if (!links.demo.includes(`/${r}/`)) fail('/ home', `demo /${r}/ is built but the home page does not link it (Demo)`);
     if (!links.code.some((u) => u.includes('/tree/main/examples/'))) fail('/ home', 'no Code links on the home page');
   }
-  await page.locator('header .hb.sw').click(); await page.waitForTimeout(300);
+  await page.goto(`${BASE}/swap/`, { waitUntil: 'load' }); await page.waitForTimeout(800); // the switcher is on every demo page; the home page lists the demos itself
+  await page.locator('.dbar .hb.sw').click(); await page.waitForTimeout(300);
   const sw = await page.evaluate(() => [...document.querySelectorAll('dialog.sheet[open] .pick.demos a[href]')].map((a) => new URL(a.href).pathname));
   for (const r of built.routes.filter((x) => !(built.aliases || []).includes(x))) if (!sw.includes(`/${r}/`)) fail('/ switcher', `the demo switcher has no link to /${r}/`);
   await page.close();
@@ -156,14 +157,14 @@ if (!LIVE && (!ONLY || ONLY.split(',').includes('swap'))) for (const fam of ['ev
   const page = await ctx.newPage(); const w = `/swap/ ${width} phone, no wallet, ${fam}`;
   const url = `${BASE}/swap/?chain=${fam === 'solana' ? 'solana' : 'base'}`;
   await page.goto(url, { waitUntil: 'load' }); await page.waitForTimeout(800);
-  await page.locator('header .hb:not(.sw):not(.chainb)').click(); await page.waitForTimeout(400);
+  await page.locator('.dbar .hb:not(.sw):not(.chainb)').click(); await page.waitForTimeout(400);
   const got = await page.evaluate(() => ({ links: [...document.querySelectorAll('dialog.sheet[open] .pick.pw a')].map((a) => ({ w: a.dataset.wallet, href: a.href, img: a.querySelector('img')?.naturalWidth ?? 0 })), dead: /No wallet found/.test(document.querySelector('dialog.sheet[open]')?.textContent ?? '') }));
   const want = fam === 'solana' ? ['phantom', 'solflare', 'backpack'] : ['metamask', 'coinbase', 'trust'];
   for (const id of want) { const l = got.links.find((x) => x.w === id); if (!l) fail(w, `no "Open in ${id}" link`); else { if (!l.img) fail(w, `${id}: the wallet's mark did not load`); const inner = decodeURIComponent(l.href); if (!inner.includes(new URL(url).host + '/swap/?chain=')) fail(w, `${id}: the link does not carry this page's URL: ${l.href.slice(0, 120)}`); } }
   if (got.dead) fail(w, 'the old dead-end "No wallet found" text is back');
   // the header stays live over the scrim: a tap on the theme button closes the sheet and changes the theme
   const before = await page.evaluate(() => document.documentElement.dataset.themePref);
-  const tb = await page.locator('header .ra-theme').last().boundingBox();
+  const tb = await page.locator('header .rh-themebtn').boundingBox();
   await page.mouse.click(tb.x + tb.width / 2, tb.y + tb.height / 2); await page.waitForTimeout(300);
   const after = await page.evaluate(() => ({ pref: document.documentElement.dataset.themePref, open: document.querySelectorAll('dialog.sheet[open]').length }));
   if (after.open) fail(w, 'a tap on the header left the sheet open');
