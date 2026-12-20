@@ -1,5 +1,10 @@
 # Changelog: @routerhouse/sdk
 
+## 0.4.4
+
+- Types follow the live API: `Quote.tradableCode` (MARKET_CLOSED and the other order refusal codes) and `Quote.market`, `FairPrice.referenceSources` and `FairPrice.market`, `StockQuote.referenceSources`, `ReferenceSide.sourceName`, `feedId`, `roundId` and `ageSec`, and the new `ReferenceSource`, `MarketClosed` and `TradableCode` types ("Fair price by Cairn"). Additive only.
+- openapi.json and the Go and Python clients regenerated from the live spec.
+
 ## 0.4.3
 
 - Types and the SDK follow the live API (openapi.json = the live API), Ethereum fallback, the /extra entry; widget bundle 23,995 B. 0.4.2 was never published: this release carries its fixes (Railhaus key in the shipped skill, rpc.railhaus.xyz, domain gate).

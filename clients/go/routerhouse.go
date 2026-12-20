@@ -149,6 +149,8 @@ type Quote struct {
 	Tradable       bool                       `json:"tradable,omitempty"`
 	StockLinked    map[string]json.RawMessage `json:"stockLinked,omitempty"`
 	TradableReason *string                    `json:"tradableReason,omitempty"`
+	TradableCode   *string                    `json:"tradableCode,omitempty"`
+	Market         MarketClosed               `json:"market,omitempty"`
 }
 
 // ExactOut is the ExactOut schema of the RouterHouse Order API.
@@ -208,14 +210,16 @@ type Status struct {
 
 // FairPrice is the FairPrice schema of the RouterHouse Order API.
 type FairPrice struct {
-	Verdict      string                     `json:"verdict,omitempty"`
-	Code         string                     `json:"code,omitempty"`
-	Depeg        map[string]json.RawMessage `json:"depeg,omitempty"`
-	Stale        map[string]json.RawMessage `json:"stale,omitempty"`
-	DeviationBps *int64                     `json:"deviationBps,omitempty"`
-	Thresholds   map[string]json.RawMessage `json:"thresholds,omitempty"`
-	Reference    map[string]json.RawMessage `json:"reference,omitempty"`
-	Text         string                     `json:"text,omitempty"`
+	Verdict          string                     `json:"verdict,omitempty"`
+	ReferenceSources []ReferenceSource          `json:"referenceSources,omitempty"`
+	Market           MarketClosed               `json:"market,omitempty"`
+	Code             string                     `json:"code,omitempty"`
+	Depeg            map[string]json.RawMessage `json:"depeg,omitempty"`
+	Stale            map[string]json.RawMessage `json:"stale,omitempty"`
+	DeviationBps     *int64                     `json:"deviationBps,omitempty"`
+	Thresholds       map[string]json.RawMessage `json:"thresholds,omitempty"`
+	Reference        map[string]json.RawMessage `json:"reference,omitempty"`
+	Text             string                     `json:"text,omitempty"`
 }
 
 // ReferenceSide is the ReferenceSide schema of the RouterHouse Order API.
@@ -223,10 +227,36 @@ type ReferenceSide struct {
 	Token          string          `json:"token,omitempty"`
 	Symbol         string          `json:"symbol,omitempty"`
 	Source         string          `json:"source,omitempty"`
+	SourceName     string          `json:"sourceName,omitempty"`
+	FeedID         *string         `json:"feedId,omitempty"`
+	RoundID        *int64          `json:"roundId,omitempty"`
+	AgeSec         *int64          `json:"ageSec,omitempty"`
 	Label          string          `json:"label,omitempty"`
 	Usd            json.RawMessage `json:"usd,omitempty"`
 	UncertaintyBps int64           `json:"uncertaintyBps,omitempty"`
 	UpdatedAt      *int64          `json:"updatedAt,omitempty"`
+}
+
+// ReferenceSource is the ReferenceSource schema of the RouterHouse Order API.
+type ReferenceSource struct {
+	ID          string  `json:"id,omitempty"`
+	Name        string  `json:"name,omitempty"`
+	FeedID      *string `json:"feedId,omitempty"`
+	FeedAddress *string `json:"feedAddress,omitempty"`
+	Pair        *string `json:"pair,omitempty"`
+	RoundID     *int64  `json:"roundId,omitempty"`
+	RoundTime   *int64  `json:"roundTime,omitempty"`
+	AgeSec      *int64  `json:"ageSec,omitempty"`
+	URL         *string `json:"url,omitempty"`
+}
+
+// MarketClosed is the MarketClosed schema of the RouterHouse Order API.
+type MarketClosed struct {
+	State        string  `json:"state,omitempty"`
+	NextOpen     *int64  `json:"nextOpen,omitempty"`
+	NextOpenText *string `json:"nextOpenText,omitempty"`
+	Reason       *string `json:"reason,omitempty"`
+	FeedID       *string `json:"feedId,omitempty"`
 }
 
 // Safety is the Safety schema of the RouterHouse Order API.
@@ -266,31 +296,32 @@ type StockList struct {
 
 // StockQuote is the StockQuote schema of the RouterHouse Order API.
 type StockQuote struct {
-	ChainID        int64                        `json:"chainId,omitempty"`
-	Token          map[string]json.RawMessage   `json:"token,omitempty"`
-	Wrapper        WrapperFacts                 `json:"wrapper,omitempty"`
-	Side           string                       `json:"side,omitempty"`
-	AmountUsd      json.RawMessage              `json:"amountUsd,omitempty"`
-	InputToken     string                       `json:"inputToken,omitempty"`
-	OutputToken    string                       `json:"outputToken,omitempty"`
-	InAmount       string                       `json:"inAmount,omitempty"`
-	OutAmount      string                       `json:"outAmount,omitempty"`
-	QuotedWith     map[string]json.RawMessage   `json:"quotedWith,omitempty"`
-	Route          map[string]json.RawMessage   `json:"route,omitempty"`
-	Venues         []map[string]json.RawMessage `json:"venues,omitempty"`
-	RouterFee      map[string]json.RawMessage   `json:"routerFee,omitempty"`
-	EffectiveUsd   json.RawMessage              `json:"effectiveUsd,omitempty"`
-	Reference      map[string]json.RawMessage   `json:"reference,omitempty"`
-	DeviationBps   *int64                       `json:"deviationBps,omitempty"`
-	FairPrice      map[string]json.RawMessage   `json:"fairPrice,omitempty"`
-	Market         map[string]json.RawMessage   `json:"market,omitempty"`
-	PriceImpactBps *int64                       `json:"priceImpactBps,omitempty"`
-	BlockNumber    *string                      `json:"blockNumber,omitempty"`
-	Tradable       bool                         `json:"tradable,omitempty"`
-	TradableReason *string                      `json:"tradableReason,omitempty"`
-	Risk           string                       `json:"risk,omitempty"`
-	Notes          []string                     `json:"notes,omitempty"`
-	ReadAt         int64                        `json:"readAt,omitempty"`
+	ChainID          int64                        `json:"chainId,omitempty"`
+	Token            map[string]json.RawMessage   `json:"token,omitempty"`
+	Wrapper          WrapperFacts                 `json:"wrapper,omitempty"`
+	Side             string                       `json:"side,omitempty"`
+	AmountUsd        json.RawMessage              `json:"amountUsd,omitempty"`
+	InputToken       string                       `json:"inputToken,omitempty"`
+	OutputToken      string                       `json:"outputToken,omitempty"`
+	InAmount         string                       `json:"inAmount,omitempty"`
+	OutAmount        string                       `json:"outAmount,omitempty"`
+	QuotedWith       map[string]json.RawMessage   `json:"quotedWith,omitempty"`
+	Route            map[string]json.RawMessage   `json:"route,omitempty"`
+	Venues           []map[string]json.RawMessage `json:"venues,omitempty"`
+	RouterFee        map[string]json.RawMessage   `json:"routerFee,omitempty"`
+	EffectiveUsd     json.RawMessage              `json:"effectiveUsd,omitempty"`
+	Reference        map[string]json.RawMessage   `json:"reference,omitempty"`
+	DeviationBps     *int64                       `json:"deviationBps,omitempty"`
+	FairPrice        map[string]json.RawMessage   `json:"fairPrice,omitempty"`
+	ReferenceSources []ReferenceSource            `json:"referenceSources,omitempty"`
+	Market           map[string]json.RawMessage   `json:"market,omitempty"`
+	PriceImpactBps   *int64                       `json:"priceImpactBps,omitempty"`
+	BlockNumber      *string                      `json:"blockNumber,omitempty"`
+	Tradable         bool                         `json:"tradable,omitempty"`
+	TradableReason   *string                      `json:"tradableReason,omitempty"`
+	Risk             string                       `json:"risk,omitempty"`
+	Notes            []string                     `json:"notes,omitempty"`
+	ReadAt           int64                        `json:"readAt,omitempty"`
 }
 
 // Chain is the Chain schema of the RouterHouse Order API.
