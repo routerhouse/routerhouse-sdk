@@ -93,3 +93,27 @@ test('folder templates: copies of the examples, named, with .gitignore restored,
 test('templates are equal to the examples (tools/sync-templates.mjs --check)', () => {
   execFileSync(process.execPath, [new URL('../../../tools/sync-templates.mjs', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), '--check'], { stdio: 'pipe' });
 });
+
+test('--version and --help: plain on a pipe and with NO_COLOR; the mark, name and links on a colour terminal', async () => {
+  const { VERSION, MARK, LINKS, banner, bannerOn, versionLine } = await import('../bin/create.mjs');
+  const bin = new URL('../bin/create.mjs', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+  const run = (args, env = {}) => execFileSync(process.execPath, [bin, ...args], { encoding: 'utf8', env: { PATH: process.env.PATH, ...env } });
+  assert.equal(VERSION, ver('create-routerhouse'));
+  assert.equal(run(['--version']), `create-routerhouse ${VERSION} · https://docs.routerhouse.xyz\n`);
+  assert.equal(run(['-v']), `${versionLine()}\n`);
+  const help = run(['--help']);
+  assert.doesNotMatch(help, /\x1b\[/);
+  assert.ok(help.startsWith('create-routerhouse: start a RouterHouse by Gully Core project'));
+  assert.ok(help.includes(`Site: ${LINKS.site}`) && help.includes(`Docs: ${LINKS.docs}`));
+  assert.equal(bannerOn({ isTTY: true }, {}), true);
+  assert.equal(bannerOn({ isTTY: false }, {}), false);
+  assert.equal(bannerOn({ isTTY: true }, { NO_COLOR: '1' }), false);
+  assert.equal(bannerOn({ isTTY: true }, { TERM: 'dumb' }), false);
+  assert.equal(banner(false), '');
+  const plain = banner(true).replace(/\x1b\[[0-9;]*m/g, '').split('\n');
+  assert.equal(MARK.length, 6);
+  MARK.forEach((row, i) => assert.ok(plain[i].startsWith(`  ${row}`), row));
+  for (const x of ['RouterHouse create-routerhouse', `v${VERSION}`, LINKS.site, LINKS.docs]) assert.ok(plain.join('\n').includes(x), x);
+  assert.match(run(['--version'], { FORCE_COLOR: '1' }), /\x1b\[1;38;2;253;119;22m/);
+  assert.doesNotMatch(run(['--help'], { FORCE_COLOR: '1', NO_COLOR: '1' }), /\x1b\[/);
+});

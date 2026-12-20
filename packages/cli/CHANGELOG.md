@@ -1,5 +1,9 @@
 # Changelog: routerhouse
 
+## Unreleased
+
+- `routerhouse --help` and `--version` open with the RouterHouse mark, the name, the version, the site and the docs on a colour terminal. On a pipe, with `NO_COLOR`, `--no-color` or `TERM=dumb` there is no mark and no colour code: `--version` prints the bare version as before, `--json` is unchanged. `--help` lists the site next to the docs.
+
 ## 0.4.3
 
 - Types and the SDK follow the live API (openapi.json = the live API), Ethereum fallback, the /extra entry; widget bundle 23,995 B. 0.4.2 was never published: this release carries its fixes (Railhaus key in the shipped skill, rpc.railhaus.xyz, domain gate).

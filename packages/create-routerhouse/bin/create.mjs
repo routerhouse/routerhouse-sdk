@@ -35,13 +35,36 @@ export const FALLBACK_CHAINS = [
   { chainId: 99901, name: 'Kinetiq Elysium', family: 'evm', nativeToken: 'HYPE' },
 ];
 
+export const VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+export const LINKS = { site: 'https://routerhouse.xyz', docs: 'https://docs.routerhouse.xyz' };
+/** The mark for --help and --version: the Roofline kit file (gully-ops sites/_shared/family-strip/marks/routerhouse-mark-on-dark.svg) rendered to six lines of ASCII by ink coverage: a rendering of the kit file, not a redraw. */
+export const MARK = ['    .+@@+.', '  -#@+..+@#-', ' %#- =@@= -#%', '    .#@@#.', '  :=#:**:#=:', ' :@@ .@@. @@:'];
+/** The banner only on a colour terminal: never with NO_COLOR, TERM=dumb or a pipe. FORCE_COLOR=1 turns it on (screenshots). */
+export function bannerOn(stream, env) {
+  if (env.NO_COLOR !== undefined && env.NO_COLOR !== '') return false;
+  if (env.FORCE_COLOR && env.FORCE_COLOR !== '0') return true;
+  if (env.TERM === 'dumb') return false;
+  return stream?.isTTY === true;
+}
+/** Six lines in the kit colours (cream ink, the route dot in ember): mark, name, version, site and docs. '' when off. */
+export function banner(on, version = VERSION) {
+  if (!on) return '';
+  const c = (rgb, s, bold = false) => `\x1b[${bold ? '1;' : ''}38;2;${rgb}m${s}\x1b[0m`;
+  const ink = '254;244;227', ember = '253;119;22', muted = '181;170;148';
+  const beside = [`${c(ink, 'Router', true)}${c(ember, 'House', true)} ${c(muted, 'create-routerhouse')}`, c(muted, `by Gully Core · v${version}`), '', `${c(muted, 'site')}  ${c(ember, LINKS.site)}`, `${c(muted, 'docs')}  ${c(ember, LINKS.docs)}`, ''];
+  return MARK.map((row, i) => `  ${c(i === 3 ? ember : ink, row.padEnd(13), true)}${beside[i] ? `  ${beside[i]}` : ''}`).join('\n') + '\n';
+}
+/** `create-routerhouse --version`: the version and where the docs are, on one line. */
+export const versionLine = (version = VERSION) => `create-routerhouse ${version} · ${LINKS.docs}`;
+
 const ORANGE = (s) => (process.stdout.isTTY && !process.env.NO_COLOR ? `\x1b[1;38;2;253;119;22m${s}\x1b[0m` : s);
 
 export function parse(argv) {
-  const o = { dir: undefined, template: 'node', chain: 'base', help: false };
+  const o = { dir: undefined, template: 'node', chain: 'base', help: false, version: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '-h' || a === '--help') o.help = true;
+    else if (a === '-v' || a === '--version') o.version = true;
     else if (a === '--template' || a === '-t') o.template = argv[++i];
     else if (a === '--chain') o.chain = argv[++i];
     else if (a.startsWith('--')) throw new Error(`unknown option ${a}`);
@@ -233,12 +256,21 @@ const HELP = `create-routerhouse: start a RouterHouse by Gully Core project
   npm create routerhouse@latest my-app -- --template telegram   Telegram bot: menu, chain picker, quotes, unsigned orders
   npm create routerhouse@latest my-app -- --template discord    Discord bot: /quote and /venues, signed interactions
   npm create routerhouse@latest my-app -- --template python|go  quote + webhook check, standard library only
-  options: --template ${TEMPLATES.join('|')}, --chain <short name or id> (node and web; any chain RouterHouse serves; default base)`;
+  options: --template ${TEMPLATES.join('|')}, --chain <short name or id> (node and web; any chain RouterHouse serves; default base)
+           --version, --help
+
+  Site: ${LINKS.site}
+  Docs: ${LINKS.docs}`;
 
 async function main() {
   let o;
   try { o = parse(process.argv.slice(2)); } catch (e) { console.error(`error: ${e.message}\n\n${HELP}`); return 2; }
-  if (o.help) { console.log(HELP); return 0; }
+  if (o.version || o.help) {
+    const b = banner(bannerOn(process.stdout, process.env));
+    if (b) console.log(b);
+    console.log(o.version ? versionLine() : HELP);
+    return 0;
+  }
   try {
     const r = create(o, process.cwd(), await loadChains());
     console.log(`${ORANGE('╱╲ RouterHouse')} project ready: ${r.dir} (${r.chain.name})`);

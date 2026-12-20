@@ -5,7 +5,7 @@
 import { readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { RouterHouse, RouterHouseError, SignedOrders, type Quote, resolveSolanaToken, SOLANA_TOKENS, resolveToken, tokensFor, chainName, parseUnits, formatUnits, bps, FALLBACK_CHAINS, DEFAULT_BASE_URL, type Address, type Hex, type ChainIdentity, type LaunchpadChain, type LaunchpadInterval } from '@routerhouse/sdk';
-import { styleFor, header, hint, accent, muted, welcome, type Style } from './brand.js';
+import { styleFor, header, hint, accent, muted, welcome, brandBlock, SITE, DOCS, type Style } from './brand.js';
 import { configPath, readSettings, writeSettings, removeSettingsFile, resolveKey, scrub, type Settings } from './config.js';
 
 export const VERSION: string = (() => {
@@ -68,7 +68,8 @@ const usage = () => `Usage: routerhouse <command> [options]   (short name: rh)
           the chain's native coin by its symbol or "native", or an address with --in-decimals / --out-decimals. --raw takes --amount in the smallest unit.
   Options: --json, --no-color, --api-key <key> (or ROUTERHOUSE_API_KEY / GULLY_RPC_KEY), --base-url <url>
   Exit codes: 0 ok, 1 error, 2 usage, 75 try again later (or not open yet).
-  Docs: https://docs.routerhouse.xyz
+  Site: ${SITE}
+  Docs: ${DOCS}
   routerhouse never signs or sends. Fees and the fill router: https://docs.routerhouse.xyz/fees/`;
 
 const BOOL_FLAGS = new Set(['json', 'help', 'version', 'dry-run', 'raw', 'no-color', 'http']);
@@ -169,12 +170,18 @@ export async function run(argv: string[], outOrEnv?: ((s: string) => void) | Run
   const st: Style = styleFor({ json, noColor: f['no-color'] === true, isTTY: re.isTTY ?? (typeof process !== 'undefined' && !!process.stdout.isTTY), env });
   const next = (x: string) => { if (!json) out(hint(st, x)); };
 
-  if (f.version || cmd === 'version') { out(json ? JSON.stringify({ version: VERSION }) : VERSION); return 0; }
+  // --version: the bare version on a pipe and with NO_COLOR (scripts read it); on a colour terminal the mark, name and links come first
+  if (f.version || cmd === 'version') {
+    if (json) { out(JSON.stringify({ version: VERSION })); return 0; }
+    const b = brandBlock(st, VERSION);
+    out(b ? `${b}\n\n${VERSION}` : VERSION);
+    return 0;
+  }
   if (cmd === 'help' || f.help) {
-    if (json) { out(JSON.stringify({ version: VERSION, docs: 'https://docs.routerhouse.xyz' })); return 0; }
+    if (json) { out(JSON.stringify({ version: VERSION, docs: DOCS })); return 0; }
     // bare `routerhouse`: the welcome screen and the first steps; `--help` / `help`: the compact command list
     if (argv.length === 0) { out(`${welcome(st, VERSION, env)}\n\n${firstSteps(st)}`); return 0; }
-    out(`${header(st)} ${muted(st, `v${VERSION}`)}\n\n${usage()}`);
+    out(`${brandBlock(st, VERSION) || `${header(st)} ${muted(st, `v${VERSION}`)}`}\n\n${usage()}`);
     return 0;
   }
 
