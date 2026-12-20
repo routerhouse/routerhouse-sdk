@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/react
 
+## 0.4.4
+
+- Version in step with the other RouterHouse packages (0.4.4). No API change.
+
 ## 0.4.3
 
 - Types and the SDK follow the live API (openapi.json = the live API), Ethereum fallback, the /extra entry; widget bundle 23,995 B. 0.4.2 was never published: this release carries its fixes (Railhaus key in the shipped skill, rpc.railhaus.xyz, domain gate).

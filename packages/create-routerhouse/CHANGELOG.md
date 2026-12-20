@@ -1,6 +1,6 @@
 # Changelog: create-routerhouse
 
-## Unreleased
+## 0.4.4
 
 - `create-routerhouse --version` (new) prints `create-routerhouse <version> · <docs>`. `--help` and `--version` open with the RouterHouse mark, the name, the site and the docs on a colour terminal; no mark and no colour code on a pipe, with `NO_COLOR` or `TERM=dumb`.
 
