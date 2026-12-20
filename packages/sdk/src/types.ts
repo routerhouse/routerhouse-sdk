@@ -253,6 +253,10 @@ export interface Quote {
   /** false when the fair-price rule refuses the route or a token is a tokenised stock: no transaction is built. */
   tradable: boolean;
   tradableReason: string | null;
+  /** null when tradable; else the error code /v1/order answers for this quote (MARKET_CLOSED: market gives the next open). */
+  tradableCode?: TradableCode | null;
+  /** Only with tradableCode MARKET_CLOSED. */
+  market?: MarketClosed;
   /** Present when a token is stock-linked without a verified wrapper record (found by address list or by its own symbol and name). */
   stockLinked?: Record<string, unknown>;
 }
@@ -268,6 +272,42 @@ export interface ReferenceSide {
   updatedAt: number | null;
 }
 
+/** One reference the fair-price check used, under its own true name. Show "Fair price by Cairn" only when id is cairn. */
+export interface ReferenceSource {
+  /** cairn, chainlink, coingecko, stable, or the price service's own source id. */
+  id: string;
+  /** Cairn, Chainlink, CoinGecko, $1 stablecoin peg. */
+  name: string;
+  /** Cairn only: the feed id, for example hype-usd. */
+  feedId?: string | null;
+  /** Cairn only: the feed contract. */
+  feedAddress?: string | null;
+  pair?: string | null;
+  /** Cairn only: the round used. */
+  roundId?: number | null;
+  /** Cairn only: unix seconds of that round. */
+  roundTime?: number | null;
+  /** Cairn only: the round's age in seconds when this quote was judged. */
+  ageSec?: number | null;
+  /** Cairn only: the feed's page. */
+  url?: string | null;
+}
+
+/** Only with tradableCode MARKET_CLOSED: Cairn's own market state of the stock's feed. */
+export interface MarketClosed {
+  state?: 'closed';
+  /** Unix seconds of the next regular US session open (9:30 am New York time). */
+  nextOpen?: number | null;
+  /** For example: Mon 9:30 AM ET. */
+  nextOpenText?: string | null;
+  /** Plain words, from Cairn. */
+  reason?: string | null;
+  feedId?: string | null;
+}
+
+/** null when tradable; else the error code /v1/order answers for this quote. */
+export type TradableCode = 'MARKET_CLOSED' | 'FAIR_PRICE_REFUSED' | 'STOCK_TRADING_CLOSED' | 'STOCK_CHECK_UNAVAILABLE' | 'STOCK_EXCLUDED' | 'NOT_SUPPORTED_YET';
+
 export interface FairPrice {
   verdict: 'ok' | 'warn' | 'refuse' | 'none';
   /** Only with code reference-stale: the feed that has no fresh round. */
@@ -279,6 +319,10 @@ export interface FairPrice {
   deviationBps: number | null;
   thresholds?: { warnBps: number; refuseBps: number; sanityBps: number };
   reference?: { price: string | null; priceUnit: string; priceWithheld?: string; uncertaintyBps: number; input: ReferenceSide; output: ReferenceSide } | null;
+  /** Who the reference was: each source used, once. Empty when no reference was used. */
+  referenceSources?: ReferenceSource[];
+  /** Only with code market-closed (stock tokens): the next open. */
+  market?: MarketClosed;
   text: string;
 }
 
@@ -394,7 +438,9 @@ export interface StockQuote {
   effectiveUsd: number | null;
   reference: { basis: 'official' | 'last-close' | 'perp-implied' | 'none'; usd: number | null; usdWithheld?: string; uncertaintyBps: number | null; updatedAt: number | null; feed?: string; label?: string };
   deviationBps: number | null;
-  fairPrice: { verdict: 'ok' | 'warn' | 'refuse' | 'none'; code: string; text: string; thresholds?: Record<string, number> };
+  fairPrice: { verdict: 'ok' | 'warn' | 'refuse' | 'none'; code: string; text: string; thresholds?: Record<string, number>; referenceSources?: ReferenceSource[] };
+  /** Who the reference was (Cairn for a perp-implied price, with its feed, round and age). */
+  referenceSources?: ReferenceSource[];
   market: { state: 'open' | 'closed' | 'unknown'; session: string | null };
   priceImpactBps: number | null;
   blockNumber: string | null;
