@@ -144,6 +144,8 @@ Quote = TypedDict("Quote", {
     "tradable": bool,
     "stockLinked": Dict[str, Any],
     "tradableReason": Optional[str],
+    "tradableCode": Optional[str],
+    "market": "MarketClosed",
 }, total=False)
 
 ExactOut = TypedDict("ExactOut", {
@@ -183,6 +185,8 @@ Order = TypedDict("Order", {
     "tradable": bool,
     "stockLinked": Dict[str, Any],
     "tradableReason": Optional[str],
+    "tradableCode": Optional[str],
+    "market": "MarketClosed",
     "recipients": List[Dict[str, Any]],
     "payoutTotal": str,
     "takerKeepsAtLeast": str,
@@ -226,6 +230,8 @@ Status = TypedDict("Status", {
 
 FairPrice = TypedDict("FairPrice", {
     "verdict": str,
+    "referenceSources": List["ReferenceSource"],
+    "market": "MarketClosed",
     "code": str,
     "depeg": Dict[str, Any],
     "stale": Dict[str, Any],
@@ -239,10 +245,34 @@ ReferenceSide = TypedDict("ReferenceSide", {
     "token": str,
     "symbol": str,
     "source": str,
+    "sourceName": str,
+    "feedId": Optional[str],
+    "roundId": Optional[int],
+    "ageSec": Optional[int],
     "label": str,
     "usd": Optional[Any],
     "uncertaintyBps": int,
     "updatedAt": Optional[int],
+}, total=False)
+
+ReferenceSource = TypedDict("ReferenceSource", {
+    "id": str,
+    "name": str,
+    "feedId": Optional[str],
+    "feedAddress": Optional[str],
+    "pair": Optional[str],
+    "roundId": Optional[int],
+    "roundTime": Optional[int],
+    "ageSec": Optional[int],
+    "url": Optional[str],
+}, total=False)
+
+MarketClosed = TypedDict("MarketClosed", {
+    "state": str,
+    "nextOpen": Optional[int],
+    "nextOpenText": Optional[str],
+    "reason": Optional[str],
+    "feedId": Optional[str],
 }, total=False)
 
 Safety = TypedDict("Safety", {
@@ -295,6 +325,7 @@ StockQuote = TypedDict("StockQuote", {
     "reference": Dict[str, Any],
     "deviationBps": Optional[int],
     "fairPrice": Dict[str, Any],
+    "referenceSources": List["ReferenceSource"],
     "market": Dict[str, Any],
     "priceImpactBps": Optional[int],
     "blockNumber": Optional[str],
@@ -989,4 +1020,4 @@ class RouterHouse:
         return self._get("/v1/bridge/orders/" + urllib.parse.quote(str(id), safe="") + "", {})
 
 
-__all__ = ["RouterHouse", "RouterHouseError", "DEFAULT_BASE_URL", "ERROR_CLASSES", "error_for", "verify_webhook", "parse_webhook", "order_issues", "assert_no_issues", "RateLimitedError", "BusyError", "AuthError", "BadRequestError", "NoRouteError", "PriceRefusedError", "StockClosedError", "InsufficientBalanceError", "InsufficientGasError", "NotFoundError", "UpstreamError", "NetworkError", "NotOpenYetError", "PaymentRequiredError", "WebhookEndpoint", "WebhookEndpointWithSecret", "WebhookDelivery", "WebhookEvent", "OrderState", "PaymentRequired", "VenueQuote", "Transaction", "Quote", "ExactOut", "Order", "Approval", "Status", "FairPrice", "ReferenceSide", "Safety", "WrapperFacts", "StockList", "StockQuote", "Chain", "ChainList", "SolanaQuote", "SolanaOrder", "XchainQuote", "XchainOrder", "XchainOrderRequest", "XchainStatus", "Price", "PriceAlertInput", "PriceAlert", "Portfolio", "TokenChecks", "FundsIssue", "SolanaVenueRow", "TokenSearch", "LaunchpadCoverage", "LaunchpadCheck", "LaunchpadRequestBody", "LaunchpadRequestReceipt", "LaunchpadCoverageState", "LaunchpadToken", "LaunchpadTrades", "LaunchpadCandles", "SolanaTokenFacts", "TokenFacts", "Venue", "VenueList"]
+__all__ = ["RouterHouse", "RouterHouseError", "DEFAULT_BASE_URL", "ERROR_CLASSES", "error_for", "verify_webhook", "parse_webhook", "order_issues", "assert_no_issues", "RateLimitedError", "BusyError", "AuthError", "BadRequestError", "NoRouteError", "PriceRefusedError", "StockClosedError", "InsufficientBalanceError", "InsufficientGasError", "NotFoundError", "UpstreamError", "NetworkError", "NotOpenYetError", "PaymentRequiredError", "WebhookEndpoint", "WebhookEndpointWithSecret", "WebhookDelivery", "WebhookEvent", "OrderState", "PaymentRequired", "VenueQuote", "Transaction", "Quote", "ExactOut", "Order", "Approval", "Status", "FairPrice", "ReferenceSide", "ReferenceSource", "MarketClosed", "Safety", "WrapperFacts", "StockList", "StockQuote", "Chain", "ChainList", "SolanaQuote", "SolanaOrder", "XchainQuote", "XchainOrder", "XchainOrderRequest", "XchainStatus", "Price", "PriceAlertInput", "PriceAlert", "Portfolio", "TokenChecks", "FundsIssue", "SolanaVenueRow", "TokenSearch", "LaunchpadCoverage", "LaunchpadCheck", "LaunchpadRequestBody", "LaunchpadRequestReceipt", "LaunchpadCoverageState", "LaunchpadToken", "LaunchpadTrades", "LaunchpadCandles", "SolanaTokenFacts", "TokenFacts", "Venue", "VenueList"]
