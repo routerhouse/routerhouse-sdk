@@ -5,10 +5,10 @@ changes, so you can pin it with a hash.
 
 | File | What | Hash (sha384) |
 |---|---|---|
-| `https://routerhouse.xyz/sdk/0.4.2/routerhouse-widget.js` | `<routerhouse-swap>` swap box, classic script | `sha384-XiAVIYXZqhlQY5KRpHuSzuBDS4tYAM4fOR2EnBYUgF3BBEEAwMGpHfRkgWZ/uEUj` |
-| `https://routerhouse.xyz/sdk/0.4.2/routerhouse-kit.js` | Kit parts (token picker, route viewer, order status), classic script | `sha384-y5X6d/Po7+X+Ot4xzCr2IoeEqWl+UiZytcenhGpd5+kFeK712VLFTKInZYFjnTv5` |
-| `https://routerhouse.xyz/sdk/0.4.2/routerhouse-sdk.mjs` | The SDK as one ES module | `sha384-KYrLbjqU84Y10Hd0z1GVvtjcAjqvwLpCDHgeDh8sYtx0YgbvNDeW41oe9uSbz9UV` |
-| `https://routerhouse.xyz/sdk/0.4.2/routerhouse-sdk.js` | The SDK as a classic script (`window.RouterHouseSDK`) | `sha384-As98hegHyyx2j9dF9wzX91VzPUwe+wOQ3WBe2RyF5LEkfwX0l3tBXJEtLHtWe4AN` |
+| `https://routerhouse.xyz/sdk/0.4.2/routerhouse-widget.js` | `<routerhouse-swap>` swap box, classic script | `sha384-HJu2sj0/mRvFvHoHeMo1HaxLBnODvtuNyrZUPyMfy0y40o8oIPxVfqkyO0GrXKQ9` |
+| `https://routerhouse.xyz/sdk/0.4.2/routerhouse-kit.js` | Kit parts (token picker, route viewer, order status), classic script | `sha384-jIneZc3p/vfpUiqKwUwTf6wug4HVjO9avmmk2ithDpCjd5lQJEURY2xMTV9HQvCr` |
+| `https://routerhouse.xyz/sdk/0.4.2/routerhouse-sdk.mjs` | The SDK as one ES module | `sha384-8b7Hw7KvJ8guE5vAs7onEUXzls1N28vM06SEqndu0Bx4KEeL2Yh5z7HdoyB+rZRY` |
+| `https://routerhouse.xyz/sdk/0.4.2/routerhouse-sdk.js` | The SDK as a classic script (`window.RouterHouseSDK`) | `sha384-hcQQTck1wa0widyhIwL9bZ57C1V+iyXcQPyhDJ6asMYe7LOfgs5TXhTrrN/79hoS` |
 | `https://routerhouse.xyz/sdk/manifest.json` | Every file, size and hash; which version is the latest | changes with releases |
 | `https://routerhouse.xyz/w.js` | The latest widget | changes with releases |
 
@@ -16,7 +16,7 @@ changes, so you can pin it with a hash.
 
 ```html
 <script src="https://routerhouse.xyz/sdk/0.4.2/routerhouse-widget.js"
-        integrity="sha384-XiAVIYXZqhlQY5KRpHuSzuBDS4tYAM4fOR2EnBYUgF3BBEEAwMGpHfRkgWZ/uEUj"
+        integrity="sha384-HJu2sj0/mRvFvHoHeMo1HaxLBnODvtuNyrZUPyMfy0y40o8oIPxVfqkyO0GrXKQ9"
         crossorigin="anonymous" defer></script>
 <routerhouse-swap chain="8453" sell="ETH" buy="USDC"></routerhouse-swap>
 ```

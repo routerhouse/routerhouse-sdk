@@ -209,7 +209,8 @@ async function main(argv) {
     else if (kind === 'dir') results.push(scanFiles(rules, walk(v), { allow, name: v }));
     else results.push(await scanUrl(rules, v, allow || []));
   }
-  if (json) console.log(JSON.stringify(results, null, 2)); else for (const r of results) console.log(format(r));
+  // The text report goes to stderr: as an npm prepack hook its stdout would break `npm pack --json` (check:pkg, import-check).
+  if (json) console.log(JSON.stringify(results, null, 2)); else for (const r of results) console.error(format(r));
   process.exit(results.some((r) => r.findings.length) ? 1 : 0);
 }
 
