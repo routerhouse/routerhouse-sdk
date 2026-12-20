@@ -31,21 +31,6 @@
     "sdk/0.4.0/routerhouse-sdk.js": "sha384-ZouecANj97o5ORgHaxbgtJL2Jqvj8vMxtRTpf7JpgtJ0iGWOeVypsgQZBbPtqhRx",
     "sdk/0.4.0/routerhouse-sdk.mjs": "sha384-LB64cOUtdTg+9Ibc+07tDjjuHCG1szrWAHGn/Lz3Y78x4CKyz8ZlFCFCJJBJyks7",
     "sdk/0.4.0/routerhouse-token.js": "sha384-iVnM6OB8kcAZyzb8U3f0+nL0WT07nyFkl59ha+M71J7pxtPhJO6uiqxRlaERZMA6",
-    "sdk/0.4.0/routerhouse-widget.js": "sha384-XiAVIYXZqhlQY5KRpHuSzuBDS4tYAM4fOR2EnBYUgF3BBEEAwMGpHfRkgWZ/uEUj",
-    "sdk/0.4.1/chunk-3H722XA7.js": "sha384-gjtPkJpWhox3ePj+dYVwbJuY5D3UwLcSc+pRJzx9Fb613LWYG7jpy+GZmRxkaqyk",
-    "sdk/0.4.1/chunk-4AQU32NU.js": "sha384-UteQqxQSu+yR0PzJtqWYZmlK0ks4TCqmb2DMaqdk/MmrTUl4ZGhfOqp5driw0Br1",
-    "sdk/0.4.1/chunk-4AQU32NU.js.LEGAL.txt": "sha384-mENLEQjuICIaUkoXDZA1LZc5qvbtUsTLFWgzCCiqyIJBFSQ9m/Wk5mE5v2tw7olQ",
-    "sdk/0.4.1/chunk-CRHFR5EY.js": "sha384-aLQBRC6V0ACRQyvCz0Orb8mFUjFBqEdhKZkdU2xew6XEoo7Q2Fd+k2WBrByW6CO8",
-    "sdk/0.4.1/chunk-CRHFR5EY.js.LEGAL.txt": "sha384-WQ/exFcuwwc7WLL/dBZsuSBRMqGjpzYVPXxO3zc3E8alIwK/VxVYc+qrtPyKm7M8",
-    "sdk/0.4.1/chunk-CSHLGOJ6.js": "sha384-+1od2Cih3WnSSR4ccOjlwNx+zX1qb9TPLG+aqtj+gXkQwNz+2suYV6F+DqP1WLA3",
-    "sdk/0.4.1/chunk-DKCMTUQN.js": "sha384-TacgxeZvoc6DEpIsJiIGh6cTIf7IprOlv0xqvDwXk5c06+Xx/Cdyhicul/cKSSm2",
-    "sdk/0.4.1/chunk-W55LMZM4.js": "sha384-5vxp2f7ItkLvh4YGbSPbP5sUCt1uFJTEC6GnuLUL6iWw622koe1W2mxaW1m9HdBS",
-    "sdk/0.4.1/chunk-WOT6VMZA.js": "sha384-Vymqy8tEwXQXLpQMucQfX6bMq9vtMjMaih3Q8p7CSnukcGgCrZy1DQPDYnppj1fe",
-    "sdk/0.4.1/chunk-YBHJRSL5.js": "sha384-WfcYS+Y+ssRy97mJgyQ6UXLl3nqc02aQ8onZBbEBuzH8B69O67tSNT4gHqJnIQxZ",
-    "sdk/0.4.1/routerhouse-kit.js": "sha384-y5X6d/Po7+X+Ot4xzCr2IoeEqWl+UiZytcenhGpd5+kFeK712VLFTKInZYFjnTv5",
-    "sdk/0.4.1/routerhouse-sdk.js": "sha384-AgauIFntLpC9xbG/CNxnqOyYWDN++Mrk0lT7kZk3B3zucGzgSPV6eTxpKhqPk1ee",
-    "sdk/0.4.1/routerhouse-sdk.mjs": "sha384-3dVOH5z4qF06AQHkroJuGLSLFx5WJzp9Q7D6d5hqLgKKtg7ZNxFcbtEYVdRod0S/",
-    "sdk/0.4.1/routerhouse-token.js": "sha384-6qiM9wC1gQ1QwJsw2VmQ7FmtTIBFuhh589wb+LovMN92rlz0ogAXUk/Ku0QaCukD",
-    "sdk/0.4.1/routerhouse-widget.js": "sha384-XiAVIYXZqhlQY5KRpHuSzuBDS4tYAM4fOR2EnBYUgF3BBEEAwMGpHfRkgWZ/uEUj"
+    "sdk/0.4.0/routerhouse-widget.js": "sha384-XiAVIYXZqhlQY5KRpHuSzuBDS4tYAM4fOR2EnBYUgF3BBEEAwMGpHfRkgWZ/uEUj"
   }
 }

@@ -34,13 +34,13 @@ async function prove(mode) {
   let o = await res.json();
   if (res.status === 404) o = await (await fetch(`${API}/order?${q}`)).json(); // the Solana router itself has no /v1 prefix
   if (!o.transaction) throw new Error(`no transaction: ${JSON.stringify(o).slice(0, 300)}`);
-  const addrs = [SQUAD, SQUAD_DEEP];
+  const addrs = SQUAD_DEEP ? [SQUAD, SQUAD_DEEP] : [SQUAD];
   const before = (await rpc('getMultipleAccounts', [addrs, { encoding: 'base64', commitment: 'processed' }])).value.map(read);
   const sim = await rpc('simulateTransaction', [o.transaction, { encoding: 'base64', sigVerify: false, replaceRecentBlockhash: true, commitment: 'processed', accounts: { encoding: 'base64', addresses: addrs } }]);
   if (sim.value.err) throw new Error(`simulation failed: ${JSON.stringify(sim.value.err)} ${(sim.value.logs ?? []).slice(-4).join(' | ')}`);
   const after = sim.value.accounts.map(read);
   const dLamports = after[0].lamports - before[0].lamports;
-  const dDeep = after[1].token - before[1].token;
+  const dDeep = SQUAD_DEEP ? after[1].token - before[1].token : 0n;
   const pf = o.platformFee, gf = o.gullyFee;
   const want = { lamports: 0n, deep: 0n };
   for (const f of [pf, gf]) if (f && f.status !== 'none' && f.status !== 'no_fee_account' && f.status !== 'not_configured') { if (f.paidAs === 'lamports') want.lamports += BigInt(f.amount); else if (f.mint === DEEP) want.deep += BigInt(f.amount); }
@@ -51,6 +51,7 @@ async function prove(mode) {
 }
 
 const out = { at: new Date().toISOString(), api: API, taker: TAKER, squad: SQUAD, squadDeepAccount: SQUAD_DEEP, demoFeeBps: cfg.bps, note: 'simulateTransaction only: sigVerify off, nothing signed or sent', cases: [] };
-for (const mode of ['inputMint', 'outputMint']) out.cases.push(await prove(mode));
+// No DEEP token account for the Squad yet (demo-kit/fees.json): only the SOL-input case can be proved.
+for (const mode of SQUAD_DEEP ? ['inputMint', 'outputMint'] : ['inputMint']) out.cases.push(await prove(mode));
 console.log(JSON.stringify(out, null, 2));
 process.exit(out.cases.every((c) => c.exact) ? 0 : 1);

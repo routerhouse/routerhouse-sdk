@@ -9,6 +9,7 @@ export interface ChainIdentity {
 }
 
 export const FALLBACK_CHAINS: readonly ChainIdentity[] = [
+  { chainId: 1, name: "Ethereum", family: "evm", nativeToken: "ETH" },
   { chainId: 56, name: "BNB Chain", family: "evm", nativeToken: "BNB" },
   { chainId: 4663, name: "Robinhood Chain", family: "evm", nativeToken: "ETH" },
   { chainId: 6714, name: "Anubis", family: "evm", nativeToken: "gasDAI" },

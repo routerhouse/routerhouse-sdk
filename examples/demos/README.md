@@ -35,9 +35,9 @@ the Solana Wallet Standard, no wallet library), the review sheet and the styles 
 Every swap pays the RouterHouse router fee as on any integration (0.15 % on venues outside Gully Core pools).
 On top, the demos set RouterHouse's own integrator fee where the chain takes one (`demo-kit/fees.json`):
 
-- **Solana: 10 bps ("Demo fee 0.10 %")** to the RouterHouse Squad `7S9b5c2vEYhiVzqijW2SehGzJ5DAio1X2KdN2fEXgykX`.
-  SOL is paid as lamports to the Squad wallet; USDC, USDT and DEEP go to the Squad's token account of that mint. A
-  pair with none of these is quoted without the demo fee and the page says so.
+- **Solana: 10 bps ("Demo fee 0.10 %")** to the RouterHouse Squads vault `6hbgMtJxFruCv7nRm14qQeqsLirTs9Tat5QujYVYrc4r`.
+  SOL is paid as lamports to the vault. USDC, USDT and DEEP go to the vault's token account of that mint once those
+  accounts exist (none yet); until then a pair with no SOL side is quoted without the demo fee and the page says so.
 - **EVM: off.** Integrator fees are open on Base, BNB Chain and Robinhood Chain (Kinetiq Elysium and Anubis answer
   `422 NOT_SUPPORTED_YET`), but the demos do not charge one on EVM yet (owner decision). `fees.json` has the switch
   (`evm.enabled` and one recipient per chain); a test keeps it off until the owner-approved PR that names the
