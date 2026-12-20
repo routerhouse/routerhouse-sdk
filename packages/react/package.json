@@ -1,6 +1,6 @@
 {
   "name": "@routerhouse/react",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "React hooks for RouterHouse by Gully Core: useQuote, useOrder, useChains.",
   "keywords": [
     "routerhouse",
@@ -60,7 +60,7 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@routerhouse/sdk": "0.4.2"
+    "@routerhouse/sdk": "0.4.3"
   },
   "peerDependencies": {
     "react": ">=18"

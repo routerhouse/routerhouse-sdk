@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/sdk
 
+## 0.4.3
+
+- Types and the SDK follow the live API (openapi.json = the live API), Ethereum fallback, the /extra entry; widget bundle 23,995 B. 0.4.2 was never published: this release carries its fixes (Railhaus key in the shipped skill, rpc.railhaus.xyz, domain gate).
+
 ## 0.4.2
 
 - Follows the live API (openapi.json refreshed). New entry point `@routerhouse/sdk/extra` (kept out of the core bundle; each function takes your `RouterHouse` client): `newTokens()`, `tokenSources()`, `checkLaunchpad()`, `requestLaunchpad()`, and the bridge reads `bridge()`, `bridgeQuote()`, `bridgeOrder()` (unsigned), `bridgeOrderStatus()`; types `LaunchpadCheck`, `LaunchpadRequestBody`, `LaunchpadRequestReceipt`, `LaunchpadCoverageState`, `BridgeParams`, `Chain.ordersOpen`; error code `VENUE_UNAVAILABLE` (UpstreamError). Ethereum (1) in the fallback chain list. Python and Go clients and the collections are regenerated.
