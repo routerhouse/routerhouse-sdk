@@ -265,6 +265,12 @@ export interface ReferenceSide {
   token: Address;
   symbol: string;
   source: 'cairn' | 'chainlink' | 'reference-chainlink' | 'coingecko' | 'stable' | (string & {});
+  /** The source's name: Cairn, Chainlink, CoinGecko, $1 stablecoin peg. */
+  sourceName?: string;
+  /** Cairn only: the feed id, the round used and its age in seconds when the quote was judged. */
+  feedId?: string | null;
+  roundId?: number | null;
+  ageSec?: number | null;
   label: string;
   /** null when read from a Chainlink feed (used in the check, not republished). */
   usd: number | null;

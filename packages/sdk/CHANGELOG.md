@@ -2,7 +2,7 @@
 
 ## 0.4.4
 
-- Types follow the live API: `Quote.tradableCode` (MARKET_CLOSED and the other order refusal codes) and `Quote.market`, `FairPrice.referenceSources` and `FairPrice.market`, `StockQuote.referenceSources`, and the new `ReferenceSource`, `MarketClosed` and `TradableCode` types ("Fair price by Cairn"). Additive only.
+- Types follow the live API: `Quote.tradableCode` (MARKET_CLOSED and the other order refusal codes) and `Quote.market`, `FairPrice.referenceSources` and `FairPrice.market`, `StockQuote.referenceSources`, `ReferenceSide.sourceName`, `feedId`, `roundId` and `ageSec`, and the new `ReferenceSource`, `MarketClosed` and `TradableCode` types ("Fair price by Cairn"). Additive only.
 - openapi.json and the Go and Python clients regenerated from the live spec.
 
 ## 0.4.3
