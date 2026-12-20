@@ -2,7 +2,7 @@
 
 ## 0.4.2
 
-- Follows the live API (openapi.json refreshed): `newTokens()`, `tokenSources()`, `checkLaunchpad()`, `requestLaunchpad()`, and the bridge reads `bridge()`, `bridgeQuote()`, `bridgeOrder()` (unsigned), `bridgeOrderStatus()`; types `LaunchpadCheck`, `LaunchpadRequestBody`, `LaunchpadRequestReceipt`, `LaunchpadCoverageState`, `BridgeParams`, `Chain.ordersOpen`; error code `VENUE_UNAVAILABLE` (UpstreamError). Ethereum (1) in the fallback chain list. Python and Go clients and the collections are regenerated.
+- Follows the live API (openapi.json refreshed). New entry point `@routerhouse/sdk/extra` (kept out of the core bundle; each function takes your `RouterHouse` client): `newTokens()`, `tokenSources()`, `checkLaunchpad()`, `requestLaunchpad()`, and the bridge reads `bridge()`, `bridgeQuote()`, `bridgeOrder()` (unsigned), `bridgeOrderStatus()`; types `LaunchpadCheck`, `LaunchpadRequestBody`, `LaunchpadRequestReceipt`, `LaunchpadCoverageState`, `BridgeParams`, `Chain.ordersOpen`; error code `VENUE_UNAVAILABLE` (UpstreamError). Ethereum (1) in the fallback chain list. Python and Go clients and the collections are regenerated.
 - Links and names checked by the domain gate before every pack: the MCP default RPC template is rpc.railhaus.xyz (the same Railhaus service), the shipped agent skill says Railhaus key, no old product names.
 
 ## 0.4.1

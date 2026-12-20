@@ -50,7 +50,7 @@ compared, then an order for your user's own wallet to sign.
 
 <!-- rh:whats-new -->
 **New in 0.2.0** (the first release on npm): a client method for every live API path, wallet adapters
-(`@routerhouse/sdk/viem`, `/ethers`, `/solana`), typed error classes, retries that follow `Retry-After`,
+(`@routerhouse/sdk/viem`, `/ethers`, `/solana`, `/extra`), typed error classes, retries that follow `Retry-After`,
 `verifyWebhook()`, Solana `closeInputAccount`, DEEP markets and docs search. See the [changelog](CHANGELOG.md).
 <!-- /rh:whats-new -->
 
@@ -132,6 +132,10 @@ Any other wallet works through a `TransactionSender` (`sendTransaction({ to, dat
 - **Launchpad kit data:** `launchpadToken(chain, address)`, `launchpadTrades(chain, address, { limit, before })` and
   `launchpadCandles(chain, address, { interval })` read a token's page, trades and USD candles from chain (Base, BNB,
   Robinhood, Elysium, Anubis, Solana); `launchpadCoverage()` says what each chain reads and what it does not.
+- **More reads (`@routerhouse/sdk/extra`, outside the core bundle):** `newTokens(rh, chainId)`, `tokenSources(rh)`,
+  `checkLaunchpad(rh, chain, address)` and `requestLaunchpad(rh, { launchpad, chain, contract, contact })`, and the bridge
+  (Relay is a watched venue until RouterHouse's own cross-chain routes open): `bridge(rh)`, `bridgeQuote(rh, params)`,
+  `bridgeOrder(rh, params)` (unsigned transactions) and `bridgeOrderStatus(rh, id)`. `rh` is your `RouterHouse` client.
 - **Contracts:** `routerHouseContracts(chainId)` lists RouterHouse's own router, executor and Rewards per chain.
 - **Private mode:** `private: true` on a quote or order (the call is counted with no chain or dollar figure, never cached).
 - **Integrator fees:** your app's fee, paid to you in the same transaction as the swap.

@@ -88,6 +88,16 @@
         "default": "./dist/solana.cjs"
       }
     },
+    "./extra": {
+      "import": {
+        "types": "./dist/extra.d.ts",
+        "default": "./dist/extra.js"
+      },
+      "require": {
+        "types": "./dist/extra.d.cts",
+        "default": "./dist/extra.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -99,7 +109,7 @@
   ],
   "scripts": {
     "prepack": "node ../../scripts/domain-sweep.mjs --rules ../../scripts/domain-rules.json --pkg .",
-    "build": "tsup --format esm,cjs --dts --clean --splitting --target es2020 src/index.ts src/viem.ts src/ethers.ts src/solana.ts",
+    "build": "tsup --format esm,cjs --dts --clean --splitting --target es2020 src/index.ts src/viem.ts src/ethers.ts src/solana.ts src/extra.ts",
     "test": "node --test test/*.test.mjs"
   },
   "peerDependencies": {

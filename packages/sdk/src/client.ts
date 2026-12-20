@@ -4,7 +4,7 @@ import { xchainQuery, xchainBody } from './xchain.js';
 import { openOrderStream } from './stream.js';
 import type { OrderStream, OrderStreamOptions, WebSocketCtor } from './stream.js';
 import type { XchainPairs, XchainQuote, XchainQuoteParams, XchainOrder, XchainOrderParams, XchainStatus, XchainChainId } from './xchain.js';
-import type { SolanaOrder, SolanaOrderParams, SolanaQuote, SolanaQuoteParams, Chain, Order, OrderParams, Quote, QuoteParams, StockList, StockQuote, StockQuoteParams, StockPerpImplied, TokenFacts, TokenChecks, Price, Portfolio, PriceAlert, PriceAlertInput, RateLimitInfo, TxStatus, VenueList, Hex, Transaction, Address, ApprovalStep, OrderState, OrderIssue, TokenSearchResult, SolanaTokenFacts, LaunchpadChain, LaunchpadCoverage, LaunchpadToken, LaunchpadTrades, LaunchpadCandles, LaunchpadInterval, LaunchpadCheck, LaunchpadRequestBody, LaunchpadRequestReceipt, BridgeParams, BridgeAnswer, DeepMarkets, DocsSearch, SolanaOrder as SolanaOrderT, WebhookEndpoint, WebhookEndpointWithSecret, WebhookDelivery, WebhookEventType } from './types.js';
+import type { SolanaOrder, SolanaOrderParams, SolanaQuote, SolanaQuoteParams, Chain, Order, OrderParams, Quote, QuoteParams, StockList, StockQuote, StockQuoteParams, StockPerpImplied, TokenFacts, TokenChecks, Price, Portfolio, PriceAlert, PriceAlertInput, RateLimitInfo, TxStatus, VenueList, Hex, Transaction, Address, ApprovalStep, OrderState, OrderIssue, TokenSearchResult, SolanaTokenFacts, LaunchpadChain, LaunchpadCoverage, LaunchpadToken, LaunchpadTrades, LaunchpadCandles, LaunchpadInterval, DeepMarkets, DocsSearch, SolanaOrder as SolanaOrderT, WebhookEndpoint, WebhookEndpointWithSecret, WebhookDelivery, WebhookEventType } from './types.js';
 
 export const DEFAULT_BASE_URL = 'https://api.routerhouse.xyz';
 
@@ -55,20 +55,6 @@ function query(p: QuoteParams & Partial<OrderParams>): string {
   if (p.checkFunds === false) q.set('checkFunds', 'false');
   if (p.private) q.set('private', '1');
   if (p.batch || p.recipients?.length) q.set('batch', 'true');
-  return q.toString();
-}
-
-function bridgeQuery(p: BridgeParams): string {
-  const q = new URLSearchParams();
-  q.set('originChainId', String(p.originChainId));
-  q.set('destinationChainId', String(p.destinationChainId));
-  q.set('amount', String(p.amount));
-  if (p.inputToken) q.set('inputToken', p.inputToken);
-  if (p.outputToken) q.set('outputToken', p.outputToken);
-  if (p.user) q.set('user', p.user);
-  if (p.recipient) q.set('recipient', p.recipient);
-  if (p.integrator) q.set('integrator', p.integrator);
-  if (p.slippageBps !== undefined) q.set('slippageBps', String(p.slippageBps));
   return q.toString();
 }
 
@@ -220,39 +206,6 @@ export class RouterHouse {
     return this.get<TokenSearchResult>(`/v1/tokens/search?${q.toString()}`, opts.signal);
   }
 
-  /** Tokens newly launched through Gully Core on a chain, newest first. Being listed is not a check of the token. */
-  newTokens(chainId: number | 'solana', opts: { limit?: number; signal?: AbortSignal } = {}): Promise<TokenSearchResult> {
-    const q = new URLSearchParams();
-    q.set('chainId', String(chainId));
-    if (opts.limit !== undefined) q.set('limit', String(opts.limit));
-    return this.get(`/v1/tokens/new?${q.toString()}`, opts.signal);
-  }
-
-  /** Where token search reads from on each chain, and how each source is doing. */
-  tokenSources(signal?: AbortSignal): Promise<Record<string, unknown>> {
-    return this.get('/v1/tokens/sources', signal);
-  }
-
-  /** The bridge venue, RouterHouse's fee, the chains served and the integrator ids. */
-  bridge(signal?: AbortSignal): Promise<BridgeAnswer> {
-    return this.get('/v1/bridge', signal);
-  }
-
-  /** Quote moving a token to another chain. */
-  bridgeQuote(p: BridgeParams, signal?: AbortSignal): Promise<BridgeAnswer> {
-    return this.get(`/v1/bridge/quote?${bridgeQuery(p)}`, signal);
-  }
-
-  /** The unsigned transactions of a bridge, in order, all on the origin chain and signed by `user`. Nothing is signed here. */
-  bridgeOrder(p: BridgeParams & { user: string }, signal?: AbortSignal): Promise<BridgeAnswer> {
-    return this.get(`/v1/bridge/order?${bridgeQuery(p)}`, signal);
-  }
-
-  /** Status of a bridge order: pending, filled, failed or refunded. */
-  bridgeOrderStatus(id: string, signal?: AbortSignal): Promise<BridgeAnswer> {
-    return this.get(`/v1/bridge/orders/${encodeURIComponent(id)}`, signal);
-  }
-
   /**
    * Whether the API serves a feature right now (read once from its OpenAPI document, cached 10 min). Use it to show or
    * hide UI for features that open later.
@@ -278,16 +231,6 @@ export class RouterHouse {
   /** Launchpad kit data: what is read on each chain, and what is not. */
   launchpadCoverage(signal?: AbortSignal): Promise<LaunchpadCoverage> {
     return this.get('/v1/launchpad/coverage', signal);
-  }
-
-  /** Whether a launchpad (or the launchpad of a token) is read on a chain, and if not, why and how to ask for it. */
-  checkLaunchpad(chain: LaunchpadChain, address: string, signal?: AbortSignal): Promise<LaunchpadCheck> {
-    return this.get(`/v1/launchpad/check/${encodeURIComponent(String(chain))}/${encodeURIComponent(address)}`, signal);
-  }
-
-  /** Ask for a launchpad to be read (name, chain, contract or program, contact). */
-  requestLaunchpad(body: LaunchpadRequestBody, signal?: AbortSignal): Promise<LaunchpadRequestReceipt> {
-    return this.get('/v1/launchpad/requests', signal, 'POST', body);
   }
 
   /** Launchpad kit data: a token page (price, market cap, liquidity, 24h volume, curve, holders) read from chain. */

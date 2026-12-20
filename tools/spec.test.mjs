@@ -7,7 +7,8 @@ import { readFileSync } from 'node:fs';
 
 const spec = JSON.parse(readFileSync(new URL('../openapi/openapi.json', import.meta.url), 'utf8'));
 const types = readFileSync(new URL('../packages/sdk/src/types.ts', import.meta.url), 'utf8');
-const client = readFileSync(new URL('../packages/sdk/src/client.ts', import.meta.url), 'utf8');
+// The client surface: the RouterHouse class (client.ts) and the reads kept out of the core bundle (@routerhouse/sdk/extra).
+const client = readFileSync(new URL('../packages/sdk/src/client.ts', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../packages/sdk/src/extra.ts', import.meta.url), 'utf8');
 const errors = readFileSync(new URL('../packages/sdk/src/errors.ts', import.meta.url), 'utf8');
 const xchainTs = readFileSync(new URL('../packages/sdk/src/xchain.ts', import.meta.url), 'utf8');
 
@@ -77,7 +78,7 @@ const OPS = {
   getDeepMarkets: 'deepMarkets(', getSolanaTokenMark: 'solanaTokenMark(', searchDocs: 'searchDocs(',
   searchTokens: 'searchTokens(', getSolanaTokenFacts: 'solanaTokenFacts(', orderStream: 'orderStream(',
   getLaunchpadCoverage: 'launchpadCoverage(', getLaunchpadToken: 'launchpadToken(', getLaunchpadTrades: 'launchpadTrades(', getLaunchpadCandles: 'launchpadCandles(',
-  tokenSources: 'tokenSources(', newTokens: 'newTokens(', checkLaunchpad: 'checkLaunchpad(', requestLaunchpad: "this.get('/v1/launchpad/requests', signal, 'POST'",
+  tokenSources: 'tokenSources(', newTokens: 'newTokens(', checkLaunchpad: 'checkLaunchpad(', requestLaunchpad: "'/v1/launchpad/requests', signal, 'POST'",
   getBridge: 'bridge(', getBridgeQuote: 'bridgeQuote(', getBridgeOrder: 'bridgeOrder(', getBridgeOrderStatus: 'bridgeOrderStatus(',
 };
 

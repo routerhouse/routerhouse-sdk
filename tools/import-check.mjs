@@ -29,16 +29,16 @@ try {
   const packed = JSON.parse(sh(npm, ['pack', '--json', '--pack-destination', tmp, '-w', '@routerhouse/sdk'], ROOT))[0];
   writeFileSync(join(tmp, 'package.json'), JSON.stringify({ name: 'import-check', private: true, version: '0.0.0' }));
   sh(npm, ['install', '--no-audit', '--no-fund', '--ignore-scripts', join(tmp, packed.filename)], tmp);
-  const subs = ['', '/viem', '/ethers', '/solana'];
+  const subs = ['', '/viem', '/ethers', '/solana', '/extra'];
   const esm = `${subs.map((s, i) => `import * as m${i} from '@routerhouse/sdk${s}';`).join('\n')}
 const all = [${subs.map((_s, i) => `m${i}`).join(', ')}];
 if (typeof m0.RouterHouse !== 'function' || typeof m0.verifyWebhook !== 'function') throw new Error('ESM: core exports missing');
-if (typeof m1.viemSender !== 'function' || typeof m2.ethersSender !== 'function' || typeof m3.executeSolanaOrder !== 'function') throw new Error('ESM: adapter exports missing');
+if (typeof m1.viemSender !== 'function' || typeof m2.ethersSender !== 'function' || typeof m3.executeSolanaOrder !== 'function' || typeof m4.bridgeQuote !== 'function') throw new Error('ESM: adapter exports missing');
 console.log('ESM ok:', all.map((m) => Object.keys(m).length).join(','));`;
   writeFileSync(join(tmp, 'esm.mjs'), esm);
   const cjs = `const subs = ${JSON.stringify(subs)};
 const m = subs.map((s) => require('@routerhouse/sdk' + s));
-if (typeof m[0].RouterHouse !== 'function' || typeof m[1].viemSender !== 'function' || typeof m[3].executeSolanaOrder !== 'function') throw new Error('CJS: exports missing');
+if (typeof m[0].RouterHouse !== 'function' || typeof m[1].viemSender !== 'function' || typeof m[3].executeSolanaOrder !== 'function' || typeof m[4].bridgeQuote !== 'function') throw new Error('CJS: exports missing');
 console.log('CJS ok:', m.map((x) => Object.keys(x).length).join(','));`;
   writeFileSync(join(tmp, 'cjs.cjs'), cjs);
   console.log(sh(process.execPath, ['esm.mjs'], tmp).trim());
