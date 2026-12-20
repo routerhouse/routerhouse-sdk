@@ -94,7 +94,7 @@ ERROR_CLASSES: Dict[str, Type[RouterHouseError]] = {
     "INSUFFICIENT_BALANCE": InsufficientBalanceError,
     "INSUFFICIENT_GAS": InsufficientGasError,
     **{c: NotFoundError for c in ("NOT_FOUND", "TOKEN_NOT_FOUND", "UNSUPPORTED_CHAIN")},
-    **{c: UpstreamError for c in ("UPSTREAM_UNAVAILABLE", "UPSTREAM_ERROR", "RPC_UNAVAILABLE", "KEYCHECK_DOWN", "STATE_UNREADABLE", "SIMULATION_FAILED",
+    **{c: UpstreamError for c in ("UPSTREAM_UNAVAILABLE", "VENUE_UNAVAILABLE", "UPSTREAM_ERROR", "RPC_UNAVAILABLE", "KEYCHECK_DOWN", "STATE_UNREADABLE", "SIMULATION_FAILED",
                                   "XCHAIN_FEE_UNKNOWN", "INTERNAL")},
     **{c: NetworkError for c in ("NETWORK", "TIMEOUT")},
     **{c: NotOpenYetError for c in ("NOT_OPEN_YET", "NOT_SUPPORTED_YET", "XCHAIN_NOT_DEPLOYED")},

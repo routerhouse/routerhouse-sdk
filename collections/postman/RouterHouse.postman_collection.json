@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "RouterHouse API",
-    "description": "Quotes, ready-to-sign swap transactions (with their approval steps) and transaction status. Every quote is judged against an independent price (fairPrice) and carries pre-sign checks (safety); tokenised stocks are quoted with the issuer rules and their orders are judged against the stock's own reference (refused beyond the limit, never without a reference). Free to integrate. Keys are Gully RPC keys (one key, one plan); without a key a small per-IP limit applies. Every quote lists the venues it compared. A key may carry an allowed-origins list (Gully RPC dashboard): browser calls from other sites get 403 ORIGIN_NOT_ALLOWED. Routes at outside venues pass through GullyCoreFillRouter. Integrator fees: on EVM chains up to 100 bps (1 %) per order, paid to your address in the same transaction by RouterHouse FillRouter v2 on the chains listed with integratorFees.open in /v1/chains (Base, BNB Chain and Robinhood Chain today); on Solana up to 1000 bps, paid to your feeAccount in the swap transaction; elsewhere a fee is refused with 422 NOT_SUPPORTED_YET, never dropped. Webhooks: signed order.filled / order.failed / order.expired events per key; the same events (plus order.submitted and quote.expired) over the WebSocket order stream wss://api.routerhouse.xyz/v1/stream. Exact output (amountOut) on EVM chains; several recipients in one wallet batch. Pay per call without a key (x402) is built and switched off: when it opens, $0.00085 a quote, $0.0085 an order, $0.000085 a read, in USDC.\n\nGenerated from https://api.routerhouse.xyz/openapi.json (spec 1.0.0). No key is needed for quotes and orders (keyless limit applies); set the apiKey variable to a Gully RPC key for more and for webhooks. Orders are unsigned: the taker's own wallet signs.",
+    "description": "Quotes, ready-to-sign swap transactions (with their approval steps) and transaction status. Every quote is judged against an independent price (fairPrice) and carries pre-sign checks (safety); tokenised stocks are quoted with the issuer rules and their orders are judged against the stock's own reference (refused beyond the limit, never without a reference). Free to integrate. Keys are Railhaus keys (one key, one plan); without a key a small per-IP limit applies. Every quote lists the venues it compared. A key may carry an allowed-origins list (Railhaus dashboard): browser calls from other sites get 403 ORIGIN_NOT_ALLOWED. Routes at outside venues pass through GullyCoreFillRouter. Integrator fees: on EVM chains up to 100 bps (1 %) per order, paid to your address in the same transaction by RouterHouse FillRouter v2 on the chains listed with integratorFees.open in /v1/chains; on Solana up to 1000 bps, paid to your feeAccount in the swap transaction; elsewhere a fee is refused with 422 NOT_SUPPORTED_YET, never dropped. Webhooks: signed order.filled / order.failed / order.expired events per key; the same events (plus order.submitted and quote.expired) over the WebSocket order stream wss://api.routerhouse.xyz/v1/stream. Exact output (amountOut) on EVM chains; several recipients in one wallet batch. Pay per call without a key (x402) is built and switched off: when it opens, $0.00085 a quote, $0.0085 an order, $0.000085 a read, in USDC.\n\nGenerated from https://api.routerhouse.xyz/openapi.json (spec 1.0.0). No key is needed for quotes and orders (keyless limit applies); set the apiKey variable to a Gully RPC key for more and for webhooks. Orders are unsigned: the taker's own wallet signs.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -198,7 +198,7 @@
                 {
                   "key": "chainId",
                   "value": "8453",
-                  "description": "Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714 (Gully Core pools only), or \"solana\" (alias: chain=solana). On Solana the token parameters are base58 mints (inputMint, outputMint), the taker is userPublicKey, and the answer is a SolanaQuote / SolanaOrder."
+                  "description": "Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714, Ethereum 1 (Gully Core pools only), or \"solana\" (alias: chain=solana). On Solana the token parameters are base58 mints (inputMint, outputMint), the taker is userPublicKey, and the answer is a SolanaQuote / SolanaOrder."
                 },
                 {
                   "key": "inputToken",
@@ -313,7 +313,7 @@
                 {
                   "key": "chainId",
                   "value": "8453",
-                  "description": "Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714 (Gully Core pools only), or \"solana\" (alias: chain=solana). On Solana the token parameters are base58 mints (inputMint, outputMint), the taker is userPublicKey, and the answer is a SolanaQuote / SolanaOrder."
+                  "description": "Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714, Ethereum 1 (Gully Core pools only), or \"solana\" (alias: chain=solana). On Solana the token parameters are base58 mints (inputMint, outputMint), the taker is userPublicKey, and the answer is a SolanaQuote / SolanaOrder."
                 },
                 {
                   "key": "inputToken",
@@ -502,7 +502,7 @@
                 {
                   "key": "chainId",
                   "value": "8453",
-                  "description": "Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714 (Gully Core pools only), or \"solana\" (alias: chain=solana). On Solana the token parameters are base58 mints (inputMint, outputMint), the taker is userPublicKey, and the answer is a SolanaQuote / SolanaOrder."
+                  "description": "Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714, Ethereum 1 (Gully Core pools only), or \"solana\" (alias: chain=solana). On Solana the token parameters are base58 mints (inputMint, outputMint), the taker is userPublicKey, and the answer is a SolanaQuote / SolanaOrder."
                 },
                 {
                   "key": "token",
@@ -565,10 +565,77 @@
       "name": "tokens",
       "item": [
         {
-          "name": "Find a token by name, symbol or address",
+          "name": "Where token search reads from, and how each source is doing",
           "request": {
             "method": "GET",
-            "description": "Every RouterHouse chain, Solana included. Names come from public token lists (Base: Optimism superchain + Uniswap default; BNB Chain: PancakeSwap extended + Uniswap default; Solana: Raydium mint list + Uniswap default), the Gully Core reference book and stock list, the DEEP venues on Solana, and the chain itself for a full address. Ranked by how well the query matches, then pool depth in dollars where read for this search (top 5, EVM), then how many sources name the token (said in rankedBy). A Gully test token is marked testToken and listed last. Being listed is not a check of the token.",
+            "description": "The token-discovery sources per chain with the tokens it holds, when the index was built and the error when a source could not be read. A source that reads nothing where the chain has launches is a fault, not an empty list.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/tokens/sources",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "tokens",
+                "sources"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tokens newly launched through Gully Core",
+          "request": {
+            "method": "GET",
+            "description": "The newest tokens the RouterHouse launchpad data API reads on a chain, newest first (EVM chains). Being listed is not a check of the token.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/tokens/new?chainId=8453",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "tokens",
+                "new"
+              ],
+              "query": [
+                {
+                  "key": "chainId",
+                  "value": "8453",
+                  "description": "Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714, Ethereum 1."
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "How many results",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Find a listed token by name or symbol, or any token by address",
+          "request": {
+            "method": "GET",
+            "description": "Finds a listed token by name or symbol on the chains RouterHouse serves, Solana included, or any token by its full address. New pools are still being indexed: a recently launched coin is not always found by name. Names come from public token lists (Ethereum: Uniswap default; Base: Optimism superchain + Uniswap default; BNB Chain: PancakeSwap extended + Uniswap default; Solana: Raydium mint list + Uniswap default), the Gully Core reference book and stock list, the DEEP venues on Solana, and the chain itself for a full address. Ranked by how well the query matches, then pool depth in dollars where read for this search (top 5, EVM), then how many sources name the token (said in rankedBy). A Gully test token is marked testToken and listed last. Being listed is not a check of the token.",
             "header": [
               {
                 "key": "Accept",
@@ -592,7 +659,7 @@
                 {
                   "key": "chainId",
                   "value": "8453",
-                  "description": "Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714, or \"solana\" (alias: chain=solana)."
+                  "description": "Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714, Ethereum 1, or \"solana\" (alias: chain=solana)."
                 },
                 {
                   "key": "q",
@@ -720,10 +787,89 @@
           }
         },
         {
+          "name": "Is my launchpad covered?",
+          "request": {
+            "method": "GET",
+            "description": "Give a launchpad contract (or program) address, or a token address. covered = true says which source reads it (source, launchpad). covered = false says why (reason), what an adapter would need for a blocked launchpad (needs), and carries a requestId: ask for it with POST /v1/launchpad/requests. A launchpad contract answers from the adapter list (/v1/launchpad/coverage, adapters); a token answers from its markets (the first ask for a new token starts a read, like the token page).",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/launchpad/check/:chain/:address",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "launchpad",
+                "check",
+                ":chain",
+                ":address"
+              ],
+              "variable": [
+                {
+                  "key": "chain",
+                  "value": ""
+                },
+                {
+                  "key": "address",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ask for a launchpad to be added",
+          "request": {
+            "method": "POST",
+            "description": "Body { launchpad, chain, contract, contact, note? }: the launchpad name, the chain id (or \"solana\"), the contract or program address, and an email, https link or @handle we can reach you at; note may name the trade events and where a token goes after the curve. One row per contract: asking again is counted. A person reads the list; nothing is sent by email. At most 5 requests in a row per caller (429 with Retry-After). What we need: https://docs.routerhouse.xyz/launchpad-adapters",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/launchpad/requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "launchpad",
+                "requests"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "Launchpad kit: token page data",
           "request": {
             "method": "GET",
-            "description": "What a token page shows, from one call: name, symbol, logo, USD price, market cap, liquidity (thin = under $500), 24 h volume and trade count from the trades read, 24 h change, the market the trades come from, launchpad curve state, and coverage (historyFrom says where the trade data starts). links.page is the public token page (app.routerhouse.xyz/token/<chain>/<address>/, indexable, its share card is .../card.png, a 1200 x 630 PNG); tradesRead counts the trades read so far. Trades are read from the chain on the first ask for a token and extended while it keeps being asked for; holders are not read yet (null). A value that cannot be read is null.",
+            "description": "What a token page shows, from one call: name, symbol, logo, USD price, market cap, liquidity (thin = under $500), 24 h volume and trade count from the trades read, 24 h change, the market the trades come from, launchpad curve state, and coverage (historyFrom says where the trade data starts). links.page is the public token page (app.routerhouse.xyz/token/<chain>/<address>/, indexable, its share card is .../card.png, a 1200 x 630 PNG); tradesRead counts the trades read so far. Trades are read from the chain on the first ask for a token and extended while it keeps being asked for; holders are not read yet (null). A value that cannot be read is null. coverage.state is read, curve-not-read (the token sits on a launchpad curve that is not read: coverage.launchpad names it) or no-market; unless it is read, coverage carries requestId, requestUrl and checkUrl to ask for the launchpad to be added. Launchpad data reads have a fair-use limit per key or address and per browser origin (429 LAUNCHPAD_FAIR_USE with Retry-After); first reads of new tokens count more.",
             "header": [
               {
                 "key": "Accept",
@@ -945,7 +1091,7 @@
                 {
                   "key": "chainId",
                   "value": "8453",
-                  "description": "Required for an EVM hash (Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714); not needed for a Solana signature.",
+                  "description": "Required for an EVM hash (Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714, Ethereum 1); not needed for a Solana signature.",
                   "disabled": true
                 },
                 {
@@ -996,7 +1142,7 @@
                 {
                   "key": "chainId",
                   "value": "8453",
-                  "description": "Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714 (Gully Core pools only), or \"solana\" (alias: chain=solana). On Solana the token parameters are base58 mints (inputMint, outputMint), the taker is userPublicKey, and the answer is a SolanaQuote / SolanaOrder."
+                  "description": "Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714, Ethereum 1 (Gully Core pools only), or \"solana\" (alias: chain=solana). On Solana the token parameters are base58 mints (inputMint, outputMint), the taker is userPublicKey, and the answer is a SolanaQuote / SolanaOrder."
                 },
                 {
                   "key": "tokens",
@@ -1092,7 +1238,7 @@
           "name": "Add a price alert (delivered as a signed price.alert webhook)",
           "request": {
             "method": "POST",
-            "description": "type above / below a USD price (usd), or move: pct percent within windowMin minutes (15, 60, 240, 1440), direction up / down / either. repeat: true fires again after the price has gone 1 % back across the line (above / below); a move alert waits one window between firings. At most 100 per key. Checked once a minute; a stale price never fires. Add an endpoint with the price.alert event to receive them. Gully ID accounts use the RouterHouse app (/v1/account/alerts) and get them in the RouterHouse bot.",
+            "description": "type above / below a USD price (usd), or move: pct percent within windowMin minutes (15, 60, 240, 1440), direction up / down / either. repeat: true fires again after the price has gone 1 % back across the line (above / below); a move alert waits one window between firings. At most 100 per key. Checked once a minute; a stale price never fires. Add an endpoint with the price.alert event to receive them. Oriden accounts use the RouterHouse app (/v1/account/alerts) and get them in the RouterHouse bot.",
             "header": [
               {
                 "key": "Accept",
@@ -2269,6 +2415,230 @@
                 {
                   "key": "deliveryId",
                   "value": "{{deliveryId}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "bridge",
+      "item": [
+        {
+          "name": "Bridge venue, fee, served chains and integrator ids",
+          "request": {
+            "method": "GET",
+            "description": "Relay is a watched venue on RouterHouse until RouterHouse's own cross-chain routes open. RouterHouse's fee (feeBps) goes only to the RouterHouse wallet listed per chain.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/bridge",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "bridge"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Quote moving a token to another chain",
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/bridge/quote?originChainId=1&destinationChainId=1&amount=1000000000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "bridge",
+                "quote"
+              ],
+              "query": [
+                {
+                  "key": "originChainId",
+                  "value": "1",
+                  "description": "Chain the user pays from"
+                },
+                {
+                  "key": "destinationChainId",
+                  "value": "1",
+                  "description": "Chain the user is paid on"
+                },
+                {
+                  "key": "inputToken",
+                  "value": "0x0000000000000000000000000000000000000000",
+                  "description": "Token paid (0x000…000 = native)",
+                  "disabled": true
+                },
+                {
+                  "key": "outputToken",
+                  "value": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                  "description": "Token received (0x000…000 = native)",
+                  "disabled": true
+                },
+                {
+                  "key": "amount",
+                  "value": "1000000000000000",
+                  "description": "Input amount in the smallest unit, RouterHouse fee included"
+                },
+                {
+                  "key": "user",
+                  "value": "",
+                  "description": "The wallet that pays and signs",
+                  "disabled": true
+                },
+                {
+                  "key": "recipient",
+                  "value": "",
+                  "description": "Who is paid on the destination (default user)",
+                  "disabled": true
+                },
+                {
+                  "key": "integrator",
+                  "value": "",
+                  "description": "Your app id from GET /v1/bridge (your referral share of RouterHouse's fee is booked to it)",
+                  "disabled": true
+                },
+                {
+                  "key": "slippageBps",
+                  "value": "auto",
+                  "description": "Optional slippage",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Build the unsigned transactions for a bridge",
+          "request": {
+            "method": "GET",
+            "description": "steps[] in order, all on the origin chain, each signed by `user`: the RouterHouse fee (an exact transfer to the RouterHouse wallet) unless the fee rides as a Relay app fee, any exact approval, then the Relay deposit. RouterHouse never signs. The wallet's balance is checked first (422 INSUFFICIENT_BALANCE). orderId = the Relay request id.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/bridge/order?originChainId=1&destinationChainId=1&amount=1000000000000000&user=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "bridge",
+                "order"
+              ],
+              "query": [
+                {
+                  "key": "originChainId",
+                  "value": "1",
+                  "description": "Chain the user pays from"
+                },
+                {
+                  "key": "destinationChainId",
+                  "value": "1",
+                  "description": "Chain the user is paid on"
+                },
+                {
+                  "key": "inputToken",
+                  "value": "0x0000000000000000000000000000000000000000",
+                  "description": "Token paid (0x000…000 = native)",
+                  "disabled": true
+                },
+                {
+                  "key": "outputToken",
+                  "value": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                  "description": "Token received (0x000…000 = native)",
+                  "disabled": true
+                },
+                {
+                  "key": "amount",
+                  "value": "1000000000000000",
+                  "description": "Input amount in the smallest unit, RouterHouse fee included"
+                },
+                {
+                  "key": "user",
+                  "value": "",
+                  "description": "The wallet that pays and signs"
+                },
+                {
+                  "key": "recipient",
+                  "value": "",
+                  "description": "Who is paid on the destination (default user)",
+                  "disabled": true
+                },
+                {
+                  "key": "integrator",
+                  "value": "",
+                  "description": "Your app id from GET /v1/bridge (your referral share of RouterHouse's fee is booked to it)",
+                  "disabled": true
+                },
+                {
+                  "key": "slippageBps",
+                  "value": "auto",
+                  "description": "Optional slippage",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Status of a bridge order",
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/bridge/orders/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "bridge",
+                "orders",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{webhookId}}"
                 }
               ]
             }

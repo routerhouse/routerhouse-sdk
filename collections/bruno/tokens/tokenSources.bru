@@ -1,0 +1,15 @@
+meta {
+  name: Where token search reads from, and how each source is doing
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/v1/tokens/sources
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}

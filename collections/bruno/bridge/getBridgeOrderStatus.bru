@@ -1,0 +1,19 @@
+meta {
+  name: Status of a bridge order
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/v1/bridge/orders/:id
+  body: none
+  auth: none
+}
+
+params:path {
+  id: {{webhookId}}
+}
+
+headers {
+  Accept: application/json
+}

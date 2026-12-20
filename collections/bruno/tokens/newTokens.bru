@@ -1,0 +1,20 @@
+meta {
+  name: Tokens newly launched through Gully Core
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/v1/tokens/new?chainId=8453
+  body: none
+  auth: none
+}
+
+params:query {
+  chainId: 8453
+  ~limit: 20
+}
+
+headers {
+  Accept: application/json
+}

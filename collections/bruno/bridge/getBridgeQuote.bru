@@ -1,0 +1,27 @@
+meta {
+  name: Quote moving a token to another chain
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/v1/bridge/quote?originChainId=1&destinationChainId=1&amount=1000000000000000
+  body: none
+  auth: none
+}
+
+params:query {
+  originChainId: 1
+  destinationChainId: 1
+  ~inputToken: 0x0000000000000000000000000000000000000000
+  ~outputToken: 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
+  amount: 1000000000000000
+  ~user: 
+  ~recipient: 
+  ~integrator: 
+  ~slippageBps: auto
+}
+
+headers {
+  Accept: application/json
+}
