@@ -1,5 +1,9 @@
 # Changelog: routerhouse
 
+## 0.4.1
+
+- Version in step with @routerhouse/sdk 0.4.1. Messages and docs: keys are Railhaus keys (https://app.railhaus.xyz/dashboard/keys), not the old Gully RPC name.
+
 ## 0.4.0
 
 - Version in step with @routerhouse/sdk 0.4.0 (token box release); no change in this package besides the dependency.

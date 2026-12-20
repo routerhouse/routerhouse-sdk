@@ -1,5 +1,9 @@
 # Changelog: create-routerhouse
 
+## 0.4.1
+
+- Version in step with @routerhouse/sdk 0.4.1. Messages and docs: keys are Railhaus keys (https://app.railhaus.xyz/dashboard/keys), not the old Gully RPC name.
+
 ## 0.4.0
 
 - New projects depend on @routerhouse/sdk `^0.4.0` and load @routerhouse/widget `0.4` (the token box release); the vite template pins the 0.4.0 hosted files.
