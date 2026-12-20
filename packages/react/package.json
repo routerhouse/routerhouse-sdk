@@ -1,6 +1,6 @@
 {
   "name": "@routerhouse/react",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "React hooks for RouterHouse by Gully Core: useQuote, useOrder, useChains.",
   "keywords": [
     "routerhouse",
@@ -55,11 +55,12 @@
     "LICENSE"
   ],
   "scripts": {
+    "prepack": "node ../../scripts/domain-sweep.mjs --rules ../../scripts/domain-rules.json --pkg .",
     "build": "tsup --format esm,cjs --dts --clean --target es2020 src/index.ts",
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@routerhouse/sdk": "0.4.1"
+    "@routerhouse/sdk": "0.4.2"
   },
   "peerDependencies": {
     "react": ">=18"

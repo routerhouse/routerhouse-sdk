@@ -7,7 +7,7 @@ const NATIVE_ADDR: Address = '0x0000000000000000000000000000000000000000';
 
 /**
  * A few tokens per chain so a widget or CLI can start without a token list. Read from the Gully Core price service's
- * quote-token table (2026-12-08); Robinhood USDG from Gully Pay's mainnet record. A chain the API serves but this table
+ * quote-token table (2026-12-08); Robinhood USDG from Tendra's mainnet record. A chain the API serves but this table
  * does not list still works: its native coin resolves from the chain list, and any token works by address.
  */
 export const DEFAULT_TOKENS: Record<number, TokenInfo[]> = {

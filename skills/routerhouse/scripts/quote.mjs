@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Read-only RouterHouse quote summary. Never signs, never takes a key for a wallet.
 // usage: node quote.mjs --chain 8453 --in <token> --out <token> --amount <smallest units> [--slippage 50]
-// Optional API key (a Gully RPC key) from ROUTERHOUSE_API_KEY. It is sent only to api.routerhouse.xyz.
+// Optional API key (a Railhaus key) from ROUTERHOUSE_API_KEY. It is sent only to api.routerhouse.xyz.
 const API = 'https://api.routerhouse.xyz';
 const args = Object.fromEntries(
   process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1]]] : acc), []),

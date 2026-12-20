@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/widget
 
+## 0.4.2
+
+- Links and names checked by the domain gate before every pack: the MCP default RPC template is rpc.railhaus.xyz (the same Railhaus service), the shipped agent skill says Railhaus key, no old product names. No API change.
+
 ## 0.4.1
 
 - The Kit's testnet list no longer names the retired chain 485590 (Morion relaunch). The hosted 0.4.0 files stay byte-identical; this change ships as 0.4.1 with new hosted paths and hashes.

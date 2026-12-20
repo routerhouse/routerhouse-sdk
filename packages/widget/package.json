@@ -1,6 +1,6 @@
 {
   "name": "@routerhouse/widget",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "RouterHouse by Gully Core swap widget and Kit parts (token picker, chain picker, route viewer, order status, fee preview): script tags or React components. Never signs for the user.",
   "keywords": [
     "routerhouse",
@@ -130,11 +130,12 @@
     "THIRD-PARTY-NOTICES.txt"
   ],
   "scripts": {
+    "prepack": "node ../../scripts/domain-sweep.mjs --rules ../../scripts/domain-rules.json --pkg .",
     "build": "tsup --format esm,cjs --dts --clean --target es2020 --no-splitting src/index.ts src/react.ts src/theme.ts src/kit.ts src/kit-react.ts src/token-icons.ts src/token.ts && node scripts/bundle.mjs",
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@routerhouse/sdk": "0.4.1"
+    "@routerhouse/sdk": "0.4.2"
   },
   "peerDependencies": {
     "react": ">=18"

@@ -1,8 +1,12 @@
 # Changelog: @routerhouse/react-native
 
+## 0.4.2
+
+- Links and names checked by the domain gate before every pack: the MCP default RPC template is rpc.railhaus.xyz (the same Railhaus service), the shipped agent skill says Railhaus key, no old product names. No API change.
+
 ## 0.4.1
 
-- Version in step with @routerhouse/sdk 0.4.1. Messages and docs: keys are Railhaus keys (https://app.railhaus.xyz/dashboard/keys), not the old Gully RPC name.
+- Version in step with @routerhouse/sdk 0.4.1. Messages and docs: keys are Railhaus keys (https://app.railhaus.xyz/dashboard/keys), formerly Gully RPC keys.
 
 ## 0.4.0
 

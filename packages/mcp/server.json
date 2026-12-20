@@ -9,7 +9,7 @@
     "subfolder": "packages/mcp"
   },
   "websiteUrl": "https://docs.routerhouse.xyz/ai-agents/",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "remotes": [
     {
       "type": "streamable-http",
@@ -28,7 +28,7 @@
     {
       "registryType": "npm",
       "identifier": "@routerhouse/mcp",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "transport": {
         "type": "stdio"
       },

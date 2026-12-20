@@ -58,7 +58,7 @@ export function makeCtx(o: RouterHouseMcpOptions = {}): Ctx & { maxResultChars: 
   return {
     client: new RouterHouse({ baseUrl, fetch: apiFetch, timeoutMs: o.timeoutMs ?? 20000, retries: 1 }),
     fetch: baseFetch,
-    rpcTemplate: o.rpcTemplate ?? 'https://rpc.gullyrpc.xyz/gullychain/evm/{chainId}',
+    rpcTemplate: o.rpcTemplate ?? 'https://rpc.railhaus.xyz/gullychain/evm/{chainId}',
     listingUrl: o.listingUrl === undefined ? 'https://app.routerhouse.xyz/api/listing' : o.listingUrl,
     timeoutMs: o.timeoutMs ?? 20000,
     maxResultChars: o.maxResultChars ?? 60000,
