@@ -7,7 +7,7 @@
   <title>Swap with RouterHouse (hosted build, no install)</title>
   <!-- One line, nothing to download or build. The path is version-pinned and never changes; the integrity value
        makes the browser refuse any other bytes. Every file and hash: https://routerhouse.xyz/sdk/manifest.json -->
-  <script src="https://routerhouse.xyz/sdk/0.4.2/routerhouse-widget.js"
+  <script src="https://routerhouse.xyz/sdk/0.4.3/routerhouse-widget.js"
           integrity="sha384-HJu2sj0/mRvFvHoHeMo1HaxLBnODvtuNyrZUPyMfy0y40o8oIPxVfqkyO0GrXKQ9"
           crossorigin="anonymous" defer></script>
   <style>
@@ -28,7 +28,7 @@
   <a id="share" target="_blank" rel="noopener" hidden>Share card</a>
   <script type="module">
     // Optional: the SDK as an ES module from the same hosted path (quotes only here; nothing is signed).
-    import { RouterHouse } from 'https://routerhouse.xyz/sdk/0.4.2/routerhouse-sdk.mjs';
+    import { RouterHouse } from 'https://routerhouse.xyz/sdk/0.4.3/routerhouse-sdk.mjs';
     const NATIVE = '0x0000000000000000000000000000000000000000';
     // a small native-coin sale per chain: [buy token, amount in the smallest unit, label, buy symbol, buy decimals]
     const PAIRS = {
