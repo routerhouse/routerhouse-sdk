@@ -156,3 +156,36 @@ test('quote --chain solana: base58 mints, SOL amount in lamports, router fee lin
   const b = capture();
   assert.equal(await run(['quote', '--chain', 'solana', '--in', 'SOL', '--out', 'NOPE', '--amount', '1'], { out: b.out, env: { ROUTERHOUSE_CONFIG: cfg() }, isTTY: false, client: rh }), 2);
 });
+
+test('--version: the bare version on a pipe and with NO_COLOR; mark, name, site and docs first on a colour terminal', async () => {
+  const env = { ROUTERHOUSE_CONFIG: cfg() };
+  const p = capture();
+  assert.equal(await run(['--version'], { out: p.out, env, isTTY: false }), 0);
+  assert.equal(p.text().trim(), VERSION);
+  const n = capture();
+  await run(['--version'], { out: n.out, env: { ...env, NO_COLOR: '1' }, isTTY: true });
+  assert.equal(n.text().trim(), VERSION);
+  const j = capture();
+  await run(['--version', '--json'], { out: j.out, env, isTTY: true });
+  assert.deepEqual(JSON.parse(j.text()), { version: VERSION });
+  const t = capture();
+  await run(['--version'], { out: t.out, env, isTTY: true });
+  const plain = t.text().replace(/\x1b\[[0-9;]*m/g, '');
+  assert.match(t.text(), /\x1b\[1;38;2;253;119;22m/);
+  for (const row of ['    .+@@+.', '  -#@+..+@#-', ' %#- =@@= -#%', '    .#@@#.', '  :=#:**:#=:', ' :@@ .@@. @@:']) assert.ok(plain.includes(`  ${row}`), row);
+  for (const x of ['RouterHouse', `v${VERSION}`, 'https://routerhouse.xyz', 'https://docs.routerhouse.xyz']) assert.ok(plain.includes(x), x);
+  assert.equal(plain.trim().split('\n').at(-1), VERSION);
+});
+
+test('--help: site and docs always; the mark only on a colour terminal', async () => {
+  const env = { ROUTERHOUSE_CONFIG: cfg() };
+  const p = capture();
+  await run(['--help'], { out: p.out, env, isTTY: false });
+  assert.doesNotMatch(p.text(), /\x1b\[/);
+  assert.doesNotMatch(p.text(), /\.\+@@\+\./);
+  assert.match(p.text(), /Site: https:\/\/routerhouse\.xyz\n\s+Docs: https:\/\/docs\.routerhouse\.xyz\n/);
+  const t = capture();
+  await run(['--help'], { out: t.out, env, isTTY: true });
+  const plain = t.text().replace(/\x1b\[[0-9;]*m/g, '');
+  assert.ok(plain.includes('    .+@@+.') && plain.includes(`by Gully Core · v${VERSION}`) && plain.includes('quote   --chain base'));
+});

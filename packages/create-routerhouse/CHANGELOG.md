@@ -1,5 +1,9 @@
 # Changelog: create-routerhouse
 
+## Unreleased
+
+- `create-routerhouse --version` (new) prints `create-routerhouse <version> · <docs>`. `--help` and `--version` open with the RouterHouse mark, the name, the site and the docs on a colour terminal; no mark and no colour code on a pipe, with `NO_COLOR` or `TERM=dumb`.
+
 ## 0.4.3
 
 - Types and the SDK follow the live API (openapi.json = the live API), Ethereum fallback, the /extra entry; widget bundle 23,995 B. 0.4.2 was never published: this release carries its fixes (Railhaus key in the shipped skill, rpc.railhaus.xyz, domain gate).

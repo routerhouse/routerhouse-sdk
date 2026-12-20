@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/mcp
 
+## Unreleased
+
+- `routerhouse-mcp --version` (new) prints `routerhouse-mcp <version> · <docs>` and exits; before, it started the server. `--help` and `--version` open with the RouterHouse mark, the name, the site and the docs on a colour terminal; no mark and no colour code on a pipe, with `NO_COLOR` or `TERM=dumb`. Help stays on stderr.
+
 ## 0.4.3
 
 - Types and the SDK follow the live API (openapi.json = the live API), Ethereum fallback, the /extra entry; widget bundle 23,995 B. 0.4.2 was never published: this release carries its fixes (Railhaus key in the shipped skill, rpc.railhaus.xyz, domain gate).

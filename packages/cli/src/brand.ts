@@ -43,6 +43,20 @@ export function banner(st: Style, version: string): string {
   return lines.join('\n');
 }
 
+/** The mark for --help and --version: the Roofline kit file (gully-ops sites/_shared/family-strip/marks/routerhouse-mark-on-dark.svg) rendered to six lines of ASCII by ink coverage: a rendering of the kit file, not a redraw. tools/cli-brand.test.mjs holds the three bins to the same lines. */
+export const MARK = ['    .+@@+.', '  -#@+..+@#-', ' %#- =@@= -#%', '    .#@@#.', '  :=#:**:#=:', ' :@@ .@@. @@:'];
+export const SITE = 'https://routerhouse.xyz';
+export const DOCS = 'https://docs.routerhouse.xyz';
+/**
+ * Opens `--help` and `--version` on a colour terminal: the mark (the route dot in ember, the rest in cream), the name,
+ * the version, the site and the docs. '' with NO_COLOR, --no-color, --json, TERM=dumb and on a pipe, so scripts read
+ * the same plain lines as before.
+ */
+export function brandBlock(st: Style, version: string): string {
+  if (!st.color) return '';
+  const beside = [`${ink(st, 'Router', true)}${accent(st, 'House', true)}`, muted(st, `by Gully Core · v${version}`), '', `${muted(st, 'site')}  ${accent(st, SITE)}`, `${muted(st, 'docs')}  ${accent(st, DOCS)}`, ''];
+  return MARK.map((row, i) => `  ${(i === 3 ? accent : ink)(st, row.padEnd(13), true)}${beside[i] ? `  ${beside[i]}` : ''}`).join('\n');
+}
 /** One-line header for command output: small mark + wordmark. */
 export function header(st: Style): string {
   return `${ink(st, '╱╲', true)} ${ink(st, 'Router', true)}${accent(st, 'House', true)}`;

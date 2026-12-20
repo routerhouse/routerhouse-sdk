@@ -1,6 +1,7 @@
 import { serveStdio } from './stdio.js';
 import { serveHttp } from './http.js';
 import { VERSION } from './server.js';
+import { LINKS, banner, bannerOn, versionLine } from './brand.js';
 
 const HELP = `routerhouse mcp ${VERSION}: the RouterHouse MCP server (quotes, venues, status, UNSIGNED orders; never signs)
 
@@ -10,11 +11,26 @@ const HELP = `routerhouse mcp ${VERSION}: the RouterHouse MCP server (quotes, ve
 
   Environment (optional): ROUTERHOUSE_API_KEY or GULLY_RPC_KEY (your plan's limits; never logged),
   ROUTERHOUSE_BASE_URL, ROUTERHOUSE_RPC_TEMPLATE, ROUTERHOUSE_LISTING_URL (or "off").
-  Docs: https://docs.routerhouse.xyz/ai-agents/`;
+  routerhouse-mcp --version                prints the version and the docs address
+
+  Site: ${LINKS.site}
+  Docs: ${LINKS.docs}`;
 
 /** `routerhouse mcp ...` and the `routerhouse-mcp` bin. Hosted-only switches come from the environment, never flags. */
 export async function runMcpCli(argv: string[], env: Record<string, string | undefined> = process.env): Promise<void> {
-  if (argv.includes('--help') || argv.includes('-h')) { console.error(HELP); return; }
+  if (argv.includes('--version') || argv.includes('-v')) {
+    const b = banner(bannerOn(process.stdout, env), VERSION);
+    if (b) console.log(b);
+    console.log(versionLine(VERSION));
+    return;
+  }
+  if (argv.includes('--help') || argv.includes('-h')) {
+    // help goes to stderr: stdout is the protocol channel of this command
+    const b = banner(bannerOn(process.stderr, env), VERSION);
+    if (b) console.error(b);
+    console.error(HELP);
+    return;
+  }
   const opt = (n: string) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : undefined; };
   const listing = env.ROUTERHOUSE_LISTING_URL;
   const common = {
