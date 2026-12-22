@@ -25,3 +25,11 @@ box; never altered, modified or redrawn; black or white only; clear space kept. 
 the white icon on dark grounds.
 
 Also used by the footer's social row and the Community page (`links.mjs`), drawn at 20 px and 32 px.
+
+## The rest of the footer's links (added 2026-12-21)
+
+The site footer (`demo-kit/chrome/footer.html`, written by gully-ops `export-chrome.mjs`) names every official RouterHouse
+link by its mark at `/marks/social/<file>`. The demo build copies this folder there, so the folder holds every file the
+footer names: `bluesky.svg`, `devto.svg`, `hashnode.svg`, `instagram-black.svg`, `instagram-white.svg`, `mastodon.svg`,
+`substack.png`, `tiktok.png`, `tumblr-black.png` and `tumblr-white.png` are byte-identical copies of gully-ops
+`sites/routerhouse/src/marks/social` (its SOURCES.md names each network's official file; SHA256SUMS here match it).
