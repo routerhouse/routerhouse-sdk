@@ -113,8 +113,11 @@ test('the client calls no path the spec lacks, except the features that are not 
   assert.ok(errors.includes("'NOT_OPEN_YET'") && signedOrders.includes("rethrowNotOpenYet('signedOrders'") && client.includes("rethrowNotOpenYet('crossChain'") && client.includes("rethrowNotOpenYet('evmIntegratorFee'"), 'every not-open feature maps to NOT_OPEN_YET');
 });
 
+/** the parameter names a piece of the client sends: q.set('name', …) and put(q, values, 'name', 'name') */
+const sentIn = (src) => [...[...src.matchAll(/q\.set\('(\w+)'/g)].map((m) => m[1]), ...[...src.matchAll(/^\s*put\(q, (.*?)\);/gm)].flatMap((m) => [...m[1].matchAll(/'(\w+)'/g)].map((x) => x[1]))];
+
 test('every query parameter of every operation is sent by the SDK', () => {
-  const sentAll = new Set([...`${client}\n${signedOrders}`.matchAll(/q\.set\('(\w+)'/g)].map((m) => m[1]).concat([...client.matchAll(/[?&](\w+)=\$\{/g)].map((m) => m[1])));
+  const sentAll = new Set(sentIn(`${client}\n${signedOrders}`).concat([...client.matchAll(/[?&](\w+)=\$\{/g)].map((m) => m[1])));
   for (const [path, o] of Object.entries(spec.paths)) for (const [m, op] of Object.entries(o)) {
     if (m === 'parameters') continue;
     for (const par of [...(o.parameters ?? []), ...(op.parameters ?? [])]) {
@@ -144,8 +147,8 @@ test('every query parameter in the spec is sent by the SDK', () => {
   // Solana parameters (solanaQuery) are checked against the API's own spec in gully-ops l3/routerhouse-api; this copy
   // of the spec predates the webhooks release and is refreshed together with the webhook client methods.
   const solanaBody = client.slice(client.indexOf('function solanaQuery'), client.indexOf('const isSolana'));
-  const solanaOnly = new Set([...solanaBody.matchAll(/q\.set\('(\w+)'/g)].map((m) => m[1]));
-  const sent = [...client.replace(solanaBody, '').matchAll(/q\.set\('(\w+)'/g)].map((m) => m[1]);
+  const solanaOnly = new Set(sentIn(solanaBody));
+  const sent = sentIn(client.replace(solanaBody, ''));
   const all = new Set([...sent, ...solanaOnly]);
   assert.ok(['inputMint', 'outputMint', 'dexes', 'feeAccount'].every((x) => solanaOnly.has(x)), 'solanaQuery sends the Solana parameters');
   for (const p of ['/v1/quote', '/v1/order', '/v1/stocks/quote']) {
