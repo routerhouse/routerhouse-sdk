@@ -23,7 +23,8 @@ Charts, Apache-2.0) loads from the same folder when the box is on screen.
 | `trades`, `markers` | on | `off` hides the trades list / the venue marks |
 | `sell`, `amount` | `ETH`, empty | Pay token and amount the swap box starts with |
 | `fee-bps`, `fee-recipient` | | Your fee. Sent only where `GET /v1/chains` says `integratorFees.open` (Base, BNB Chain, Robinhood Chain, Solana today) and the value is within `maxBps`; otherwise the box says why and sends nothing |
-| `referral` | | Your referral code, carried on the "Open in the RouterHouse app" link |
+| `referral` | | Your 0x wallet. 10 % of RouterHouse's own router fee on swaps in the box, and on the "Open in the RouterHouse app" link, is booked to it and paid with the developer payouts once they open. The visitor pays nothing extra |
+| `referral-solana` | | The same for a Solana token: your Solana wallet, carried on the app link (Solana swaps are signed in the app). Without it no Solana share is booked |
 | `swap` | closed (card) | `open` starts the Card with the swap box expanded |
 | `api-key`, `base-url` | | As the swap widget |
 
@@ -47,7 +48,7 @@ The box never signs. The swap box is `<routerhouse-swap>`: the wallet the visito
 ## Launchpad kit: add it to your token pages
 
 1. Put the script tag once in the page head and `<routerhouse-token chain="..." token="...">` where the token page goes.
-2. Add `fee-bps` and `fee-recipient` for your fee, `referral` for your code.
+2. Add `fee-bps` and `fee-recipient` for your fee, `referral` (0x) and `referral-solana` for the wallets that get your referral share.
 3. React: `import '@routerhouse/widget/token'` and render `<routerhouse-token ... />` (Vue: mark it as a custom element in the compiler options). WordPress: a "Custom HTML" block with the two lines above. No script allowed on the page: use the token link page (`https://app.routerhouse.xyz/t/<chain>/<address>/`).
 4. Strict Content-Security-Policy: `script-src` the host of the script, `connect-src https://api.routerhouse.xyz`, `img-src https://routerhouse.xyz https:`. No inline script, no inline style, no third-party CDN.
 

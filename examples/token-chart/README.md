@@ -11,7 +11,7 @@ The smallest page that embeds the [Token box](../token-box): a live chart and th
 | `layout` | `auto` (the box's own width decides: two columns from 1100 px, the card under it), `card`, `terminal`, `chart`, `swap`. |
 | `fit` | The box fills the height its parent gives it (chart and trade box in one screen); the tables scroll inside. Give the parent a height. |
 | `theme` | `dark`, `light`, `auto`. |
-| `range`, `trades="off"`, `referral`, `sell`, `amount` | Start range, hide the trades table, referral code, the coin and amount the buy box starts with. |
+| `range`, `trades="off"`, `referral`, `sell`, `amount` | Start range, hide the trades table, referral wallet (0x), the coin and amount the buy box starts with. |
 | `fee-bps` + `fee-recipient` | Your own fee, sent only where the chain has integrator fees open (`GET /v1/chains`, `integratorFees.open`). |
 | `logos="off"` | Draw the RouterHouse mark instead of a token picture from another host (for a page whose `img-src` allows only your own origin). |
 

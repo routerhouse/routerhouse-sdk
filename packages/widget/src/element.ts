@@ -110,7 +110,7 @@ export function discoverWallets(win: Window = window, waitMs = 300): Promise<Wal
 const Base: typeof HTMLElement = typeof HTMLElement !== 'undefined' ? HTMLElement : (class {} as unknown as typeof HTMLElement);
 
 export class RouterHouseSwapElement extends Base {
-  static observedAttributes = ['chain', 'sell', 'buy', 'amount', 'api-key', 'base-url', 'theme', 'accent', 'lock', 'facts', 'fee-bps', 'fee-recipient', 'share', 'compact'];
+  static observedAttributes = ['chain', 'sell', 'buy', 'amount', 'api-key', 'base-url', 'theme', 'accent', 'lock', 'facts', 'fee-bps', 'fee-recipient', 'share', 'compact', 'referral'];
   /** Extra tokens per chain id, merged with the defaults. */
   tokens: Record<number, TokenInfo[]> = {};
   private root: ShadowRoot;
@@ -155,7 +155,7 @@ export class RouterHouseSwapElement extends Base {
   attributeChangedCallback(name: string) {
     if (!this.ui) return;
     if (name === 'api-key' || name === 'base-url') { this.client = new RouterHouse({ apiKey: this.getAttribute('api-key') ?? undefined, baseUrl: this.getAttribute('base-url') ?? undefined }); this.loadChains(); }
-    if (name === 'theme' || name === 'accent') return;
+    if (name === 'theme' || name === 'accent' || name === 'referral') return;
     if (name === 'fee-bps' || name === 'fee-recipient' || name === 'share' || name === 'facts') { this.render(); this.loadFacts(); return; }
     if (name === 'amount') {
       const i = this.ui.amount as HTMLInputElement;
@@ -193,6 +193,8 @@ export class RouterHouseSwapElement extends Base {
   /** The site fee for the current chain, from the API's own chain list. */
   siteFee() { return siteFee(this.getAttribute('fee-bps'), this.getAttribute('fee-recipient'), this.chains.find((c) => c.chainId === this.chainId)); }
   private feeParams(): { platformFeeBps?: number; feeRecipient?: Address } { const f = this.siteFee(); return f.state === 'ok' ? { platformFeeBps: f.bps, feeRecipient: this.getAttribute('fee-recipient') as Address } : {}; }
+  /** referral="0x…": sent on the order only, so the quote is the same with or without it. Anything else is not a wallet: not sent. */
+  private refParams(): { referral?: Address } { const r = this.getAttribute('referral') ?? ''; return /^0x[0-9a-f]{40}$/i.test(r) ? { referral: r as Address } : {}; }
   private apiKey(): string | null { return this.getAttribute('api-key'); }
   private resolve(addr: string) {
     const k = `${this.chainId}:${addr.toLowerCase()}`;
@@ -409,7 +411,7 @@ export class RouterHouseSwapElement extends Base {
     const raw = this.amountRaw(); if (!raw) return;
     this.busy = true; this.updateButton();
     try {
-      const { hash } = await executeOrder(this.client, eip1193Sender(this.wallet.provider), { chainId: this.chainId, inputToken: sell.address, outputToken: buy.address, amount: raw, taker: this.account, ...this.feeParams() }, {
+      const { hash } = await executeOrder(this.client, eip1193Sender(this.wallet.provider), { chainId: this.chainId, inputToken: sell.address, outputToken: buy.address, amount: raw, taker: this.account, ...this.feeParams(), ...this.refParams() }, {
         onStep: (s) => this.say(s.kind === 'approval' ? 'Approve in your wallet…' : 'Confirm the swap in your wallet…', 'muted'),
         onSent: (s) => { if (s.kind === 'approval') this.say('Waiting for the approval…', 'muted'); },
       });

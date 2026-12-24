@@ -1,5 +1,9 @@
 # Changelog: routerhouse
 
+## 0.4.5
+
+- Version in step with the other RouterHouse packages (0.4.5). No API change.
+
 ## 0.4.4
 
 - `routerhouse --help` and `--version` open with the RouterHouse mark, the name, the version, the site and the docs on a colour terminal. On a pipe, with `NO_COLOR`, `--no-color` or `TERM=dumb` there is no mark and no colour code: `--version` prints the bare version as before, `--json` is unchanged. `--help` lists the site next to the docs.

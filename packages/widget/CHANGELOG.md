@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/widget
 
+## 0.4.5
+
+- Fix: a site's `referral` is now sent with the swaps made in the box. Until 0.4.4 only the link to the RouterHouse app carried it, so swaps in the box earned the site nothing. `referral="0x..."` works on `<routerhouse-swap>`, `<routerhouse-buy>` and `<routerhouse-token>` and in the React wrappers; `referral-solana` names the Solana wallet for the app link of a Solana token. Without it nothing changes.
+
 ## 0.4.4
 
 - Version in step with the other RouterHouse packages (0.4.4). No API change.
