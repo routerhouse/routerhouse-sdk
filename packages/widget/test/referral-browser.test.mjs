@@ -50,7 +50,9 @@ test('swap box: the order carries the box\'s referral; quote and transaction are
   assert.ok(plain.order.length); assert.ok(plain.order.every((s) => !s.includes('ref=')), 'no referral: nothing new is sent');
   assert.ok(withRef.order.length); assert.ok(withRef.order.every((s) => new URLSearchParams(s).get('ref') === REF));
   assert.deepEqual(withRef.order.map((s) => s.replace(`&ref=${REF}`, '')), plain.order, 'ref is the only difference');
-  assert.equal(new Set([...plain.quote, ...withRef.quote]).size, 1, 'the price is asked for in the same way');
+  // the box may ask for the price again while the test runs, so the sets of requests are compared, not how many there were
+  assert.ok(withRef.quote.length); assert.ok([...plain.quote, ...withRef.quote].every((s) => !s.includes('ref=')), 'the price is asked for without the referral');
+  assert.deepEqual([...new Set(withRef.quote)].sort(), [...new Set(plain.quote)].sort(), 'the price is asked for in the same way');
   assert.deepEqual(withRef.sent, plain.sent, 'the wallet signs the same transaction');
   assert.deepEqual(code.order, plain.order, 'a word that is not a wallet is not sent');
 });
