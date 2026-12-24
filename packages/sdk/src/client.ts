@@ -56,11 +56,10 @@ function solanaQuery(p: SolanaQuoteParams & Partial<SolanaOrderParams>): string 
   if (p.private) q.set('private', '1');
   return q.toString();
 }
-/** The referral share is booked on the order only: a quote is the same request with or without it, so the price cannot change. */
-const refQuery = (ref: string | undefined, ok: RegExp): string => {
-  if (!ref) return '';
-  if (!ok.test(ref)) throw new Error('RouterHouse: referral must be a wallet address of this chain');
-  return '&ref=' + ref;
+/** The two patterns: a 0x address, or base58 (letters and digits without 0, O, I, l). The referral share is booked on the order only: a quote is the same request with or without it, so the price cannot change. */
+const refQuery = ({ referral: ref }: { referral?: string }, ok: RegExp): string => {
+  if (ref && !ok.test(ref)) throw new Error('RouterHouse: referral must be a wallet address');
+  return ref ? '&ref=' + ref : '';
 };
 const isSolana = (p: { chainId: unknown }): p is SolanaQuoteParams => p.chainId === 'solana';
 const hasEvmFee = (p: QuoteParams): boolean => (p.integratorFeeBps ?? p.platformFeeBps) !== undefined || !!(p.integrator ?? p.feeRecipient);
@@ -154,9 +153,9 @@ export class RouterHouse {
   async order(params: OrderParams | SolanaOrderParams, signal?: AbortSignal): Promise<Order | SolanaOrder> {
     if (isSolana(params)) {
       // closeInputAccount: the answer's closeAccount says whether the account is closed, or why not (never refused for it)
-      return this.get<SolanaOrder>(`/v1/order?${solanaQuery(params as SolanaOrderParams)}${refQuery((params as SolanaOrderParams).referral, /^[1-9A-HJ-NP-Za-km-z]{32,44}$/)}`, signal);
+      return this.get<SolanaOrder>(`/v1/order?${solanaQuery(params as SolanaOrderParams)}${refQuery(params as SolanaOrderParams, /^[^\W_0OIl]{32,44}$/)}`, signal);
     }
-    const p = this.get<Order>(`/v1/order?${query(params as OrderParams)}${refQuery((params as OrderParams).referral, /^0x[0-9a-f]{40}$/i)}`, signal);
+    const p = this.get<Order>(`/v1/order?${query(params as OrderParams)}${refQuery(params as OrderParams, /^0x[0-9a-fA-F]{40}$/)}`, signal);
     return hasEvmFee(params as OrderParams) ? p.catch((e) => rethrowNotOpenYet('evmIntegratorFee', e)) : p;
   }
 

@@ -60,7 +60,7 @@ test('swap box: the order carries the box\'s referral; quote and transaction are
 test('token box: its swap box gets the referral; a Solana token hands the Solana wallet to the app', { skip }, async () => {
   const browser = await chromium.launch();
   const open = async (attrs) => {
-    const { srv } = server({}); await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+    const { srv } = server({}); await new Promise((r) => srv.listen(0, '127.0.0.1', r)); srv.unref(); // a failed check must end the run, not leave it waiting
     const page = await browser.newPage();
     await page.route('https://**/*', (r) => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg"/>' }));
     await page.goto(`http://127.0.0.1:${srv.address().port}/?attrs=${encodeURIComponent(attrs)}`);

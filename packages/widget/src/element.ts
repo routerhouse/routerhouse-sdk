@@ -110,7 +110,8 @@ export function discoverWallets(win: Window = window, waitMs = 300): Promise<Wal
 const Base: typeof HTMLElement = typeof HTMLElement !== 'undefined' ? HTMLElement : (class {} as unknown as typeof HTMLElement);
 
 export class RouterHouseSwapElement extends Base {
-  static observedAttributes = ['chain', 'sell', 'buy', 'amount', 'api-key', 'base-url', 'theme', 'accent', 'lock', 'facts', 'fee-bps', 'fee-recipient', 'share', 'compact', 'referral'];
+  // theme and accent are CSS only (:host([theme])), referral is read at the swap: a change needs no redraw, so they are not listed
+  static observedAttributes = ['chain', 'sell', 'buy', 'amount', 'api-key', 'base-url', 'lock', 'facts', 'fee-bps', 'fee-recipient', 'share', 'compact'];
   /** Extra tokens per chain id, merged with the defaults. */
   tokens: Record<number, TokenInfo[]> = {};
   private root: ShadowRoot;
@@ -136,12 +137,13 @@ export class RouterHouseSwapElement extends Base {
   }
 
   connectedCallback() {
-    this.client = new RouterHouse({ apiKey: this.getAttribute('api-key') ?? undefined, baseUrl: this.getAttribute('base-url') ?? undefined });
+    this.connect();
     this.render();
     this.ask();
     this.loadFacts();
     this.loadChains();
   }
+  private connect() { this.client = new RouterHouse({ apiKey: this.apiKey() ?? undefined, baseUrl: this.getAttribute('base-url') ?? undefined }); }
   private loadChains() {
     this.client.getChains().then((c) => {
       const next = c.filter(isEvmChain).filter((x) => x.family === 'evm' && x.status !== 'unavailable');
@@ -154,9 +156,8 @@ export class RouterHouseSwapElement extends Base {
   disconnectedCallback() { this.ac?.abort(); clearTimeout(this.timer); }
   attributeChangedCallback(name: string) {
     if (!this.ui) return;
-    if (name === 'api-key' || name === 'base-url') { this.client = new RouterHouse({ apiKey: this.getAttribute('api-key') ?? undefined, baseUrl: this.getAttribute('base-url') ?? undefined }); this.loadChains(); }
-    if (name === 'theme' || name === 'accent' || name === 'referral') return;
-    if (name === 'fee-bps' || name === 'fee-recipient' || name === 'share' || name === 'facts') { this.render(); this.loadFacts(); return; }
+    if (name === 'api-key' || name === 'base-url') { this.connect(); this.loadChains(); }
+    if (/^(fee|share|facts)/.test(name)) { this.render(); this.loadFacts(); return; }
     if (name === 'amount') {
       const i = this.ui.amount as HTMLInputElement;
       const v = this.getAttribute('amount') ?? '';
@@ -185,7 +186,7 @@ export class RouterHouseSwapElement extends Base {
   private pick(attr: 'sell' | 'buy', fallbackIndex: number): TokenInfo {
     const v = this.getAttribute(attr);
     const l = this.list();
-    const hit = l.find((t) => v && (t.symbol.toLowerCase() === v.toLowerCase() || t.address.toLowerCase() === v.toLowerCase()));
+    const lc = v?.toLowerCase(); const hit = l.find((t) => lc && (t.symbol.toLowerCase() === lc || t.address.toLowerCase() === lc));
     if (hit) return hit;
     if (isAddr(v)) { this.resolve(v); return { address: v as Address, symbol: v.slice(0, 6) + '…' + v.slice(-4), decimals: 18 }; }
     return l[fallbackIndex] ?? l[0];
@@ -193,8 +194,8 @@ export class RouterHouseSwapElement extends Base {
   /** The site fee for the current chain, from the API's own chain list. */
   siteFee() { return siteFee(this.getAttribute('fee-bps'), this.getAttribute('fee-recipient'), this.chains.find((c) => c.chainId === this.chainId)); }
   private feeParams(): { platformFeeBps?: number; feeRecipient?: Address } { const f = this.siteFee(); return f.state === 'ok' ? { platformFeeBps: f.bps, feeRecipient: this.getAttribute('fee-recipient') as Address } : {}; }
-  /** referral="0x…": sent on the order only, so the quote is the same with or without it. Anything else is not a wallet: not sent. */
-  private refParams(): { referral?: Address } { const r = this.getAttribute('referral') ?? ''; return /^0x[0-9a-f]{40}$/i.test(r) ? { referral: r as Address } : {}; }
+  /** referral="0x…": sent on the order only, so the quote is the same with or without it. Anything else is not a wallet: not sent. Read when the visitor swaps, so nothing is redrawn when it changes. */
+  private refOf(): Address | undefined { const r = this.getAttribute('referral'); return isAddr(r) ? r as Address : undefined; }
   private apiKey(): string | null { return this.getAttribute('api-key'); }
   private resolve(addr: string) {
     const k = `${this.chainId}:${addr.toLowerCase()}`;
@@ -326,8 +327,7 @@ export class RouterHouseSwapElement extends Base {
 
   private amountRaw(): bigint | null {
     const v = this.getAttribute('amount')?.trim();
-    if (!v) return null;
-    if (this.unresolved('sell')) return null;
+    if (!v || this.unresolved('sell')) return null;
     try { const r = parseUnits(v, this.pick('sell', 0).decimals); return r > 0n ? r : null; } catch { return null; }
   }
 
@@ -377,7 +377,7 @@ export class RouterHouseSwapElement extends Base {
       // Shown before anything is signed: the fair-price verdict and the safety checks, in the API's own words.
       const fp = q.fairPrice;
       if (fp) facts.append(el('div', { class: 'check ' + lvl(fp.verdict), 'data-check': 'fair-price' },
-        ...(() => { const lb = fp.verdict === 'ok' ? 'Fair price' : fp.verdict === 'warn' ? 'Price warning' : fp.verdict === 'refuse' ? 'Price refused' : 'No reference price'; return /^no reference price/i.test(fp.text) && lb === 'No reference price' ? [fp.text] : [el('strong', {}, lb), ' ', fp.text]; })()));
+        ...(() => { const lb = ({ ok: 'Fair price', warn: 'Price warning', refuse: 'Price refused' } as Record<string, string>)[fp.verdict] ?? 'No reference price'; return /^no reference price/i.test(fp.text) && lb === 'No reference price' ? [fp.text] : [el('strong', {}, lb), ' ', fp.text]; })()));
       const sf = q.safety;
       if (sf) {
         facts.append(el('div', { class: 'check ' + lvl(sf.summary), 'data-check': 'safety' }, el('strong', {}, 'Checks'), ' ', sf.summaryText));
@@ -411,17 +411,16 @@ export class RouterHouseSwapElement extends Base {
     const raw = this.amountRaw(); if (!raw) return;
     this.busy = true; this.updateButton();
     try {
-      const { hash } = await executeOrder(this.client, eip1193Sender(this.wallet.provider), { chainId: this.chainId, inputToken: sell.address, outputToken: buy.address, amount: raw, taker: this.account, ...this.feeParams(), ...this.refParams() }, {
+      const { hash } = await executeOrder(this.client, eip1193Sender(this.wallet.provider), { chainId: this.chainId, inputToken: sell.address, outputToken: buy.address, amount: raw, taker: this.account, ...this.feeParams(), referral: this.refOf() }, {
         onStep: (s) => this.say(s.kind === 'approval' ? 'Approve in your wallet…' : 'Confirm the swap in your wallet…', 'muted'),
         onSent: (s) => { if (s.kind === 'approval') this.say('Waiting for the approval…', 'muted'); },
       });
       this.say('Swap sent. Waiting for the chain…', 'muted');
       this.emit('sent', { hash, chainId: this.chainId });
       const st = await this.client.waitForStatus(hash, this.chainId);
-      this.say(st.status === 'success' ? 'Swap done.' : 'The swap reverted on chain.', st.status === 'success' ? 'ok' : 'err');
+      if (st.status === 'success') this.say('Swap done.', 'ok'); else this.say('The swap reverted on chain.', 'err');
     } catch (e) {
-      const m = werr(e);
-      this.say(m, 'err');
+      this.say(werr(e), 'err');
       this.emit('error', e);
     } finally {
       this.busy = false; this.updateButton(); this.ask();
