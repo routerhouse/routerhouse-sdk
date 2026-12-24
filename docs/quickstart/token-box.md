@@ -23,8 +23,8 @@ Charts, Apache-2.0) loads from the same folder when the box is on screen.
 | `trades`, `markers` | on | `off` hides the trades list / the venue marks |
 | `sell`, `amount` | `ETH`, empty | Pay token and amount the swap box starts with |
 | `fee-bps`, `fee-recipient` | | Your fee. Sent only where `GET /v1/chains` says `integratorFees.open` (Base, BNB Chain, Robinhood Chain, Solana today) and the value is within `maxBps`; otherwise the box says why and sends nothing |
-| `referral` | | Your 0x wallet. 10 % of RouterHouse's own router fee on swaps in the box, and on the "Open in the RouterHouse app" link, is booked to it and paid with the developer payouts once they open. The visitor pays nothing extra |
-| `referral-solana` | | The same for a Solana token: your Solana wallet, carried on the app link (Solana swaps are signed in the app). Without it no Solana share is booked |
+| `referral` | | Your 0x wallet. 10 % of RouterHouse's own router fee on swaps in the box, and on the "Open in the RouterHouse app" link, is booked to it and paid with the developer payouts once they open (not open yet). The visitor pays nothing extra |
+| `referral-solana` | | The same for a Solana token: your Solana wallet, carried on the app link (Solana swaps are signed in the app). Without it nothing is sent for Solana and no share is booked there |
 | `swap` | closed (card) | `open` starts the Card with the swap box expanded |
 | `api-key`, `base-url` | | As the swap widget |
 

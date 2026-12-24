@@ -80,7 +80,7 @@ export interface OrderParams extends QuoteParams {
   checkFunds?: boolean;
   /**
    * Your wallet (0x) for the referral share: 10 % of RouterHouse's own router fee on this order. It is booked to that wallet
-   * and paid with the developer payouts; it is not a transfer inside the swap. Nobody pays more: the quote, the fee, the
+   * and paid with the developer payouts once they open (not open yet); it is not a transfer inside the swap. Nobody pays more: the quote, the fee, the
    * transaction and the amounts are the same without it. No share on Gully Core pools (no router fee) or on your own swaps.
    */
   referral?: Address;

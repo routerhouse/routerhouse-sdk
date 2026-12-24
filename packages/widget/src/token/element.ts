@@ -291,7 +291,10 @@ export class RouterHouseTokenElement extends Base {
       h('div', { class: 'in' }, ...s.checks.map((c) => h('details', { class: 'ck' }, h('summary', {}, h('b', {}, h('i', { class: c.state === 'passed' ? '' : c.state }), c.label)), h('p', {}, c.text))), info(s.summary.text))));
   }
   /** The wallet that gets the referral share on this token's chain: Solana has its own address (`referral-solana`). */
-  private refOf(): string | null { return (this.chainKey === 'solana' ? this.getAttribute('referral-solana') : null) ?? this.getAttribute('referral'); }
+  private refOf(): string | null {
+    const r = this.getAttribute('referral');
+    return this.chainKey === 'solana' ? this.getAttribute('referral-solana') ?? (r?.startsWith('0x') ? null : r) : r; // a 0x wallet earns nothing on Solana: not sent
+  }
   /** The swap box of an EVM chain: <routerhouse-swap>, locked to this token. Solana has its own box (the widget signs EVM only). */
   private swapBox(): HTMLElement {
     if (this.chainKey === 'solana') return this.solanaBox();

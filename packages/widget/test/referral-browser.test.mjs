@@ -74,6 +74,9 @@ test('token box: its swap box gets the referral; a Solana token hands the Solana
     const href = await sol.box.locator('a[href*="app.routerhouse.xyz/?chain=solana"]').first().getAttribute('href');
     assert.equal(new URL(href).searchParams.get('ref'), SOLREF);
     await sol.close();
+    const noSol = await open(`chain="solana" token="${DEEP.address}" referral="${REF}" swap="open"`); // a site that named no Solana wallet
+    assert.equal(new URL(await noSol.box.locator('a[href*="app.routerhouse.xyz/?chain=solana"]').first().getAttribute('href')).searchParams.has('ref'), false, 'its 0x wallet is not sent for Solana');
+    await noSol.close();
     const none = await open(`chain="solana" token="${DEEP.address}" swap="open"`);
     assert.equal(new URL(await none.box.locator('a[href*="app.routerhouse.xyz/?chain=solana"]').first().getAttribute('href')).searchParams.has('ref'), false);
     await none.close();
