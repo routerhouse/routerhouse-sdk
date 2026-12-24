@@ -82,3 +82,12 @@ test('fee ledger: USD from the bought amount at the live price; no price = no US
   const n = L.feeLedger({ ...base, priceUsd: null });
   assert.equal(n.inputUsd, null); assert.equal(n.lines[0].usd, null); assert.equal(n.lines[0].bps, 15);
 });
+
+test('history note: being read again or behind is said, and an API without these fields changes nothing', () => {
+  assert.match(L.historyNote({ state: 'read', rereading: true, trades: 'live' }), /being read again/);
+  assert.match(L.historyNote({ state: 'read', trades: 'behind' }), /not read yet/);
+  for (const c of [aero.token.coverage, { state: 'read', trades: 'live' }, null, undefined]) assert.equal(L.historyNote(c), null);
+  assert.equal(L.noTradesText({ state: 'read' }, 0), 'No trades read for this token yet.');
+  assert.equal(L.noTradesText({ rereading: true }, 0), L.historyNote({ rereading: true }));
+  assert.equal(L.noTradesText({ rereading: true }, 5), 'No trades match.', 'the filter hides them, they are not missing');
+});

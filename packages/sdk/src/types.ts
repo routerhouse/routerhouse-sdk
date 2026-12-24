@@ -639,8 +639,11 @@ export interface LaunchpadTrades {
 
 /** The coverage object of a token answer: how well the token is read, and what to do when it is not. */
 export interface LaunchpadCoverageState {
-  trades?: 'live' | 'none';
-  candles?: 'live' | 'samples' | 'none';
+  /** behind = the newest trades are not read yet. */
+  trades?: 'live' | 'behind' | 'none';
+  candles?: 'live' | 'behind' | 'samples' | 'none';
+  /** true = the history of this token is being read again from the chain; absent otherwise. */
+  rereading?: boolean;
   holders?: string;
   historyFrom?: string | null;
   backfill?: string | null;
