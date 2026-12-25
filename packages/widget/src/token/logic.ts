@@ -38,7 +38,7 @@ export function isSparse(cs: Candle[], windowSec: number, bucketSec = 900): bool
 
 export type MarketState = 'read' | 'unread' | 'no-market';
 /** The API's coverage object on the token answer (adapters release): state, launchpad name, request link. */
-export interface Coverage { state?: 'read' | 'curve-not-read' | 'no-market'; launchpad?: string | null; requestId?: string | null; requestUrl?: string | null; checkUrl?: string | null }
+export interface Coverage { state?: 'read' | 'curve-not-read' | 'no-market'; launchpad?: string | null; requestId?: string | null; requestUrl?: string | null; checkUrl?: string | null; trades?: string; rereading?: boolean }
 /** One place that decides whether the token's market is read. Reads coverage.state when the API sends it; until then: no markets and no candles = not read. */
 export function marketState(token: { markets?: unknown[]; market?: unknown; coverage?: Coverage } | null, candles: Candle[]): MarketState {
   const cov = token?.coverage;
@@ -52,6 +52,17 @@ export function marketState(token: { markets?: unknown[]; market?: unknown; cove
 export function unreadText(cov: Coverage | undefined, state: MarketState): { title: string; url: string | null } {
   if (state === 'no-market') return { title: 'No market found for this token', url: null };
   return { title: cov?.launchpad ? `${cov.launchpad} curve is not read yet` : "This launchpad's curve is not read yet", url: cov?.requestUrl && /^https:\/\//.test(cov.requestUrl) ? cov.requestUrl : null };
+}
+
+/** What the visitor must know about the trades shown, or null when they are whole and current (also when the API sends neither field). */
+export function historyNote(cov: Coverage | null | undefined): string | null {
+  if (cov?.rereading === true) return 'The history of this token is being read again. Older trades and candles come back step by step.';
+  if (cov?.trades === 'behind') return 'The newest trades are not read yet.';
+  return null;
+}
+/** The words for an empty trade list: nothing read, being read again, or nothing under the chosen filter. */
+export function noTradesText(cov: Coverage | null | undefined, stored: number): string {
+  return stored ? 'No trades match.' : historyNote(cov) ?? 'No trades read for this token yet.';
 }
 
 export function pressure(trades: Trade[]): { buyUsd: number; sellUsd: number; buyPct: number; n: number } | null {

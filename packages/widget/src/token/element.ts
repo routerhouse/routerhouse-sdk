@@ -6,7 +6,7 @@ import { defineRouterHouseSwap } from '../element.js';
 import { routerHouseChainMark, routerHouseVenueMark } from '../marks.js';
 import { TOKEN_CSS } from './css.js';
 import { h, icon, info, ICONS, type Kid } from './dom.js';
-import { unreadText, toCandles, bump, isSparse, marketState, pressure, milestones, usd, price, shortAddr, groupMarkers, rangeSeconds, linkPage, CHAIN_ID, change24hFromCandles, feeLedger, fmtUnits, type Candle, type Trade, type Safety } from './logic.js';
+import { unreadText, historyNote, noTradesText, toCandles, bump, isSparse, marketState, pressure, milestones, usd, price, shortAddr, groupMarkers, rangeSeconds, linkPage, CHAIN_ID, change24hFromCandles, feeLedger, fmtUnits, type Candle, type Trade, type Safety } from './logic.js';
 import type { ChartHandle } from './chart.js';
 import type { ProHandle } from './pro.js';
 
@@ -151,7 +151,7 @@ export class RouterHouseTokenElement extends Base {
     const box = this.box.querySelector('.toasts'); if (!box) return;
     const add = (text: string, m = false) => { const t = h('div', { class: 'toast' + (m ? ' m' : ''), role: 'status' }, venueImg(x.venue), h('span', {}, text)); box.append(t); setTimeout(() => t.remove(), 2600); };
     add(`${x.side === 'buy' ? 'Buy' : 'Sell'} ${x.usd ? usd(x.usd) : ''}${x.venue ? ' at ' + x.venue : ''}`);
-    for (const m of milestones(x, this.tradesA, this.candles)) add(m, true);
+    if (!historyNote(this.tokenA?.coverage)) for (const m of milestones(x, this.tradesA, this.candles)) add(m, true); // no "New high" over a history with holes
   }
 
   // ---------- paint ----------
@@ -179,7 +179,7 @@ export class RouterHouseTokenElement extends Base {
   }
   private by(): HTMLElement { return h('div', { class: 'by', 'data-feature': 'attribution' }, 'Routed by ', h('a', { href: 'https://routerhouse.xyz/', target: '_blank', rel: 'noopener noreferrer' }, 'RouterHouse'), h('div', { class: 'sp' }), 'Chart: ', this.layout === 'terminal' ? h('a', { href: 'https://github.com/klinecharts/KLineChart', target: '_blank', rel: 'noopener noreferrer' }, 'KLineChart') : h('a', { href: 'https://www.tradingview.com/lightweight-charts/', target: '_blank', rel: 'noopener noreferrer' }, 'Lightweight Charts')); }
   private header(inline?: HTMLElement): HTMLElement {
-    const t = this.tokenA!; const ch = t.change24hPct ?? change24hFromCandles(this.candles); const p = t.price?.usd ?? null;
+    const t = this.tokenA!; const ch = t.change24hPct ?? (historyNote(t.coverage) ? null : change24hFromCandles(this.candles)); const p = t.price?.usd ?? null;
     const logo = t.logo && this.getAttribute('logos') !== 'off' && /^https:\/\//.test(t.logo) ? h('img', { class: 'logo', src: t.logo, alt: '', referrerpolicy: 'no-referrer' }) : h('div', { class: 'logo kit' });
     (logo as HTMLImageElement).onerror = () => logo.replaceWith(h('div', { class: 'logo kit' }));
     const cm = this.chainKey === null ? null : routerHouseChainMark(this.chainKey);
@@ -203,6 +203,7 @@ export class RouterHouseTokenElement extends Base {
     return dl;
   }
   private live(): HTMLElement {
+    if (this.tokenA?.coverage?.trades === 'behind') return h('span', { class: 'chip warn', 'data-live': '', 'data-feature': 'live-poll' }, 'Trades behind');
     const age = Math.round((Date.now() - this.liveAt) / 1000);
     return h('span', { class: 'chip ok', 'data-live': '', 'data-feature': 'live-poll' }, h('span', { class: 'dot' }), `Live · ${age < 5 ? 'now' : age + ' s ago'}`);
   }
@@ -223,7 +224,8 @@ export class RouterHouseTokenElement extends Base {
     const lay = this.layout; const t = this.tokenA!; const unread = this.state === 'unread'; const term = lay === 'terminal';
     const head = term ? [this.header(this.stats()), this.curve(t)] : [this.header(), this.stats(), this.curve(t)]; // the terminal keeps name, figures and price on ONE row
     const chart = unread ? this.unread() : term ? h('div', { class: 'chartwrap prowrap', 'data-prowrap': '' }, h('div', { 'data-pro': '' }, h('div', { class: 'skeleton', role: 'status', 'aria-label': 'Loading the chart' }))) : h('div', { class: 'chartwrap' }, this.toolbar(), h('div', { class: 'cb' }, h('div', { class: 'chartbox', 'data-chart': '', 'data-feature': 'candles area volume-bars', role: 'img', 'aria-label': `${t.symbol ?? 'Token'} price chart in US dollars` }), h('i', { class: 'last', 'data-last': '', hidden: true })), h('div', { class: 'vstrip', 'data-strip': '', role: 'group', 'aria-label': 'Where each trade filled: official venue marks' }));
-    const mid = h('div', { class: 'mid', 'data-mid': '' }); mid.append(...(term ? [this.live()] : []), this.pressBox(), this.routeStrip());
+    const note = unread ? null : historyNote(t.coverage);
+    const mid = h('div', { class: 'mid', 'data-mid': '' }); mid.append(...(note ? [h('div', { class: 'small muted', role: 'status', 'data-history': '' }, note)] : []), ...(term ? [this.live()] : []), this.pressBox(), this.routeStrip());
     const swap = this.swapBox();
     if (lay === 'chart') return [...head, chart, mid, this.by()];
     if (lay === 'swap') return [...head, swap, this.by()];
@@ -281,7 +283,7 @@ export class RouterHouseTokenElement extends Base {
     const rows = this.tradesA.filter(keep).slice(0, this.layout === 'terminal' ? 14 : 10).map((x) => h('div', { class: 'tr tt ' + (x.side === 'buy' ? 'tb' : 'ts') + (x === this.fresh ? ' fresh' : '') }, venueImg(x.venue), h('span', { class: x.side === 'buy' ? 'up' : 'down' }, x.side === 'buy' ? 'Buy' : 'Sell'), h('span', { class: 'mono' }, x.usd ? usd(x.usd) : '–'), h('span', { class: 'mono muted px2' }, x.priceUsd ? price(x.priceUsd) : '–'), h('span', { class: 'muted vn' }, x.venue ?? ''), h('span', { class: 'mono muted' }, pt(x.time ?? 0)),
       x.explorerUrl && /^https:\/\//.test(x.explorerUrl) ? h('a', { href: x.explorerUrl, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Open this trade on the explorer' }, 'tx') : h('span', {})));
     const head = h('div', { class: 'tr tt th small muted', 'aria-hidden': 'true' }, h('span', {}), h('span', {}, 'Side'), h('span', {}, 'USD'), h('span', { class: 'px2' }, 'Price'), h('span', { class: 'vn' }, 'Venue'), h('span', {}, 'PT'), h('span', {}));
-    body.replaceChildren(tabs, ...(rows.length ? [head, ...rows] : [h('div', { class: 'small muted' }, 'No trades match.')]));
+    body.replaceChildren(tabs, ...(rows.length ? [head, ...rows] : [h('div', { class: 'small muted' }, noTradesText(this.tokenA?.coverage, this.tradesA.length))]));
   }
   private paintTrades() { const b = this.box.querySelector('[data-trades]'); if (b) this.fillTrades(b); }
   private paintSafety() {
