@@ -2,7 +2,7 @@
 
 ## 0.4.5
 
-- Version in step with the other RouterHouse packages (0.4.5). No API change.
+- The key from the environment: `ROUTERHOUSE_API_KEY`, then `RAILHAUS_KEY` (new). `GULLY_RPC_KEY`, the name from before Railhaus, is still read after it, so older setups keep working. Help and docs name `RAILHAUS_KEY`.
 
 ## 0.4.4
 

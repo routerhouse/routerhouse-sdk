@@ -23,7 +23,7 @@ working on this repo.
 ## Ways in
 
 <!-- rh:npm agents-note (generated from npm-state.json: node tools/npm-state.mjs --write) -->
-> The npm packages are on npm (version 0.4.3): `npm install @routerhouse/sdk`, `npx routerhouse ...` and
+> The npm packages are on npm (version 0.4.4): `npm install @routerhouse/sdk`, `npx routerhouse ...` and
 > `npm create routerhouse@latest` work. Print only these published names.
 <!-- /rh:npm -->
 
@@ -35,7 +35,7 @@ working on this repo.
 | TypeScript | [`@routerhouse/sdk`](packages/sdk): `quote`, `order`, `status`, `executeOrder` (the user's wallet signs) |
 | Terminal | [`routerhouse`](packages/cli) CLI: `quote`, `order --dry-run`, `--json` on every command |
 
-No key is needed to try the API (a small per-IP limit applies). A Gully RPC key (https://app.gullyrpc.xyz/dashboard/keys)
+No key is needed to try the API (a small per-IP limit applies). A Railhaus key (https://app.railhaus.xyz/dashboard/keys)
 raises the limits; keep it on a server, never in a web page or a prompt.
 
 ## Working on this repo

@@ -20,7 +20,7 @@ import { RouterHouseSwap } from '@routerhouse/widget/react';
 | `chain` | a chain id; the menu lists every chain `GET /v1/chains` serves (today 8453 Base, 56 BNB Chain, 4663 Robinhood Chain, 99901 Kinetiq Elysium, 6714 Anubis) |
 | `sell`, `buy` | a symbol from the chain's list (ETH, USDC, …) or its address |
 | `amount` | a starting amount, in whole units |
-| `api-key` | your Gully RPC key (optional) |
+| `api-key` | your Railhaus key (optional) |
 | `theme` | `dark` (default), `light` |
 | `accent` | `ember` (default), `lime`, `rail` |
 

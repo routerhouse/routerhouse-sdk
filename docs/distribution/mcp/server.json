@@ -11,7 +11,7 @@
       "type": "streamable-http",
       "url": "https://mcp.routerhouse.xyz/mcp",
       "headers": [
-        { "name": "X-API-Key", "description": "Optional Gully RPC key for your plan's limits (without one a small per-IP limit applies).", "isRequired": false, "isSecret": true }
+        { "name": "X-API-Key", "description": "Optional Railhaus key for your plan's limits (without one a small per-IP limit applies).", "isRequired": false, "isSecret": true }
       ]
     }
   ],
@@ -22,7 +22,7 @@
       "version": "0.1.0",
       "transport": { "type": "stdio" },
       "environmentVariables": [
-        { "name": "ROUTERHOUSE_API_KEY", "description": "Optional Gully RPC key for your plan's limits. Sent only to api.routerhouse.xyz.", "isRequired": false, "isSecret": true }
+        { "name": "ROUTERHOUSE_API_KEY", "description": "Optional Railhaus key for your plan's limits. Sent only to api.routerhouse.xyz.", "isRequired": false, "isSecret": true }
       ]
     }
   ]

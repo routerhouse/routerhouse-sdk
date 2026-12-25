@@ -1,7 +1,7 @@
 # RouterHouse developer docs (source for docs.routerhouse.xyz)
 
 Markdown pages for the docs site. Sites lane: render each page as-is; the code blocks are tested shapes (see
-`examples/live.mjs`). Facts every page keeps: free to integrate; keys are Gully RPC keys; every quote returns the venue
+`examples/live.mjs`). Facts every page keeps: free to integrate; keys are Railhaus keys; every quote returns the venue
 comparison; the fill router contract is described once, on the Fees page (docs.routerhouse.xyz/fees/); integrator fees are open on Solana, Base, BNB Chain and Robinhood Chain (Kinetiq Elysium and Anubis: not open yet); no test network; no "best price",
 "cheapest" or "only router".
 

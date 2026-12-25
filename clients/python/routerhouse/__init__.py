@@ -744,7 +744,7 @@ VenueList = TypedDict("VenueList", {
 
 
 class RouterHouse:
-    """RouterHouse by Gully Core. api_key = a Gully RPC key (optional; without one a small per-IP limit applies).
+    """RouterHouse by Gully Core. api_key = a Railhaus key (optional; without one a small per-IP limit applies).
     The client never signs: an order's transaction goes to the user's own wallet.
 
     timeout = seconds per request. retries = how often a read is retried after 429 / 503 / a network error (a POST, PATCH

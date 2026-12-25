@@ -9,7 +9,7 @@ import { RouterHouseProvider, useQuote, useOrder } from '@routerhouse/react';
 import { NATIVE } from '@routerhouse/sdk';
 
 export function App() {
-  return <RouterHouseProvider options={{ apiKey: GULLY_RPC_KEY }}><Swap /></RouterHouseProvider>;
+  return <RouterHouseProvider options={{ apiKey: RAILHAUS_KEY }}><Swap /></RouterHouseProvider>;
 }
 
 function Swap({ account }: { account?: `0x${string}` }) {
