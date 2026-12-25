@@ -8,7 +8,7 @@ Base URL: `https://api.routerhouse.xyz`. OpenAPI 3.1: `https://api.routerhouse.x
 
 ## Keys and limits
 
-Send a Gully RPC key as `X-API-Key: <key>` or `Authorization: Bearer <key>` (create one at https://app.gullyrpc.xyz/dashboard/keys). The key's plan sets the limit, the same plan as Gully RPC and the Gully Chain API. Without a key: 2 requests a second per IP. Every answer carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Tier`; a 429 carries `Retry-After`.
+Send a Railhaus key as `X-API-Key: <key>` or `Authorization: Bearer <key>` (create one at https://app.railhaus.xyz/dashboard/keys). The key's plan sets the limit, the same plan as on Railhaus. Without a key: 2 requests a second per IP. Every answer carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Tier`; a 429 carries `Retry-After`.
 
 ## Errors
 
@@ -863,6 +863,8 @@ Everything in `WebhookEndpoint`, plus the fields below.
 | `tradable` | boolean | false when the fair-price rule refuses the route, when a stock order is refused against the stock's reference, or when stock trading is switched off on the chain. /v1/order builds no transaction then. |
 | `stockLinked` | object | Present when a token is stock-linked without a verified wrapper record (a wrapped xStock, a leveraged stock-perp token): found by address list or by a conservative pattern on the token's own symbol() and name(). With STOCK_TRADING on, a wrapped stock with a fresh Cairn perp-implied feed of the same share is judged against that feed; any other stock-linked token is refused (422 FAIR_PRICE_REFUSED); with the switch off, 422 STOCK_TRADING_CLOSED. |
 | `tradableReason` | string or null |  |
+| `tradableCode` | `MARKET_CLOSED`, `FAIR_PRICE_REFUSED`, `STOCK_TRADING_CLOSED`, `STOCK_CHECK_UNAVAILABLE`, `STOCK_EXCLUDED`, `NOT_SUPPORTED_YET`, `null` | null when tradable. Else the error code /v1/order answers for this quote. MARKET_CLOSED: a wrapped stock whose Cairn price feed is market-closed (the US stock market is closed and the stock's perp trades too little to be signed); market gives the next open. The safety level is the same as before: no order is built on an old price. |
+| `market` | MarketClosed |  |
 
 ### ExactOut
 
@@ -929,7 +931,9 @@ Everything in `Quote`, plus the fields below.
 | field | type | notes |
 |---|---|---|
 | `verdict` | `ok`, `warn`, `refuse`, `none` |  |
-| `code` | `within-band`, `gap-warn`, `gap-refuse`, `reference-mismatch`, `no-reference`, `reference-stale`, `reference-depeg`, `no-effective-price` | no-reference / reference-stale / reference-depeg: verdict none, and text says in plain words that no reference price is available (reference-stale names the stale feed and its age; reference-depeg names the stablecoin that is more than 1 % off its $1 peg). |
+| `referenceSources` | ReferenceSource[] | Who the reference was: each source used, once. Empty when no reference was used (verdict none, or a refusal for want of a price). |
+| `market` | MarketClosed |  |
+| `code` | `within-band`, `gap-warn`, `gap-refuse`, `reference-mismatch`, `no-reference`, `reference-stale`, `reference-depeg`, `no-effective-price`, `gap-sanity`, `no-fair-price`, `market-closed`, `check-unavailable`, `excluded`, `stock-pair`, `stock-for-stock` | market-closed (stock tokens): the Cairn feed of the share is market-closed, with market.nextOpen. no-fair-price / gap-sanity / check-unavailable / excluded / stock-pair: stock orders. no-reference / reference-stale / reference-depeg: verdict none, and text says in plain words that no reference price is available (reference-stale names the stale feed and its age; reference-depeg names the stablecoin that is more than 1 % off its $1 peg). |
 | `depeg` | object | Only with code reference-depeg. |
 | `stale` | object | Only with code reference-stale: the feed that has no fresh round. |
 | `deviationBps` | integer or null | > 0: the route gives you less than the reference (fees and price impact included); < 0: more |
@@ -944,10 +948,38 @@ Everything in `Quote`, plus the fields below.
 | `token` | string |  |
 | `symbol` | string |  |
 | `source` | `cairn`, `chainlink`, `reference-chainlink`, `coingecko`, `stable` |  |
+| `sourceName` | string | The source's name: Cairn, Chainlink, CoinGecko, $1 stablecoin peg |
+| `feedId` | string or null | Cairn only |
+| `roundId` | integer or null | Cairn only |
+| `ageSec` | integer or null | Cairn only: the round's age in seconds |
 | `label` | string |  |
 | `usd` | number or null | null when read from a Chainlink feed (used in the check, not republished) |
 | `uncertaintyBps` | integer |  |
 | `updatedAt` | integer or null |  |
+
+### ReferenceSource
+
+| field | type | notes |
+|---|---|---|
+| `id` | string | cairn, chainlink, coingecko, stable, or the price service's own source id |
+| `name` | string | Cairn, Chainlink, CoinGecko, $1 stablecoin peg |
+| `feedId` | string or null | Cairn only: the feed id, for example hype-usd |
+| `feedAddress` | string or null | Cairn only: the feed contract |
+| `pair` | string or null |  |
+| `roundId` | integer or null | Cairn only: the round used |
+| `roundTime` | integer or null | Cairn only: unix seconds of that round |
+| `ageSec` | integer or null | Cairn only: the round's age in seconds when this quote was judged |
+| `url` | string or null | Cairn only: the feed's page |
+
+### MarketClosed
+
+| field | type | notes |
+|---|---|---|
+| `state` | string |  |
+| `nextOpen` | integer or null | Unix seconds of the next regular US session open (9:30 am New York time). The feed starts again by itself once the stock's perp trades enough. |
+| `nextOpenText` | string or null | For example: Mon 9:30 AM ET |
+| `reason` | string or null | Plain words, from Cairn |
+| `feedId` | string or null |  |
 
 ### Safety
 
@@ -1008,6 +1040,7 @@ Everything in `Quote`, plus the fields below.
 | `reference` | object |  |
 | `deviationBps` | integer or null | > 0: trades worse for you than the reference |
 | `fairPrice` | object |  |
+| `referenceSources` | ReferenceSource[] | Who the reference was (Cairn for a perp-implied price, with its feed, round and age) |
 | `market` | object |  |
 | `priceImpactBps` | integer or null |  |
 | `blockNumber` | string or null |  |

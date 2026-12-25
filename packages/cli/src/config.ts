@@ -34,13 +34,17 @@ export function removeSettingsFile(path: string): boolean {
   return true;
 }
 
-export type KeySource = 'flag' | 'ROUTERHOUSE_API_KEY' | 'GULLY_RPC_KEY' | 'settings' | null;
+export type KeySource = 'flag' | 'ROUTERHOUSE_API_KEY' | 'RAILHAUS_KEY' | 'GULLY_RPC_KEY' | 'settings' | null;
 
-/** Order: --api-key, ROUTERHOUSE_API_KEY, GULLY_RPC_KEY, the settings file. */
+/** Order: --api-key, ROUTERHOUSE_API_KEY, RAILHAUS_KEY, the settings file. GULLY_RPC_KEY (the name from before Railhaus) is still read after RAILHAUS_KEY, so older setups keep working. */
+export const envKey = (env: Record<string, string | undefined>): { key: string; source: 'ROUTERHOUSE_API_KEY' | 'RAILHAUS_KEY' | 'GULLY_RPC_KEY' } | null => {
+  for (const source of ['ROUTERHOUSE_API_KEY', 'RAILHAUS_KEY', 'GULLY_RPC_KEY'] as const) { const key = env[source]; if (key) return { key, source }; }
+  return null;
+};
 export function resolveKey(flag: string | undefined, env: Record<string, string | undefined>, s: Settings): { key?: string; source: KeySource } {
   if (flag) return { key: flag, source: 'flag' };
-  if (env.ROUTERHOUSE_API_KEY) return { key: env.ROUTERHOUSE_API_KEY, source: 'ROUTERHOUSE_API_KEY' };
-  if (env.GULLY_RPC_KEY) return { key: env.GULLY_RPC_KEY, source: 'GULLY_RPC_KEY' };
+  const fromEnv = envKey(env);
+  if (fromEnv) return fromEnv;
   if (s.apiKey) return { key: s.apiKey, source: 'settings' };
   return { source: null };
 }

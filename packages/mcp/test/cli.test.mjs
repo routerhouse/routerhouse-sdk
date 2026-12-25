@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { VERSION } from '../dist/server.js';
 import { MARK, LINKS, banner, bannerOn, versionLine } from '../dist/brand.js';
+import { keyFromEnv } from '../dist/cli-main.js';
 
 const bin = fileURLToPath(new URL('../dist/cli.js', import.meta.url));
 const run = (args, env = {}) => spawnSync(process.execPath, [bin, ...args], { encoding: 'utf8', timeout: 20_000, env: { PATH: process.env.PATH, ...env } });
@@ -41,4 +42,14 @@ test('banner: the six mark lines in kit colours, only on a colour terminal', () 
   for (const x of ['RouterHouse MCP server', `v${VERSION}`, LINKS.site, LINKS.docs]) assert.ok(plain.join('\n').includes(x), x);
   assert.match(run(['--version'], { FORCE_COLOR: '1' }).stdout, /\x1b\[/);
   assert.doesNotMatch(run(['--version'], { FORCE_COLOR: '1', NO_COLOR: '1' }).stdout, /\x1b\[/);
+});
+
+test('key from the environment: ROUTERHOUSE_API_KEY, then RAILHAUS_KEY, then the old GULLY_RPC_KEY; the help names the Railhaus one', () => {
+  assert.equal(keyFromEnv({}), undefined);
+  assert.equal(keyFromEnv({ RAILHAUS_KEY: 'h' }), 'h');
+  assert.equal(keyFromEnv({ GULLY_RPC_KEY: 'g' }), 'g', 'the old name is still read');
+  assert.equal(keyFromEnv({ GULLY_RPC_KEY: 'g', RAILHAUS_KEY: 'h' }), 'h');
+  assert.equal(keyFromEnv({ RAILHAUS_KEY: 'h', ROUTERHOUSE_API_KEY: 'r' }), 'r');
+  const help = run(['--help']).stderr;
+  assert.ok(help.includes('RAILHAUS_KEY') && !help.includes('GULLY_RPC_KEY'));
 });

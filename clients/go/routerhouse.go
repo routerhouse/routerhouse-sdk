@@ -759,7 +759,7 @@ func (e *Error) Retryable() bool {
 	return e.Status == 429 || e.Status == 503 || e.Code == "NETWORK" || e.Code == "TIMEOUT"
 }
 
-// Client calls the RouterHouse Order API. APIKey is a Gully RPC key (optional). It never signs anything.
+// Client calls the RouterHouse Order API. APIKey is a Railhaus key (optional). It never signs anything.
 //
 // Retries is how often a read is retried after a 429, a 503, a network error or a timeout (a POST, PATCH or DELETE
 // only after 429 RATE_LIMITED, which cannot have taken effect). The wait is the API's Retry-After when it sends one,

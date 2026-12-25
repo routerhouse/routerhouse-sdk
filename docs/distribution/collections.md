@@ -8,5 +8,5 @@ test keeps them equal to the spec.
 - **Bruno:** Open Collection > `collections/bruno`, then pick the "RouterHouse" environment.
 
 Send "Quote an exact-input swap" first: it works with no key (0.001 ETH to USDC on Base). Variables: `baseUrl`,
-`apiKey` (a Gully RPC key; only webhooks need one), `taker` (the wallet that will sign an order). An order is an
+`apiKey` (a Railhaus key; only webhooks need one), `taker` (the wallet that will sign an order). An order is an
 unsigned transaction: nothing is sent for you.

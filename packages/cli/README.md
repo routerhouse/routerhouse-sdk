@@ -33,7 +33,7 @@
   <a href="https://routerhouse.substack.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/substack-dark.svg"><img alt="RouterHouse on Substack" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/substack-light.svg" height="40"></picture></a>
   <a href="https://linktr.ee/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/linktree-dark.svg"><img alt="All RouterHouse links (Linktree)" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/linktree-light.svg" height="40"></picture></a>
   <a href="https://demo.routerhouse.xyz"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/demos-dark.svg"><img alt="Live demos" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/demos-light.svg" height="40"></picture></a>
-  <a href="https://www.npmjs.com/org/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-dark.svg"><img alt="npm v0.4.3: the RouterHouse packages on npm" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-light.svg" height="40"></picture></a>
+  <a href="https://www.npmjs.com/org/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-dark.svg"><img alt="npm v0.4.4: the RouterHouse packages on npm" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-light.svg" height="40"></picture></a>
 </p>
 <p align="center">
   <a href="https://www.npmjs.com/package/routerhouse"><img alt="npm" src="https://img.shields.io/npm/v/routerhouse?label=npm&color=FD7716"></a>
@@ -89,7 +89,7 @@ npx routerhouse keys set < key.txt   # Railhaus key from stdin, never printed
 
 
 Chains come from the API (`routerhouse chains`); `--chain` takes a short name (`base`, `bnb`, `robinhood`, `elysium`,
-`anubis`, ...), a full name or an id, so a new chain works without a CLI update. `quote` prints the fair-price verdict and the safety checks under the venue comparison. `--json` on every command (plain, no colour, no hints). Key: `--api-key`, `ROUTERHOUSE_API_KEY`, `GULLY_RPC_KEY` or the
+`anubis`, ...), a full name or an id, so a new chain works without a CLI update. `quote` prints the fair-price verdict and the safety checks under the venue comparison. `--json` on every command (plain, no colour, no hints). Key: `--api-key`, `ROUTERHOUSE_API_KEY`, `RAILHAUS_KEY` or the
 settings file. The CLI never signs, sends or holds a private key: `order` needs `--dry-run` and prints the unsigned
 transaction. To sign from a terminal, use `gullycore router swap` (@gullylabs/core-cli). Outside venues pass through the
 fill router contract (https://docs.routerhouse.xyz/fees/). Exit codes: 0 ok, 1 error, 2 usage, 75 try again later.

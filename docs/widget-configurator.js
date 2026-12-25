@@ -25,7 +25,7 @@
     var attrs = [['chain', form.chain.value], ['sell', form.sell.value], ['buy', form.buy.value], ['amount', form.amount.value.trim()], ['theme', form.theme.value], ['accent', form.accent.value], ['api-key', form['api-key'].value.trim()]];
     var parts = [];
     attrs.forEach(function (a) {
-      if (a[1]) { w.setAttribute(a[0], a[1]); if (a[0] !== 'api-key' && !(a[0] === 'accent' && a[1] === 'ember')) parts.push(a[0] + '="' + a[1] + '"'); else if (a[0] === 'api-key') parts.push('api-key="YOUR_GULLY_RPC_KEY"'); }
+      if (a[1]) { w.setAttribute(a[0], a[1]); if (a[0] !== 'api-key' && !(a[0] === 'accent' && a[1] === 'ember')) parts.push(a[0] + '="' + a[1] + '"'); else if (a[0] === 'api-key') parts.push('api-key="YOUR_RAILHAUS_KEY"'); }
       else w.removeAttribute(a[0]);
     });
     preview.style.background = form.theme.value === 'light' ? '#FBF5E9' : 'transparent';

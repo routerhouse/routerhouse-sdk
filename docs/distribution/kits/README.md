@@ -22,7 +22,7 @@ not copied here.
   recipient. Every quote states the fee it applied (`routerFee`).
 - **Who signs:** always the user's own wallet. `/v1/order` returns an unsigned transaction that was simulated from
   the taker, plus the exact approval steps when one is needed. RouterHouse never holds keys or funds.
-- **Limits:** no key needed to start (2 requests a second per address). A Gully RPC key (`X-API-Key`, server side
+- **Limits:** no key needed to start (2 requests a second per address). A Railhaus key (`X-API-Key`, server side
   only) raises the limit by plan. `429` and `503` carry `Retry-After`.
 - **Per-order limits and guards:** each chain has an order-size and a price-impact limit; a route far from an
   independent price is refused (`fairPrice`); `safety` lists pre-sign findings in plain words. Show them.

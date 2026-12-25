@@ -33,7 +33,7 @@
   <a href="https://routerhouse.substack.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/substack-dark.svg"><img alt="RouterHouse on Substack" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/substack-light.svg" height="40"></picture></a>
   <a href="https://linktr.ee/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/linktree-dark.svg"><img alt="All RouterHouse links (Linktree)" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/linktree-light.svg" height="40"></picture></a>
   <a href="https://demo.routerhouse.xyz"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/demos-dark.svg"><img alt="Live demos" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/demos-light.svg" height="40"></picture></a>
-  <a href="https://www.npmjs.com/org/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-dark.svg"><img alt="npm v0.4.3: the RouterHouse packages on npm" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-light.svg" height="40"></picture></a>
+  <a href="https://www.npmjs.com/org/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-dark.svg"><img alt="npm v0.4.4: the RouterHouse packages on npm" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-light.svg" height="40"></picture></a>
 </p>
 <p align="center">
   <a href="https://github.com/routerhouse/routerhouse-sdk/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0F0E0B"></a>
@@ -98,13 +98,13 @@ user's own wallet.
 | **Soon** | Signed limit orders and DCA | Built, not open |
 | **Soon** | x402 pay per call | Built, switched off |
 | **Soon** | RouterHouse Wallet | Not open yet |
-| **Live** | npm packages | Version 0.4.3 on npm ([npmjs.com/org/routerhouse](https://www.npmjs.com/org/routerhouse)): `npm i @routerhouse/sdk`, `npx routerhouse`, `npm create routerhouse@latest` |
+| **Live** | npm packages | Version 0.4.4 on npm ([npmjs.com/org/routerhouse](https://www.npmjs.com/org/routerhouse)): `npm i @routerhouse/sdk`, `npx routerhouse`, `npm create routerhouse@latest` |
 <!-- /rh:live -->
 
 ## Packages
 
 <!-- rh:npm packages (generated from npm-state.json: node tools/npm-state.mjs --write) -->
-Version 0.4.3 is on npm ([npmjs.com/org/routerhouse](https://www.npmjs.com/org/routerhouse)). Install a package with `npm i <name>`, or use the hosted builds below.
+Version 0.4.4 is on npm ([npmjs.com/org/routerhouse](https://www.npmjs.com/org/routerhouse)). Install a package with `npm i <name>`, or use the hosted builds below.
 <!-- /rh:npm -->
 
 | Package | What |
@@ -118,8 +118,8 @@ Version 0.4.3 is on npm ([npmjs.com/org/routerhouse](https://www.npmjs.com/org/r
 | [`clients/python`](clients/python) | Python client generated from the OpenAPI spec (standard library only) |
 | [`clients/go`](clients/go) | Go client generated from the OpenAPI spec (standard library only) |
 
-API: `https://api.routerhouse.xyz` ([OpenAPI 3.1](openapi/openapi.json)). Keys are Gully RPC keys
-(https://app.gullyrpc.xyz/dashboard/keys); without a key a small per-IP limit applies.
+API: `https://api.routerhouse.xyz` ([OpenAPI 3.1](openapi/openapi.json)). Keys are Railhaus keys
+(https://app.railhaus.xyz/dashboard/keys); without a key a small per-IP limit applies.
 
 ```ts
 import { RouterHouse, NATIVE } from '@routerhouse/sdk';
@@ -167,7 +167,7 @@ Plain facts:
   through DEEP and the Solana venues listed by `GET /v1/chains/solana/venues`; Orca is not offered there.
 
 <!-- rh:npm org (generated from npm-state.json: node tools/npm-state.mjs --write) -->
-npm organization: [`routerhouse`](https://www.npmjs.com/org/routerhouse), version 0.4.3.
+npm organization: [`routerhouse`](https://www.npmjs.com/org/routerhouse), version 0.4.4.
 <!-- /rh:npm -->
 
 Develop: `npm ci && npm run build && npm test`. Regenerate the Python and Go clients after a spec change:
