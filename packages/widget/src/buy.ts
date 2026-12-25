@@ -5,7 +5,7 @@ import { readFacts } from './facts.js';
 import { defineRouterHouseSwap } from './element.js';
 
 const Base: typeof HTMLElement = typeof HTMLElement !== 'undefined' ? HTMLElement : (class {} as unknown as typeof HTMLElement);
-const PASS = ['chain', 'buy', 'sell', 'amount', 'api-key', 'base-url', 'theme', 'accent', 'fee-bps', 'fee-recipient', 'share'] as const;
+const PASS = ['chain', 'buy', 'sell', 'amount', 'api-key', 'base-url', 'theme', 'accent', 'fee-bps', 'fee-recipient', 'share', 'referral'] as const;
 
 const CSS = `
 :host { all: initial; display: inline-block; font-family: var(--rh-text, "Geist", system-ui, -apple-system, "Segoe UI", sans-serif);

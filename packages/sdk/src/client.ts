@@ -26,32 +26,22 @@ export interface RouterHouseOptions {
   fetch?: typeof fetch;
 }
 
+/** The set values among `keys`, in this order; a list is joined with commas, an empty value is left out. */
+const put = (q: URLSearchParams, p: object, ...keys: string[]) => { for (const k of keys) { const v = String((p as Record<string, unknown>)[k] ?? ''); if (v) q.set(k, v); } };
 function query(p: QuoteParams & Partial<OrderParams>): string {
   const q = new URLSearchParams();
-  q.set('chainId', String(p.chainId));
-  q.set('inputToken', p.inputToken);
-  q.set('outputToken', p.outputToken);
-  const big = (v: bigint | string) => (typeof v === 'bigint' ? v.toString() : String(v));
   if (p.amount !== undefined && p.amountOut !== undefined) throw new Error('RouterHouse: set amount OR amountOut, not both');
   if (p.amount === undefined && p.amountOut === undefined) throw new Error('RouterHouse: amount (exact input) or amountOut (exact output) is required');
-  if (p.amount !== undefined) q.set('amount', big(p.amount));
-  if (p.amountOut !== undefined) q.set('amountOut', big(p.amountOut));
-  if (p.swapMode) q.set('swapMode', p.swapMode);
-  if (p.slippageBps !== undefined) q.set('slippageBps', String(p.slippageBps));
-  if (p.venues?.length) q.set('venues', p.venues.join(','));
-  if (p.excludeVenues?.length) q.set('excludeVenues', p.excludeVenues.join(','));
+  put(q, p, 'chainId', 'inputToken', 'outputToken', 'amount', 'amountOut', 'swapMode', 'slippageBps', 'venues', 'excludeVenues');
   // Integrator fee: open where chains() says integratorFees.open (today 8453, 56, 4663). Always passed through: on a
   // chain where it is not open yet the API answers NOT_SUPPORTED_YET (422) and the client turns it into NOT_OPEN_YET,
   // so an integrator sees the refusal, never a silently dropped fee.
-  const feeBps = p.integratorFeeBps ?? p.platformFeeBps;
-  if (feeBps !== undefined) q.set('platformFeeBps', String(feeBps)); // the API's parameter name (spec)
+  put(q, { platformFeeBps: p.integratorFeeBps ?? p.platformFeeBps }, 'platformFeeBps'); // the API's parameter name (spec)
   // ?integrator is the API's name for the fee recipient; ?feeRecipient is its alias (both in the spec)
-  if (p.integrator) q.set('integrator', p.integrator);
-  else if (p.feeRecipient) q.set('feeRecipient', p.feeRecipient);
-  if (p.taker) q.set('taker', p.taker);
+  put(q, p, p.integrator ? 'integrator' : 'feeRecipient', 'taker');
   if (p.recipient && p.recipients?.length) throw new Error('RouterHouse: set recipient OR recipients, not both');
-  if (p.recipient) q.set('recipient', p.recipient);
-  if (p.recipients?.length) q.set('recipients', JSON.stringify(p.recipients.map((r) => (r.amount !== undefined ? { address: r.address, amount: typeof r.amount === 'bigint' ? r.amount.toString() : String(r.amount) } : { address: r.address, bps: r.bps }))));
+  put(q, p, 'recipient');
+  if (p.recipients?.length) q.set('recipients', JSON.stringify(p.recipients.map((r) => (r.amount !== undefined ? { address: r.address, amount: String(r.amount) } : { address: r.address, bps: r.bps }))));
   if (p.checkFunds === false) q.set('checkFunds', 'false');
   if (p.private) q.set('private', '1');
   if (p.batch || p.recipients?.length) q.set('batch', 'true');
@@ -61,20 +51,16 @@ function query(p: QuoteParams & Partial<OrderParams>): string {
 function solanaQuery(p: SolanaQuoteParams & Partial<SolanaOrderParams>): string {
   const q = new URLSearchParams();
   q.set('chainId', 'solana');
-  q.set('inputMint', p.inputMint);
-  q.set('outputMint', p.outputMint);
-  q.set('amount', typeof p.amount === 'bigint' ? p.amount.toString() : String(p.amount));
-  if (p.slippageBps !== undefined) q.set('slippageBps', String(p.slippageBps));
-  if (p.dexes?.length) q.set('dexes', p.dexes.join(','));
-  if (p.excludeDexes?.length) q.set('excludeDexes', p.excludeDexes.join(','));
-  if (p.platformFeeBps !== undefined) q.set('platformFeeBps', String(p.platformFeeBps));
-  if (p.feeAccount) q.set('feeAccount', p.feeAccount);
-  if (p.platformFeeMode) q.set('platformFeeMode', p.platformFeeMode);
-  if (p.taker) q.set('taker', p.taker);
+  put(q, p, 'inputMint', 'outputMint', 'amount', 'slippageBps', 'dexes', 'excludeDexes', 'platformFeeBps', 'feeAccount', 'platformFeeMode', 'taker');
   if (p.taker && p.closeInputAccount) q.set('closeInputAccount', String(p.closeInputAccount));
   if (p.private) q.set('private', '1');
   return q.toString();
 }
+/** The two patterns: a 0x address, or base58 (letters and digits without 0, O, I, l). The referral share is booked on the order only: a quote is the same request with or without it, so the price cannot change. */
+const refQuery = ({ referral: ref }: { referral?: string }, ok: RegExp): string => {
+  if (ref && !ok.test(ref)) throw new Error('RouterHouse: referral must be a wallet address');
+  return ref ? '&ref=' + ref : '';
+};
 const isSolana = (p: { chainId: unknown }): p is SolanaQuoteParams => p.chainId === 'solana';
 const hasEvmFee = (p: QuoteParams): boolean => (p.integratorFeeBps ?? p.platformFeeBps) !== undefined || !!(p.integrator ?? p.feeRecipient);
 
@@ -167,9 +153,9 @@ export class RouterHouse {
   async order(params: OrderParams | SolanaOrderParams, signal?: AbortSignal): Promise<Order | SolanaOrder> {
     if (isSolana(params)) {
       // closeInputAccount: the answer's closeAccount says whether the account is closed, or why not (never refused for it)
-      return this.get<SolanaOrder>(`/v1/order?${solanaQuery(params as SolanaOrderParams)}`, signal);
+      return this.get<SolanaOrder>(`/v1/order?${solanaQuery(params as SolanaOrderParams)}${refQuery(params as SolanaOrderParams, /^[^\W_0OIl]{32,44}$/)}`, signal);
     }
-    const p = this.get<Order>(`/v1/order?${query(params as OrderParams)}`, signal);
+    const p = this.get<Order>(`/v1/order?${query(params as OrderParams)}${refQuery(params as OrderParams, /^0x[0-9a-fA-F]{40}$/)}`, signal);
     return hasEvmFee(params as OrderParams) ? p.catch((e) => rethrowNotOpenYet('evmIntegratorFee', e)) : p;
   }
 

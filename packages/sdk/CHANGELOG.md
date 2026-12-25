@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/sdk
 
+## 0.4.5
+
+- `referral` on `order()` and `executeOrder()`: your wallet (0x, or base58 on Solana) gets the referral share, 10 % of RouterHouse's own router fee. Sent on the order only: the quote, the fee and the transaction are the same without it. A value that is not a wallet of that chain is an error.
+
 ## 0.4.4
 
 - Types follow the live API: `Quote.tradableCode` (MARKET_CLOSED and the other order refusal codes) and `Quote.market`, `FairPrice.referenceSources` and `FairPrice.market`, `StockQuote.referenceSources`, `ReferenceSide.sourceName`, `feedId`, `roundId` and `ageSec`, and the new `ReferenceSource`, `MarketClosed` and `TradableCode` types ("Fair price by Cairn"). Additive only.

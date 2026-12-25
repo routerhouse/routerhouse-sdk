@@ -97,6 +97,7 @@ React: `import { RouterHouseSwap } from '@routerhouse/widget/react'`.
 | `facts` | `on`, `off` | The coin card: USD price, 24 h change, a mini price line, market cap (price x total supply), liquidity with a Thin chip under $500, "On curve" when the route is a launchpad bonding curve. On with a lock. From `GET /v1/tokens/{chainId}/{address}`; what the API cannot read shows as "unpriced" or "not read", never zero. |
 | `share` | `off` | Hides the Share button (it shares a card link that opens the coin's swap page; chat apps show a preview). |
 | `fee-bps`, `fee-recipient` | | Your site fee, 1 to the chain's cap in bps, paid to `fee-recipient` in the same transaction. The box reads `/v1/chains`: where `integratorFees.open` is true (today Base, BNB Chain, Robinhood Chain) the fee is added to the quote and shown before you sign; on any other chain, above the cap, or with no 0x recipient it says why and is not sent. |
+| `referral` | | Your 0x wallet. 10 % of RouterHouse's own router fee on each swap made in the box is booked to it and paid with the developer payouts once they open (not open yet). The visitor pays nothing extra: quote, fee and transaction are the same without it. No share on Gully Core pools (no router fee) or on swaps from your own wallet. Anything that is not a 0x address is not sent. |
 
 `sell` and `buy` also take any token address (symbol, decimals and logo are read from the API). React:
 `RouterHouseBuy` from `@routerhouse/widget/react`. A hosted page for chat apps and Telegram:

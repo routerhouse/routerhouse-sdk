@@ -14,6 +14,8 @@ export interface RouterHouseSwapProps {
   share?: 'on' | 'off';
   /** Site fee: accepted and shown as "coming soon"; the swap box does not charge it yet (the API and SDK take integrator fees on Base, BNB Chain, Robinhood Chain). */
   feeBps?: number; feeRecipient?: string;
+  /** Your 0x wallet: 10 % of RouterHouse's own router fee on swaps made in the box is booked to it. The visitor pays nothing extra. */
+  referral?: string;
   tokens?: Record<number, TokenInfo[]>;
   onQuote?(e: CustomEvent): void; onSent?(e: CustomEvent): void; onError?(e: CustomEvent): void; onFacts?(e: CustomEvent): void;
   className?: string; style?: Record<string, string | number>;
@@ -34,7 +36,7 @@ export function RouterHouseSwap(p: RouterHouseSwapProps) {
   const ref = useRef<HTMLElement & { tokens?: Record<number, TokenInfo[]> }>(null);
   useEffect(() => { if (ref.current && p.tokens) { ref.current.tokens = p.tokens; ref.current.setAttribute('chain', String(p.chain ?? 8453)); } }, [p.tokens]);
   useEvents(ref, [['routerhouse:quote', p.onQuote], ['routerhouse:sent', p.onSent], ['routerhouse:error', p.onError], ['routerhouse:facts', p.onFacts]]);
-  const attrs = attrsOf({ chain: p.chain, sell: p.sell, buy: p.buy, amount: p.amount, 'api-key': p.apiKey, 'base-url': p.baseUrl, theme: p.theme, accent: p.accent, lock: p.lock, facts: p.facts, share: p.share, 'fee-bps': p.feeBps, 'fee-recipient': p.feeRecipient });
+  const attrs = attrsOf({ chain: p.chain, sell: p.sell, buy: p.buy, amount: p.amount, 'api-key': p.apiKey, 'base-url': p.baseUrl, theme: p.theme, accent: p.accent, lock: p.lock, facts: p.facts, share: p.share, 'fee-bps': p.feeBps, 'fee-recipient': p.feeRecipient, referral: p.referral });
   return createElement('routerhouse-swap', { ref, class: p.className, style: p.style, ...attrs });
 }
 
@@ -42,6 +44,8 @@ export interface RouterHouseBuyProps {
   chain?: number; buy: string; sell?: string; amount?: string; apiKey?: string; baseUrl?: string;
   theme?: 'dark' | 'light'; accent?: 'ember' | 'lime' | 'rail'; label?: string; share?: 'on' | 'off';
   feeBps?: number; feeRecipient?: string;
+  /** Your 0x wallet: 10 % of RouterHouse's own router fee on swaps made in the box is booked to it. The visitor pays nothing extra. */
+  referral?: string;
   onOpen?(e: CustomEvent): void; onSent?(e: CustomEvent): void;
   className?: string; style?: Record<string, string | number>;
 }
@@ -51,7 +55,7 @@ export function RouterHouseBuy(p: RouterHouseBuyProps) {
   defineRouterHouseBuy();
   const ref = useRef<HTMLElement>(null);
   useEvents(ref, [['routerhouse:open', p.onOpen], ['routerhouse:sent', p.onSent]]);
-  const attrs = attrsOf({ chain: p.chain, buy: p.buy, sell: p.sell, amount: p.amount, 'api-key': p.apiKey, 'base-url': p.baseUrl, theme: p.theme, accent: p.accent, label: p.label, share: p.share, 'fee-bps': p.feeBps, 'fee-recipient': p.feeRecipient });
+  const attrs = attrsOf({ chain: p.chain, buy: p.buy, sell: p.sell, amount: p.amount, 'api-key': p.apiKey, 'base-url': p.baseUrl, theme: p.theme, accent: p.accent, label: p.label, share: p.share, 'fee-bps': p.feeBps, 'fee-recipient': p.feeRecipient, referral: p.referral });
   return createElement('routerhouse-buy', { ref, class: p.className, style: p.style, ...attrs });
 }
 export { RouterHouseSwapElement, defineRouterHouseSwap, discoverWallets } from './element.js';

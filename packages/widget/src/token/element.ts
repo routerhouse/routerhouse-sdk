@@ -29,7 +29,7 @@ type Market = { kind?: string; venue?: string; pool?: string; quote?: { symbol?:
 type Chain = import('@routerhouse/sdk').LaunchpadChain;
 
 export class RouterHouseTokenElement extends Base {
-  static observedAttributes = ['chain', 'token', 'layout', 'theme', 'accent', 'range', 'trades', 'markers', 'sell', 'amount', 'fee-bps', 'fee-recipient', 'referral', 'api-key', 'base-url', 'swap', 'logos', 'fit'];
+  static observedAttributes = ['chain', 'token', 'layout', 'theme', 'accent', 'range', 'trades', 'markers', 'sell', 'amount', 'fee-bps', 'fee-recipient', 'referral', 'referral-solana', 'api-key', 'base-url', 'swap', 'logos', 'fit'];
   private root: ShadowRoot;
   private client!: RouterHouse;
   private box!: HTMLElement;
@@ -290,6 +290,11 @@ export class RouterHouseTokenElement extends Base {
     slot.replaceChildren(h('details', { class: 'fold', ...(this.layout === 'terminal' ? { open: true } : {}), 'data-feature': 'safety' }, h('summary', {}, h('span', { class: 'chip ' + (ok ? 'ok' : 'warn') }, `${s.summary.passed} passed, ${s.summary.found} found`), h('span', { class: 'muted small' }, 'Safety checks')),
       h('div', { class: 'in' }, ...s.checks.map((c) => h('details', { class: 'ck' }, h('summary', {}, h('b', {}, h('i', { class: c.state === 'passed' ? '' : c.state }), c.label)), h('p', {}, c.text))), info(s.summary.text))));
   }
+  /** The wallet that gets the referral share on this token's chain: Solana has its own address (`referral-solana`). */
+  private refOf(): string | null {
+    const r = this.getAttribute('referral');
+    return this.chainKey === 'solana' ? this.getAttribute('referral-solana') ?? (r?.startsWith('0x') ? null : r) : r; // a 0x wallet earns nothing on Solana: not sent
+  }
   /** The swap box of an EVM chain: <routerhouse-swap>, locked to this token. Solana has its own box (the widget signs EVM only). */
   private swapBox(): HTMLElement {
     if (this.chainKey === 'solana') return this.solanaBox();
@@ -299,10 +304,10 @@ export class RouterHouseTokenElement extends Base {
     const dflt = DEFAULT_SELL[String(this.chainKey)];
     set('chain', String(this.chainKey)); set('buy', this.address); set('sell', this.getAttribute('sell') ?? dflt?.[0] ?? 'ETH'); set('amount', this.getAttribute('amount') ?? (this.getAttribute('sell') ? null : dflt?.[1] ?? null));
     sw.setAttribute('lock', 'buy'); sw.setAttribute('compact', ''); sw.setAttribute('facts', 'off'); sw.setAttribute('share', 'off');
-    for (const a of ['fee-bps', 'fee-recipient', 'api-key', 'base-url', 'theme', 'accent', 'logos']) set(a, this.getAttribute(a));
+    for (const a of ['fee-bps', 'fee-recipient', 'referral', 'api-key', 'base-url', 'theme', 'accent', 'logos']) set(a, this.getAttribute(a));
     const fees = h('div', { class: 'fees', 'data-fees': '', 'data-feature': 'fees-breakdown' });
     sw.addEventListener('routerhouse:quote', (e) => this.onQuote((e as CustomEvent).detail as Record<string, unknown>));
-    const ref = this.getAttribute('referral');
+    const ref = this.refOf();
     const out = h('a', { class: 'lnk', href: `https://app.routerhouse.xyz/?chain=${this.chainKey}&buy=${this.address}${ref ? '&ref=' + encodeURIComponent(ref) : ''}`, target: '_blank', rel: 'noopener noreferrer' }, `Open ${t?.symbol ?? 'it'} in the RouterHouse app`, icon(ICONS.out, 14));
     return h('div', { 'data-feature': 'swap-box integrator-fee referral wallet-connect simulate approvals fair-price stock-rules slippage', style: 'display:grid;gap:8px' }, sw, fees, out);
   }
@@ -324,9 +329,9 @@ export class RouterHouseTokenElement extends Base {
     const out = fmtUnits(q.outAmount, dec); this.quoteText = (input ? `${fmtUnits(q.inAmount, input.dec)} ${input.sym} ≈ ` : '≈ ') + `${out} ${t?.symbol ?? ''}`;
     this.box.querySelectorAll('[data-qs]').forEach((n) => { n.textContent = this.quoteText; });
     const led = feeLedger({ inAmount: q.inAmount, outAmount: q.outAmount, outDecimals: dec, priceUsd: t?.price?.usd ?? null, fees: q.fees });
-    const ref = this.getAttribute('referral'); const lines: Node[] = [];
+    const ref = this.refOf(); const lines: Node[] = [];
     for (const l of led.lines) lines.push(h('div', { class: 'fl' }, h('span', {}, l.label, l.to ? h('span', { class: 'muted mono' }, ` to ${shortAddr(l.to)}`) : null), h('span', { class: 'mono' }, (l.usd === null ? '' : l.usd < 0.01 ? '<$0.01 ' : '≈ ' + usd(l.usd) + ' '), l.bps === null ? '' : h('span', { class: 'muted' }, `${(l.bps / 100).toFixed(2)}%`))));
-    if (ref) lines.push(h('div', { class: 'fl' }, h('span', {}, 'Referral'), h('span', { class: 'mono muted' }, ref.length > 14 ? ref.slice(0, 12) + '…' : ref)));
+    if (ref && (this.chainKey === 'solana' ? /^[1-9A-HJ-NP-Za-km-z]{32,44}$/ : /^0x[0-9a-f]{40}$/i).test(ref)) lines.push(h('div', { class: 'fl' }, h('span', {}, 'Referral'), h('span', { class: 'mono muted' }, ref.length > 14 ? ref.slice(0, 12) + '…' : ref)));
     const total = led.lines.reduce((a: number, l: { usd: number | null }) => (a === -1 || l.usd === null ? -1 : a + l.usd), 0);
     const gas = this.gasLine;
     const body = [...lines, ...(gas ? [h('div', { class: 'fl' }, h('span', {}, 'Network fee'), h('span', { class: 'mono' }, gas))] : [])];
@@ -336,7 +341,7 @@ export class RouterHouseTokenElement extends Base {
   /** Solana: the widget signs EVM only, so a lazy module quotes through /v1/quote and hands the buy to the RouterHouse app. */
   private solanaBox(): HTMLElement {
     const slot = h('div', { 'data-feature': 'swap-box wallet-connect integrator-fee referral slippage' }, h('div', { class: 'skeleton', role: 'status', 'aria-label': 'Loading the swap box' }));
-    void import('./solana.js').then(({ solanaBox }) => slot.replaceChildren(solanaBox({ token: this.tokenA, address: this.address, base: this.client.baseUrl, apiKey: this.getAttribute('api-key'), referral: this.getAttribute('referral'), amount: this.getAttribute('amount'), signal: this.ac.signal, venueImg, setQuote: (q, i) => this.setQuote(q, i) })));
+    void import('./solana.js').then(({ solanaBox }) => slot.replaceChildren(solanaBox({ token: this.tokenA, address: this.address, base: this.client.baseUrl, apiKey: this.getAttribute('api-key'), referral: this.refOf(), amount: this.getAttribute('amount'), signal: this.ac.signal, venueImg, setQuote: (q, i) => this.setQuote(q, i) })));
     return slot;
   }
 

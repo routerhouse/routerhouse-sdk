@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/mcp
 
+## 0.4.5
+
+- Version in step with the other RouterHouse packages (0.4.5). No API change.
+
 ## 0.4.4
 
 - `routerhouse-mcp --version` (new) prints `routerhouse-mcp <version> · <docs>` and exits; before, it started the server. `--help` and `--version` open with the RouterHouse mark, the name, the site and the docs on a colour terminal; no mark and no colour code on a pipe, with `NO_COLOR` or `TERM=dumb`. Help stays on stderr.
