@@ -8,7 +8,7 @@ Base URL: `https://api.routerhouse.xyz`. OpenAPI 3.1: `https://api.routerhouse.x
 
 ## Keys and limits
 
-Send a Railhaus key as `X-API-Key: <key>` or `Authorization: Bearer <key>` (create one at https://app.railhaus.xyz/dashboard/keys). The key's plan sets the limit, the same plan as Gully RPC and the Gully Chain API. Without a key: 2 requests a second per IP. Every answer carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Tier`; a 429 carries `Retry-After`.
+Send a Railhaus key as `X-API-Key: <key>` or `Authorization: Bearer <key>` (create one at https://app.railhaus.xyz/dashboard/keys). The key's plan sets the limit, the same plan as on Railhaus. Without a key: 2 requests a second per IP. Every answer carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Tier`; a 429 carries `Retry-After`.
 
 ## Errors
 
