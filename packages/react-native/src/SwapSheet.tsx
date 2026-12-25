@@ -15,6 +15,8 @@ export interface SwapSheetProps {
   buy?: TokenInfo;
   client?: RouterHouse;
   theme?: 'dark' | 'light';
+  /** Your 0x wallet: 10 % of RouterHouse's own router fee on swaps made here is booked to it. The user pays nothing extra. */
+  referral?: Address;
   onSent?(hash: Hex): void;
 }
 
@@ -49,7 +51,7 @@ export function SwapSheet(p: SwapSheetProps) {
     if (!raw || !p.taker || !p.sender || !sell || !buy) return;
     setBusy(true);
     try {
-      const { hash } = await executeOrder(client, p.sender, { chainId: p.chainId, inputToken: sell.address, outputToken: buy.address, amount: raw, taker: p.taker }, {
+      const { hash } = await executeOrder(client, p.sender, { chainId: p.chainId, inputToken: sell.address, outputToken: buy.address, amount: raw, taker: p.taker, referral: p.referral }, {
         onStep: (s) => setMsg(s.kind === 'approval' ? 'Approve in your wallet…' : 'Confirm the swap in your wallet…'),
       });
       setMsg('Swap sent.');

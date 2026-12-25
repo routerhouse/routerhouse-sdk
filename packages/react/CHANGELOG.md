@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/react
 
+## 0.4.5
+
+- Version in step with the other RouterHouse packages (0.4.5). No API change.
+
 ## 0.4.4
 
 - Version in step with the other RouterHouse packages (0.4.4). No API change.

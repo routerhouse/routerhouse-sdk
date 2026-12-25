@@ -95,12 +95,15 @@ test('a refused key: doctor fails, the key is scrubbed from the error', async ()
   assert.equal(j.checks.find((x) => x.name === 'key accepted').ok, false);
 });
 
-test('key order: flag, ROUTERHOUSE_API_KEY, GULLY_RPC_KEY, settings', async () => {
+test('key order: flag, ROUTERHOUSE_API_KEY, RAILHAUS_KEY, the old GULLY_RPC_KEY, settings', async () => {
   const path = cfg();
   await run(['keys', 'set'], { out: () => {}, env: { ROUTERHOUSE_CONFIG: path }, readSecret: async () => KEY });
   const src = async (env) => { const a = capture(); await run(['keys', 'status', '--json'], { out: a.out, env: { ROUTERHOUSE_CONFIG: path, ...env } }); return JSON.parse(a.l[0]).source; };
   assert.equal(await src({}), 'settings');
-  assert.equal(await src({ GULLY_RPC_KEY: 'g'.repeat(20) }), 'GULLY_RPC_KEY');
+  assert.equal(await src({ RAILHAUS_KEY: 'h'.repeat(20) }), 'RAILHAUS_KEY');
+  assert.equal(await src({ GULLY_RPC_KEY: 'g'.repeat(20) }), 'GULLY_RPC_KEY', 'the old name is still read');
+  assert.equal(await src({ GULLY_RPC_KEY: 'g'.repeat(20), RAILHAUS_KEY: 'h'.repeat(20) }), 'RAILHAUS_KEY');
+  assert.equal(await src({ RAILHAUS_KEY: 'h'.repeat(20), ROUTERHOUSE_API_KEY: 'r'.repeat(20) }), 'ROUTERHOUSE_API_KEY');
   assert.equal(await src({ GULLY_RPC_KEY: 'g'.repeat(20), ROUTERHOUSE_API_KEY: 'r'.repeat(20) }), 'ROUTERHOUSE_API_KEY');
   await run(['keys', 'remove'], { out: () => {}, env: { ROUTERHOUSE_CONFIG: path } });
   assert.equal(existsSync(path), false);

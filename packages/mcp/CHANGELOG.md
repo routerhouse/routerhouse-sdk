@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/mcp
 
+## 0.4.5
+
+- The key from the environment: `ROUTERHOUSE_API_KEY`, then `RAILHAUS_KEY` (new). `GULLY_RPC_KEY`, the name from before Railhaus, is still read after it, so older setups keep working. Help names `RAILHAUS_KEY`.
+
 ## 0.4.4
 
 - `routerhouse-mcp --version` (new) prints `routerhouse-mcp <version> · <docs>` and exits; before, it started the server. `--help` and `--version` open with the RouterHouse mark, the name, the site and the docs on a colour terminal; no mark and no colour code on a pipe, with `NO_COLOR` or `TERM=dumb`. Help stays on stderr.

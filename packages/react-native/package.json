@@ -1,6 +1,6 @@
 {
   "name": "@routerhouse/react-native",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "description": "RouterHouse by Gully Core for React Native: the SDK plus a native swap sheet. Never signs for the user.",
   "keywords": [
     "routerhouse",
@@ -59,7 +59,7 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@routerhouse/sdk": "0.4.4"
+    "@routerhouse/sdk": "0.4.5"
   },
   "peerDependencies": {
     "react": ">=18",

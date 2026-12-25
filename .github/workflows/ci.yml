@@ -54,7 +54,7 @@ jobs:
         working-directory: packages/widget
         env: { PW_FROM: '${{ runner.temp }}/pw' }
         run: |
-          node --test test/browser.test.mjs test/embed-browser.test.mjs test/kit-browser.test.mjs 2>&1 | tee "$RUNNER_TEMP/b.log"
+          node --test test/browser.test.mjs test/embed-browser.test.mjs test/kit-browser.test.mjs test/referral-browser.test.mjs 2>&1 | tee "$RUNNER_TEMP/b.log"
           ! grep -E '^# skipped [1-9]|^ℹ skipped [1-9]' "$RUNNER_TEMP/b.log"
   clients:
     # the Python and Go clients: generated part current with the spec (npm test), hand-written webhook check, typed

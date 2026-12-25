@@ -7,7 +7,7 @@ pip install routerhouse
 ```python
 from routerhouse import RouterHouse, RouterHouseError
 
-rh = RouterHouse()  # RouterHouse(api_key="<Gully RPC key>")
+rh = RouterHouse()  # RouterHouse(api_key="<Railhaus key>")
 q = rh.get_quote(chain_id=8453, input_token="0x0000000000000000000000000000000000000000",
                  output_token="0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", amount=10**16)
 for v in q["venues"]:

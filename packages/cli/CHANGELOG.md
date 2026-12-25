@@ -1,5 +1,9 @@
 # Changelog: routerhouse
 
+## 0.4.5
+
+- The key from the environment: `ROUTERHOUSE_API_KEY`, then `RAILHAUS_KEY` (new). `GULLY_RPC_KEY`, the name from before Railhaus, is still read after it, so older setups keep working. Help and docs name `RAILHAUS_KEY`.
+
 ## 0.4.4
 
 - `routerhouse --help` and `--version` open with the RouterHouse mark, the name, the version, the site and the docs on a colour terminal. On a pipe, with `NO_COLOR`, `--no-color` or `TERM=dumb` there is no mark and no colour code: `--version` prints the bare version as before, `--json` is unchanged. `--help` lists the site next to the docs.

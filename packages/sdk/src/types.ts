@@ -78,6 +78,12 @@ export interface OrderParams extends QuoteParams {
    * answer has `issues` and `transaction: null`. false skips it (e.g. a smart account whose gas is sponsored).
    */
   checkFunds?: boolean;
+  /**
+   * Your wallet (0x) for the referral share: 10 % of RouterHouse's own router fee on this order. It is booked to that wallet
+   * and paid with the developer payouts once they open (not open yet); it is not a transfer inside the swap. Nobody pays more: the quote, the fee, the
+   * transaction and the amounts are the same without it. No share on Gully Core pools (no router fee) or on your own swaps.
+   */
+  referral?: Address;
 }
 
 /** chain "solana": base58 mints, answered by the RouterHouse Solana router. */
@@ -111,6 +117,8 @@ export interface SolanaOrderParams extends SolanaQuoteParams {
    * (a simpler route may be picked so it fits). The order is never refused because of it: see SolanaOrder.closeAccount.
    */
   closeInputAccount?: boolean | 'auto';
+  /** Your Solana wallet (base58) for the referral share; same terms as OrderParams.referral. A 0x address earns nothing on Solana. */
+  referral?: string;
 }
 
 /** Why an input token account was not closed (SolanaOrder.closeAccount.reason). */

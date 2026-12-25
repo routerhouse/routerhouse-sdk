@@ -19,13 +19,13 @@ Settings and key:
 
 ```sh
 routerhouse init --chain elysium   # default chain for later commands (settings file, owner-only)
-routerhouse keys set < key.txt     # your Gully RPC key, read from stdin; never printed
+routerhouse keys set < key.txt     # your Railhaus key, read from stdin; never printed
 routerhouse keys status            # set or not, and from where
 routerhouse keys check             # the API's answer: tier and limits
 routerhouse keys remove
 ```
 
-Key order: `--api-key`, `ROUTERHOUSE_API_KEY`, `GULLY_RPC_KEY`, then the settings file
+Key order: `--api-key`, `ROUTERHOUSE_API_KEY`, `RAILHAUS_KEY`, then the settings file
 (`~/.config/routerhouse/config.json`, `%APPDATA%\routerhouse\config.json` on Windows, or `ROUTERHOUSE_CONFIG`).
 Without a key a small per-IP limit applies.
 

@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/react-native
 
+## 0.4.5
+
+- `SwapSheet` takes `referral`: your 0x wallet gets 10 % of RouterHouse's own router fee on swaps made in the sheet; the user pays nothing extra.
+
 ## 0.4.4
 
 - Version in step with the other RouterHouse packages (0.4.4). No API change.

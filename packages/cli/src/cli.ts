@@ -6,7 +6,7 @@ import { readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { RouterHouse, RouterHouseError, SignedOrders, type Quote, resolveSolanaToken, SOLANA_TOKENS, resolveToken, tokensFor, chainName, parseUnits, formatUnits, bps, FALLBACK_CHAINS, DEFAULT_BASE_URL, type Address, type Hex, type ChainIdentity, type LaunchpadChain, type LaunchpadInterval } from '@routerhouse/sdk';
 import { styleFor, header, hint, accent, muted, welcome, brandBlock, SITE, DOCS, type Style } from './brand.js';
-import { configPath, readSettings, writeSettings, removeSettingsFile, resolveKey, scrub, type Settings } from './config.js';
+import { configPath, readSettings, writeSettings, removeSettingsFile, resolveKey, envKey, scrub, type Settings } from './config.js';
 
 export const VERSION: string = (() => {
   try { return JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version as string; } catch { return '0.0.0'; }
@@ -66,7 +66,7 @@ const usage = () => `Usage: routerhouse <command> [options]   (short name: rh)
   Chains: every chain the API serves (routerhouse chains), by short name, full name or id.
   Tokens: a symbol (${FALLBACK_CHAINS.map((c) => `${c.name}: ${tokensFor(c.chainId).map((t) => t.symbol).join('/')}`).join('; ')}),
           the chain's native coin by its symbol or "native", or an address with --in-decimals / --out-decimals. --raw takes --amount in the smallest unit.
-  Options: --json, --no-color, --api-key <key> (or ROUTERHOUSE_API_KEY / GULLY_RPC_KEY), --base-url <url>
+  Options: --json, --no-color, --api-key <key> (or ROUTERHOUSE_API_KEY / RAILHAUS_KEY), --base-url <url>
   Exit codes: 0 ok, 1 error, 2 usage, 75 try again later (or not open yet).
   Site: ${SITE}
   Docs: ${DOCS}
@@ -341,7 +341,7 @@ export async function run(argv: string[], outOrEnv?: ((s: string) => void) | Run
         if (Object.keys(rest).length) writeSettings(cfgPath, rest); else removeSettingsFile(cfgPath);
         if (json) return out(JSON.stringify({ removed: !!had })), 0;
         out(had ? 'key removed from the settings file' : 'no key in the settings file');
-        if (env.ROUTERHOUSE_API_KEY || env.GULLY_RPC_KEY) out(muted(st, 'a key is still set in your environment'));
+        if (envKey(env)) out(muted(st, 'a key is still set in your environment'));
         return 0;
       }
       if (sub === 'check') {

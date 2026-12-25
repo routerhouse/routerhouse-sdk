@@ -74,7 +74,7 @@ export function postman() {
   return {
     info: {
       name: 'RouterHouse API',
-      description: `${spec.info.description ?? spec.info.title}\n\nGenerated from ${spec.servers[0].url}/openapi.json (spec ${spec.info.version}). No key is needed for quotes and orders (keyless limit applies); set the apiKey variable to a Gully RPC key for more and for webhooks. Orders are unsigned: the taker's own wallet signs.`,
+      description: `${spec.info.description ?? spec.info.title}\n\nGenerated from ${spec.servers[0].url}/openapi.json (spec ${spec.info.version}). No key is needed for quotes and orders (keyless limit applies); set the apiKey variable to a Railhaus key for more and for webhooks. Orders are unsigned: the taker's own wallet signs.`,
       schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
     },
     variable: VARS.map(([key, value]) => ({ key, value })),
@@ -86,7 +86,7 @@ export function bruno() {
   const files = {
     'bruno.json': JSON.stringify({ version: '1', name: 'RouterHouse API', type: 'collection', ignore: ['node_modules', '.git'] }, null, 2) + '\n',
     'environments/RouterHouse.bru': `vars {\n${VARS.map(([k, v]) => `  ${k}: ${v}`).join('\n')}\n}\n`,
-    'README.md': `# RouterHouse API (Bruno)\n\nOpen this folder in Bruno (Open Collection) and pick the "RouterHouse" environment. Generated from the live OpenAPI spec by \`tools/gen-collections.mjs\`; do not edit by hand.\n\nQuotes and orders need no key. Set \`apiKey\` (a Gully RPC key) for higher limits and for webhooks. Orders are unsigned: the taker's own wallet signs.\n`,
+    'README.md': `# RouterHouse API (Bruno)\n\nOpen this folder in Bruno (Open Collection) and pick the "RouterHouse" environment. Generated from the live OpenAPI spec by \`tools/gen-collections.mjs\`; do not edit by hand.\n\nQuotes and orders need no key. Set \`apiKey\` (a Railhaus key) for higher limits and for webhooks. Orders are unsigned: the taker's own wallet signs.\n`,
   };
   const seq = {};
   for (const o of operations()) {

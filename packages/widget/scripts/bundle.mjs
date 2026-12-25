@@ -19,7 +19,7 @@ const cssPlugin = {
 // the one-file swap script holds the facts card inline (a lazy chunk cannot exist in an IIFE)
 const inlineFacts = { name: 'inline-facts', setup(b) { b.onResolve({ filter: /facts-load\.js$/ }, (a) => ({ path: new URL('../src/facts-load-static.ts', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1') })); } };
 // private member names of the widget's own classes (never read from outside, never an API field): shortened in the bundles
-const PRIVATE = ['amountRaw', 'chooseWallet', 'factsFor', 'factsOn', 'feeParams', 'loadChains', 'loadFacts', 'lockedToken', 'openSheet', 'paintFacts', 'resolving', 'showQuote', 'unresolved', 'updateButton', 'ui', 'busy', 'timer', 'extra', 'fetchFn', 'specCache', 'chainCache', 'once', 'ask', 'say', 'onGo', 'emit', 'wallet'];
+const PRIVATE = ['refOf', 'connect', 'pick', 'render', 'root', 'account', 'amountRaw', 'chooseWallet', 'factsFor', 'factsOn', 'feeParams', 'loadChains', 'loadFacts', 'lockedToken', 'openSheet', 'paintFacts', 'resolving', 'showQuote', 'unresolved', 'updateButton', 'ui', 'busy', 'timer', 'extra', 'fetchFn', 'specCache', 'chainCache', 'once', 'ask', 'say', 'onGo', 'emit', 'wallet'];
 const common = { mangleProps: new RegExp(`^(${PRIVATE.join('|')})$`), bundle: true, minify: true, target: 'es2020', plugins: [cssPlugin], logLevel: 'warning' };
 await build({ ...common, plugins: [cssPlugin, inlineFacts], entryPoints: ['src/index.ts'], format: 'iife', legalComments: 'inline', outfile: 'dist/routerhouse-widget.js' });
 await build({ ...common, entryPoints: ['src/kit.ts'], format: 'iife', legalComments: 'inline', outfile: 'dist/routerhouse-kit.js' });
