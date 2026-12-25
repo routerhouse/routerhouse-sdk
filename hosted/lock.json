@@ -105,7 +105,7 @@
     "sdk/0.4.5/routerhouse-kit.js": "sha384-WGtupJQUyzRt0gPkryKyYs+JHttPFUDFz2xCnzvlTwkwjmHZDD0yNK/ThYiOH2ac",
     "sdk/0.4.5/routerhouse-sdk.js": "sha384-Uato3YANkLDwQQQOjPyVUuII+FBQxoE9YkSNeavNwd/RvqL8XiCtvtO/fM5JVVj+",
     "sdk/0.4.5/routerhouse-sdk.mjs": "sha384-ATn70rqs87kJWQGr2Z/KKbTnaj4jyA0QAB+pKNS8AgNoCQY3yoFz3I7+d8xXnTNc",
-    "sdk/0.4.5/routerhouse-token.js": "sha384-GDsvt/KdT/40zaqUexSyDP4uHPhB1Qc7AlO3MNVlMqt108IUUPR2Y77b2bd9DufX",
+    "sdk/0.4.5/routerhouse-token.js": "sha384-ULlMUUL6HISJddDPjaEspsioYmFuXKevomfQHAM0KGzLgIC4/Y94uHUuTBXFgUfZ",
     "sdk/0.4.5/routerhouse-widget.js": "sha384-vLyuV51oMNnKF9WQzfjKE9YbbpvP95rHU6db80SfPGl60Ps3dF/cd/Geja6I/LVe"
   }
 }

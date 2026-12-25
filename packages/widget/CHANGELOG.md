@@ -3,6 +3,7 @@
 ## 0.4.5
 
 - Fix: a site's `referral` is now sent with the swaps made in the box. Until 0.4.4 only the link to the RouterHouse app carried it, so swaps in the box earned the site nothing. `referral="0x..."` works on `<routerhouse-swap>`, `<routerhouse-buy>` and `<routerhouse-token>` and in the React wrappers; `referral-solana` names the Solana wallet for the app link of a Solana token. Without it nothing changes.
+- Token box: says when a coin's history is being read again, and shows "Trades behind" when the newest trades are not read yet. In both cases it works out no 24 h change of its own and announces no "New high".
 
 ## 0.4.4
 
