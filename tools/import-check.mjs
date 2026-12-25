@@ -29,7 +29,7 @@ try {
   const packed = JSON.parse(sh(npm, ['pack', '--json', '--pack-destination', tmp, '-w', '@routerhouse/sdk'], ROOT))[0];
   writeFileSync(join(tmp, 'package.json'), JSON.stringify({ name: 'import-check', private: true, version: '0.0.0' }));
   sh(npm, ['install', '--no-audit', '--no-fund', '--ignore-scripts', join(tmp, packed.filename)], tmp);
-  const subs = ['', '/viem', '/ethers', '/solana', '/extra'];
+  const subs = ['', '/viem', '/ethers', '/solana', '/extra', '/quote-stream'];
   const esm = `${subs.map((s, i) => `import * as m${i} from '@routerhouse/sdk${s}';`).join('\n')}
 const all = [${subs.map((_s, i) => `m${i}`).join(', ')}];
 if (typeof m0.RouterHouse !== 'function' || typeof m0.verifyWebhook !== 'function') throw new Error('ESM: core exports missing');

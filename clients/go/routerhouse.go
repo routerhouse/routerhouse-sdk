@@ -341,6 +341,7 @@ type Chain struct {
 	FillRouter          map[string]json.RawMessage `json:"fillRouter,omitempty"`
 	IntegratorFees      map[string]json.RawMessage `json:"integratorFees,omitempty"`
 	OrdersOpen          bool                       `json:"ordersOpen,omitempty"`
+	OrdersPaused        map[string]json.RawMessage `json:"ordersPaused,omitempty"`
 }
 
 // ChainList is the ChainList schema of the RouterHouse Order API.
@@ -759,7 +760,7 @@ func (e *Error) Retryable() bool {
 	return e.Status == 429 || e.Status == 503 || e.Code == "NETWORK" || e.Code == "TIMEOUT"
 }
 
-// Client calls the RouterHouse Order API. APIKey is a Gully RPC key (optional). It never signs anything.
+// Client calls the RouterHouse Order API. APIKey is a Railhaus key (optional). It never signs anything.
 //
 // Retries is how often a read is retried after a 429, a 503, a network error or a timeout (a POST, PATCH or DELETE
 // only after 429 RATE_LIMITED, which cannot have taken effect). The wait is the API's Retry-After when it sends one,
@@ -920,6 +921,99 @@ func (c *Client) GetSolanaTokenMark(ctx context.Context, mint string) (*json.Raw
 	return &out, nil
 }
 
+// QuoteStreamParams are the query parameters of GET /v1/quote/stream.
+type QuoteStreamParams struct {
+	// Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714, Ethereum 1 (Gully Core pools only), or "solana" (alias: chain=solana). On Solana the token parameters are base58 mints (inputMint, outputMint), the taker is userPublicKey, and the answer is a SolanaQuote / SolanaOrder.
+	ChainID string
+	// Token you sell. On Solana: a base58 mint (So11111111111111111111111111111111111111112 = SOL). 0x0000000000000000000000000000000000000000 (or 0xEeee...EEeE) = the native coin. Aliases: inputMint, tokenIn, sellToken.
+	InputToken string
+	// Token you buy. On Solana: a base58 mint. Aliases: outputMint, tokenOut, buyToken.
+	OutputToken string
+	// Exact input amount, in the input token's smallest unit. Required unless amountOut is sent (with swapMode=ExactOut, amount is the OUTPUT amount, as in DFlow / Jupiter).
+	Amount string
+	// Exact output (EVM chains): the amount the taker must receive, in the output token's smallest unit (aliases buyAmount, outAmount). RouterHouse finds the input for it with exact-input quotes (at most 6); the order is an exact-input swap whose minOutAmount is at least amountOut, enforced on chain, and any output above it stays with the taker. Not with amount. 422 EXACT_OUT_NOT_REACHED when the routes cannot deliver it; Solana: 422 NOT_SUPPORTED.
+	AmountOut string
+	// ExactOut = amount is the output amount (same as amountOut). Default ExactIn.
+	SwapMode string
+	// "auto" (default: 2 x price impact + 30 bps, 30..300 bps) or a fixed number of basis points, at most 1000 (10 %). Above that: 422 SLIPPAGE_TOO_HIGH.
+	SlippageBps string
+	// Comma-separated venue ids to allow (from /v1/chains/{chainId}/venues).
+	Venues []string
+	// Solana only: comma-separated venue names to allow, e.g. DeepSwap,DEEP Curve (names from /v1/chains/solana/venues). A venue that is not routed (enabled: false there) is dropped; naming only such venues answers 422 VENUE_NOT_AVAILABLE.
+	Dexes string
+	// Comma-separated venue ids to leave out.
+	ExcludeVenues []string
+	// Integrator fee (alias integratorFeeBps). EVM chains: 1..100 bps of what the venue consumes, taken from the input and paid to `integrator` in the same transaction, only on chains listed with integratorFees.open in /v1/chains (RouterHouse FillRouter v2); elsewhere any value above 0 is refused with 422 NOT_SUPPORTED_YET. Solana: 0..1000 bps, paid in the same transaction to feeAccount.
+	PlatformFeeBps string
+	// EVM: who receives the integrator fee (aliases feeRecipient). Required with platformFeeBps / integratorFeeBps.
+	Integrator string
+	// Solana only: where the integrator fee goes (a token account of the fee mint, or a wallet when the fee mint is SOL).
+	FeeAccount string
+	// EVM: alias of integrator.
+	FeeRecipient string
+	// Private mode (same as the X-RouterHouse-Private: 1 header): the call is counted with no chain and no dollar figure and the answer is never cached. No request in any mode stores an IP address or user agent.
+	Private string
+}
+
+func (p QuoteStreamParams) values() url.Values {
+	q := url.Values{}
+	if p.ChainID != "" {
+		q.Set("chainId", p.ChainID)
+	}
+	if p.InputToken != "" {
+		q.Set("inputToken", p.InputToken)
+	}
+	if p.OutputToken != "" {
+		q.Set("outputToken", p.OutputToken)
+	}
+	if p.Amount != "" {
+		q.Set("amount", p.Amount)
+	}
+	if p.AmountOut != "" {
+		q.Set("amountOut", p.AmountOut)
+	}
+	if p.SwapMode != "" {
+		q.Set("swapMode", p.SwapMode)
+	}
+	if p.SlippageBps != "" {
+		q.Set("slippageBps", p.SlippageBps)
+	}
+	if len(p.Venues) > 0 {
+		q.Set("venues", strings.Join(p.Venues, ","))
+	}
+	if p.Dexes != "" {
+		q.Set("dexes", p.Dexes)
+	}
+	if len(p.ExcludeVenues) > 0 {
+		q.Set("excludeVenues", strings.Join(p.ExcludeVenues, ","))
+	}
+	if p.PlatformFeeBps != "" {
+		q.Set("platformFeeBps", p.PlatformFeeBps)
+	}
+	if p.Integrator != "" {
+		q.Set("integrator", p.Integrator)
+	}
+	if p.FeeAccount != "" {
+		q.Set("feeAccount", p.FeeAccount)
+	}
+	if p.FeeRecipient != "" {
+		q.Set("feeRecipient", p.FeeRecipient)
+	}
+	if p.Private != "" {
+		q.Set("private", p.Private)
+	}
+	return q
+}
+
+// GetQuoteStream: Quote stream: a fresh router quote on every new block (Server-Sent Events). Same query as /v1/quote. Answers text/event-stream: one `quote` event at once, then a fresh `quote` event for each new block of the chain (at most one a second); `busy` (with retryAfter) when the router is busy for that block, `error` for a quote that failed, a comment heartbeat every 15 s, and `end` after 10 minutes (reconnect). Every `quote` event is a router answer for that block; streams of the same chain, pair and amount share one quote per block. An open stream counts one request of your limit. Limits: 4 streams per key, 1 without a key, 200 in all. EVM chains only (Solana: poll /v1/quote).
+func (c *Client) GetQuoteStream(ctx context.Context, p QuoteStreamParams) (*json.RawMessage, error) {
+	var out json.RawMessage
+	if err := c.do(ctx, http.MethodGet, "/v1/quote/stream", p.values(), nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // QuoteParams are the query parameters of GET /v1/quote.
 type QuoteParams struct {
 	// Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714, Ethereum 1 (Gully Core pools only), or "solana" (alias: chain=solana). On Solana the token parameters are base58 mints (inputMint, outputMint), the taker is userPublicKey, and the answer is a SolanaQuote / SolanaOrder.
@@ -1055,6 +1149,8 @@ type OrderParams struct {
 	CloseInputAccount string
 	// EVM chains: pay up to 50 recipients from the output in the same wallet batch. A JSON array (URL-encoded) of {"address":"0x…","bps":2500} (a share of the order's minimum out) or {"address":"0x…","amount":"1000000"} (output token base units). The swap pays the TAKER first; then one plain transfer per recipient from the taker's own account; all calls come back as batch.calls (atomic, EIP-5792 wallet_sendCalls) and are simulated together from the taker before the answer. RouterHouse never holds the output. Payouts above the minimum out: 422 RECIPIENTS_EXCEED_MIN_OUT. Not with recipient. Solana: 422 NOT_SUPPORTED.
 	Recipients string
+	// EVM chains: referral link. The 0x address that gets 10 % of RouterHouse's own router fee on this order, booked by RouterHouse and paid with the developer payouts (docs: /earn/#referral). It never changes the fee, the transaction, the recipient or the amounts. Not paid when the taker is the referrer, or on a round trip within 24 h. Anything that is not a 0x address is ignored. Alias: referrer.
+	Ref string
 	// true when the taker is a smart account that confirms several calls at once (EIP-5792 wallet_sendCalls). A swap that needs an approval then comes back with approvals[] AND transaction, simulated together, plus batch.calls to send as one atomic batch. Default false.
 	Batch string
 }
@@ -1120,6 +1216,9 @@ func (p OrderParams) values() url.Values {
 	}
 	if p.Recipients != "" {
 		q.Set("recipients", p.Recipients)
+	}
+	if p.Ref != "" {
+		q.Set("ref", p.Ref)
 	}
 	if p.Batch != "" {
 		q.Set("batch", p.Batch)

@@ -8,7 +8,7 @@ Base URL: `https://api.routerhouse.xyz`. OpenAPI 3.1: `https://api.routerhouse.x
 
 ## Keys and limits
 
-Send a Gully RPC key as `X-API-Key: <key>` or `Authorization: Bearer <key>` (create one at https://app.gullyrpc.xyz/dashboard/keys). The key's plan sets the limit, the same plan as Gully RPC and the Gully Chain API. Without a key: 2 requests a second per IP. Every answer carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Tier`; a 429 carries `Retry-After`.
+Send a Railhaus key as `X-API-Key: <key>` or `Authorization: Bearer <key>` (create one at https://app.railhaus.xyz/dashboard/keys). The key's plan sets the limit, the same plan as Gully RPC and the Gully Chain API. Without a key: 2 requests a second per IP. Every answer carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Tier`; a 429 carries `Retry-After`.
 
 ## Errors
 
@@ -68,6 +68,32 @@ curl -s "https://api.routerhouse.xyz/v1/chains/solana/venues/deep/markets"
 curl -s "https://api.routerhouse.xyz/v1/marks/solana/{mint}"
 ```
 
+## GET /v1/quote/stream
+
+**Quote stream: a fresh router quote on every new block (Server-Sent Events).** Same query as /v1/quote. Answers text/event-stream: one `quote` event at once, then a fresh `quote` event for each new block of the chain (at most one a second); `busy` (with retryAfter) when the router is busy for that block, `error` for a quote that failed, a comment heartbeat every 15 s, and `end` after 10 minutes (reconnect). Every `quote` event is a router answer for that block; streams of the same chain, pair and amount share one quote per block. An open stream counts one request of your limit. Limits: 4 streams per key, 1 without a key, 200 in all. EVM chains only (Solana: poll /v1/quote).
+
+| parameter | in | type | required | description |
+|---|---|---|---|---|
+| `chainId` | query | `8453`, `56`, `4663`, `99901`, `6714`, `1` or `solana` | yes | Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714, Ethereum 1 (Gully Core pools only), or "solana" (alias: chain=solana). On Solana the token parameters are base58 mints (inputMint, outputMint), the taker is userPublicKey, and the answer is a SolanaQuote / SolanaOrder. |
+| `inputToken` | query | string or string | yes | Token you sell. On Solana: a base58 mint (So11111111111111111111111111111111111111112 = SOL). 0x0000000000000000000000000000000000000000 (or 0xEeee...EEeE) = the native coin. Aliases: inputMint, tokenIn, sellToken. |
+| `outputToken` | query | string or string | yes | Token you buy. On Solana: a base58 mint. Aliases: outputMint, tokenOut, buyToken. |
+| `amount` | query | string |  | Exact input amount, in the input token's smallest unit. Required unless amountOut is sent (with swapMode=ExactOut, amount is the OUTPUT amount, as in DFlow / Jupiter). |
+| `amountOut` | query | string |  | Exact output (EVM chains): the amount the taker must receive, in the output token's smallest unit (aliases buyAmount, outAmount). RouterHouse finds the input for it with exact-input quotes (at most 6); the order is an exact-input swap whose minOutAmount is at least amountOut, enforced on chain, and any output above it stays with the taker. Not with amount. 422 EXACT_OUT_NOT_REACHED when the routes cannot deliver it; Solana: 422 NOT_SUPPORTED. |
+| `swapMode` | query | `ExactIn`, `ExactOut` |  | ExactOut = amount is the output amount (same as amountOut). Default ExactIn. |
+| `slippageBps` | query | integer or `auto` |  | "auto" (default: 2 x price impact + 30 bps, 30..300 bps) or a fixed number of basis points, at most 1000 (10 %). Above that: 422 SLIPPAGE_TOO_HIGH. |
+| `venues` | query | string |  | Comma-separated venue ids to allow (from /v1/chains/{chainId}/venues). |
+| `dexes` | query | string |  | Solana only: comma-separated venue names to allow, e.g. DeepSwap,DEEP Curve (names from /v1/chains/solana/venues). A venue that is not routed (enabled: false there) is dropped; naming only such venues answers 422 VENUE_NOT_AVAILABLE. |
+| `excludeVenues` | query | string |  | Comma-separated venue ids to leave out. |
+| `platformFeeBps` | query | integer |  | Integrator fee (alias integratorFeeBps). EVM chains: 1..100 bps of what the venue consumes, taken from the input and paid to `integrator` in the same transaction, only on chains listed with integratorFees.open in /v1/chains (RouterHouse FillRouter v2); elsewhere any value above 0 is refused with 422 NOT_SUPPORTED_YET. Solana: 0..1000 bps, paid in the same transaction to feeAccount. |
+| `integrator` | query | string |  | EVM: who receives the integrator fee (aliases feeRecipient). Required with platformFeeBps / integratorFeeBps. |
+| `feeAccount` | query | string |  | Solana only: where the integrator fee goes (a token account of the fee mint, or a wallet when the fee mint is SOL). |
+| `feeRecipient` | query | string |  | EVM: alias of integrator. |
+| `private` | query | `1`, `true`, `on` |  | Private mode (same as the X-RouterHouse-Private: 1 header): the call is counted with no chain and no dollar figure and the answer is never cached. No request in any mode stores an IP address or user agent. |
+
+```sh
+curl -s "https://api.routerhouse.xyz/v1/quote/stream?chainId=8453&inputToken=0x0000000000000000000000000000000000000000&outputToken=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+```
+
 ## GET /v1/quote
 
 **Quote an exact-input swap.** The router's pick and every route it compared. No transaction.
@@ -120,6 +146,7 @@ curl -s "https://api.routerhouse.xyz/v1/quote?chainId=8453&inputToken=0x00000000
 | `checkFunds` | query | boolean |  | Before building, RouterHouse reads the taker's balance of the token sold and of the native coin (SOL on Solana). When it is short, the answer has issues.balance / issues.gas with the numbers, code INSUFFICIENT_BALANCE and transaction: null. checkFunds=false skips the check (e.g. a smart account whose gas is sponsored). |
 | `closeInputAccount` | query | `true`, `false`, `auto` |  | Solana only. Sell all and reclaim the deposit: when the order sells the WHOLE balance of the taker's input token account, that account is closed in the same transaction and its rent deposit returns to the taker as SOL. Free: no fee on the deposit. auto = add the close only when it is safe and fits, never change the route; true = prefer the close (a simpler route may be picked so it fits). The order is never refused because of it: when the close is left out, closeAccount.reason says why (for example not_full_balance). Token and Token-2022. Alias: closeEmptyAccounts. |
 | `recipients` | query | string |  | EVM chains: pay up to 50 recipients from the output in the same wallet batch. A JSON array (URL-encoded) of {"address":"0x…","bps":2500} (a share of the order's minimum out) or {"address":"0x…","amount":"1000000"} (output token base units). The swap pays the TAKER first; then one plain transfer per recipient from the taker's own account; all calls come back as batch.calls (atomic, EIP-5792 wallet_sendCalls) and are simulated together from the taker before the answer. RouterHouse never holds the output. Payouts above the minimum out: 422 RECIPIENTS_EXCEED_MIN_OUT. Not with recipient. Solana: 422 NOT_SUPPORTED. |
+| `ref` | query | string |  | EVM chains: referral link. The 0x address that gets 10 % of RouterHouse's own router fee on this order, booked by RouterHouse and paid with the developer payouts (docs: /earn/#referral). It never changes the fee, the transaction, the recipient or the amounts. Not paid when the taker is the referrer, or on a round trip within 24 h. Anything that is not a 0x address is ignored. Alias: referrer. |
 | `batch` | query | boolean |  | true when the taker is a smart account that confirms several calls at once (EIP-5792 wallet_sendCalls). A swap that needs an approval then comes back with approvals[] AND transaction, simulated together, plus batch.calls to send as one atomic batch. Default false. |
 
 ```sh
@@ -863,6 +890,8 @@ Everything in `WebhookEndpoint`, plus the fields below.
 | `tradable` | boolean | false when the fair-price rule refuses the route, when a stock order is refused against the stock's reference, or when stock trading is switched off on the chain. /v1/order builds no transaction then. |
 | `stockLinked` | object | Present when a token is stock-linked without a verified wrapper record (a wrapped xStock, a leveraged stock-perp token): found by address list or by a conservative pattern on the token's own symbol() and name(). With STOCK_TRADING on, a wrapped stock with a fresh Cairn perp-implied feed of the same share is judged against that feed; any other stock-linked token is refused (422 FAIR_PRICE_REFUSED); with the switch off, 422 STOCK_TRADING_CLOSED. |
 | `tradableReason` | string or null |  |
+| `tradableCode` | `MARKET_CLOSED`, `FAIR_PRICE_REFUSED`, `STOCK_TRADING_CLOSED`, `STOCK_CHECK_UNAVAILABLE`, `STOCK_EXCLUDED`, `NOT_SUPPORTED_YET`, `ROUTER_PAUSED`, `null` | null when tradable. Else the error code /v1/order answers for this quote. MARKET_CLOSED: a wrapped stock whose Cairn price feed is market-closed (the US stock market is closed and the stock's perp trades too little to be signed); market gives the next open. The safety level is the same as before: no order is built on an old price. |
+| `market` | MarketClosed |  |
 
 ### ExactOut
 
@@ -929,7 +958,9 @@ Everything in `Quote`, plus the fields below.
 | field | type | notes |
 |---|---|---|
 | `verdict` | `ok`, `warn`, `refuse`, `none` |  |
-| `code` | `within-band`, `gap-warn`, `gap-refuse`, `reference-mismatch`, `no-reference`, `reference-stale`, `reference-depeg`, `no-effective-price` | no-reference / reference-stale / reference-depeg: verdict none, and text says in plain words that no reference price is available (reference-stale names the stale feed and its age; reference-depeg names the stablecoin that is more than 1 % off its $1 peg). |
+| `referenceSources` | ReferenceSource[] | Who the reference was: each source used, once. Empty when no reference was used (verdict none, or a refusal for want of a price). |
+| `market` | MarketClosed |  |
+| `code` | `within-band`, `gap-warn`, `gap-refuse`, `reference-mismatch`, `no-reference`, `reference-stale`, `reference-depeg`, `no-effective-price`, `gap-sanity`, `no-fair-price`, `market-closed`, `check-unavailable`, `excluded`, `stock-pair`, `stock-for-stock` | market-closed (stock tokens): the Cairn feed of the share is market-closed, with market.nextOpen. no-fair-price / gap-sanity / check-unavailable / excluded / stock-pair: stock orders. no-reference / reference-stale / reference-depeg: verdict none, and text says in plain words that no reference price is available (reference-stale names the stale feed and its age; reference-depeg names the stablecoin that is more than 1 % off its $1 peg). |
 | `depeg` | object | Only with code reference-depeg. |
 | `stale` | object | Only with code reference-stale: the feed that has no fresh round. |
 | `deviationBps` | integer or null | > 0: the route gives you less than the reference (fees and price impact included); < 0: more |
@@ -944,10 +975,38 @@ Everything in `Quote`, plus the fields below.
 | `token` | string |  |
 | `symbol` | string |  |
 | `source` | `cairn`, `chainlink`, `reference-chainlink`, `coingecko`, `stable` |  |
+| `sourceName` | string | The source's name: Cairn, Chainlink, CoinGecko, $1 stablecoin peg |
+| `feedId` | string or null | Cairn only |
+| `roundId` | integer or null | Cairn only |
+| `ageSec` | integer or null | Cairn only: the round's age in seconds |
 | `label` | string |  |
 | `usd` | number or null | null when read from a Chainlink feed (used in the check, not republished) |
 | `uncertaintyBps` | integer |  |
 | `updatedAt` | integer or null |  |
+
+### ReferenceSource
+
+| field | type | notes |
+|---|---|---|
+| `id` | string | cairn, chainlink, coingecko, stable, or the price service's own source id |
+| `name` | string | Cairn, Chainlink, CoinGecko, $1 stablecoin peg |
+| `feedId` | string or null | Cairn only: the feed id, for example hype-usd |
+| `feedAddress` | string or null | Cairn only: the feed contract |
+| `pair` | string or null |  |
+| `roundId` | integer or null | Cairn only: the round used |
+| `roundTime` | integer or null | Cairn only: unix seconds of that round |
+| `ageSec` | integer or null | Cairn only: the round's age in seconds when this quote was judged |
+| `url` | string or null | Cairn only: the feed's page |
+
+### MarketClosed
+
+| field | type | notes |
+|---|---|---|
+| `state` | string |  |
+| `nextOpen` | integer or null | Unix seconds of the next regular US session open (9:30 am New York time). The feed starts again by itself once the stock's perp trades enough. |
+| `nextOpenText` | string or null | For example: Mon 9:30 AM ET |
+| `reason` | string or null | Plain words, from Cairn |
+| `feedId` | string or null |  |
 
 ### Safety
 
@@ -1008,6 +1067,7 @@ Everything in `Quote`, plus the fields below.
 | `reference` | object |  |
 | `deviationBps` | integer or null | > 0: trades worse for you than the reference |
 | `fairPrice` | object |  |
+| `referenceSources` | ReferenceSource[] | Who the reference was (Cairn for a perp-implied price, with its feed, round and age) |
 | `market` | object |  |
 | `priceImpactBps` | integer or null |  |
 | `blockNumber` | string or null |  |
@@ -1035,7 +1095,8 @@ Everything in `Quote`, plus the fields below.
 | `gullyCorePoolFeeBps` | integer |  |
 | `fillRouter` | object or null |  |
 | `integratorFees` | object | Integrator fees on this chain. EVM: open where RouterHouse FillRouter v2 is live, up to 100 bps (platformFeeBps + integrator). Solana: open, up to 1000 bps (platformFeeBps + feeAccount). |
-| `ordersOpen` | boolean | False on a chain served for quotes whose swaps are not open yet (Ethereum until RouterHouse's first proof swaps there): POST /v1/order answers 422 NOT_OPEN_YET. |
+| `ordersOpen` | boolean | False on a chain served for quotes whose swaps are not open yet (Ethereum until RouterHouse's first proof swaps there): POST /v1/order answers 422 NOT_OPEN_YET. Also false while ordersPaused is set. |
+| `ordersPaused` | object or null | Set while swaps through outside venues are paused on this chain: the router served there is not the RouterHouse router, so /v1/order answers 422 ROUTER_PAUSED. Quotes stay on. Clears by itself when the RouterHouse router is served again. |
 
 ### ChainList
 

@@ -320,7 +320,7 @@ export interface MarketClosed {
 }
 
 /** null when tradable; else the error code /v1/order answers for this quote. */
-export type TradableCode = 'MARKET_CLOSED' | 'FAIR_PRICE_REFUSED' | 'STOCK_TRADING_CLOSED' | 'STOCK_CHECK_UNAVAILABLE' | 'STOCK_EXCLUDED' | 'NOT_SUPPORTED_YET';
+export type TradableCode = 'MARKET_CLOSED' | 'FAIR_PRICE_REFUSED' | 'STOCK_TRADING_CLOSED' | 'STOCK_CHECK_UNAVAILABLE' | 'STOCK_EXCLUDED' | 'NOT_SUPPORTED_YET' | 'ROUTER_PAUSED';
 
 export interface FairPrice {
   verdict: 'ok' | 'warn' | 'refuse' | 'none';
@@ -392,6 +392,8 @@ export interface StockListItem {
   quoted: boolean;
   excludedReason: string | null;
   wrapper: WrapperFacts | null;
+  /** true when Cairn carries a perp-implied feed for the ticker (stockPerpImplied answers); null when Cairn's list could not be read. Not sent for Solana. */
+  perpImplied?: boolean | null;
   /** Solana: the stock's name, its reference feed, and whether an order can be built for it now. */
   name?: string;
   reference?: Record<string, unknown> | null;
@@ -831,6 +833,8 @@ export interface Chain {
   integratorFees?: { open: boolean; maxBps: number };
   /** False on a chain served for quotes whose swaps are not open yet: POST /v1/order answers 422 NOT_OPEN_YET. */
   ordersOpen?: boolean;
+  /** Set while swaps through outside venues are paused on this chain: order() answers 422 ROUTER_PAUSED, quotes stay on. Clears by itself. */
+  ordersPaused?: { code: 'ROUTER_PAUSED'; text: string } | null;
   /** Set when the entry comes from the list built into the SDK because the API could not be reached. */
   fallback?: true;
 }

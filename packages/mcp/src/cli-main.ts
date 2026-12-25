@@ -9,12 +9,15 @@ const HELP = `routerhouse mcp ${VERSION}: the RouterHouse MCP server (quotes, ve
   routerhouse mcp --http [--port 3333] [--host 127.0.0.1]
                                            Streamable HTTP at /mcp (stateless), localhost by default
 
-  Environment (optional): ROUTERHOUSE_API_KEY or GULLY_RPC_KEY (your plan's limits; never logged),
+  Environment (optional): ROUTERHOUSE_API_KEY or RAILHAUS_KEY (your plan's limits; never logged),
   ROUTERHOUSE_BASE_URL, ROUTERHOUSE_RPC_TEMPLATE, ROUTERHOUSE_LISTING_URL (or "off").
   routerhouse-mcp --version                prints the version and the docs address
 
   Site: ${LINKS.site}
   Docs: ${LINKS.docs}`;
+
+/** The key from the environment: ROUTERHOUSE_API_KEY, then RAILHAUS_KEY, then GULLY_RPC_KEY (the name from before Railhaus, still read). */
+export const keyFromEnv = (env: Record<string, string | undefined>): string | undefined => env.ROUTERHOUSE_API_KEY || env.RAILHAUS_KEY || env.GULLY_RPC_KEY || undefined;
 
 /** `routerhouse mcp ...` and the `routerhouse-mcp` bin. Hosted-only switches come from the environment, never flags. */
 export async function runMcpCli(argv: string[], env: Record<string, string | undefined> = process.env): Promise<void> {
@@ -39,7 +42,7 @@ export async function runMcpCli(argv: string[], env: Record<string, string | und
     ...(listing ? { listingUrl: listing === 'off' ? null : listing } : {}),
   };
   if (!argv.includes('--http')) {
-    const apiKey = env.ROUTERHOUSE_API_KEY || env.GULLY_RPC_KEY;
+    const apiKey = keyFromEnv(env);
     await serveStdio({ ...common, ...(apiKey ? { apiKey } : {}) });
     return;
   }

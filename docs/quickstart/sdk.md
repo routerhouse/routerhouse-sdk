@@ -7,7 +7,7 @@ npm install @routerhouse/sdk
 ```ts
 import { RouterHouse, executeOrder, eip1193Sender, NATIVE, formatUnits } from '@routerhouse/sdk';
 
-const rh = new RouterHouse({ apiKey: GULLY_RPC_KEY }); // the key is optional
+const rh = new RouterHouse({ apiKey: RAILHAUS_KEY }); // the key is optional
 const USDC = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
 
 // 1. quote: no wallet needed

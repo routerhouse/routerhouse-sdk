@@ -15,7 +15,7 @@ Odos. Odos's own docs are offline, so treat your existing code as the authority 
 | Approvals | approve the router yourself | the order answer lists the exact approval steps (`approvals[]`); send them, then ask again |
 | Simulation | optional flag on assemble | every returned transaction was simulated from the taker first |
 | Partner fee | referral code | `integratorFeeBps` (1..100) + `integrator` on Base, BNB Chain and Robinhood Chain, paid to you in the same transaction; not yet on Kinetiq Elysium and Anubis (`NOT_SUPPORTED_YET`) |
-| Key | optional / enterprise key | none needed to start; a Gully RPC key (`X-API-Key`) raises the limits |
+| Key | optional / enterprise key | none needed to start; a Railhaus key (`X-API-Key`) raises the limits |
 
 If you relied on multi-token paths ("swap these five tokens into one"), send one order per input token.
 If you relied on a chain RouterHouse does not serve, RouterHouse cannot replace that part.

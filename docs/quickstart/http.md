@@ -2,7 +2,7 @@
 
 No package needed. Every endpoint is a GET with CORS open to every origin.
 
-1. A quote (no key needed to try; your Gully RPC key raises the limit to your plan):
+1. A quote (no key needed to try; your Railhaus key raises the limit to your plan):
 
 ```sh
 curl -s "https://api.routerhouse.xyz/v1/quote?chainId=8453&inputToken=0x0000000000000000000000000000000000000000&outputToken=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&amount=10000000000000000"

@@ -33,7 +33,7 @@
   <a href="https://routerhouse.substack.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/substack-dark.svg"><img alt="RouterHouse on Substack" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/substack-light.svg" height="40"></picture></a>
   <a href="https://linktr.ee/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/linktree-dark.svg"><img alt="All RouterHouse links (Linktree)" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/linktree-light.svg" height="40"></picture></a>
   <a href="https://demo.routerhouse.xyz"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/demos-dark.svg"><img alt="Live demos" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/demos-light.svg" height="40"></picture></a>
-  <a href="https://www.npmjs.com/org/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-dark.svg"><img alt="npm v0.4.3: the RouterHouse packages on npm" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-light.svg" height="40"></picture></a>
+  <a href="https://www.npmjs.com/org/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-dark.svg"><img alt="npm v0.4.4: the RouterHouse packages on npm" src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/buttons/npm-light.svg" height="40"></picture></a>
 </p>
 <p align="center">
   <a href="https://github.com/routerhouse/routerhouse-sdk/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0F0E0B"></a>
@@ -52,7 +52,7 @@ Not tagged yet: the module path is `github.com/routerhouse/routerhouse-sdk/clien
 first `clients/go/v*` tag is pushed. Until then, vendor the folder.
 
 ```go
-c := routerhouse.New("") // or your Gully RPC key
+c := routerhouse.New("") // or your Railhaus key
 q, err := c.GetQuote(ctx, routerhouse.QuoteParams{ChainID: "8453", InputToken: "0x0000000000000000000000000000000000000000",
 	OutputToken: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", Amount: "10000000000000000"})
 var quote routerhouse.Quote // GetQuote returns raw JSON (an EVM quote or a Solana quote): decode an EVM answer into Quote

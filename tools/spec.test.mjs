@@ -7,8 +7,8 @@ import { readFileSync } from 'node:fs';
 
 const spec = JSON.parse(readFileSync(new URL('../openapi/openapi.json', import.meta.url), 'utf8'));
 const types = readFileSync(new URL('../packages/sdk/src/types.ts', import.meta.url), 'utf8');
-// The client surface: the RouterHouse class (client.ts) and the reads kept out of the core bundle (@routerhouse/sdk/extra).
-const client = readFileSync(new URL('../packages/sdk/src/client.ts', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../packages/sdk/src/extra.ts', import.meta.url), 'utf8');
+// The client surface: the RouterHouse class (client.ts) and what is kept out of the core bundle (@routerhouse/sdk/extra, @routerhouse/sdk/quote-stream).
+const client = readFileSync(new URL('../packages/sdk/src/client.ts', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../packages/sdk/src/extra.ts', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../packages/sdk/src/quote-stream.ts', import.meta.url), 'utf8');
 const errors = readFileSync(new URL('../packages/sdk/src/errors.ts', import.meta.url), 'utf8');
 const xchainTs = readFileSync(new URL('../packages/sdk/src/xchain.ts', import.meta.url), 'utf8');
 
@@ -66,7 +66,7 @@ test('every response field in the spec is typed in the SDK', () => {
 // Every operation (path + method) of the spec -> the code in client.ts that calls it. A new path or method in the
 // spec fails here until the SDK has a client method for it.
 const OPS = {
-  getChains: 'chains(', getVenues: 'venues(', getQuote: '/v1/quote?', getOrder: '/v1/order?', getStocks: 'stocks(', getStockQuote: 'stockQuote(', getStockPerpImplied: 'stockPerpImplied(',
+  getChains: 'chains(', getVenues: 'venues(', getQuote: '/v1/quote?', getQuoteStream: 'quoteStream(', getOrder: '/v1/order?', getStocks: 'stocks(', getStockQuote: 'stockQuote(', getStockPerpImplied: 'stockPerpImplied(',
   getTokenFacts: 'tokenFacts(', getPublicFigure: 'publicFigure(', getStatus: 'status(', getPrices: 'prices(', getPortfolio: 'portfolio(',
   getTokenChecks: 'tokenChecks(', listAlerts: "this.get('/v1/alerts', signal)", createAlert: "this.get('/v1/alerts', signal, 'POST'",
   getAlert: "get: (id: string, signal?: AbortSignal): Promise<PriceAlert", updateAlert: "/v1/alerts/${encodeURIComponent(id)}`, signal, 'PATCH'",
@@ -149,7 +149,8 @@ test('every query parameter in the spec is sent by the SDK', () => {
   const solanaBody = client.slice(client.indexOf('function solanaQuery'), client.indexOf('const isSolana'));
   const solanaOnly = new Set(sentIn(solanaBody));
   const sent = sentIn(client.replace(solanaBody, ''));
-  const all = new Set([...sent, ...solanaOnly]);
+  // also the parameters written into the path itself (`&ref=${…}`: the referral rides on the order only), as the test above reads them
+  const all = new Set([...sent, ...solanaOnly, ...[...client.matchAll(/[?&](\w+)=\$\{/g)].map((m) => m[1])]);
   assert.ok(['inputMint', 'outputMint', 'dexes', 'feeAccount'].every((x) => solanaOnly.has(x)), 'solanaQuery sends the Solana parameters');
   for (const p of ['/v1/quote', '/v1/order', '/v1/stocks/quote']) {
     for (const par of spec.paths[p].get.parameters) assert.ok(all.has(par.name), `${p} ?${par.name} is not sent by the SDK`);
