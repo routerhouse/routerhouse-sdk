@@ -98,6 +98,16 @@
         "default": "./dist/extra.cjs"
       }
     },
+    "./quote-stream": {
+      "import": {
+        "types": "./dist/quote-stream.d.ts",
+        "default": "./dist/quote-stream.js"
+      },
+      "require": {
+        "types": "./dist/quote-stream.d.cts",
+        "default": "./dist/quote-stream.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -109,7 +119,7 @@
   ],
   "scripts": {
     "prepack": "node ../../scripts/domain-sweep.mjs --rules ../../scripts/domain-rules.json --pkg .",
-    "build": "tsup --format esm,cjs --dts --clean --splitting --target es2020 src/index.ts src/viem.ts src/ethers.ts src/solana.ts src/extra.ts",
+    "build": "tsup --format esm,cjs --dts --clean --splitting --target es2020 src/index.ts src/viem.ts src/ethers.ts src/solana.ts src/extra.ts src/quote-stream.ts",
     "test": "node --test test/*.test.mjs"
   },
   "peerDependencies": {
