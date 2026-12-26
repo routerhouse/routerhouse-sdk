@@ -26,6 +26,8 @@ export const CHAINS = [
   { id: 99901, key: 'elysium', name: 'Kinetiq Elysium', family: 'evm', mark: 'elysium.svg', native: 'HYPE', explorer: 'https://elysium.kinetiq.xyz/explorer' },
   // Anubis is offered only while the live /v1/chains lists it (servedChains): no list on the page is hard-coded
   { id: 6714, key: 'anubis', name: 'Anubis', family: 'evm', mark: 'anubis.svg', native: 'gasDAI', explorer: '', liveOnly: true },
+  // Ethereum: quotes; its swaps open when /v1/chains says ordersOpen (chain.ordersOpen, read in liveChains)
+  { id: 1, key: 'ethereum', name: 'Ethereum', family: 'evm', mark: 'ethereum.svg', native: 'ETH', explorer: 'https://etherscan.io', liveOnly: true },
   { id: 'solana', key: 'solana', name: 'Solana', family: 'solana', mark: 'solana.svg', native: 'SOL', explorer: 'https://solscan.io' },
 ];
 /** The chains the live /v1/chains answer lists as live, in the API's order, each with its official mark. Nothing else is offered. */
@@ -34,7 +36,8 @@ export const chainOf = (id) => CHAINS.find((c) => String(c.id) === String(id) ||
 export const txUrl = (chain, hash) => (chain.explorer ? `${chain.explorer}/tx/${hash}` : '');
 
 const TOKEN_MARK = { ETH: 'eth.svg', WETH: 'eth.svg', USDC: 'usdc.svg', USDT: 'usdt.svg', USDG: 'usdg.png', BNB: 'bnb.svg', WBNB: 'bnb.svg', SOL: 'sol.svg', DEEP: 'deep.png' };
-const EXTRA = { 99901: [{ address: '0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65', symbol: 'USDC', decimals: 6 }] };
+const EXTRA = { 1: [{ address: NATIVE, symbol: 'ETH', decimals: 18 }, { address: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', symbol: 'USDC', decimals: 6 }, { address: '0xdac17f958d2ee523a2206206994597c13d831ec7', symbol: 'USDT', decimals: 6 }, { address: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2', symbol: 'WETH', decimals: 18 }],
+  99901: [{ address: '0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65', symbol: 'USDC', decimals: 6 }] };
 const STABLE = new Set(['USDC', 'USDT', 'USDG', 'DAI']);
 export const isStable = (t) => STABLE.has(t.symbol);
 const mk = (chain, id, symbol, decimals) => ({ chain: chain.id, id, symbol, decimals, native: id === NATIVE || id === SOL,
@@ -206,7 +209,8 @@ function normEvm(q, { chain, tin, tout, fee, ms, params, taker }) {
     fair: q.fairPrice ? { verdict: q.fairPrice.verdict, code: q.fairPrice.code, text: q.fairPrice.text, deviationBps: q.fairPrice.deviationBps ?? null } : null,
     safety: q.safety ? { summary: q.safety.summary, text: q.safety.summaryText ?? '', risks: q.safety.risks ?? [], notChecked: q.safety.notChecked ?? [] } : null,
     stock: q.stockLinked?.text ?? null,
-    tradable: q.tradable !== false && q.fairPrice?.verdict !== 'refuse', reason: q.tradableReason ?? (q.fairPrice?.verdict === 'refuse' ? q.fairPrice.text : null),
+    // a chain whose swaps are not open yet still answers quotes: the page shows the price and says so, before a wallet is asked
+    tradable: q.tradable !== false && q.fairPrice?.verdict !== 'refuse' && chain.ordersOpen !== false, reason: chain.ordersOpen === false ? `Quotes on ${chain.name} are live. Swaps: Soon.` : q.tradableReason ?? (q.fairPrice?.verdict === 'refuse' ? q.fairPrice.text : null),
     notes: q.notes ?? [], contract: q.route?.contract ?? null, expiresAt: q.expiresAt ?? null,
     approvals: q.approvals ?? null, transaction: q.transaction ?? null, next: q.next ?? null, raw: q, ms, at: Date.now(), params,
   };
@@ -259,7 +263,7 @@ let liveP;
 export function liveChains(force = false) {
   if (force) liveP = null;
   return (liveP ??= rh.chains().then((list) => {
-    for (const c of list) { const mine = chainOf(c.chainId); if (mine) { mine.live = c.status === 'live'; mine.routerFeeBps = c.routerFeeBps ?? null; mine.venues = c.venues ?? null; if (c.explorer) mine.explorer = c.explorer.replace(/\/$/, ''); } }
+    for (const c of list) { const mine = chainOf(c.chainId); if (mine) { mine.live = c.status === 'live'; mine.routerFeeBps = c.routerFeeBps ?? null; mine.venues = c.venues ?? null; mine.ordersOpen = c.ordersOpen ?? null; if (c.explorer) mine.explorer = c.explorer.replace(/\/$/, ''); } }
     return list;
   }).catch((e) => {
     // "not reachable" only when the API does not answer (network, timeout, 502+). An answer such as 429 (the keyless per-IP

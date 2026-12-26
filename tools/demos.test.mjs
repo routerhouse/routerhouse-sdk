@@ -6,6 +6,7 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROUTES, parserBundle } from './build-demos.mjs';
+import { feeClaims } from './demos-gate.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ex = (...p) => join(root, 'examples', ...p);
@@ -44,6 +45,15 @@ test('no demo names the chains with integrator fees open: only GET /v1/chains kn
     assert.doesNotMatch(t, /integrator fees (are )?(open|closed|not open) on (Base|BNB|Robinhood|Kinetiq|Anubis|Ethereum|Solana)/i, f);
     assert.doesNotMatch(t, /router v2/i, `${f}: "router v2" is our word, not the visitor's`);
   }
+});
+
+test('the gate compares what a page says about integrator fees with the live chain list', () => {
+  const open = { name: 'BNB Chain', integratorFees: { open: true } }; const closed = { name: 'Ethereum', integratorFees: { open: false } };
+  assert.equal(feeClaims('No demo fee on this chain yet: integrator fees open with RouterHouse router v2.', open).length, 1);
+  assert.equal(feeClaims('No demo fee: integrator fees are not open on BNB Chain yet.', open).length, 1);
+  assert.equal(feeClaims('Integrator fees are open here.', closed).length, 1);
+  assert.deepEqual(feeClaims('No demo fee on this swap: these demos charge none on EVM chains.', open), []);
+  assert.deepEqual(feeClaims('Integrator fees are open here.', open), []);
 });
 
 test('our own pages carry no inline script and no inline style (the host sends script-src and style-src self)', () => {

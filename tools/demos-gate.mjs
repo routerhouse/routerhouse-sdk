@@ -63,6 +63,14 @@ function q(sel, rootEl = document) {
   return null;
 }
 
+/** What a page says about integrator fees against the live /v1/chains answer for that chain (owner report 2026-12-26: the demo said fees
+ *  were not open on BNB Chain while they were). Returns the untrue sentences. */
+export function feeClaims(text, chain) {
+  const open = chain?.integratorFees?.open; if (typeof open !== 'boolean') return [];
+  return String(text).split(/(?<=[.!?])\s+|\n/).filter((s) => /integrator fees?/i.test(s)
+    && (open ? /not (?:yet )?open|not supported|closed|\bopens? (?:with|when|once|after)\b|\bsoon\b/i.test(s) : /\b(?:is|are) open\b/i.test(s)));
+}
+
 /** Runs inside the page: everything the checks need, as plain data. */
 function scan({ main, venues, skip, paused }) {
   const all = []; const walk = (r) => { for (const e of r.querySelectorAll('*')) { all.push(e); if (e.shadowRoot) walk(e.shadowRoot); } }; walk(document);
@@ -167,6 +175,7 @@ export async function runGate({ base = 'http://127.0.0.1:4890', only = null, siz
         // fee figures: "router fee ... 0.15 %" must be the live routerFeeBps of the chain
         const live = chains.find((c) => c.chainId === D.chain);
         for (const m of s.text.matchAll(/router fee[^\n%]{0,40}?(\d+(?:\.\d+)?)\s?%/gi)) if (live && Math.abs(Number(m[1]) - live.routerFeeBps / 100) > 0.001) fail(id, where, `router fee ${m[1]} % on the page, ${live.routerFeeBps / 100} % live`);
+        for (const x of feeClaims(s.text, live)) fail(id, where, `integrator fees are ${live.integratorFees.open ? 'open' : 'not open'} on ${live.name}, the page says: "${x.slice(0, 160)}"`);
         const nm = s.text.match(/\b(\d+) (?:EVM )?chains\b/i); if (nm && Number(nm[1]) !== chains.length) fail(id, where, `"${nm[0]}" on the page, ${chains.length} live`);
         if (D.fit && w >= 1000 && s.pageScroll > 1) fail(id, where, `page scrolls ${s.pageScroll}px (the tool must fit the window)`);
         // chain picker equals the live list
