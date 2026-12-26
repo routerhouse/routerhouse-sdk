@@ -10,6 +10,8 @@ module.exports = [
   { name: '@routerhouse/sdk/ethers', path: 'packages/sdk/dist/ethers.js', import: '{ executeOrderWithEthers }', limit: '4.5 kB', gzip: true },
   // @routerhouse/sdk/extra (2026-12-20): reads kept out of the core bundle (new tokens, token sources, launchpad check/request, bridge). Budget = measured size.
   { name: '@routerhouse/sdk/extra', path: 'packages/sdk/dist/extra.js', import: '*', limit: '549 B', gzip: true },
+  // @routerhouse/sdk/quote-stream (2026-12-25): the quote stream (Server-Sent Events), its own entry so the core bundle does not grow. Measured 2.24 kB with the query builder and the error classes it shares.
+  { name: '@routerhouse/sdk/quote-stream', path: 'packages/sdk/dist/quote-stream.js', import: '{ quoteStream }', limit: '2.5 kB', gzip: true },
   { name: '@routerhouse/sdk/solana', path: 'packages/sdk/dist/solana.js', import: '{ executeSolanaOrder }', limit: '2.5 kB', gzip: true },
   // 7 kB on purpose (2026-12-12): the hooks bundle the client, which gained the four launchpad data methods (6.55 kB).
   { name: '@routerhouse/react', path: 'packages/react/dist/index.js', import: '*', ignore: ['react', 'react/jsx-runtime'], limit: '7 kB', gzip: true },
