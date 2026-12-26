@@ -75,7 +75,8 @@ export function feeClaims(text, chain) {
 function scan({ main, venues, skip, paused }) {
   const all = []; const walk = (r) => { for (const e of r.querySelectorAll('*')) { all.push(e); if (e.shadowRoot) walk(e.shadowRoot); } }; walk(document);
   const vw = innerWidth, vh = innerHeight;
-  const vis = (e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && s.opacity !== '0'; };
+  // checkVisibility: what a closed <details> holds still has a box, but nobody sees it (the footer's All links, 2026-12-26)
+  const vis = (e) => { if (e.checkVisibility && !e.checkVisibility()) return false; const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && s.opacity !== '0'; };
   const ownText = (e) => [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(' ').trim();
   const name = (e) => (e.id ? '#' + e.id : e.tagName.toLowerCase()) + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/)[0] : '');
   const scroller = (e) => { for (let p = e.parentElement ?? e.getRootNode().host; p; p = p.parentElement ?? p.getRootNode?.().host) { const s = getComputedStyle(p); if (/(auto|scroll)/.test(s.overflowX)) return true; } return false; };
@@ -149,7 +150,8 @@ export async function runGate({ base = 'http://127.0.0.1:4890', only = null, siz
       const page = await ctx.newPage(); const errs = [];
       page.on('console', (m) => { if (m.type() === 'error' && !/status of (429|503) /.test(m.text())) errs.push(m.text().slice(0, 220)); });
       page.on('pageerror', (e) => errs.push('pageerror ' + String(e).slice(0, 200)));
-      page.on('response', (r) => { if (r.status() === 404 && r.url().startsWith(base)) errs.push(`404 ${r.url().slice(base.length)}`); });
+      // the console line names no address: say which one it was, ours or another host's
+      page.on('response', (r) => { if (r.status() === 404) errs.push(`404 ${r.url().startsWith(base) ? r.url().slice(base.length) : r.url().slice(0, 180)}`); });
       const apiLog = []; let tStart = Date.now(); page.on('response', (r) => { if (r.url().startsWith('https://api.routerhouse.xyz')) apiLog.push(`${Date.now() - tStart} ms ${r.status()} ${r.url().replace('https://api.routerhouse.xyz', '').split('?')[0].slice(-34)}`); }); // evidence for a late page: which API answers came when (a 429 = the keyless limit, shared by every job on this IP)
       try {
         const t0 = Date.now(); tStart = t0; const res = await page.goto(`${base}/${D.path}?theme=${theme}`, { waitUntil: 'domcontentloaded' });
