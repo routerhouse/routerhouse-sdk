@@ -75,3 +75,73 @@ test('filter chips hide whole groups and the page stays inside the screen at 390
   const page = await open(390, 844); await page.click('button[data-f="bots"]'); const vis = await page.$$eval('section.grp', (g) => g.filter((x) => !x.hidden).map((x) => x.dataset.g)); const sw = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
   await page.close(); assert.deepEqual(vis, ['bots']); assert.ok(sw);
 });
+
+// ---- owner 2026-12-21 ("still not updated"): an empty cell after the last card, two stacked footers, and a header behind the site's ----
+const { gridOf } = await import(pathToFileURL(join(root, 'tools/build-demos.mjs')).href);
+const { GROUPS } = await import(pathToFileURL(join(root, 'examples/demo-kit/demos.js')).href);
+const CHROME = Object.fromEntries(['header', 'footer'].map((n) => [n, readFileSync(join(root, `examples/demo-kit/chrome/${n}.html`), 'utf8')]));
+
+test('gridOf: at every column step every row of a group is full, for any number of demos', () => {
+  for (let n = 1; n <= 24; n++) { const g = gridOf(n);
+    for (const cols of g.cols) { const m = g.last.match(cols === 2 ? /w(2)/ : cols === 4 ? /x(\d)/ : /^$/); const span = cols > 1 && m && m[1] ? Number(m[1]) : 1; assert.equal((n - 1 + span) % cols, 0, `${n} demos at ${cols} columns (${g.cls} ${g.last})`); } }
+  for (const g of GROUPS) { const n = DEMOS.filter((d) => d.group === g.id).length; if (n) assert.equal(gridOf(n).last, '', `${g.id}: ${n} cards fill their rows without a stretched card`); }
+});
+
+for (const w of [390, 700, 768, 1024, 1200, 1440, 1920]) {
+  test(`${w}: no group ends on an empty cell`, { skip }, async () => {
+    const page = await open(w);
+    const holes = await page.evaluate(() => [...document.querySelectorAll('.cards')].map((g) => { const gr = g.getBoundingClientRect(); const rows = new Map(); for (const k of g.children) { const r = k.getBoundingClientRect(); const y = Math.round(r.top); rows.set(y, Math.max(rows.get(y) || 0, r.right)); }
+      return [...rows.values()].filter((right) => Math.abs(gr.right - right) > 1).map((right) => `${g.parentElement.id}: a row ends ${Math.round(gr.right - right)} px before the edge`); }).flat());
+    await page.close(); assert.deepEqual(holes, []);
+  });
+}
+
+test('one footer: the compact site footer, and nothing footer-like stacked above it', () => {
+  assert.equal((CHROME.footer.match(/<footer/g) || []).length, 1); assert.match(CHROME.footer, /ra-foot-c/, 'the compact footer (gully-ops chromeFooter opts.compact)');
+  assert.doesNotMatch(CHROME.footer, /class="ft-top"/, 'no open link columns: they are under "All RouterHouse links"'); assert.match(CHROME.footer, /All RouterHouse links/);
+  const ui = readFileSync(join(root, 'examples/demo-kit/ui.js'), 'utf8') + readFileSync(join(root, 'examples/demos/gallery.js'), 'utf8'); assert.doesNotMatch(ui, /h\('footer'/);
+  assert.doesNotMatch(readFileSync(join(root, 'examples/demos/index.html'), 'utf8'), /<footer/);
+});
+for (const [w, max] of [[390, 420], [768, 360], [1440, 160]]) {
+  test(`${w}: one compact footer (at most ${max} px), right under the content`, { skip }, async () => {
+    const page = await open(w); await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await page.waitForTimeout(300);
+    const m = await page.evaluate(() => { const f = [...document.querySelectorAll('footer')].filter((e) => e.getClientRects().length); const r = f[0]?.getBoundingClientRect(); const fee = document.querySelector('.feeline').getBoundingClientRect();
+      return { n: f.length, h: Math.round(r?.height || 0), gap: Math.round((r?.top || 0) - fee.bottom), open: !!document.querySelector('footer details.ra-more[open]'), end: Math.round(document.documentElement.scrollHeight - (r ? r.bottom + scrollY : 0)) }; });
+    await page.close(); assert.equal(m.n, 1, 'one footer'); assert.ok(m.h > 0 && m.h <= max, `footer ${m.h} px`); assert.ok(!m.open, 'the link columns stay folded'); assert.ok(m.gap >= 16 && m.gap <= 80, `${m.gap} px between the fee line and the footer`); assert.ok(m.end <= 1, 'nothing under the footer');
+  });
+}
+
+test('the header is the current site menu: Swap, Venues, Explorer, Build, More and the one action Open app, an icon on each', () => {
+  const bar = CHROME.header.match(/<nav class="rh-nav[^"]*" aria-label="Main">([\s\S]*?)<\/nav>/)[1].replace(/<div class="rh-mp[\s\S]*?<\/div>(?=<\/div>)/g, '');
+  const items = [...bar.matchAll(/<(?:a|button) class="rh-ml[^"]*"[^>]*>(<span class="rh-ic"[^>]*><svg[\s\S]*?<\/svg><\/span>)?([^<]+)/g)].map((m) => [m[2].trim(), !!m[1]]);
+  assert.deepEqual(items, [['Swap', true], ['Venues', true], ['Explorer', true], ['Build', true], ['More', true]]);
+  const acts = [...CHROME.header.matchAll(/<a class="[^"]*rh-act-main[^"]*" href="([^"]+)">(<span class="rh-ic"[^>]*><svg[\s\S]*?<\/svg><\/span>)?([^<]+)/g)].map((m) => [m[3].trim(), new URL(m[1]).origin, !!m[2]]);
+  assert.ok(acts.length >= 1); for (const a of acts) assert.deepEqual(a, ['Open app', 'https://app.routerhouse.xyz', true]);
+});
+test('1440: the bar shows the five menu items and Open app, every target is at least 36 px (44 on touch), and every mark in the header and footer loads', { skip }, async () => {
+  const page = await open(1440);
+  const m = await page.evaluate(() => { const vis = (e) => e.getClientRects().length > 0; return {
+    bar: [...document.querySelectorAll('header nav.rh-nav > a, header nav.rh-nav > .rh-mi > button')].filter(vis).map((e) => ({ t: e.textContent.trim(), icon: !!e.querySelector('svg'), h: Math.round(e.getBoundingClientRect().height) })),
+    act: [...document.querySelectorAll('header .rh-act-main')].filter(vis).map((e) => ({ t: e.textContent.trim(), href: e.href, icon: !!e.querySelector('svg'), h: Math.round(e.getBoundingClientRect().height) })) }; });
+  assert.deepEqual(m.bar.map((x) => x.t), ['Swap', 'Venues', 'Explorer', 'Build', 'More']); assert.ok(m.bar.every((x) => x.icon && x.h >= 44), JSON.stringify(m.bar));
+  assert.equal(m.act.length, 1); assert.equal(m.act[0].t, 'Open app'); assert.ok(m.act[0].href.startsWith('https://app.routerhouse.xyz/') && m.act[0].icon && m.act[0].h >= 44, JSON.stringify(m.act));
+  await page.evaluate(() => { document.querySelectorAll('footer details').forEach((d) => { d.open = true; }); scrollTo(0, document.documentElement.scrollHeight); }); await page.waitForTimeout(600);
+  const broken = await page.evaluate(() => [...document.querySelectorAll('header img, footer img')].filter((i) => !(i.complete && i.naturalWidth > 0)).map((i) => i.getAttribute('src')));
+  await page.close(); assert.deepEqual([...new Set(broken)], [], 'official marks that do not load');
+});
+test('390: the Menu sheet holds the same five items and Open app, 44 px rows', { skip }, async () => {
+  const page = await open(390, 844); await page.click('header button[aria-label="Menu"]'); await page.waitForTimeout(400);
+  const m = await page.evaluate(() => { const s = document.getElementById('rh-sheet'); const vis = (e) => e.getClientRects().length > 0; const rows = [...s.querySelectorAll('nav > a, nav > details > summary, nav > .rh-mi > button, nav > button, .rh-sh-act a')].filter(vis);
+    return { open: !s.hidden, t: rows.map((e) => e.textContent.trim().split('\n')[0]), small: rows.filter((e) => e.getBoundingClientRect().height < 44).map((e) => e.textContent.trim()), sw: document.documentElement.scrollWidth <= document.documentElement.clientWidth }; });
+  await page.close(); assert.ok(m.open, 'the sheet opens'); for (const w of ['Swap', 'Venues', 'Explorer', 'Build', 'More', 'Open app']) assert.ok(m.t.some((x) => x.startsWith(w)), `${w} in the sheet (${m.t.join(', ')})`); assert.deepEqual(m.small, []); assert.ok(m.sw);
+});
+test('theme: dark on a first visit with no flash (set by a head script before paint), then Dark, Light, System, remembered', { skip }, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'light' }); const page = await ctx.newPage(); await page.route('https://**', (r) => r.abort());
+  await page.goto(`${base}/`, { waitUntil: 'commit' }); const first = await page.evaluate(() => new Promise((r) => { const go = () => (document.body ? r(document.documentElement.dataset.theme) : requestAnimationFrame(go)); go(); }));
+  assert.equal(first, 'dark', 'dark before the body paints, even when the system is light');
+  await page.waitForLoadState('load'); await page.waitForTimeout(900); const seen = [];
+  for (let i = 0; i < 3; i++) { await page.click('header .rh-themebtn'); seen.push(await page.evaluate(() => `${document.documentElement.dataset.themePref}/${document.documentElement.dataset.theme}`)); }
+  assert.deepEqual(seen, ['light/light', 'system/light', 'dark/dark']);
+  await page.click('header .rh-themebtn'); await page.reload({ waitUntil: 'load' }); assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light', 'remembered');
+  await ctx.close();
+});

@@ -162,13 +162,18 @@ if (!LIVE && (!ONLY || ONLY.split(',').includes('swap'))) for (const fam of ['ev
   const want = fam === 'solana' ? ['phantom', 'solflare', 'backpack'] : ['metamask', 'coinbase', 'trust'];
   for (const id of want) { const l = got.links.find((x) => x.w === id); if (!l) fail(w, `no "Open in ${id}" link`); else { if (!l.img) fail(w, `${id}: the wallet's mark did not load`); const inner = decodeURIComponent(l.href); if (!inner.includes(new URL(url).host + '/swap/?chain=')) fail(w, `${id}: the link does not carry this page's URL: ${l.href.slice(0, 120)}`); } }
   if (got.dead) fail(w, 'the old dead-end "No wallet found" text is back');
-  // the header stays live over the scrim: a tap on the theme button closes the sheet and changes the theme
+  // the header stays live over the scrim: a tap on it closes the sheet (and a theme button changes the theme). On a phone the site
+  // header (demo-kit/chrome) keeps the theme in its Menu sheet, so the button to tap there is Menu (2026-12-21: this step
+  // read the box of a theme button the phone header does not show, and crashed)
   const before = await page.evaluate(() => document.documentElement.dataset.themePref);
-  const tb = await page.locator('header .rh-themebtn').boundingBox();
-  await page.mouse.click(tb.x + tb.width / 2, tb.y + tb.height / 2); await page.waitForTimeout(300);
-  const after = await page.evaluate(() => ({ pref: document.documentElement.dataset.themePref, open: document.querySelectorAll('dialog.sheet[open]').length }));
-  if (after.open) fail(w, 'a tap on the header left the sheet open');
-  if (after.pref === before) fail(w, 'a tap on the header theme button under an open sheet did nothing');
+  const themeBtn = page.locator('header .rh-themebtn:visible').first(); const hasTheme = await themeBtn.count() > 0;
+  const tb = await (hasTheme ? themeBtn : page.locator('header button[aria-label="Menu"]')).boundingBox();
+  if (!tb) fail(w, 'the header shows neither a theme button nor Menu'); else {
+    await page.mouse.click(tb.x + tb.width / 2, tb.y + tb.height / 2); await page.waitForTimeout(300);
+    const after = await page.evaluate(() => ({ pref: document.documentElement.dataset.themePref, open: document.querySelectorAll('dialog.sheet[open]').length }));
+    if (after.open) fail(w, 'a tap on the header left the sheet open');
+    if (hasTheme && after.pref === before) fail(w, 'a tap on the header theme button under an open sheet did nothing');
+  }
   await ctx.close();
 }
 await browser.close();

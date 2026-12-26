@@ -58,3 +58,14 @@ Proof by simulation (nothing signed, nothing sent) that a demo order pays the Sq
 
 `demos-dist/csp.json` holds the Content-Security-Policy per route (the edge sends it): our own pages allow no inline
 script and no inline style, and talk only to their own origin and `api.routerhouse.xyz`.
+
+## The home page's layout
+
+- **No row ends on an empty cell.** `gridOf()` in `tools/build-demos.mjs` picks, per group, the column steps its card
+  count divides (three cards: 1 then 3 columns; four: 1, 2, then 4). A count no step divides keeps the 1/2/4 steps and
+  its last card spans the cells left in its row.
+- **One header, one footer, both from the site.** `demo-kit/chrome/` is written by gully-ops
+  `sites/routerhouse/export-chrome.mjs` (menu: Swap, Venues, Explorer, Build, More, and the one action "Open app"; the
+  compact footer with every other link under "All RouterHouse links"). Never edit it here: run the export again when the
+  site's menu or footer changes. The footer's social marks are served from `/marks/social/` (the build copies
+  `demo-kit/marks/social` there).

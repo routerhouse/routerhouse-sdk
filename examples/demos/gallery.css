@@ -32,15 +32,19 @@ body:has(main.hub){background-image:linear-gradient(var(--bp-grid) 1px,transpare
 .livebox .row{min-height:24px}
 .livebox .vline{display:flex;gap:8px;align-items:flex-start;color:var(--rh-muted)}.livebox .vline .im{margin-top:2px}
 /* groups and cards */
-.hublay{display:grid;gap:24px;grid-template-columns:minmax(0,1fr);align-items:start;margin-bottom:48px}
+.hublay{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start;margin-bottom:0}
 
-.grp{display:grid;gap:16px;margin-bottom:32px;scroll-margin-top:72px}.grp[hidden]{display:none}
+.grp{display:grid;gap:16px;margin-bottom:32px;scroll-margin-top:72px}.grp:last-child{margin-bottom:0}.grp[hidden]{display:none}
 .grp-h{display:flex;gap:12px;align-items:center}
 .grp-h h2{font:600 22px/28px var(--rh-display);display:flex;align-items:baseline;gap:8px}.grp-h h2 small{font-size:13px;color:var(--rh-muted)}
+/* no row ends on an empty cell (owner 2026-12-21): the build names the steps a group's card count divides (tools/build-demos.mjs
+   gridOf): c3 = 1 then 3 columns, c4 = 1, 2 then 4; where none divides, the last card spans the cells left (w2, x2..x4) */
 .cards{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
-@media (min-width:700px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:1000px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (min-width:1200px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:700px){.cards.c4{grid-template-columns:repeat(2,minmax(0,1fr))}.cards.c3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:700px) and (max-width:1199px){.cards.c4 .card.w2{grid-column:span 2}}
+@media (min-width:1200px){.cards.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.cards.c4 .card.x2{grid-column:span 2}.cards.c4 .card.x3{grid-column:span 3}.cards.c4 .card.x4{grid-column:span 4}}
+@media (min-width:700px){.card.w2 .shotw,.card.x2 .shotw,.card.x3 .shotw,.card.x4 .shotw{aspect-ratio:16/5}}
+@media (min-width:700px) and (max-width:999px){.cards.c3 .card{padding:12px}.cards.c3 .acts{flex-wrap:wrap}}
 .card{display:grid;grid-template-rows:auto auto auto 1fr auto auto;gap:12px;padding:16px;background:var(--rh-surface);border:1px solid var(--rh-line);border-radius:var(--rh-r-3);min-width:0;transition:border-color var(--rh-t) var(--rh-ease),transform var(--rh-t) var(--rh-ease),box-shadow var(--rh-t) var(--rh-ease)}
 .card:hover{border-color:var(--rh-line-2);transform:translateY(-2px);box-shadow:var(--rh-shadow)}
 .card-h{display:flex;gap:12px;align-items:center;min-width:0}
@@ -76,7 +80,8 @@ body:has(main.hub){background-image:linear-gradient(var(--bp-grid) 1px,transpare
 .feat-b h2{font:600 22px/28px var(--rh-display);flex:1;min-width:0}
 .feat .livebox{min-height:112px}
 .feat .livebox .lq{font-size:28px;line-height:36px}
-.feeline{margin:0 0 48px;color:var(--rh-muted);font-size:13px;line-height:20px}.feeline a{color:var(--rh-accent-text);font-weight:600}
+/* one line under the cards, not a second footer: the site footer follows it directly */
+.feeline{margin:0;color:var(--rh-muted);font-size:13px;line-height:20px}.feeline a{color:var(--rh-accent-text);font-weight:600}
 .shotw.empty{display:grid;place-content:center;justify-items:center;gap:8px;color:var(--rh-muted);font-size:13px;border:1px dashed var(--rh-line-2);box-shadow:none}
 
 /* compact scale (owner 2026-12-15): the claim, one featured demo and its main action fit the first screen */
