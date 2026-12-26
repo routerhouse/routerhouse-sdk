@@ -162,13 +162,21 @@ if (!LIVE && (!ONLY || ONLY.split(',').includes('swap'))) for (const fam of ['ev
   const want = fam === 'solana' ? ['phantom', 'solflare', 'backpack'] : ['metamask', 'coinbase', 'trust'];
   for (const id of want) { const l = got.links.find((x) => x.w === id); if (!l) fail(w, `no "Open in ${id}" link`); else { if (!l.img) fail(w, `${id}: the wallet's mark did not load`); const inner = decodeURIComponent(l.href); if (!inner.includes(new URL(url).host + '/swap/?chain=')) fail(w, `${id}: the link does not carry this page's URL: ${l.href.slice(0, 120)}`); } }
   if (got.dead) fail(w, 'the old dead-end "No wallet found" text is back');
-  // the header stays live over the scrim: a tap on the theme button closes the sheet and changes the theme
+  // the header stays live over the scrim: a tap on the Menu button closes the sheet and opens the menu, whose Theme row changes the
+  // theme (the sites' phone header keeps the theme in the menu since 2026-12-19)
   const before = await page.evaluate(() => document.documentElement.dataset.themePref);
-  const tb = await page.locator('header .rh-themebtn').boundingBox();
-  await page.mouse.click(tb.x + tb.width / 2, tb.y + tb.height / 2); await page.waitForTimeout(300);
-  const after = await page.evaluate(() => ({ pref: document.documentElement.dataset.themePref, open: document.querySelectorAll('dialog.sheet[open]').length }));
-  if (after.open) fail(w, 'a tap on the header left the sheet open');
-  if (after.pref === before) fail(w, 'a tap on the header theme button under an open sheet did nothing');
+  const mb = await page.locator('header .rh-menubtn').boundingBox();
+  if (!mb) fail(w, 'the phone header has no Menu button');
+  else {
+    await page.mouse.click(mb.x + mb.width / 2, mb.y + mb.height / 2); await page.waitForTimeout(400);
+    const opened = await page.evaluate(() => ({ sheets: document.querySelectorAll('dialog.sheet[open]').length, menu: document.querySelector('header .rh-menubtn').getAttribute('aria-expanded') }));
+    if (opened.sheets) fail(w, 'a tap on the header left the sheet open');
+    if (opened.menu !== 'true') fail(w, 'a tap on the header Menu button under an open sheet did not open the menu');
+    else {
+      await page.locator('#rh-sheet [data-rh-theme]').click({ timeout: 5000 }).catch(() => fail(w, 'the Theme row of the menu cannot be tapped')); await page.waitForTimeout(200);
+      if (await page.evaluate(() => document.documentElement.dataset.themePref) === before) fail(w, 'the Theme row of the menu did nothing');
+    }
+  }
   await ctx.close();
 }
 await browser.close();

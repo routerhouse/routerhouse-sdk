@@ -82,7 +82,7 @@ export function sheet(title, body, { wide = false } = {}) {
     const r = d.getBoundingClientRect(); const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
     if (inside) return;
     close();
-    const tops = [document.querySelector('header.top'), document.querySelector('.dbar')].filter(Boolean);
+    const tops = [document.querySelector('header.rh-top'), document.querySelector('.dbar')].filter(Boolean);
     const top = tops.find((t) => { const b = t.getBoundingClientRect(); return e.clientY >= b.top && e.clientY <= b.bottom; });
     if (top) { const t = document.elementFromPoint(e.clientX, e.clientY)?.closest('button,a'); if (t && top.contains(t)) t.click(); }
   });
