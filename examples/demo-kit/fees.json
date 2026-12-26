@@ -10,7 +10,7 @@
   },
   "evm": {
     "enabled": false,
-    "why": "Integrator fees are open on Base, BNB Chain and Robinhood Chain (Kinetiq Elysium and Anubis answer 422 NOT_SUPPORTED_YET). The demos do not charge one on EVM yet; it will be switched on per chain once each chain's RouterHouse Safe is set as the recipient.",
+    "why": "The demos charge no fee of their own on EVM chains. GET /v1/chains says where integrator fees are open (integratorFees.open).",
     "recipients": {}
   }
 }

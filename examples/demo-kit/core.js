@@ -114,8 +114,8 @@ export const loadFees = () => (feesP ??= fetch(`${KIT}fees.json`).then((r) => r.
  * The integrator fee parameters for one swap, and what to tell the visitor.
  *   Solana: 10 bps to the RouterHouse Squad. SOL is paid as lamports to the Squad wallet; another token goes to the
  *           Squad's token account of that mint. A pair with neither is quoted without the demo fee, and says so.
- *   EVM:    off for now. Integrator fees are open on Base, BNB Chain and Robinhood Chain; the demos do not
- *           charge one there yet. Kinetiq Elysium and Anubis answer 422 NOT_SUPPORTED_YET until they open.
+ *   EVM:    off (fees.json). Which chains take an integrator fee is only ever read from GET /v1/chains
+ *           (integratorFees.open): a list written here goes out of date the day a chain opens.
  */
 export function feeParams(fees, chain, tin, tout) {
   if (chain.family === 'solana') {
@@ -127,7 +127,7 @@ export function feeParams(fees, chain, tin, tout) {
     return { params: { platformFeeBps: fees.bps, ...p }, state: { kind: 'asked', bps: fees.bps, to: s.wallet } };
   }
   const e = fees.evm; const to = e?.recipients?.[String(chain.id)];
-  if (!e?.enabled || !to) return { params: {}, state: { kind: 'evm-off', text: 'No demo fee on EVM chains: integrator fees are open on Base, BNB Chain and Robinhood Chain, but these demos do not charge one there yet.' } };
+  if (!e?.enabled || !to) return { params: {}, state: { kind: 'evm-off', text: 'No demo fee on this swap: these demos charge none on EVM chains.' } };
   return { params: { platformFeeBps: fees.bps, feeRecipient: to }, state: { kind: 'asked', bps: fees.bps, to } };
 }
 
@@ -175,9 +175,9 @@ export async function quote({ chainId, tin, tout, amount, taker, order = false, 
       const rec = (await loadRecorded())?.quotes?.[`${chain.id}:${tin.symbol}>${tout.symbol}`];
       if (rec) { const q = (sol ? normSolana : normEvm)(rec.raw, { chain, tin, tout, fee, ms: 0, params, taker }); return { ...q, recorded: { at: rec.at }, tradable: false, reason: 'This is a recorded quote. Signing opens again when the API answers.', at: Date.parse(rec.at) }; }
     }
-    // The chain does not take an integrator fee yet (Kinetiq Elysium, Anubis): quoted without it and the page says so.
-    if (fee.state.kind === 'asked' && e?.code === 'NOT_SUPPORTED_YET') {
-      fee = { params: {}, state: { kind: 'evm-off', text: 'No demo fee on this chain: integrator fees are not open on it yet (they are on Base, BNB Chain and Robinhood Chain).' } };
+    // The chain does not take an integrator fee yet: quoted without it and the page says so.
+    if (fee.state.kind === 'asked' && ['NOT_SUPPORTED_YET', 'NOT_OPEN_YET'].includes(e?.code)) {
+      fee = { params: {}, state: { kind: 'evm-off', text: `No demo fee: integrator fees are not open on ${chain.name} yet.` } };
       params = { ...base };
       try { raw = await ask(params); } catch (e2) { throw toDemoError(e2); }
     } else throw toDemoError(e);
