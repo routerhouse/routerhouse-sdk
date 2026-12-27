@@ -2,7 +2,7 @@
 // Scheduled buying is not open yet (it comes with RouterHouse signed orders), so a plan here is a PREVIEW kept in this
 // browser's localStorage: it never buys on its own. "Buy now" runs one buy of the plan as a normal swap you sign.
 import { quote, tokensOf, findToken, toUnits, fmt, toDemoError, isStable, txUrl, chainOf } from '../demo-kit/core.js';
-import { put, shell, h, icon, tokenMark, review, onChain, tag, empty, toast, sentSwaps, onSent, chainMark, venueMark, choice } from '../demo-kit/ui.js';
+import { put, shell, h, icon, tokenMark, review, onChain, tag, empty, toast, sentSwaps, onSent, chainMark, venueName, choice } from '../demo-kit/ui.js';
 
 const $ = (id) => document.getElementById(id);
 const app = shell({ id: 'dca' });
@@ -29,7 +29,7 @@ function paint() {
       h('td', {}, h('span', { class: 'vn' }, tokenMark(buy, 24), h('span', {}, `Buy ${buy.symbol}`, h('span', { class: 'muted' }, chainMark(chain, 12), ` ${chain.name}`)))),
       h('td', { class: 'r' }, `${p.amount} ${pay.symbol}`), h('td', {}, p.every),
       h('td', { class: 'r' }, !q ? '…' : q.error ? h('span', { class: 'muted qe', title: q.error }, q.error) : q.recorded ? h('span', { class: 'muted' }, 'API not reachable') : `${fmt(q.outAmount, buy.decimals)} ${buy.symbol}`),
-      h('td', {}, q && !q.error ? h('span', { class: 'vn' }, venueMark(q.chosen, 16), q.chosen) : ''),
+      h('td', {}, q && !q.error ? venueName(q.chosen, 16) : ''),
       h('td', {}, h('div', { class: 'acts' }, h('button', { class: 'btn s p', type: 'button', disabled: !q || Boolean(q.error) || !q.tradable, onclick: () => buyNow(p) }, 'Buy now'), h('button', { class: 'ib', type: 'button', 'aria-label': `Remove the ${buy.symbol} plan`, onclick: () => remove(p) }, icon('trash')))));
   }));
   paintDonut();
