@@ -6,6 +6,7 @@
 //   - the visitor's own wallet signs; nothing here ever sees a key;
 //   - the fair-price verdict, the pre-sign checks and the fees are shown before anything is signed.
 import { RouterHouse, DEFAULT_TOKENS, SOLANA_TOKENS, isRouterHouseError } from './sdk.js';
+import { solanaImpactBps } from './impact.js';
 
 export const KIT = new URL('.', import.meta.url).href;
 // reads are retried on 429 / 503 / network errors (the SDK honours Retry-After): a busy moment on the keyless per-IP limit
@@ -26,6 +27,8 @@ export const CHAINS = [
   { id: 99901, key: 'elysium', name: 'Kinetiq Elysium', family: 'evm', mark: 'elysium.svg', native: 'HYPE', explorer: 'https://elysium.kinetiq.xyz/explorer' },
   // Anubis is offered only while the live /v1/chains lists it (servedChains): no list on the page is hard-coded
   { id: 6714, key: 'anubis', name: 'Anubis', family: 'evm', mark: 'anubis.svg', native: 'gasDAI', explorer: '', liveOnly: true },
+  // Ethereum: quotes; its swaps open when /v1/chains says ordersOpen (chain.ordersOpen, read in liveChains)
+  { id: 1, key: 'ethereum', name: 'Ethereum', family: 'evm', mark: 'ethereum.svg', native: 'ETH', explorer: 'https://etherscan.io', liveOnly: true },
   { id: 'solana', key: 'solana', name: 'Solana', family: 'solana', mark: 'solana.svg', native: 'SOL', explorer: 'https://solscan.io' },
 ];
 /** The chains the live /v1/chains answer lists as live, in the API's order, each with its official mark. Nothing else is offered. */
@@ -34,7 +37,8 @@ export const chainOf = (id) => CHAINS.find((c) => String(c.id) === String(id) ||
 export const txUrl = (chain, hash) => (chain.explorer ? `${chain.explorer}/tx/${hash}` : '');
 
 const TOKEN_MARK = { ETH: 'eth.svg', WETH: 'eth.svg', USDC: 'usdc.svg', USDT: 'usdt.svg', USDG: 'usdg.png', BNB: 'bnb.svg', WBNB: 'bnb.svg', SOL: 'sol.svg', DEEP: 'deep.png' };
-const EXTRA = { 99901: [{ address: '0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65', symbol: 'USDC', decimals: 6 }] };
+const EXTRA = { 1: [{ address: NATIVE, symbol: 'ETH', decimals: 18 }, { address: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', symbol: 'USDC', decimals: 6 }, { address: '0xdac17f958d2ee523a2206206994597c13d831ec7', symbol: 'USDT', decimals: 6 }, { address: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2', symbol: 'WETH', decimals: 18 }],
+  99901: [{ address: '0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65', symbol: 'USDC', decimals: 6 }] };
 const STABLE = new Set(['USDC', 'USDT', 'USDG', 'DAI']);
 export const isStable = (t) => STABLE.has(t.symbol);
 const mk = (chain, id, symbol, decimals) => ({ chain: chain.id, id, symbol, decimals, native: id === NATIVE || id === SOL,
@@ -114,8 +118,8 @@ export const loadFees = () => (feesP ??= fetch(`${KIT}fees.json`).then((r) => r.
  * The integrator fee parameters for one swap, and what to tell the visitor.
  *   Solana: 10 bps to the RouterHouse Squad. SOL is paid as lamports to the Squad wallet; another token goes to the
  *           Squad's token account of that mint. A pair with neither is quoted without the demo fee, and says so.
- *   EVM:    off for now. Integrator fees are open on Base, BNB Chain and Robinhood Chain; the demos do not
- *           charge one there yet. Kinetiq Elysium and Anubis answer 422 NOT_SUPPORTED_YET until they open.
+ *   EVM:    off (fees.json). Which chains take an integrator fee is only ever read from GET /v1/chains
+ *           (integratorFees.open): a list written here goes out of date the day a chain opens.
  */
 export function feeParams(fees, chain, tin, tout) {
   if (chain.family === 'solana') {
@@ -127,7 +131,7 @@ export function feeParams(fees, chain, tin, tout) {
     return { params: { platformFeeBps: fees.bps, ...p }, state: { kind: 'asked', bps: fees.bps, to: s.wallet } };
   }
   const e = fees.evm; const to = e?.recipients?.[String(chain.id)];
-  if (!e?.enabled || !to) return { params: {}, state: { kind: 'evm-off', text: 'No demo fee on EVM chains: integrator fees are open on Base, BNB Chain and Robinhood Chain, but these demos do not charge one there yet.' } };
+  if (!e?.enabled || !to) return { params: {}, state: { kind: 'evm-off', text: 'No demo fee on this swap: these demos charge none on EVM chains.' } };
   return { params: { platformFeeBps: fees.bps, feeRecipient: to }, state: { kind: 'asked', bps: fees.bps, to } };
 }
 
@@ -175,9 +179,9 @@ export async function quote({ chainId, tin, tout, amount, taker, order = false, 
       const rec = (await loadRecorded())?.quotes?.[`${chain.id}:${tin.symbol}>${tout.symbol}`];
       if (rec) { const q = (sol ? normSolana : normEvm)(rec.raw, { chain, tin, tout, fee, ms: 0, params, taker }); return { ...q, recorded: { at: rec.at }, tradable: false, reason: 'This is a recorded quote. Signing opens again when the API answers.', at: Date.parse(rec.at) }; }
     }
-    // The chain does not take an integrator fee yet (Kinetiq Elysium, Anubis): quoted without it and the page says so.
-    if (fee.state.kind === 'asked' && e?.code === 'NOT_SUPPORTED_YET') {
-      fee = { params: {}, state: { kind: 'evm-off', text: 'No demo fee on this chain: integrator fees are not open on it yet (they are on Base, BNB Chain and Robinhood Chain).' } };
+    // The chain does not take an integrator fee yet: quoted without it and the page says so.
+    if (fee.state.kind === 'asked' && ['NOT_SUPPORTED_YET', 'NOT_OPEN_YET'].includes(e?.code)) {
+      fee = { params: {}, state: { kind: 'evm-off', text: `No demo fee: integrator fees are not open on ${chain.name} yet.` } };
       params = { ...base };
       try { raw = await ask(params); } catch (e2) { throw toDemoError(e2); }
     } else throw toDemoError(e);
@@ -206,7 +210,8 @@ function normEvm(q, { chain, tin, tout, fee, ms, params, taker }) {
     fair: q.fairPrice ? { verdict: q.fairPrice.verdict, code: q.fairPrice.code, text: q.fairPrice.text, deviationBps: q.fairPrice.deviationBps ?? null } : null,
     safety: q.safety ? { summary: q.safety.summary, text: q.safety.summaryText ?? '', risks: q.safety.risks ?? [], notChecked: q.safety.notChecked ?? [] } : null,
     stock: q.stockLinked?.text ?? null,
-    tradable: q.tradable !== false && q.fairPrice?.verdict !== 'refuse', reason: q.tradableReason ?? (q.fairPrice?.verdict === 'refuse' ? q.fairPrice.text : null),
+    // a chain whose swaps are not open yet still answers quotes: the page shows the price and says so, before a wallet is asked
+    tradable: q.tradable !== false && q.fairPrice?.verdict !== 'refuse' && chain.ordersOpen !== false, reason: chain.ordersOpen === false ? `Quotes on ${chain.name} are live. Swaps: Soon.` : q.tradableReason ?? (q.fairPrice?.verdict === 'refuse' ? q.fairPrice.text : null),
     notes: q.notes ?? [], contract: q.route?.contract ?? null, expiresAt: q.expiresAt ?? null,
     approvals: q.approvals ?? null, transaction: q.transaction ?? null, next: q.next ?? null, raw: q, ms, at: Date.now(), params,
   };
@@ -220,7 +225,7 @@ function normSolana(q, { chain, tin, tout, fee, ms, params, taker }) {
   const why = { none: 'No router fee on this route (Gully Core pool).', not_configured: 'The router fee is not collected right now.', no_fee_account: 'The router fee is skipped on this pair (no fee account).' };
   return {
     family: 'solana', chain, tin, tout, taker: taker ?? null, inAmount: q.inAmount, outAmount: q.outAmount, minOut: q.otherAmountThreshold, slippageBps: q.slippageBps, slippageRule: null,
-    impactBps: q.priceImpactPct !== undefined ? Math.round(Number(q.priceImpactPct) * 100) : null,
+    impactBps: solanaImpactBps(q),
     // The Solana router answers with the route it picked (routePlan), not a list of every venue it scored.
     venues: [], legs, chosen: [...new Set(legs)].join(' then '), rankingText: null,
     routerFee: g ? { bps: g.bps, amount: g.amount, token: g.token, note: 'Inside the amounts above; paid to RouterHouse in the same transaction.' } : { bps: null, amount: null, token: tin, note: why[q.gullyFee?.status] ?? 'No router fee on this route.' },
@@ -259,7 +264,7 @@ let liveP;
 export function liveChains(force = false) {
   if (force) liveP = null;
   return (liveP ??= rh.chains().then((list) => {
-    for (const c of list) { const mine = chainOf(c.chainId); if (mine) { mine.live = c.status === 'live'; mine.routerFeeBps = c.routerFeeBps ?? null; mine.venues = c.venues ?? null; if (c.explorer) mine.explorer = c.explorer.replace(/\/$/, ''); } }
+    for (const c of list) { const mine = chainOf(c.chainId); if (mine) { mine.live = c.status === 'live'; mine.routerFeeBps = c.routerFeeBps ?? null; mine.venues = c.venues ?? null; mine.ordersOpen = c.ordersOpen ?? null; if (c.explorer) mine.explorer = c.explorer.replace(/\/$/, ''); } }
     return list;
   }).catch((e) => {
     // "not reachable" only when the API does not answer (network, timeout, 502+). An answer such as 429 (the keyless per-IP

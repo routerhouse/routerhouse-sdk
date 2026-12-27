@@ -6,6 +6,8 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROUTES, parserBundle } from './build-demos.mjs';
+import { feeClaims } from './demos-gate.mjs';
+import { solanaImpactBps } from '../examples/demo-kit/impact.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ex = (...p) => join(root, 'examples', ...p);
@@ -34,9 +36,27 @@ test('the demo fee: 10 bps to the RouterHouse Squad on Solana, EVM off (owner de
   assert.equal(f.bps, 10); assert.equal(f.solana.enabled, true); assert.equal(f.solana.wallet, SQUAD);
   for (const [mint, acct] of Object.entries(f.solana.tokenAccounts)) { assert.match(mint, /^[1-9A-HJ-NP-Za-km-z]{32,44}$/); assert.match(acct, /^[1-9A-HJ-NP-Za-km-z]{32,44}$/); assert.notEqual(acct, SQUAD); }
   assert.doesNotMatch(JSON.stringify(f), new RegExp(OLD_FEE_WALLET), 'no fee goes to the old Solana fee wallet');
-  assert.equal(f.evm.enabled, false, 'EVM integrator fees are open on Base, BNB Chain and Robinhood Chain, but the demo fee on EVM charges real users: switch it on only in an owner-approved PR that names the RouterHouse Safe per chain');
+  assert.equal(f.evm.enabled, false, 'the demo fee on EVM charges real users: switch it on only in an owner-approved PR that names the RouterHouse Safe per chain');
   for (const to of Object.values(f.evm.recipients)) assert.match(to, /^0x[0-9a-fA-F]{40}$/);
 });
+test('no demo names the chains with integrator fees open: only GET /v1/chains knows (owner report 2026-12-26, a closed-fee line on chains where fees were open)', () => {
+  const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (['node_modules', 'marks', 'chrome', 'fonts'].includes(e.name) ? [] : walk(join(d, e.name))) : [join(d, e.name)]));
+  for (const f of walk(ex('')).filter((x) => /\.(js|mjs|html|md|json|tsx?)$/.test(x))) {
+    const t = readFileSync(f, 'utf8').replace(/\s+/g, ' ');
+    assert.doesNotMatch(t, /integrator fees (are )?(open|closed|not open) on (Base|BNB|Robinhood|Kinetiq|Anubis|Ethereum|Solana)/i, f);
+    assert.doesNotMatch(t, /router v2/i, `${f}: "router v2" is our word, not the visitor's`);
+  }
+});
+
+test('the gate compares what a page says about integrator fees with the live chain list', () => {
+  const open = { name: 'BNB Chain', integratorFees: { open: true } }; const closed = { name: 'Ethereum', integratorFees: { open: false } };
+  assert.equal(feeClaims('No demo fee on this chain yet: integrator fees open with RouterHouse router v2.', open).length, 1);
+  assert.equal(feeClaims('No demo fee: integrator fees are not open on BNB Chain yet.', open).length, 1);
+  assert.equal(feeClaims('Integrator fees are open here.', closed).length, 1);
+  assert.deepEqual(feeClaims('No demo fee on this swap: these demos charge none on EVM chains.', open), []);
+  assert.deepEqual(feeClaims('Integrator fees are open here.', open), []);
+});
+
 test('our own pages carry no inline script and no inline style (the host sends script-src and style-src self)', () => {
   for (const folder of OWN) for (const f of readdirSync(ex(folder)).filter((x) => x.endsWith('.html'))) {
     const html = readFileSync(ex(folder, f), 'utf8');
@@ -186,4 +206,13 @@ test('the featured quote box reserves the venue line before the quote arrives (n
   const src = readFileSync(join(root, 'tools', 'build-demos.mjs'), 'utf8');
   const box = src.split('\n').find((l) => l.includes('id="live"'));
   assert.ok(box && box.includes('class="vline"'), 'the skeleton of #live has the vline row that liveQuote() fills');
+});
+
+// 2026-12-27: the fraction was read as a percent, so a trade that loses 99.54 % showed "Price impact 1.00 %"
+test('Solana price impact: the API sends a fraction, the page shows the real percent', () => {
+  assert.equal(solanaImpactBps({ priceImpactPct: '0.995431084139', priceImpactBps: 9954.31 }), 9954.31);
+  assert.equal(solanaImpactBps({ priceImpactPct: '0.995431084139' }), 9954); assert.equal(solanaImpactBps({ priceImpactPct: '0.0012' }), 12);
+  assert.equal(solanaImpactBps({}), null);
+  const core = readFileSync(ex('demo-kit/core.js'), 'utf8'); assert.match(core, /impactBps: solanaImpactBps\(q\)/); assert.doesNotMatch(core, /priceImpactPct\) \* 100\b/);
+  assert.match(readFileSync(ex('demo-kit/ui.js'), 'utf8'), /q\.impactBps >= HIGH_IMPACT_BPS/);
 });

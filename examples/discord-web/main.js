@@ -46,7 +46,7 @@ put($('side'),
   h('h3', {}, 'What you are looking at'),
   h('p', { class: 'muted' }, 'Every reply is produced by the bot\'s own file, the one you deploy (examples/discord-bot): slash commands answered with embeds and link buttons. It quotes only and holds no key.'),
   h('div', { class: 'panel pb stack' }, h('b', {}, 'Commands'), h('ul', { class: 'legs' }, COMMANDS.map((c) => h('li', {}, icon('terminal'), h('span', {}, h('b', {}, '/' + c.name), ' ', h('span', { class: 'muted' }, c.description)))))),
-  h('div', { class: 'panel pb stack' }, h('div', { class: 'row' }, h('b', {}, 'RouterHouse on Discord'), h('span', { class: 'sp' }), tag('soon', 'Soon')), h('p', { class: 'muted' }, 'RouterHouse has no public Discord bot yet. This demo is the starter for yours.')),
+  h('div', { class: 'panel pb stack' }, h('div', { class: 'row' }, h('b', {}, 'RouterHouse on Discord'), h('span', { class: 'sp' }), tag('live', 'Live')), h('p', { class: 'muted' }, 'It answers in the RouterHouse Discord server. This demo is the starter for your own server.')),
   h('a', { class: 'btn', href: `${REPO}/tree/main/examples/discord-bot`, target: '_blank', rel: 'noopener' }, icon('code'), 'The bot\'s code'),
   h('p', { class: 'risk' }, 'A bot must never ask for a private key or a seed phrase. Swaps can lose money.'));
 run('venues', { chain: 'base' }, '/venues chain:base');

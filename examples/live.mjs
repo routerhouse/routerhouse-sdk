@@ -34,9 +34,9 @@ ok(sol.venues.some((v) => v.enabled) && sol.venues.every((v) => !/orca/i.test(v.
 const usdc = DEFAULT_TOKENS[8453].find((t) => t.symbol === 'USDC');
 const o = await rh.order({ chainId: 8453, inputToken: usdc.address, outputToken: NATIVE, amount: 1000000n, taker: '0x000000000000000000000000000000000000dEaD' }).catch((e) => e);
 ok(isRouterHouseError(o) ? soft(o) || o.code === 'INSUFFICIENT_BALANCE' : o.transaction === null && o.approvals.length >= 1, isRouterHouseError(o) ? `order (USDC sell from an address with no USDC): ${why(o)}` : `order (USDC sell from a fresh address): ${o.approvals.length} approval step(s) first, then the swap`);
-// integrator fees: open where /v1/chains says integratorFees.open (Base, BNB Chain, Robinhood Chain), NOT_OPEN_YET elsewhere
+// integrator fees: open where /v1/chains says integratorFees.open (the API is the only list), NOT_OPEN_YET elsewhere
 const APP = '0x00000000000000000000000000000000000a0a0a';
-ok(chains.filter((c) => c.integratorFees?.open).map((c) => c.chainId).sort((a, b) => a - b).join() === '56,4663,8453', `integrator fees open on: ${chains.filter((c) => c.integratorFees?.open).map((c) => c.chainId).join(', ')}`);
+ok(chains.some((c) => c.chainId === 8453 && c.integratorFees?.open), `integrator fees open on: ${chains.filter((c) => c.integratorFees?.open).map((c) => c.chainId).join(', ')}`);
 try { const f = await rh.quote({ chainId: 8453, inputToken: NATIVE, outputToken: usdc.address, amount: 10n ** 15n, integratorFeeBps: 10, integrator: APP }); ok(f.platformFee.supported === true && f.platformFee.bps === 10 && f.platformFee.recipient.toLowerCase() === APP, `integrator fee on Base: ${f.platformFee.supported ? `${f.platformFee.bps} bps, ${f.platformFee.amount} wei to ${f.platformFee.recipient}` : 'not applied'}`); }
 catch (e) { ok(soft(e), `integrator fee on Base: ${why(e)}`); }
 const closed = chains.find((c) => c.integratorFees && !c.integratorFees.open && DEFAULT_TOKENS[c.chainId]?.length);

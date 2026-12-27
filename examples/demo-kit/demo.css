@@ -279,6 +279,8 @@ html[data-design="blueprint"] .wrap{max-width:1312px}
 }
 @media (max-width:520px){.bmid ul{padding:0 8%}.bmid li span{white-space:normal;overflow:visible;text-align:center;line-height:14px}}
 @media (min-width:700px){.hb.sw{flex:none;max-width:none}}
+/* small phones: the demo's whole name fits beside the chain and the wallet button */
+@media (max-width:420px){.dbar-in{gap:4px}.dbar .hb{padding-inline:6px;gap:4px}.dbar .hb.sw span{white-space:normal;text-align:left;line-height:18px}}
 h1,h2,h3,.ph h3{word-spacing:.08em}
 /* embed mode (?embed=1, the lazy iframes in the docs): the tool alone */
 html.embed [data-chrome],html.embed .dbar,html.embed .pghead,html.embed .toasts-hint{display:none}

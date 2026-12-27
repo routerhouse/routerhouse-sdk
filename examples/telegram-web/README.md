@@ -19,5 +19,5 @@ The page is static files that import `../demo-kit/`, so serve the `examples` fol
 - The visitor signs in their own wallet. Never ask for a key or a seed phrase.
 - Show the fair-price verdict, the token checks and the fees before the wallet opens (`review()` in `demo-kit/ui.js` does).
 - No made-up numbers: when the API cannot be reached, say so.
-- Your own fee: `demo-kit/fees.json` (Solana today. Integrator fees are open on Base, BNB Chain and Robinhood Chain; the
-  demos do not charge one on EVM yet).
+- Your own fee: `demo-kit/fees.json` (Solana today; the demos charge none on EVM
+  chains). `GET /v1/chains` says where an app can add its own (`integratorFees.open`).
