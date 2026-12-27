@@ -21,11 +21,13 @@ const inc = includesPanel(app.demo); put($('inc'), inc);
 fetch('./source.txt').then((r) => (r.ok ? r.text() : null)).then((t) => { if (t) { const ref = inc.querySelector('.codebox'); ref.parentNode.insertBefore(codeBox(t.trim(), `examples/${app.demo.folder}/${app.demo.file}`), ref); } }).catch(() => {});
 
 let px = null; let hist = null; let pairKey = '';
+/** The pair the box shows, or null when this page does not know its chain or a coin: then nothing is drawn, never another pair. */
 function pair() {
-  const chain = chainOf(Number(w.getAttribute('chain') ?? 8453)) ?? chainOf(8453);
+  const chain = chainOf(w.getAttribute('chain') ?? 8453); if (!chain) return null;
   const t = tokensOf(chain.id);
-  const tin = findToken(chain.id, w.getAttribute('sell') ?? '') ?? t[0];
-  const tout = findToken(chain.id, w.getAttribute('buy') ?? '') ?? t.find((x) => x.id !== tin.id);
+  const set = (a) => { const v = w.getAttribute(a); return v ? { v, t: findToken(chain.id, v) } : null; };
+  const sell = set('sell'); const buy = set('buy'); if ((sell && !sell.t) || (buy && !buy.t)) return null;
+  const tin = sell?.t ?? t[0]; const tout = buy?.t ?? t.find((x) => x.id !== tin.id);
   return { chain, tin, tout, amount: toUnits(w.getAttribute('amount') ?? '', tin.decimals) };
 }
 function paintChart(p) {
@@ -46,7 +48,9 @@ function idle(d) {
 }
 let shown = false;
 const run = latest(async (signal) => {
-  const p = pair(); const key = `${p.chain.id}:${p.tin.id}>${p.tout.id}`;
+  const p = pair();
+  if (!p) { pairKey = ''; px = null; hist = null; shown = false; chart.set([], 'This page has no price for the chain or coin in the box.'); $('chart-t').textContent = 'Price'; $('chart-n').textContent = ''; return idle(); }
+  const key = `${p.chain.id}:${p.tin.id}>${p.tout.id}`;
   if (key !== pairKey) { pairKey = key; px = pricePoints(`${p.chain.id}:${p.tin.symbol}>${p.tout.symbol}`); hist = null; shown = false; paintChart(p); loadHistory(p, key); }
   if (!p.amount || !p.tout) return idle();
   if (!shown) { put($('route'), h('div', { class: 'pb' }, skeleton(3, 'tall'))); put($('venues'), h('div', { class: 'pb' }, skeleton(5))); put($('checks'), skeleton(3)); }
