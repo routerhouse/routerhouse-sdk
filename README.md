@@ -128,13 +128,12 @@ const q = await rh.quote({ chainId: 8453, inputToken: NATIVE, outputToken: '0x83
 console.log(q.outAmount, q.venues.map((v) => v.name));
 ```
 
-No npm needed: the widget and the SDK are also hosted, version-pinned, with hashes (`https://routerhouse.xyz/sdk/manifest.json`,
-[docs/distribution/hosted-builds.md](docs/distribution/hosted-builds.md)). Live today: the 0.1.0 files and
-`https://routerhouse.xyz/w.js`, which follows the latest hosted widget. The 0.2.0 paths below go live with the 0.2.0 release:
+No install needed: load the widget from jsDelivr, which serves our npm package. The version is fixed and the browser checks
+the hash. More files: [docs/distribution/hosted-builds.md](docs/distribution/hosted-builds.md).
 
 ```html
-<script src="https://routerhouse.xyz/sdk/0.4.6/routerhouse-widget.js"
-        integrity="sha384-xPsiHWuEldTBKLEKAM6pKYcB7Sd//YpY17fa4DBl52RSZgO8IYUmPtmAbigneWY8"
+<script src="https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.5/dist/routerhouse-widget.js"
+        integrity="sha384-vLyuV51oMNnKF9WQzfjKE9YbbpvP95rHU6db80SfPGl60Ps3dF/cd/Geja6I/LVe"
         crossorigin="anonymous" defer></script>
 <routerhouse-swap chain="8453" sell="ETH" buy="USDC"></routerhouse-swap>
 ```

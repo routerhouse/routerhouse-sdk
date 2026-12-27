@@ -2,7 +2,7 @@
 
 The smallest page that embeds the [Token box](../token-box): a live chart and the RouterHouse swap box for one token, in one tag. This page is also the reference for a launchpad's coin page.
 
-    <script type="module" src="https://routerhouse.xyz/sdk/0.4.0/routerhouse-token.js"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.6/dist/token/routerhouse-token.js"></script>
     <routerhouse-token chain="base" token="0x940181a94A35A4569E4529A3CDfB74e38FD98631" layout="auto" fit></routerhouse-token>
 
 | Attribute | What it does |

@@ -15,6 +15,9 @@ export const PINNED = [
   'docs/distribution/hosted-builds.md',
   'docs/distribution/kits/launchpads.md',
   'README.md',
+  'packages/widget/README.md',
+  'docs/quickstart/token-box.md',
+  'examples/token-chart/README.md',
 ];
 export function repin(text, files) {
   for (const f of files) {
@@ -22,7 +25,16 @@ export function repin(text, files) {
     const re = new RegExp(`sdk/[0-9][0-9A-Za-z.\\-]*/${name}((?:(?!sdk/[0-9])[\\s\\S]){0,400}?)sha384-[A-Za-z0-9+/=]{64}`, 'g');
     text = text.replace(re, (_m, mid) => `${f.path}${mid}${sri(f.bytes)}`);
     text = text.replace(new RegExp(`sdk/[0-9][0-9A-Za-z.\\-]*/${name}`, 'g'), f.path);
+    // the same file on jsDelivr, served from the npm package
+    const npm = f.path.match(/^sdk\/([^/]+)\/(routerhouse-(?:widget|kit|token)\.js)$/); if (!npm) continue;
+    const dir = npm[2] === 'routerhouse-token.js' ? 'dist/token/' : 'dist/';
+    const at = `@routerhouse/widget@${npm[1]}/${dir}${npm[2]}`;
+    const old = `@routerhouse/widget@[0-9][0-9A-Za-z.\\-]*/${dir}${name}`;
+    text = text.replace(new RegExp(`${old}((?:(?!@routerhouse/)[\\s\\S]){0,400}?)sha384-[A-Za-z0-9+/=]{64}`, 'g'), (_m, mid) => `${at}${mid}${sri(f.bytes)}`);
+    text = text.replace(new RegExp(old, 'g'), at);
   }
+  const v = files.find((f) => /^sdk\/[0-9]/.test(f.path))?.path.split('/')[1];
+  if (v) text = text.replace(/@routerhouse\/sdk@[0-9][0-9A-Za-z.\-]*\/dist\/index\.js/g, `@routerhouse/sdk@${v}/dist/index.js`);
   return text;
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

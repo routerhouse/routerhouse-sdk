@@ -61,6 +61,11 @@ test('pins: repin rewrites a version and its hash; examples, the WordPress plugi
   const old = `<script src="${ORIGIN}/sdk/0.0.9/routerhouse-widget.js" integrity="sha384-${'B'.repeat(64)}"></script>`;
   const now = repin(old, files);
   assert.ok(now.includes(w.path) && now.includes(sri(w.bytes)) && !now.includes('0.0.9'));
+  // the same file on jsDelivr (our npm package), and the SDK module there
+  const npm = repin(`<script src="https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.0.9/dist/routerhouse-widget.js" integrity="sha384-${'B'.repeat(64)}"></script> https://cdn.jsdelivr.net/npm/@routerhouse/sdk@0.0.9/dist/index.js`, files);
+  assert.ok(npm.includes(`@routerhouse/widget@${w.version}/dist/routerhouse-widget.js`) && npm.includes(sri(w.bytes)) && npm.includes('/dist/index.js') && !npm.includes('0.0.9'), npm);
+  const t = repin('https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.0.9/dist/token/routerhouse-token.js', files);
+  assert.equal(t, `https://cdn.jsdelivr.net/npm/@routerhouse/widget@${w.version}/dist/token/routerhouse-token.js`);
   if (process.platform === 'linux') execFileSync(process.execPath, [tool('./hosted-pins.mjs'), '--check'], { stdio: 'pipe' });
 });
 

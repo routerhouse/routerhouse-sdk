@@ -1,7 +1,7 @@
 # Token box: a chart and the swap box in one tag
 
 ```html
-<script type="module" src="https://routerhouse.xyz/sdk/0.4.0/routerhouse-token.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.6/dist/token/routerhouse-token.js"></script>
 <routerhouse-token chain="base" token="0x940181a94A35A4569E4529A3CDfB74e38FD98631"></routerhouse-token>
 ```
 
