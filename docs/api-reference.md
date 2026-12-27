@@ -86,7 +86,7 @@ curl -s "https://api.routerhouse.xyz/v1/marks/solana/{mint}"
 | `excludeVenues` | query | string |  | Comma-separated venue ids to leave out. |
 | `platformFeeBps` | query | integer |  | Integrator fee (alias integratorFeeBps). EVM chains: 1..100 bps of what the venue consumes, taken from the input and paid to `integrator` in the same transaction, only on chains listed with integratorFees.open in /v1/chains (RouterHouse FillRouter v2); elsewhere any value above 0 is refused with 422 NOT_SUPPORTED_YET. Solana: 0..1000 bps, paid in the same transaction to feeAccount. |
 | `integrator` | query | string |  | EVM: who receives the integrator fee (aliases feeRecipient). Required with platformFeeBps / integratorFeeBps. |
-| `feeAccount` | query | string |  | Solana only: where the integrator fee goes (a token account of the fee mint, or a wallet when the fee mint is SOL). |
+| `feeAccount` | query | string |  | Solana only: where the integrator fee goes (a token account of the fee mint, or a wallet when the fee mint is SOL). The fee mint is the output unless platformFeeMode=inputMint is sent: for a fee in SOL on a buy with SOL, send platformFeeMode=inputMint. |
 | `feeRecipient` | query | string |  | EVM: alias of integrator. |
 | `private` | query | `1`, `true`, `on` |  | Private mode (same as the X-RouterHouse-Private: 1 header): the call is counted with no chain and no dollar figure and the answer is never cached. No request in any mode stores an IP address or user agent. |
 
@@ -112,7 +112,7 @@ curl -s "https://api.routerhouse.xyz/v1/quote/stream?chainId=8453&inputToken=0x0
 | `excludeVenues` | query | string |  | Comma-separated venue ids to leave out. |
 | `platformFeeBps` | query | integer |  | Integrator fee (alias integratorFeeBps). EVM chains: 1..100 bps of what the venue consumes, taken from the input and paid to `integrator` in the same transaction, only on chains listed with integratorFees.open in /v1/chains (RouterHouse FillRouter v2); elsewhere any value above 0 is refused with 422 NOT_SUPPORTED_YET. Solana: 0..1000 bps, paid in the same transaction to feeAccount. |
 | `integrator` | query | string |  | EVM: who receives the integrator fee (aliases feeRecipient). Required with platformFeeBps / integratorFeeBps. |
-| `feeAccount` | query | string |  | Solana only: where the integrator fee goes (a token account of the fee mint, or a wallet when the fee mint is SOL). |
+| `feeAccount` | query | string |  | Solana only: where the integrator fee goes (a token account of the fee mint, or a wallet when the fee mint is SOL). The fee mint is the output unless platformFeeMode=inputMint is sent: for a fee in SOL on a buy with SOL, send platformFeeMode=inputMint. |
 | `feeRecipient` | query | string |  | EVM: alias of integrator. |
 | `private` | query | `1`, `true`, `on` |  | Private mode (same as the X-RouterHouse-Private: 1 header): the call is counted with no chain and no dollar figure and the answer is never cached. No request in any mode stores an IP address or user agent. |
 
@@ -138,7 +138,7 @@ curl -s "https://api.routerhouse.xyz/v1/quote?chainId=8453&inputToken=0x00000000
 | `excludeVenues` | query | string |  | Comma-separated venue ids to leave out. |
 | `platformFeeBps` | query | integer |  | Integrator fee (alias integratorFeeBps). EVM chains: 1..100 bps of what the venue consumes, taken from the input and paid to `integrator` in the same transaction, only on chains listed with integratorFees.open in /v1/chains (RouterHouse FillRouter v2); elsewhere any value above 0 is refused with 422 NOT_SUPPORTED_YET. Solana: 0..1000 bps, paid in the same transaction to feeAccount. |
 | `integrator` | query | string |  | EVM: who receives the integrator fee (aliases feeRecipient). Required with platformFeeBps / integratorFeeBps. |
-| `feeAccount` | query | string |  | Solana only: where the integrator fee goes (a token account of the fee mint, or a wallet when the fee mint is SOL). |
+| `feeAccount` | query | string |  | Solana only: where the integrator fee goes (a token account of the fee mint, or a wallet when the fee mint is SOL). The fee mint is the output unless platformFeeMode=inputMint is sent: for a fee in SOL on a buy with SOL, send platformFeeMode=inputMint. |
 | `feeRecipient` | query | string |  | EVM: alias of integrator. |
 | `private` | query | `1`, `true`, `on` |  | Private mode (same as the X-RouterHouse-Private: 1 header): the call is counted with no chain and no dollar figure and the answer is never cached. No request in any mode stores an IP address or user agent. |
 | `taker` | query | string or string | yes | The wallet that signs and sends. On Solana: the base58 wallet (alias userPublicKey). The transaction is simulated from it. Aliases: userPublicKey, sender. |
@@ -146,7 +146,7 @@ curl -s "https://api.routerhouse.xyz/v1/quote?chainId=8453&inputToken=0x00000000
 | `checkFunds` | query | boolean |  | Before building, RouterHouse reads the taker's balance of the token sold and of the native coin (SOL on Solana). When it is short, the answer has issues.balance / issues.gas with the numbers, code INSUFFICIENT_BALANCE and transaction: null. checkFunds=false skips the check (e.g. a smart account whose gas is sponsored). |
 | `closeInputAccount` | query | `true`, `false`, `auto` |  | Solana only. Sell all and reclaim the deposit: when the order sells the WHOLE balance of the taker's input token account, that account is closed in the same transaction and its rent deposit returns to the taker as SOL. Free: no fee on the deposit. auto = add the close only when it is safe and fits, never change the route; true = prefer the close (a simpler route may be picked so it fits). The order is never refused because of it: when the close is left out, closeAccount.reason says why (for example not_full_balance). Token and Token-2022. Alias: closeEmptyAccounts. |
 | `recipients` | query | string |  | EVM chains: pay up to 50 recipients from the output in the same wallet batch. A JSON array (URL-encoded) of {"address":"0x…","bps":2500} (a share of the order's minimum out) or {"address":"0x…","amount":"1000000"} (output token base units). The swap pays the TAKER first; then one plain transfer per recipient from the taker's own account; all calls come back as batch.calls (atomic, EIP-5792 wallet_sendCalls) and are simulated together from the taker before the answer. RouterHouse never holds the output. Payouts above the minimum out: 422 RECIPIENTS_EXCEED_MIN_OUT. Not with recipient. Solana: 422 NOT_SUPPORTED. |
-| `ref` | query | string |  | EVM chains: referral link. The 0x address that gets 10 % of RouterHouse's own router fee on this order, booked by RouterHouse and paid with the developer payouts (docs: /earn/#referral). It never changes the fee, the transaction, the recipient or the amounts. Not paid when the taker is the referrer, or on a round trip within 24 h. Anything that is not a 0x address is ignored. Alias: referrer. |
+| `ref` | query | string or string |  | Referral: the wallet (0x on the EVM chains, base58 on Solana) that gets 10 % of RouterHouse's own router fee on this order, booked by RouterHouse and paid with the developer payouts once they open (not open yet; docs: /earn/#referral). It never changes the fee, the transaction, the recipient or the amounts. Not paid when the taker is the referrer, or on a round trip within 24 h; a 0x address is not paid on Solana, nor a Solana wallet on the EVM chains. Anything else is ignored. Alias: referrer. |
 | `batch` | query | boolean |  | true when the taker is a smart account that confirms several calls at once (EIP-5792 wallet_sendCalls). A swap that needs an approval then comes back with approvals[] AND transaction, simulated together, plus batch.calls to send as one atomic batch. Default false. |
 
 ```sh
@@ -252,12 +252,13 @@ curl -s "https://api.routerhouse.xyz/v1/tokens/solana/{mint}"
 
 ## GET /v1/tokens/{chainId}/{address}
 
-**Coin facts for a token (widgets and coin cards).** Name, symbol, decimals and logo; the USD price (a reference price for well-known tokens, else the Gully Core index, else a $20 RouterHouse buy quote with the router fee taken off); market cap = price x total supply (fully diluted); the depth of the pool the route delivers the token from, with thin = under $500; a 24 h price series (the Gully Core pool's own trades, else RouterHouse quote prices sampled when the coin is looked at); the 24 h change once a point 20-30 h old exists; and whether the route is a launchpad bonding curve. A number that cannot be read is null (unpriced = true), never zero or a sample. Cached 30 s. EVM chains only.
+**Coin facts for a token (widgets and coin cards).** Name, symbol, decimals and logo; the USD price (a reference price for well-known tokens, else the Gully Core index, else a $20 RouterHouse buy quote with the router fee taken off); market cap = price x total supply (fully diluted); the depth of the pool the route delivers the token from, with thin = under $500; a 24 h price series (the Gully Core pool's own trades, else RouterHouse quote prices sampled when the coin is looked at); the 24 h change once a point 20-30 h old exists; and whether the route is a launchpad bonding curve. A number that cannot be read is null (unpriced = true), never zero or a sample. The answer waits until every part is read or has run out of time (a coin nobody asked for lately can take some seconds). With partial=1 it comes within about a second: a part that is still being read has parts.<name>.state = not-read-yet and is null, and pending is true; ask again after a second. Cached 30 s once everything is read. EVM chains only.
 
 | parameter | in | type | required | description |
 |---|---|---|---|---|
 | `chainId` | path | integer | yes |  |
 | `address` | path | string | yes |  |
+| `partial` | query | `1` |  | 1 = answer within about a second, with the parts read so far |
 
 Answer: [`TokenFacts`](#tokenfacts).
 
@@ -302,12 +303,13 @@ curl -s "https://api.routerhouse.xyz/v1/launchpad/requests"
 
 ## GET /v1/launchpad/tokens/{chain}/{address}
 
-**Launchpad kit: token page data.** What a token page shows, from one call: name, symbol, logo, USD price, market cap, liquidity (thin = under $500), 24 h volume and trade count from the trades read, 24 h change, the market the trades come from, launchpad curve state, and coverage (historyFrom says where the trade data starts). links.page is the public token page (app.routerhouse.xyz/token/<chain>/<address>/, indexable, its share card is .../card.png, a 1200 x 630 PNG); tradesRead counts the trades read so far. Trades are read from the chain on the first ask for a token and extended while it keeps being asked for; holders are not read yet (null). A value that cannot be read is null. coverage.state is read, curve-not-read (the token sits on a launchpad curve that is not read: coverage.launchpad names it) or no-market; unless it is read, coverage carries requestId, requestUrl and checkUrl to ask for the launchpad to be added. Launchpad data reads have a fair-use limit per key or address and per browser origin (429 LAUNCHPAD_FAIR_USE with Retry-After); first reads of new tokens count more.
+**Launchpad kit: token page data.** What a token page shows, from one call: name, symbol, logo, USD price, market cap, liquidity (thin = under $500), 24 h volume and trade count from the trades read, 24 h change, the market the trades come from, launchpad curve state, and coverage (historyFrom says where the trade data starts). links.page is the public token page (app.routerhouse.xyz/token/<chain>/<address>/, indexable, its share card is .../card.png, a 1200 x 630 PNG); tradesRead counts the trades read so far. Trades are read from the chain on the first ask for a token and extended while it keeps being asked for; holders are not read yet (null). A value that cannot be read is null. The answer waits for every part, up to its time limit. With partial=1 it comes within about 1.5 seconds: with pending = true a part is still being read (parts names it) or the markets are still being looked for (coverage.state = reading); ask again after a second or two. coverage.state is read, reading, curve-not-read (the token sits on a launchpad curve that is not read: coverage.launchpad names it) or no-market; unless it is read or reading, coverage carries requestId, requestUrl and checkUrl to ask for the launchpad to be added. Launchpad data reads have a fair-use limit per key or address and per browser origin (429 LAUNCHPAD_FAIR_USE with Retry-After); first reads of new tokens count more. priceRule: 2 = prices from trades follow this rule: only trades of $1 or more in pools holding at least $500 set a price (launch curves always count, because their price is a formula; a pool whose depth cannot be read, such as Uniswap v4, counts only while no pool known to be deep trades; a coin with only thin pools is priced from its deepest one). priceThin: true = no trading curve and no pool known to hold $500 stands behind the price. Volume counts every trade with a dollar value. The field is left out while the stored prices of a coin are not checked yet.
 
 | parameter | in | type | required | description |
 |---|---|---|---|---|
 | `chain` | path | `8453`, `56`, `4663`, `99901`, `6714`, `1` or `solana` | yes | An EVM chain id or solana |
 | `address` | path | string | yes | The token address (EVM) or mint (Solana) |
+| `partial` | query | `1` |  | 1 = answer within about 1.5 seconds, with the parts read so far |
 
 Answer: [`LaunchpadToken`](#launchpadtoken).
 
@@ -317,7 +319,7 @@ curl -s "https://api.routerhouse.xyz/v1/launchpad/tokens/{chain}/{address}"
 
 ## GET /v1/launchpad/tokens/{chain}/{address}/trades
 
-**Launchpad kit: trades feed of a token.** Newest first. side is from the token's point of view. usd and priceUsd are null when the quote token has no reference price. Page with before = the next value of the page before.
+**Launchpad kit: trades feed of a token.** Newest first. side is from the token's point of view. usd and priceUsd are null when the quote token has no reference price. Page with before = the next value of the page before. setsPrice says whether a trade counts for the price; false = volume only. priceRule: 2 = prices from trades follow this rule: only trades of $1 or more in pools holding at least $500 set a price (launch curves always count, because their price is a formula; a pool whose depth cannot be read, such as Uniswap v4, counts only while no pool known to be deep trades; a coin with only thin pools is priced from its deepest one). priceThin: true = no trading curve and no pool known to hold $500 stands behind the price. Volume counts every trade with a dollar value. The field is left out while the stored prices of a coin are not checked yet.
 
 | parameter | in | type | required | description |
 |---|---|---|---|---|
@@ -325,6 +327,7 @@ curl -s "https://api.routerhouse.xyz/v1/launchpad/tokens/{chain}/{address}"
 | `address` | path | string | yes | The token address (EVM) or mint (Solana) |
 | `limit` | query | integer |  | Trades per page |
 | `before` | query | string |  | next of the page before |
+| `partial` | query | `1` |  | 1 = answer within about 1.5 seconds, with the parts read so far |
 
 Answer: [`LaunchpadTrades`](#launchpadtrades).
 
@@ -334,7 +337,7 @@ curl -s "https://api.routerhouse.xyz/v1/launchpad/tokens/{chain}/{address}/trade
 
 ## GET /v1/launchpad/tokens/{chain}/{address}/candles
 
-**Launchpad kit: price candles of a token.** Candles in US dollars built from the trades read: [bucket start (unix seconds), open, high, low, close, volumeUsd], oldest first; a bucket with no trade is left out. source = trades, or samples (RouterHouse price samples when no trades are read: volume null), or none.
+**Launchpad kit: price candles of a token.** Candles in US dollars built from the trades read: [bucket start (unix seconds), open, high, low, close, volumeUsd], oldest first; a bucket with no trade is left out. source = trades, or samples (RouterHouse price samples when no trades are read: volume null), or none. priceRule: 2 = prices from trades follow this rule: only trades of $1 or more in pools holding at least $500 set a price (launch curves always count, because their price is a formula; a pool whose depth cannot be read, such as Uniswap v4, counts only while no pool known to be deep trades; a coin with only thin pools is priced from its deepest one). priceThin: true = no trading curve and no pool known to hold $500 stands behind the price. Volume counts every trade with a dollar value. The field is left out while the stored prices of a coin are not checked yet. A bucket whose stored price was not reliable and cannot be worked out again is left out, and the notes say how many.
 
 | parameter | in | type | required | description |
 |---|---|---|---|---|
@@ -342,6 +345,7 @@ curl -s "https://api.routerhouse.xyz/v1/launchpad/tokens/{chain}/{address}/trade
 | `address` | path | string | yes | The token address (EVM) or mint (Solana) |
 | `interval` | query | `1m`, `5m`, `15m`, `1h`, `4h`, `1d` |  | Candle size |
 | `limit` | query | integer |  | Candles |
+| `partial` | query | `1` |  | 1 = answer within about 1.5 seconds, with the parts read so far |
 
 Answer: [`LaunchpadCandles`](#launchpadcandles).
 
@@ -1095,7 +1099,7 @@ Everything in `Quote`, plus the fields below.
 | `gullyCorePoolFeeBps` | integer |  |
 | `fillRouter` | object or null |  |
 | `integratorFees` | object | Integrator fees on this chain. EVM: open where RouterHouse FillRouter v2 is live, up to 100 bps (platformFeeBps + integrator). Solana: open, up to 1000 bps (platformFeeBps + feeAccount). |
-| `ordersOpen` | boolean | False on a chain served for quotes whose swaps are not open yet (Ethereum until RouterHouse's first proof swaps there): POST /v1/order answers 422 NOT_OPEN_YET. Also false while ordersPaused is set. |
+| `ordersOpen` | boolean | False on a chain served for quotes whose swaps are not open yet (Ethereum today): POST /v1/order answers 422 NOT_OPEN_YET. Also false while ordersPaused is set. |
 | `ordersPaused` | object or null | Set while swaps through outside venues are paused on this chain: the router served there is not the RouterHouse router, so /v1/order answers 422 ROUTER_PAUSED. Quotes stay on. Clears by itself when the RouterHouse router is served again. |
 
 ### ChainList
@@ -1379,16 +1383,18 @@ Everything in `SolanaQuote`, plus the fields below.
 
 | field | type | notes |
 |---|---|---|
-| `trades` | `live`, `none` |  |
-| `candles` | `live`, `samples`, `none` |  |
+| `rereading` | boolean | true = the history of this token is being read again from the chain: older trades and candles are missing until it is done. Absent otherwise. Also on the trades and candles answers |
+| `trades` | `live`, `behind`, `none` | behind = the newest trades are not read yet: newestTradeAt says how far they are, and volume24h has no figures |
+| `candles` | `live`, `behind`, `samples`, `none` |  |
+| `newestTradeAt` | string or null | Time of the newest trade read |
 | `holders` | string |  |
 | `historyFrom` | string or null |  |
 | `backfill` | string or null |  |
 | `markets` | integer |  |
 | `text` | string |  |
-| `state` | `read`, `curve-not-read`, `read-failed`, `no-market` | read: a market is read. curve-not-read: the token sits on a launchpad curve that is not read. read-failed: the chain could not be read just now, ask again in a minute. no-market: no market was found |
+| `state` | `read`, `reading`, `curve-not-read`, `read-failed`, `no-market` | read: a market is read. reading: the markets are being looked for now, ask again in a few seconds. curve-not-read: the token sits on a launchpad curve that is not read. read-failed: the chain could not be read just now, ask again in a minute. no-market: no market was found |
 | `launchpad` | string or null | The launchpad the token is on, when known |
-| `requestId` | string or null | lpq_<12 hex>, null when state is read |
+| `requestId` | string or null | lpq_<12 hex>, null when state is read or reading |
 | `requestUrl` | string or null | The page that says how a launchpad asks to be added |
 | `checkUrl` | string or null |  |
 
@@ -1396,6 +1402,10 @@ Everything in `SolanaQuote`, plus the fields below.
 
 | field | type | notes |
 |---|---|---|
+| `parts` | object | One entry per part of the answer: price, liquidity, supply, route, chart; also curve, markets, name where they are late |
+| `pending` | boolean | true = a part is still being read: ask again after a second. Absent once everything is in |
+| `priceRule` | integer | 2 = prices from trades follow the price rule; left out while the stored prices of the coin are not checked yet |
+| `priceThin` | boolean | true = the price comes only from thin pools, or from pools whose depth cannot be read. Present together with priceRule |
 | `chainId` | integer or string |  |
 | `address` | string |  |
 | `symbol` | string or null |  |
@@ -1403,9 +1413,14 @@ Everything in `SolanaQuote`, plus the fields below.
 | `decimals` | integer or null |  |
 | `logo` | string or null |  |
 | `price` | object or null |  |
-| `marketCap` | object or null |  |
+| `marketCap` | object or null | Price x supplyWithoutBurned: coins in the burn addresses (0x0 and 0x…dEaD; Solana: the incinerator) are taken off, locked coins are not. null when the price or the burned coins could not be read; notes says which. |
+| `fullyDiluted` | object or null | Price x totalSupply, burned coins included. Not the market cap. |
+| `totalSupply` | number or null | The total supply in whole coins, burned coins included. |
+| `supplyWithoutBurned` | number or null | totalSupply minus the coins held by the burn addresses, read at the same block. null = the burn addresses could not be read. |
+| `supplyBlock` | integer or null | The block (Solana: slot) both supplies were read at. |
 | `liquidity` | object or null |  |
-| `volume24h` | object or null |  |
+| `volume24h` | object or null | usd is the whole volume or null (never 0) while the last 24 hours are not fully known, or when trades in the window have no dollar value (unpricedTrades = how many, unpricedSince = the time of the first of them, pricedUsd = the sum of the others). atLeastUsd = the sum of what is known, present only when some trades are left out and at least 95 % of the trades read have a dollar value: always show it with the words at least. readSince = trades from this time on are read, older ones are still coming. tooBusy = the token trades too often for every trade to be read, so there is no volume; complete says whether every trade was read and valued; newestTradeAt = time of the newest trade read; readTo (Solana) = the time up to which every trade was looked for; behindMin = minutes behind, when behind |
+| `change24hBasis` | `trades`, `quote-samples`, `null` | What change24hPct compares: trades of the last 24 hours, or prices RouterHouse sampled 20 to 30 hours ago and now |
 | `change24hPct` | number or null |  |
 | `market` | object or null |  |
 | `curve` | object |  |
@@ -1420,6 +1435,9 @@ Everything in `SolanaQuote`, plus the fields below.
 
 | field | type | notes |
 |---|---|---|
+| `pending` | boolean | true = the markets are still being looked for: ask again in a few seconds |
+| `priceRule` | integer | 2 = prices from trades follow the price rule; left out while the stored prices of the coin are not checked yet |
+| `priceThin` | boolean | true = the price comes only from thin pools, or from pools whose depth cannot be read. Present together with priceRule |
 | `chainId` | integer or string |  |
 | `address` | string |  |
 | `trades` | object[] |  |
@@ -1427,12 +1445,19 @@ Everything in `SolanaQuote`, plus the fields below.
 | `source` | string |  |
 | `market` | object or null |  |
 | `historyFrom` | string or null |  |
+| `newestTradeAt` | string or null | Time of the newest trade read |
+| `behind` | boolean | true = the newest trades of this token are not read yet |
 | `notes` | string[] |  |
 
 ### LaunchpadCandles
 
 | field | type | notes |
 |---|---|---|
+| `pending` | boolean | true = the markets are still being looked for: ask again in a few seconds |
+| `priceRule` | integer | 2 = prices from trades follow the price rule; left out while the stored prices of the coin are not checked yet |
+| `priceThin` | boolean | true = the price comes only from thin pools, or from pools whose depth cannot be read. Present together with priceRule |
+| `complete` | boolean | true = every trade of the last 24 hours is read, and the last close is near the price now |
+| `incompleteWhy` | string | Why complete is false |
 | `chainId` | integer or string |  |
 | `address` | string |  |
 | `interval` | string |  |
@@ -1440,6 +1465,8 @@ Everything in `SolanaQuote`, plus the fields below.
 | `candles` | number or null[][] |  |
 | `source` | `trades`, `samples`, `none` |  |
 | `historyFrom` | string or null |  |
+| `newestTradeAt` | string or null | Time of the newest trade read |
+| `behind` | boolean | true = the newest trades of this token are not read yet |
 | `notes` | string[] |  |
 
 ### SolanaTokenFacts
@@ -1462,6 +1489,11 @@ Everything in `SolanaQuote`, plus the fields below.
 | `price` | object or null |  |
 | `unpriced` | boolean |  |
 | `marketCapUsd` | integer or null |  |
+| `marketCap` | object or null | Price x supplyWithoutBurned: coins in the burn addresses (0x0 and 0x…dEaD; Solana: the incinerator) are taken off, locked coins are not. null when the price or the burned coins could not be read; notes says which. |
+| `fullyDiluted` | object or null | Price x totalSupply, burned coins included. Not the market cap. |
+| `totalSupply` | number or null | The total supply in whole coins, burned coins included. |
+| `supplyWithoutBurned` | number or null | totalSupply minus the coins held by the burn addresses, read at the same block. null = the burn addresses could not be read. |
+| `supplyBlock` | integer or null | The block (Solana: slot) both supplies were read at. |
 | `liquidity` | null |  |
 | `checks` | object or null |  |
 | `readAt` | string |  |
@@ -1471,6 +1503,9 @@ Everything in `SolanaQuote`, plus the fields below.
 
 | field | type | notes |
 |---|---|---|
+| `parts` | object | One entry per part of the answer: price, liquidity, supply, route, chart; also curve, markets, name where they are late |
+| `pending` | boolean | true = a part is still being read: ask again after a second. Absent once everything is in |
+| `readAt` | string |  |
 | `chainId` | integer |  |
 | `address` | string |  |
 | `symbol` | string or null |  |
@@ -1480,15 +1515,18 @@ Everything in `SolanaQuote`, plus the fields below.
 | `testToken` | string or null |  |
 | `priceUsd` | number or null |  |
 | `price` | object or null |  |
-| `unpriced` | boolean |  |
+| `unpriced` | boolean | true only when every price read is in and none has a price. A price still being read or not readable is false, with parts.price.state |
 | `marketCapUsd` | integer or null |  |
-| `marketCap` | object or null |  |
+| `marketCap` | object or null | Price x supplyWithoutBurned: coins in the burn addresses (0x0 and 0x…dEaD; Solana: the incinerator) are taken off, locked coins are not. null when the price or the burned coins could not be read; notes says which. |
+| `fullyDiluted` | object or null | Price x totalSupply, burned coins included. Not the market cap. |
+| `totalSupply` | number or null | The total supply in whole coins, burned coins included. |
+| `supplyWithoutBurned` | number or null | totalSupply minus the coins held by the burn addresses, read at the same block. null = the burn addresses could not be read. |
+| `supplyBlock` | integer or null | The block (Solana: slot) both supplies were read at. |
 | `liquidity` | object or null |  |
 | `change24hPct` | number or null |  |
 | `chart` | object |  |
 | `curve` | object |  |
 | `route` | object or null |  |
-| `readAt` | string |  |
 | `notes` | string[] |  |
 
 ### Venue
@@ -1518,6 +1556,7 @@ Everything in `SolanaQuote`, plus the fields below.
 |---|---|---|
 | `chainId` | integer or string |  |
 | `routerFee` | object |  |
+| `orderPrograms` | object or null | Solana: the closed list of programs an order may call. standard = Solana's own programs, venues = the program of every venue the router serves. The router refuses to build an order that calls any other. null = not read right now |
 | `registrySha256` | string |  |
 | `routers` | object |  |
 | `routerFeeBps` | integer or null |  |

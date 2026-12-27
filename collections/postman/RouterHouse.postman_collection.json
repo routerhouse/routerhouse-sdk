@@ -268,7 +268,7 @@
                 {
                   "key": "feeAccount",
                   "value": "",
-                  "description": "Solana only: where the integrator fee goes (a token account of the fee mint, or a wallet when the fee mint is SOL).",
+                  "description": "Solana only: where the integrator fee goes (a token account of the fee mint, or a wallet when the fee mint is SOL). The fee mint is the output unless platformFeeMode=inputMint is sent: for a fee in SOL on a buy with SOL, send platformFeeMode=inputMint.",
                   "disabled": true
                 },
                 {
@@ -383,7 +383,7 @@
                 {
                   "key": "feeAccount",
                   "value": "",
-                  "description": "Solana only: where the integrator fee goes (a token account of the fee mint, or a wallet when the fee mint is SOL).",
+                  "description": "Solana only: where the integrator fee goes (a token account of the fee mint, or a wallet when the fee mint is SOL). The fee mint is the output unless platformFeeMode=inputMint is sent: for a fee in SOL on a buy with SOL, send platformFeeMode=inputMint.",
                   "disabled": true
                 },
                 {
@@ -498,7 +498,7 @@
                 {
                   "key": "feeAccount",
                   "value": "",
-                  "description": "Solana only: where the integrator fee goes (a token account of the fee mint, or a wallet when the fee mint is SOL).",
+                  "description": "Solana only: where the integrator fee goes (a token account of the fee mint, or a wallet when the fee mint is SOL). The fee mint is the output unless platformFeeMode=inputMint is sent: for a fee in SOL on a buy with SOL, send platformFeeMode=inputMint.",
                   "disabled": true
                 },
                 {
@@ -545,7 +545,7 @@
                 {
                   "key": "ref",
                   "value": "",
-                  "description": "EVM chains: referral link. The 0x address that gets 10 % of RouterHouse's own router fee on this order, booked by RouterHouse and paid with the developer payouts (docs: /earn/#referral). It never changes the fee, the transaction, the recipient or the amounts. Not paid when the taker is the referrer, or on a round trip within 24 h. Anything that is not a 0x address is ignored. Alias: referrer.",
+                  "description": "Referral: the wallet (0x on the EVM chains, base58 on Solana) that gets 10 % of RouterHouse's own router fee on this order, booked by RouterHouse and paid with the developer payouts once they open (not open yet; docs: /earn/#referral). It never changes the fee, the transaction, the recipient or the amounts. Not paid when the taker is the referrer, or on a round trip within 24 h; a 0x address is not paid on Solana, nor a Solana wallet on the EVM chains. Anything else is ignored. Alias: referrer.",
                   "disabled": true
                 },
                 {
@@ -842,7 +842,7 @@
           "name": "Coin facts for a token (widgets and coin cards)",
           "request": {
             "method": "GET",
-            "description": "Name, symbol, decimals and logo; the USD price (a reference price for well-known tokens, else the Gully Core index, else a $20 RouterHouse buy quote with the router fee taken off); market cap = price x total supply (fully diluted); the depth of the pool the route delivers the token from, with thin = under $500; a 24 h price series (the Gully Core pool's own trades, else RouterHouse quote prices sampled when the coin is looked at); the 24 h change once a point 20-30 h old exists; and whether the route is a launchpad bonding curve. A number that cannot be read is null (unpriced = true), never zero or a sample. Cached 30 s. EVM chains only.",
+            "description": "Name, symbol, decimals and logo; the USD price (a reference price for well-known tokens, else the Gully Core index, else a $20 RouterHouse buy quote with the router fee taken off); market cap = price x total supply (fully diluted); the depth of the pool the route delivers the token from, with thin = under $500; a 24 h price series (the Gully Core pool's own trades, else RouterHouse quote prices sampled when the coin is looked at); the 24 h change once a point 20-30 h old exists; and whether the route is a launchpad bonding curve. A number that cannot be read is null (unpriced = true), never zero or a sample. The answer waits until every part is read or has run out of time (a coin nobody asked for lately can take some seconds). With partial=1 it comes within about a second: a part that is still being read has parts.<name>.state = not-read-yet and is null, and pending is true; ask again after a second. Cached 30 s once everything is read. EVM chains only.",
             "header": [
               {
                 "key": "Accept",
@@ -862,6 +862,14 @@
                 "tokens",
                 ":chainId",
                 ":address"
+              ],
+              "query": [
+                {
+                  "key": "partial",
+                  "value": "1",
+                  "description": "1 = answer within about a second, with the parts read so far",
+                  "disabled": true
+                }
               ],
               "variable": [
                 {
@@ -991,7 +999,7 @@
           "name": "Launchpad kit: token page data",
           "request": {
             "method": "GET",
-            "description": "What a token page shows, from one call: name, symbol, logo, USD price, market cap, liquidity (thin = under $500), 24 h volume and trade count from the trades read, 24 h change, the market the trades come from, launchpad curve state, and coverage (historyFrom says where the trade data starts). links.page is the public token page (app.routerhouse.xyz/token/<chain>/<address>/, indexable, its share card is .../card.png, a 1200 x 630 PNG); tradesRead counts the trades read so far. Trades are read from the chain on the first ask for a token and extended while it keeps being asked for; holders are not read yet (null). A value that cannot be read is null. coverage.state is read, curve-not-read (the token sits on a launchpad curve that is not read: coverage.launchpad names it) or no-market; unless it is read, coverage carries requestId, requestUrl and checkUrl to ask for the launchpad to be added. Launchpad data reads have a fair-use limit per key or address and per browser origin (429 LAUNCHPAD_FAIR_USE with Retry-After); first reads of new tokens count more.",
+            "description": "What a token page shows, from one call: name, symbol, logo, USD price, market cap, liquidity (thin = under $500), 24 h volume and trade count from the trades read, 24 h change, the market the trades come from, launchpad curve state, and coverage (historyFrom says where the trade data starts). links.page is the public token page (app.routerhouse.xyz/token/<chain>/<address>/, indexable, its share card is .../card.png, a 1200 x 630 PNG); tradesRead counts the trades read so far. Trades are read from the chain on the first ask for a token and extended while it keeps being asked for; holders are not read yet (null). A value that cannot be read is null. The answer waits for every part, up to its time limit. With partial=1 it comes within about 1.5 seconds: with pending = true a part is still being read (parts names it) or the markets are still being looked for (coverage.state = reading); ask again after a second or two. coverage.state is read, reading, curve-not-read (the token sits on a launchpad curve that is not read: coverage.launchpad names it) or no-market; unless it is read or reading, coverage carries requestId, requestUrl and checkUrl to ask for the launchpad to be added. Launchpad data reads have a fair-use limit per key or address and per browser origin (429 LAUNCHPAD_FAIR_USE with Retry-After); first reads of new tokens count more. priceRule: 2 = prices from trades follow this rule: only trades of $1 or more in pools holding at least $500 set a price (launch curves always count, because their price is a formula; a pool whose depth cannot be read, such as Uniswap v4, counts only while no pool known to be deep trades; a coin with only thin pools is priced from its deepest one). priceThin: true = no trading curve and no pool known to hold $500 stands behind the price. Volume counts every trade with a dollar value. The field is left out while the stored prices of a coin are not checked yet.",
             "header": [
               {
                 "key": "Accept",
@@ -1013,6 +1021,14 @@
                 ":chain",
                 ":address"
               ],
+              "query": [
+                {
+                  "key": "partial",
+                  "value": "1",
+                  "description": "1 = answer within about 1.5 seconds, with the parts read so far",
+                  "disabled": true
+                }
+              ],
               "variable": [
                 {
                   "key": "chain",
@@ -1030,7 +1046,7 @@
           "name": "Launchpad kit: trades feed of a token",
           "request": {
             "method": "GET",
-            "description": "Newest first. side is from the token's point of view. usd and priceUsd are null when the quote token has no reference price. Page with before = the next value of the page before.",
+            "description": "Newest first. side is from the token's point of view. usd and priceUsd are null when the quote token has no reference price. Page with before = the next value of the page before. setsPrice says whether a trade counts for the price; false = volume only. priceRule: 2 = prices from trades follow this rule: only trades of $1 or more in pools holding at least $500 set a price (launch curves always count, because their price is a formula; a pool whose depth cannot be read, such as Uniswap v4, counts only while no pool known to be deep trades; a coin with only thin pools is priced from its deepest one). priceThin: true = no trading curve and no pool known to hold $500 stands behind the price. Volume counts every trade with a dollar value. The field is left out while the stored prices of a coin are not checked yet.",
             "header": [
               {
                 "key": "Accept",
@@ -1065,6 +1081,12 @@
                   "value": "",
                   "description": "next of the page before",
                   "disabled": true
+                },
+                {
+                  "key": "partial",
+                  "value": "1",
+                  "description": "1 = answer within about 1.5 seconds, with the parts read so far",
+                  "disabled": true
                 }
               ],
               "variable": [
@@ -1084,7 +1106,7 @@
           "name": "Launchpad kit: price candles of a token",
           "request": {
             "method": "GET",
-            "description": "Candles in US dollars built from the trades read: [bucket start (unix seconds), open, high, low, close, volumeUsd], oldest first; a bucket with no trade is left out. source = trades, or samples (RouterHouse price samples when no trades are read: volume null), or none.",
+            "description": "Candles in US dollars built from the trades read: [bucket start (unix seconds), open, high, low, close, volumeUsd], oldest first; a bucket with no trade is left out. source = trades, or samples (RouterHouse price samples when no trades are read: volume null), or none. priceRule: 2 = prices from trades follow this rule: only trades of $1 or more in pools holding at least $500 set a price (launch curves always count, because their price is a formula; a pool whose depth cannot be read, such as Uniswap v4, counts only while no pool known to be deep trades; a coin with only thin pools is priced from its deepest one). priceThin: true = no trading curve and no pool known to hold $500 stands behind the price. Volume counts every trade with a dollar value. The field is left out while the stored prices of a coin are not checked yet. A bucket whose stored price was not reliable and cannot be worked out again is left out, and the notes say how many.",
             "header": [
               {
                 "key": "Accept",
@@ -1118,6 +1140,12 @@
                   "key": "limit",
                   "value": "20",
                   "description": "Candles",
+                  "disabled": true
+                },
+                {
+                  "key": "partial",
+                  "value": "1",
+                  "description": "1 = answer within about 1.5 seconds, with the parts read so far",
                   "disabled": true
                 }
               ],

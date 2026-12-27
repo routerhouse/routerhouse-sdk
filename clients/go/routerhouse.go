@@ -603,112 +603,146 @@ type LaunchpadRequestReceipt struct {
 
 // LaunchpadCoverageState is the LaunchpadCoverageState schema of the RouterHouse Order API.
 type LaunchpadCoverageState struct {
-	Trades      string  `json:"trades,omitempty"`
-	Candles     string  `json:"candles,omitempty"`
-	Holders     string  `json:"holders,omitempty"`
-	HistoryFrom *string `json:"historyFrom,omitempty"`
-	Backfill    *string `json:"backfill,omitempty"`
-	Markets     int64   `json:"markets,omitempty"`
-	Text        string  `json:"text,omitempty"`
-	State       string  `json:"state,omitempty"`
-	Launchpad   *string `json:"launchpad,omitempty"`
-	RequestID   *string `json:"requestId,omitempty"`
-	RequestURL  *string `json:"requestUrl,omitempty"`
-	CheckURL    *string `json:"checkUrl,omitempty"`
+	Rereading     bool    `json:"rereading,omitempty"`
+	Trades        string  `json:"trades,omitempty"`
+	Candles       string  `json:"candles,omitempty"`
+	NewestTradeAt *string `json:"newestTradeAt,omitempty"`
+	Holders       string  `json:"holders,omitempty"`
+	HistoryFrom   *string `json:"historyFrom,omitempty"`
+	Backfill      *string `json:"backfill,omitempty"`
+	Markets       int64   `json:"markets,omitempty"`
+	Text          string  `json:"text,omitempty"`
+	State         string  `json:"state,omitempty"`
+	Launchpad     *string `json:"launchpad,omitempty"`
+	RequestID     *string `json:"requestId,omitempty"`
+	RequestURL    *string `json:"requestUrl,omitempty"`
+	CheckURL      *string `json:"checkUrl,omitempty"`
 }
 
 // LaunchpadToken is the LaunchpadToken schema of the RouterHouse Order API.
 type LaunchpadToken struct {
-	ChainID      json.RawMessage            `json:"chainId,omitempty"`
-	Address      string                     `json:"address,omitempty"`
-	Symbol       *string                    `json:"symbol,omitempty"`
-	Name         *string                    `json:"name,omitempty"`
-	Decimals     *int64                     `json:"decimals,omitempty"`
-	Logo         *string                    `json:"logo,omitempty"`
-	Price        map[string]json.RawMessage `json:"price,omitempty"`
-	MarketCap    map[string]json.RawMessage `json:"marketCap,omitempty"`
-	Liquidity    map[string]json.RawMessage `json:"liquidity,omitempty"`
-	Volume24h    map[string]json.RawMessage `json:"volume24h,omitempty"`
-	Change24hPct json.RawMessage            `json:"change24hPct,omitempty"`
-	Market       map[string]json.RawMessage `json:"market,omitempty"`
-	Curve        map[string]json.RawMessage `json:"curve,omitempty"`
-	Holders      map[string]json.RawMessage `json:"holders,omitempty"`
-	Coverage     LaunchpadCoverageState     `json:"coverage,omitempty"`
-	Swap         map[string]json.RawMessage `json:"swap,omitempty"`
-	Links        map[string]json.RawMessage `json:"links,omitempty"`
-	UpdatedAt    string                     `json:"updatedAt,omitempty"`
-	Notes        []string                   `json:"notes,omitempty"`
+	Parts               map[string]json.RawMessage `json:"parts,omitempty"`
+	Pending             bool                       `json:"pending,omitempty"`
+	PriceRule           int64                      `json:"priceRule,omitempty"`
+	PriceThin           bool                       `json:"priceThin,omitempty"`
+	ChainID             json.RawMessage            `json:"chainId,omitempty"`
+	Address             string                     `json:"address,omitempty"`
+	Symbol              *string                    `json:"symbol,omitempty"`
+	Name                *string                    `json:"name,omitempty"`
+	Decimals            *int64                     `json:"decimals,omitempty"`
+	Logo                *string                    `json:"logo,omitempty"`
+	Price               map[string]json.RawMessage `json:"price,omitempty"`
+	MarketCap           map[string]json.RawMessage `json:"marketCap,omitempty"`
+	FullyDiluted        map[string]json.RawMessage `json:"fullyDiluted,omitempty"`
+	TotalSupply         json.RawMessage            `json:"totalSupply,omitempty"`
+	SupplyWithoutBurned json.RawMessage            `json:"supplyWithoutBurned,omitempty"`
+	SupplyBlock         *int64                     `json:"supplyBlock,omitempty"`
+	Liquidity           map[string]json.RawMessage `json:"liquidity,omitempty"`
+	Volume24h           map[string]json.RawMessage `json:"volume24h,omitempty"`
+	Change24hBasis      *string                    `json:"change24hBasis,omitempty"`
+	Change24hPct        json.RawMessage            `json:"change24hPct,omitempty"`
+	Market              map[string]json.RawMessage `json:"market,omitempty"`
+	Curve               map[string]json.RawMessage `json:"curve,omitempty"`
+	Holders             map[string]json.RawMessage `json:"holders,omitempty"`
+	Coverage            LaunchpadCoverageState     `json:"coverage,omitempty"`
+	Swap                map[string]json.RawMessage `json:"swap,omitempty"`
+	Links               map[string]json.RawMessage `json:"links,omitempty"`
+	UpdatedAt           string                     `json:"updatedAt,omitempty"`
+	Notes               []string                   `json:"notes,omitempty"`
 }
 
 // LaunchpadTrades is the LaunchpadTrades schema of the RouterHouse Order API.
 type LaunchpadTrades struct {
-	ChainID     json.RawMessage              `json:"chainId,omitempty"`
-	Address     string                       `json:"address,omitempty"`
-	Trades      []map[string]json.RawMessage `json:"trades,omitempty"`
-	Next        *string                      `json:"next,omitempty"`
-	Source      string                       `json:"source,omitempty"`
-	Market      map[string]json.RawMessage   `json:"market,omitempty"`
-	HistoryFrom *string                      `json:"historyFrom,omitempty"`
-	Notes       []string                     `json:"notes,omitempty"`
+	Pending       bool                         `json:"pending,omitempty"`
+	PriceRule     int64                        `json:"priceRule,omitempty"`
+	PriceThin     bool                         `json:"priceThin,omitempty"`
+	ChainID       json.RawMessage              `json:"chainId,omitempty"`
+	Address       string                       `json:"address,omitempty"`
+	Trades        []map[string]json.RawMessage `json:"trades,omitempty"`
+	Next          *string                      `json:"next,omitempty"`
+	Source        string                       `json:"source,omitempty"`
+	Market        map[string]json.RawMessage   `json:"market,omitempty"`
+	HistoryFrom   *string                      `json:"historyFrom,omitempty"`
+	NewestTradeAt *string                      `json:"newestTradeAt,omitempty"`
+	Behind        bool                         `json:"behind,omitempty"`
+	Notes         []string                     `json:"notes,omitempty"`
 }
 
 // LaunchpadCandles is the LaunchpadCandles schema of the RouterHouse Order API.
 type LaunchpadCandles struct {
-	ChainID     json.RawMessage     `json:"chainId,omitempty"`
-	Address     string              `json:"address,omitempty"`
-	Interval    string              `json:"interval,omitempty"`
-	PriceIn     string              `json:"priceIn,omitempty"`
-	Candles     [][]json.RawMessage `json:"candles,omitempty"`
-	Source      string              `json:"source,omitempty"`
-	HistoryFrom *string             `json:"historyFrom,omitempty"`
-	Notes       []string            `json:"notes,omitempty"`
+	Pending       bool                `json:"pending,omitempty"`
+	PriceRule     int64               `json:"priceRule,omitempty"`
+	PriceThin     bool                `json:"priceThin,omitempty"`
+	Complete      bool                `json:"complete,omitempty"`
+	IncompleteWhy string              `json:"incompleteWhy,omitempty"`
+	ChainID       json.RawMessage     `json:"chainId,omitempty"`
+	Address       string              `json:"address,omitempty"`
+	Interval      string              `json:"interval,omitempty"`
+	PriceIn       string              `json:"priceIn,omitempty"`
+	Candles       [][]json.RawMessage `json:"candles,omitempty"`
+	Source        string              `json:"source,omitempty"`
+	HistoryFrom   *string             `json:"historyFrom,omitempty"`
+	NewestTradeAt *string             `json:"newestTradeAt,omitempty"`
+	Behind        bool                `json:"behind,omitempty"`
+	Notes         []string            `json:"notes,omitempty"`
 }
 
 // SolanaTokenFacts is the SolanaTokenFacts schema of the RouterHouse Order API.
 type SolanaTokenFacts struct {
-	ChainID         string                     `json:"chainId,omitempty"`
-	Address         string                     `json:"address,omitempty"`
-	Symbol          *string                    `json:"symbol,omitempty"`
-	Name            *string                    `json:"name,omitempty"`
-	Decimals        *int64                     `json:"decimals,omitempty"`
-	Logo            *string                    `json:"logo,omitempty"`
-	Supply          *string                    `json:"supply,omitempty"`
-	Program         *string                    `json:"program,omitempty"`
-	MintAuthority   *string                    `json:"mintAuthority,omitempty"`
-	FreezeAuthority *string                    `json:"freezeAuthority,omitempty"`
-	TransferFeeBps  *int64                     `json:"transferFeeBps,omitempty"`
-	Extensions      []string                   `json:"extensions,omitempty"`
-	PriceUsd        json.RawMessage            `json:"priceUsd,omitempty"`
-	Price           map[string]json.RawMessage `json:"price,omitempty"`
-	Unpriced        bool                       `json:"unpriced,omitempty"`
-	MarketCapUsd    *int64                     `json:"marketCapUsd,omitempty"`
-	Liquidity       json.RawMessage            `json:"liquidity,omitempty"`
-	Checks          map[string]json.RawMessage `json:"checks,omitempty"`
-	ReadAt          string                     `json:"readAt,omitempty"`
-	Notes           []string                   `json:"notes,omitempty"`
+	ChainID             string                     `json:"chainId,omitempty"`
+	Address             string                     `json:"address,omitempty"`
+	Symbol              *string                    `json:"symbol,omitempty"`
+	Name                *string                    `json:"name,omitempty"`
+	Decimals            *int64                     `json:"decimals,omitempty"`
+	Logo                *string                    `json:"logo,omitempty"`
+	Supply              *string                    `json:"supply,omitempty"`
+	Program             *string                    `json:"program,omitempty"`
+	MintAuthority       *string                    `json:"mintAuthority,omitempty"`
+	FreezeAuthority     *string                    `json:"freezeAuthority,omitempty"`
+	TransferFeeBps      *int64                     `json:"transferFeeBps,omitempty"`
+	Extensions          []string                   `json:"extensions,omitempty"`
+	PriceUsd            json.RawMessage            `json:"priceUsd,omitempty"`
+	Price               map[string]json.RawMessage `json:"price,omitempty"`
+	Unpriced            bool                       `json:"unpriced,omitempty"`
+	MarketCapUsd        *int64                     `json:"marketCapUsd,omitempty"`
+	MarketCap           map[string]json.RawMessage `json:"marketCap,omitempty"`
+	FullyDiluted        map[string]json.RawMessage `json:"fullyDiluted,omitempty"`
+	TotalSupply         json.RawMessage            `json:"totalSupply,omitempty"`
+	SupplyWithoutBurned json.RawMessage            `json:"supplyWithoutBurned,omitempty"`
+	SupplyBlock         *int64                     `json:"supplyBlock,omitempty"`
+	Liquidity           json.RawMessage            `json:"liquidity,omitempty"`
+	Checks              map[string]json.RawMessage `json:"checks,omitempty"`
+	ReadAt              string                     `json:"readAt,omitempty"`
+	Notes               []string                   `json:"notes,omitempty"`
 }
 
 // TokenFacts is the TokenFacts schema of the RouterHouse Order API.
 type TokenFacts struct {
-	ChainID      int64                      `json:"chainId,omitempty"`
-	Address      string                     `json:"address,omitempty"`
-	Symbol       *string                    `json:"symbol,omitempty"`
-	Name         *string                    `json:"name,omitempty"`
-	Decimals     int64                      `json:"decimals,omitempty"`
-	Logo         *string                    `json:"logo,omitempty"`
-	TestToken    *string                    `json:"testToken,omitempty"`
-	PriceUsd     json.RawMessage            `json:"priceUsd,omitempty"`
-	Price        map[string]json.RawMessage `json:"price,omitempty"`
-	Unpriced     bool                       `json:"unpriced,omitempty"`
-	MarketCapUsd *int64                     `json:"marketCapUsd,omitempty"`
-	MarketCap    map[string]json.RawMessage `json:"marketCap,omitempty"`
-	Liquidity    map[string]json.RawMessage `json:"liquidity,omitempty"`
-	Change24hPct json.RawMessage            `json:"change24hPct,omitempty"`
-	Chart        map[string]json.RawMessage `json:"chart,omitempty"`
-	Curve        map[string]json.RawMessage `json:"curve,omitempty"`
-	Route        map[string]json.RawMessage `json:"route,omitempty"`
-	ReadAt       string                     `json:"readAt,omitempty"`
-	Notes        []string                   `json:"notes,omitempty"`
+	Parts               map[string]json.RawMessage `json:"parts,omitempty"`
+	Pending             bool                       `json:"pending,omitempty"`
+	ReadAt              string                     `json:"readAt,omitempty"`
+	ChainID             int64                      `json:"chainId,omitempty"`
+	Address             string                     `json:"address,omitempty"`
+	Symbol              *string                    `json:"symbol,omitempty"`
+	Name                *string                    `json:"name,omitempty"`
+	Decimals            int64                      `json:"decimals,omitempty"`
+	Logo                *string                    `json:"logo,omitempty"`
+	TestToken           *string                    `json:"testToken,omitempty"`
+	PriceUsd            json.RawMessage            `json:"priceUsd,omitempty"`
+	Price               map[string]json.RawMessage `json:"price,omitempty"`
+	Unpriced            bool                       `json:"unpriced,omitempty"`
+	MarketCapUsd        *int64                     `json:"marketCapUsd,omitempty"`
+	MarketCap           map[string]json.RawMessage `json:"marketCap,omitempty"`
+	FullyDiluted        map[string]json.RawMessage `json:"fullyDiluted,omitempty"`
+	TotalSupply         json.RawMessage            `json:"totalSupply,omitempty"`
+	SupplyWithoutBurned json.RawMessage            `json:"supplyWithoutBurned,omitempty"`
+	SupplyBlock         *int64                     `json:"supplyBlock,omitempty"`
+	Liquidity           map[string]json.RawMessage `json:"liquidity,omitempty"`
+	Change24hPct        json.RawMessage            `json:"change24hPct,omitempty"`
+	Chart               map[string]json.RawMessage `json:"chart,omitempty"`
+	Curve               map[string]json.RawMessage `json:"curve,omitempty"`
+	Route               map[string]json.RawMessage `json:"route,omitempty"`
+	Notes               []string                   `json:"notes,omitempty"`
 }
 
 // Venue is the Venue schema of the RouterHouse Order API.
@@ -735,6 +769,7 @@ type Venue struct {
 type VenueList struct {
 	ChainID        json.RawMessage            `json:"chainId,omitempty"`
 	RouterFee      map[string]json.RawMessage `json:"routerFee,omitempty"`
+	OrderPrograms  map[string]json.RawMessage `json:"orderPrograms,omitempty"`
 	RegistrySha256 string                     `json:"registrySha256,omitempty"`
 	Routers        map[string]json.RawMessage `json:"routers,omitempty"`
 	RouterFeeBps   *int64                     `json:"routerFeeBps,omitempty"`
@@ -947,7 +982,7 @@ type QuoteStreamParams struct {
 	PlatformFeeBps string
 	// EVM: who receives the integrator fee (aliases feeRecipient). Required with platformFeeBps / integratorFeeBps.
 	Integrator string
-	// Solana only: where the integrator fee goes (a token account of the fee mint, or a wallet when the fee mint is SOL).
+	// Solana only: where the integrator fee goes (a token account of the fee mint, or a wallet when the fee mint is SOL). The fee mint is the output unless platformFeeMode=inputMint is sent: for a fee in SOL on a buy with SOL, send platformFeeMode=inputMint.
 	FeeAccount string
 	// EVM: alias of integrator.
 	FeeRecipient string
@@ -1040,7 +1075,7 @@ type QuoteParams struct {
 	PlatformFeeBps string
 	// EVM: who receives the integrator fee (aliases feeRecipient). Required with platformFeeBps / integratorFeeBps.
 	Integrator string
-	// Solana only: where the integrator fee goes (a token account of the fee mint, or a wallet when the fee mint is SOL).
+	// Solana only: where the integrator fee goes (a token account of the fee mint, or a wallet when the fee mint is SOL). The fee mint is the output unless platformFeeMode=inputMint is sent: for a fee in SOL on a buy with SOL, send platformFeeMode=inputMint.
 	FeeAccount string
 	// EVM: alias of integrator.
 	FeeRecipient string
@@ -1133,7 +1168,7 @@ type OrderParams struct {
 	PlatformFeeBps string
 	// EVM: who receives the integrator fee (aliases feeRecipient). Required with platformFeeBps / integratorFeeBps.
 	Integrator string
-	// Solana only: where the integrator fee goes (a token account of the fee mint, or a wallet when the fee mint is SOL).
+	// Solana only: where the integrator fee goes (a token account of the fee mint, or a wallet when the fee mint is SOL). The fee mint is the output unless platformFeeMode=inputMint is sent: for a fee in SOL on a buy with SOL, send platformFeeMode=inputMint.
 	FeeAccount string
 	// EVM: alias of integrator.
 	FeeRecipient string
@@ -1149,7 +1184,7 @@ type OrderParams struct {
 	CloseInputAccount string
 	// EVM chains: pay up to 50 recipients from the output in the same wallet batch. A JSON array (URL-encoded) of {"address":"0x…","bps":2500} (a share of the order's minimum out) or {"address":"0x…","amount":"1000000"} (output token base units). The swap pays the TAKER first; then one plain transfer per recipient from the taker's own account; all calls come back as batch.calls (atomic, EIP-5792 wallet_sendCalls) and are simulated together from the taker before the answer. RouterHouse never holds the output. Payouts above the minimum out: 422 RECIPIENTS_EXCEED_MIN_OUT. Not with recipient. Solana: 422 NOT_SUPPORTED.
 	Recipients string
-	// EVM chains: referral link. The 0x address that gets 10 % of RouterHouse's own router fee on this order, booked by RouterHouse and paid with the developer payouts (docs: /earn/#referral). It never changes the fee, the transaction, the recipient or the amounts. Not paid when the taker is the referrer, or on a round trip within 24 h. Anything that is not a 0x address is ignored. Alias: referrer.
+	// Referral: the wallet (0x on the EVM chains, base58 on Solana) that gets 10 % of RouterHouse's own router fee on this order, booked by RouterHouse and paid with the developer payouts once they open (not open yet; docs: /earn/#referral). It never changes the fee, the transaction, the recipient or the amounts. Not paid when the taker is the referrer, or on a round trip within 24 h; a 0x address is not paid on Solana, nor a Solana wallet on the EVM chains. Anything else is ignored. Alias: referrer.
 	Ref string
 	// true when the taker is a smart account that confirms several calls at once (EIP-5792 wallet_sendCalls). A swap that needs an approval then comes back with approvals[] AND transaction, simulated together, plus batch.calls to send as one atomic batch. Default false.
 	Batch string
@@ -1389,10 +1424,24 @@ func (c *Client) GetSolanaTokenFacts(ctx context.Context, mint string) (*SolanaT
 	return &out, nil
 }
 
-// GetTokenFacts: Coin facts for a token (widgets and coin cards). Name, symbol, decimals and logo; the USD price (a reference price for well-known tokens, else the Gully Core index, else a $20 RouterHouse buy quote with the router fee taken off); market cap = price x total supply (fully diluted); the depth of the pool the route delivers the token from, with thin = under $500; a 24 h price series (the Gully Core pool's own trades, else RouterHouse quote prices sampled when the coin is looked at); the 24 h change once a point 20-30 h old exists; and whether the route is a launchpad bonding curve. A number that cannot be read is null (unpriced = true), never zero or a sample. Cached 30 s. EVM chains only.
-func (c *Client) GetTokenFacts(ctx context.Context, chainId string, address string) (*TokenFacts, error) {
+// TokenFactsParams are the query parameters of GET /v1/tokens/{chainId}/{address}.
+type TokenFactsParams struct {
+	// 1 = answer within about a second, with the parts read so far
+	Partial string
+}
+
+func (p TokenFactsParams) values() url.Values {
+	q := url.Values{}
+	if p.Partial != "" {
+		q.Set("partial", p.Partial)
+	}
+	return q
+}
+
+// GetTokenFacts: Coin facts for a token (widgets and coin cards). Name, symbol, decimals and logo; the USD price (a reference price for well-known tokens, else the Gully Core index, else a $20 RouterHouse buy quote with the router fee taken off); market cap = price x total supply (fully diluted); the depth of the pool the route delivers the token from, with thin = under $500; a 24 h price series (the Gully Core pool's own trades, else RouterHouse quote prices sampled when the coin is looked at); the 24 h change once a point 20-30 h old exists; and whether the route is a launchpad bonding curve. A number that cannot be read is null (unpriced = true), never zero or a sample. The answer waits until every part is read or has run out of time (a coin nobody asked for lately can take some seconds). With partial=1 it comes within about a second: a part that is still being read has parts.<name>.state = not-read-yet and is null, and pending is true; ask again after a second. Cached 30 s once everything is read. EVM chains only.
+func (c *Client) GetTokenFacts(ctx context.Context, chainId string, address string, p TokenFactsParams) (*TokenFacts, error) {
 	var out TokenFacts
-	if err := c.do(ctx, http.MethodGet, "/v1/tokens/"+url.PathEscape(chainId)+"/"+url.PathEscape(address), nil, nil, &out); err != nil {
+	if err := c.do(ctx, http.MethodGet, "/v1/tokens/"+url.PathEscape(chainId)+"/"+url.PathEscape(address), p.values(), nil, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -1425,10 +1474,24 @@ func (c *Client) RequestLaunchpad(ctx context.Context, body any) (*LaunchpadRequ
 	return &out, nil
 }
 
-// GetLaunchpadToken: Launchpad kit: token page data. What a token page shows, from one call: name, symbol, logo, USD price, market cap, liquidity (thin = under $500), 24 h volume and trade count from the trades read, 24 h change, the market the trades come from, launchpad curve state, and coverage (historyFrom says where the trade data starts). links.page is the public token page (app.routerhouse.xyz/token/<chain>/<address>/, indexable, its share card is .../card.png, a 1200 x 630 PNG); tradesRead counts the trades read so far. Trades are read from the chain on the first ask for a token and extended while it keeps being asked for; holders are not read yet (null). A value that cannot be read is null. coverage.state is read, curve-not-read (the token sits on a launchpad curve that is not read: coverage.launchpad names it) or no-market; unless it is read, coverage carries requestId, requestUrl and checkUrl to ask for the launchpad to be added. Launchpad data reads have a fair-use limit per key or address and per browser origin (429 LAUNCHPAD_FAIR_USE with Retry-After); first reads of new tokens count more.
-func (c *Client) GetLaunchpadToken(ctx context.Context, chain string, address string) (*LaunchpadToken, error) {
+// LaunchpadTokenParams are the query parameters of GET /v1/launchpad/tokens/{chain}/{address}.
+type LaunchpadTokenParams struct {
+	// 1 = answer within about 1.5 seconds, with the parts read so far
+	Partial string
+}
+
+func (p LaunchpadTokenParams) values() url.Values {
+	q := url.Values{}
+	if p.Partial != "" {
+		q.Set("partial", p.Partial)
+	}
+	return q
+}
+
+// GetLaunchpadToken: Launchpad kit: token page data. What a token page shows, from one call: name, symbol, logo, USD price, market cap, liquidity (thin = under $500), 24 h volume and trade count from the trades read, 24 h change, the market the trades come from, launchpad curve state, and coverage (historyFrom says where the trade data starts). links.page is the public token page (app.routerhouse.xyz/token/<chain>/<address>/, indexable, its share card is .../card.png, a 1200 x 630 PNG); tradesRead counts the trades read so far. Trades are read from the chain on the first ask for a token and extended while it keeps being asked for; holders are not read yet (null). A value that cannot be read is null. The answer waits for every part, up to its time limit. With partial=1 it comes within about 1.5 seconds: with pending = true a part is still being read (parts names it) or the markets are still being looked for (coverage.state = reading); ask again after a second or two. coverage.state is read, reading, curve-not-read (the token sits on a launchpad curve that is not read: coverage.launchpad names it) or no-market; unless it is read or reading, coverage carries requestId, requestUrl and checkUrl to ask for the launchpad to be added. Launchpad data reads have a fair-use limit per key or address and per browser origin (429 LAUNCHPAD_FAIR_USE with Retry-After); first reads of new tokens count more. priceRule: 2 = prices from trades follow this rule: only trades of $1 or more in pools holding at least $500 set a price (launch curves always count, because their price is a formula; a pool whose depth cannot be read, such as Uniswap v4, counts only while no pool known to be deep trades; a coin with only thin pools is priced from its deepest one). priceThin: true = no trading curve and no pool known to hold $500 stands behind the price. Volume counts every trade with a dollar value. The field is left out while the stored prices of a coin are not checked yet.
+func (c *Client) GetLaunchpadToken(ctx context.Context, chain string, address string, p LaunchpadTokenParams) (*LaunchpadToken, error) {
 	var out LaunchpadToken
-	if err := c.do(ctx, http.MethodGet, "/v1/launchpad/tokens/"+url.PathEscape(chain)+"/"+url.PathEscape(address), nil, nil, &out); err != nil {
+	if err := c.do(ctx, http.MethodGet, "/v1/launchpad/tokens/"+url.PathEscape(chain)+"/"+url.PathEscape(address), p.values(), nil, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -1440,6 +1503,8 @@ type LaunchpadTradesParams struct {
 	Limit string
 	// next of the page before
 	Before string
+	// 1 = answer within about 1.5 seconds, with the parts read so far
+	Partial string
 }
 
 func (p LaunchpadTradesParams) values() url.Values {
@@ -1450,10 +1515,13 @@ func (p LaunchpadTradesParams) values() url.Values {
 	if p.Before != "" {
 		q.Set("before", p.Before)
 	}
+	if p.Partial != "" {
+		q.Set("partial", p.Partial)
+	}
 	return q
 }
 
-// GetLaunchpadTrades: Launchpad kit: trades feed of a token. Newest first. side is from the token's point of view. usd and priceUsd are null when the quote token has no reference price. Page with before = the next value of the page before.
+// GetLaunchpadTrades: Launchpad kit: trades feed of a token. Newest first. side is from the token's point of view. usd and priceUsd are null when the quote token has no reference price. Page with before = the next value of the page before. setsPrice says whether a trade counts for the price; false = volume only. priceRule: 2 = prices from trades follow this rule: only trades of $1 or more in pools holding at least $500 set a price (launch curves always count, because their price is a formula; a pool whose depth cannot be read, such as Uniswap v4, counts only while no pool known to be deep trades; a coin with only thin pools is priced from its deepest one). priceThin: true = no trading curve and no pool known to hold $500 stands behind the price. Volume counts every trade with a dollar value. The field is left out while the stored prices of a coin are not checked yet.
 func (c *Client) GetLaunchpadTrades(ctx context.Context, chain string, address string, p LaunchpadTradesParams) (*LaunchpadTrades, error) {
 	var out LaunchpadTrades
 	if err := c.do(ctx, http.MethodGet, "/v1/launchpad/tokens/"+url.PathEscape(chain)+"/"+url.PathEscape(address)+"/trades", p.values(), nil, &out); err != nil {
@@ -1468,6 +1536,8 @@ type LaunchpadCandlesParams struct {
 	Interval string
 	// Candles
 	Limit string
+	// 1 = answer within about 1.5 seconds, with the parts read so far
+	Partial string
 }
 
 func (p LaunchpadCandlesParams) values() url.Values {
@@ -1478,10 +1548,13 @@ func (p LaunchpadCandlesParams) values() url.Values {
 	if p.Limit != "" {
 		q.Set("limit", p.Limit)
 	}
+	if p.Partial != "" {
+		q.Set("partial", p.Partial)
+	}
 	return q
 }
 
-// GetLaunchpadCandles: Launchpad kit: price candles of a token. Candles in US dollars built from the trades read: [bucket start (unix seconds), open, high, low, close, volumeUsd], oldest first; a bucket with no trade is left out. source = trades, or samples (RouterHouse price samples when no trades are read: volume null), or none.
+// GetLaunchpadCandles: Launchpad kit: price candles of a token. Candles in US dollars built from the trades read: [bucket start (unix seconds), open, high, low, close, volumeUsd], oldest first; a bucket with no trade is left out. source = trades, or samples (RouterHouse price samples when no trades are read: volume null), or none. priceRule: 2 = prices from trades follow this rule: only trades of $1 or more in pools holding at least $500 set a price (launch curves always count, because their price is a formula; a pool whose depth cannot be read, such as Uniswap v4, counts only while no pool known to be deep trades; a coin with only thin pools is priced from its deepest one). priceThin: true = no trading curve and no pool known to hold $500 stands behind the price. Volume counts every trade with a dollar value. The field is left out while the stored prices of a coin are not checked yet. A bucket whose stored price was not reliable and cannot be worked out again is left out, and the notes say how many.
 func (c *Client) GetLaunchpadCandles(ctx context.Context, chain string, address string, p LaunchpadCandlesParams) (*LaunchpadCandles, error) {
 	var out LaunchpadCandles
 	if err := c.do(ctx, http.MethodGet, "/v1/launchpad/tokens/"+url.PathEscape(chain)+"/"+url.PathEscape(address)+"/candles", p.values(), nil, &out); err != nil {
