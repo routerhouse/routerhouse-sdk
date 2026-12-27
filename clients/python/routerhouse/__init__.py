@@ -352,6 +352,7 @@ Chain = TypedDict("Chain", {
     "fillRouter": Optional[Dict[str, Any]],
     "integratorFees": Dict[str, Any],
     "ordersOpen": bool,
+    "ordersPaused": Optional[Dict[str, Any]],
 }, total=False)
 
 ChainList = TypedDict("ChainList", {
@@ -610,8 +611,10 @@ LaunchpadRequestReceipt = TypedDict("LaunchpadRequestReceipt", {
 }, total=False)
 
 LaunchpadCoverageState = TypedDict("LaunchpadCoverageState", {
+    "rereading": bool,
     "trades": str,
     "candles": str,
+    "newestTradeAt": Optional[str],
     "holders": str,
     "historyFrom": Optional[str],
     "backfill": Optional[str],
@@ -625,6 +628,10 @@ LaunchpadCoverageState = TypedDict("LaunchpadCoverageState", {
 }, total=False)
 
 LaunchpadToken = TypedDict("LaunchpadToken", {
+    "parts": Dict[str, Any],
+    "pending": bool,
+    "priceRule": int,
+    "priceThin": bool,
     "chainId": Union[int, str],
     "address": str,
     "symbol": Optional[str],
@@ -633,8 +640,13 @@ LaunchpadToken = TypedDict("LaunchpadToken", {
     "logo": Optional[str],
     "price": Optional[Dict[str, Any]],
     "marketCap": Optional[Dict[str, Any]],
+    "fullyDiluted": Optional[Dict[str, Any]],
+    "totalSupply": Optional[Any],
+    "supplyWithoutBurned": Optional[Any],
+    "supplyBlock": Optional[int],
     "liquidity": Optional[Dict[str, Any]],
     "volume24h": Optional[Dict[str, Any]],
+    "change24hBasis": Optional[str],
     "change24hPct": Optional[Any],
     "market": Optional[Dict[str, Any]],
     "curve": Dict[str, Any],
@@ -647,6 +659,9 @@ LaunchpadToken = TypedDict("LaunchpadToken", {
 }, total=False)
 
 LaunchpadTrades = TypedDict("LaunchpadTrades", {
+    "pending": bool,
+    "priceRule": int,
+    "priceThin": bool,
     "chainId": Union[int, str],
     "address": str,
     "trades": List[Dict[str, Any]],
@@ -654,10 +669,17 @@ LaunchpadTrades = TypedDict("LaunchpadTrades", {
     "source": str,
     "market": Optional[Dict[str, Any]],
     "historyFrom": Optional[str],
+    "newestTradeAt": Optional[str],
+    "behind": bool,
     "notes": List[str],
 }, total=False)
 
 LaunchpadCandles = TypedDict("LaunchpadCandles", {
+    "pending": bool,
+    "priceRule": int,
+    "priceThin": bool,
+    "complete": bool,
+    "incompleteWhy": str,
     "chainId": Union[int, str],
     "address": str,
     "interval": str,
@@ -665,6 +687,8 @@ LaunchpadCandles = TypedDict("LaunchpadCandles", {
     "candles": List[List[Optional[Any]]],
     "source": str,
     "historyFrom": Optional[str],
+    "newestTradeAt": Optional[str],
+    "behind": bool,
     "notes": List[str],
 }, total=False)
 
@@ -685,6 +709,11 @@ SolanaTokenFacts = TypedDict("SolanaTokenFacts", {
     "price": Optional[Dict[str, Any]],
     "unpriced": bool,
     "marketCapUsd": Optional[int],
+    "marketCap": Optional[Dict[str, Any]],
+    "fullyDiluted": Optional[Dict[str, Any]],
+    "totalSupply": Optional[Any],
+    "supplyWithoutBurned": Optional[Any],
+    "supplyBlock": Optional[int],
     "liquidity": Any,
     "checks": Optional[Dict[str, Any]],
     "readAt": str,
@@ -692,6 +721,9 @@ SolanaTokenFacts = TypedDict("SolanaTokenFacts", {
 }, total=False)
 
 TokenFacts = TypedDict("TokenFacts", {
+    "parts": Dict[str, Any],
+    "pending": bool,
+    "readAt": str,
     "chainId": int,
     "address": str,
     "symbol": Optional[str],
@@ -704,12 +736,15 @@ TokenFacts = TypedDict("TokenFacts", {
     "unpriced": bool,
     "marketCapUsd": Optional[int],
     "marketCap": Optional[Dict[str, Any]],
+    "fullyDiluted": Optional[Dict[str, Any]],
+    "totalSupply": Optional[Any],
+    "supplyWithoutBurned": Optional[Any],
+    "supplyBlock": Optional[int],
     "liquidity": Optional[Dict[str, Any]],
     "change24hPct": Optional[Any],
     "chart": Dict[str, Any],
     "curve": Dict[str, Any],
     "route": Optional[Dict[str, Any]],
-    "readAt": str,
     "notes": List[str],
 }, total=False)
 
@@ -735,6 +770,7 @@ Venue = TypedDict("Venue", {
 VenueList = TypedDict("VenueList", {
     "chainId": Union[int, str],
     "routerFee": Dict[str, Any],
+    "orderPrograms": Optional[Dict[str, Any]],
     "registrySha256": str,
     "routers": Dict[str, Any],
     "routerFeeBps": Optional[int],
@@ -827,13 +863,17 @@ class RouterHouse:
         """A DEEP token's logo, byte for byte. The IPFS image named in the token's on-chain metadata (PNG, JPEG, GIF or WebP; 1 MB at most), fetched by its CID. 404 when there is none."""
         return self._get("/v1/marks/solana/" + urllib.parse.quote(str(mint), safe="") + "", {})
 
+    def get_quote_stream(self, chain_id: Union[int, str], input_token: Union[str, str], output_token: Union[str, str], amount: Optional[str] = None, amount_out: Optional[str] = None, swap_mode: Optional[str] = None, slippage_bps: Optional[Union[int, str]] = None, venues: Optional[List[str]] = None, dexes: Optional[str] = None, exclude_venues: Optional[List[str]] = None, platform_fee_bps: Optional[int] = None, integrator: Optional[str] = None, fee_account: Optional[str] = None, fee_recipient: Optional[str] = None, private: Optional[str] = None) -> Any:
+        """Quote stream: a fresh router quote on every new block (Server-Sent Events). Same query as /v1/quote. Answers text/event-stream: one `quote` event at once, then a fresh `quote` event for each new block of the chain (at most one a second); `busy` (with retryAfter) when the router is busy for that block, `error` for a quote that failed, a comment heartbeat every 15 s, and `end` after 10 minutes (reconnect). Every `quote` event is a router answer for that block; streams of the same chain, pair and amount share one quote per block. An open stream counts one request of your limit. Limits: 4 streams per key, 1 without a key, 200 in all. EVM chains only (Solana: poll /v1/quote)."""
+        return self._get("/v1/quote/stream", {"chainId": chain_id, "inputToken": input_token, "outputToken": output_token, "amount": amount, "amountOut": amount_out, "swapMode": swap_mode, "slippageBps": slippage_bps, "venues": venues, "dexes": dexes, "excludeVenues": exclude_venues, "platformFeeBps": platform_fee_bps, "integrator": integrator, "feeAccount": fee_account, "feeRecipient": fee_recipient, "private": private})
+
     def get_quote(self, chain_id: Union[int, str], input_token: Union[str, str], output_token: Union[str, str], amount: Optional[str] = None, amount_out: Optional[str] = None, swap_mode: Optional[str] = None, slippage_bps: Optional[Union[int, str]] = None, venues: Optional[List[str]] = None, dexes: Optional[str] = None, exclude_venues: Optional[List[str]] = None, platform_fee_bps: Optional[int] = None, integrator: Optional[str] = None, fee_account: Optional[str] = None, fee_recipient: Optional[str] = None, private: Optional[str] = None) -> Any:
         """Quote an exact-input swap. The router's pick and every route it compared. No transaction."""
         return self._get("/v1/quote", {"chainId": chain_id, "inputToken": input_token, "outputToken": output_token, "amount": amount, "amountOut": amount_out, "swapMode": swap_mode, "slippageBps": slippage_bps, "venues": venues, "dexes": dexes, "excludeVenues": exclude_venues, "platformFeeBps": platform_fee_bps, "integrator": integrator, "feeAccount": fee_account, "feeRecipient": fee_recipient, "private": private})
 
-    def get_order(self, chain_id: Union[int, str], input_token: Union[str, str], output_token: Union[str, str], taker: Union[str, str], amount: Optional[str] = None, amount_out: Optional[str] = None, swap_mode: Optional[str] = None, slippage_bps: Optional[Union[int, str]] = None, venues: Optional[List[str]] = None, dexes: Optional[str] = None, exclude_venues: Optional[List[str]] = None, platform_fee_bps: Optional[int] = None, integrator: Optional[str] = None, fee_account: Optional[str] = None, fee_recipient: Optional[str] = None, private: Optional[str] = None, recipient: Optional[str] = None, check_funds: Optional[bool] = None, close_input_account: Optional[str] = None, recipients: Optional[str] = None, batch: Optional[bool] = None) -> Any:
+    def get_order(self, chain_id: Union[int, str], input_token: Union[str, str], output_token: Union[str, str], taker: Union[str, str], amount: Optional[str] = None, amount_out: Optional[str] = None, swap_mode: Optional[str] = None, slippage_bps: Optional[Union[int, str]] = None, venues: Optional[List[str]] = None, dexes: Optional[str] = None, exclude_venues: Optional[List[str]] = None, platform_fee_bps: Optional[int] = None, integrator: Optional[str] = None, fee_account: Optional[str] = None, fee_recipient: Optional[str] = None, private: Optional[str] = None, recipient: Optional[str] = None, check_funds: Optional[bool] = None, close_input_account: Optional[str] = None, recipients: Optional[str] = None, ref: Optional[Union[str, str]] = None, batch: Optional[bool] = None) -> Any:
         """Quote + ready-to-sign transaction. Builds the swap transaction for the taker and simulates it from the taker. When the taker must approve first, approvals[] holds the approval transactions and transaction is null: send them, then ask again. A smart account that confirms several calls at once passes batch=true and gets the approvals and the transaction together (batch.calls), simulated as one batch from the taker. Approvals are for the exact amount; nothing stays approved after the swap. RouterHouse never signs."""
-        return self._get("/v1/order", {"chainId": chain_id, "inputToken": input_token, "outputToken": output_token, "amount": amount, "amountOut": amount_out, "swapMode": swap_mode, "slippageBps": slippage_bps, "venues": venues, "dexes": dexes, "excludeVenues": exclude_venues, "platformFeeBps": platform_fee_bps, "integrator": integrator, "feeAccount": fee_account, "feeRecipient": fee_recipient, "private": private, "taker": taker, "recipient": recipient, "checkFunds": check_funds, "closeInputAccount": close_input_account, "recipients": recipients, "batch": batch})
+        return self._get("/v1/order", {"chainId": chain_id, "inputToken": input_token, "outputToken": output_token, "amount": amount, "amountOut": amount_out, "swapMode": swap_mode, "slippageBps": slippage_bps, "venues": venues, "dexes": dexes, "excludeVenues": exclude_venues, "platformFeeBps": platform_fee_bps, "integrator": integrator, "feeAccount": fee_account, "feeRecipient": fee_recipient, "private": private, "taker": taker, "recipient": recipient, "checkFunds": check_funds, "closeInputAccount": close_input_account, "recipients": recipients, "ref": ref, "batch": batch})
 
     def get_stocks(self, chain_id: Union[int, str]) -> "StockList":
         """Tokenised stocks on one chain, with the issuer's rules. The stock tokens on one chain with the issuer's rules, and whether orders are open (tradable). Orders go through /v1/order; each is judged against the stock's reference and simulated from the taker."""
@@ -863,9 +903,9 @@ class RouterHouse:
         """Facts of a Solana token. From chain through the Solana router: decimals, supply, mint and freeze authority, token program, Token-2022 transfer fee and extensions, name / symbol / image from the RPC's asset index; the USD price where one can be read; the token checks. Pool depth in dollars is not measured on Solana yet (liquidity: null). Cached 30 s."""
         return self._get("/v1/tokens/solana/" + urllib.parse.quote(str(mint), safe="") + "", {})
 
-    def get_token_facts(self, chain_id: int, address: str) -> "TokenFacts":
-        """Coin facts for a token (widgets and coin cards). Name, symbol, decimals and logo; the USD price (a reference price for well-known tokens, else the Gully Core index, else a $20 RouterHouse buy quote with the router fee taken off); market cap = price x total supply (fully diluted); the depth of the pool the route delivers the token from, with thin = under $500; a 24 h price series (the Gully Core pool's own trades, else RouterHouse quote prices sampled when the coin is looked at); the 24 h change once a point 20-30 h old exists; and whether the route is a launchpad bonding curve. A number that cannot be read is null (unpriced = true), never zero or a sample. Cached 30 s. EVM chains only."""
-        return self._get("/v1/tokens/" + urllib.parse.quote(str(chain_id), safe="") + "/" + urllib.parse.quote(str(address), safe="") + "", {})
+    def get_token_facts(self, chain_id: int, address: str, partial: Optional[str] = None) -> "TokenFacts":
+        """Coin facts for a token (widgets and coin cards). Name, symbol, decimals and logo; the USD price (a reference price for well-known tokens, else the Gully Core index, else a $20 RouterHouse buy quote with the router fee taken off); market cap = price x total supply (fully diluted); the depth of the pool the route delivers the token from, with thin = under $500; a 24 h price series (the Gully Core pool's own trades, else RouterHouse quote prices sampled when the coin is looked at); the 24 h change once a point 20-30 h old exists; and whether the route is a launchpad bonding curve. A number that cannot be read is null (unpriced = true), never zero or a sample. The answer waits until every part is read or has run out of time (a coin nobody asked for lately can take some seconds). With partial=1 it comes within about a second: a part that is still being read has parts.<name>.state = not-read-yet and is null, and pending is true; ask again after a second. Cached 30 s once everything is read. EVM chains only."""
+        return self._get("/v1/tokens/" + urllib.parse.quote(str(chain_id), safe="") + "/" + urllib.parse.quote(str(address), safe="") + "", {"partial": partial})
 
     def get_launchpad_coverage(self) -> "LaunchpadCoverage":
         """Launchpad kit: what is read on each chain, and what is not. Per chain: the kinds of market the kit reads trades and candles from (Uniswap v2 / v3 style pools, Gully Core pools, DEEP on Solana), what is not covered yet, the candle intervals and the history rule."""
@@ -879,17 +919,17 @@ class RouterHouse:
         """Ask for a launchpad to be added. Body { launchpad, chain, contract, contact, note? }: the launchpad name, the chain id (or "solana"), the contract or program address, and an email, https link or @handle we can reach you at; note may name the trade events and where a token goes after the curve. One row per contract: asking again is counted. A person reads the list; nothing is sent by email. At most 5 requests in a row per caller (429 with Retry-After). What we need: https://docs.routerhouse.xyz/launchpad-adapters"""
         return self._get("/v1/launchpad/requests", {}, "POST", body)
 
-    def get_launchpad_token(self, chain: Union[int, str], address: str) -> "LaunchpadToken":
-        """Launchpad kit: token page data. What a token page shows, from one call: name, symbol, logo, USD price, market cap, liquidity (thin = under $500), 24 h volume and trade count from the trades read, 24 h change, the market the trades come from, launchpad curve state, and coverage (historyFrom says where the trade data starts). links.page is the public token page (app.routerhouse.xyz/token/<chain>/<address>/, indexable, its share card is .../card.png, a 1200 x 630 PNG); tradesRead counts the trades read so far. Trades are read from the chain on the first ask for a token and extended while it keeps being asked for; holders are not read yet (null). A value that cannot be read is null. coverage.state is read, curve-not-read (the token sits on a launchpad curve that is not read: coverage.launchpad names it) or no-market; unless it is read, coverage carries requestId, requestUrl and checkUrl to ask for the launchpad to be added. Launchpad data reads have a fair-use limit per key or address and per browser origin (429 LAUNCHPAD_FAIR_USE with Retry-After); first reads of new tokens count more."""
-        return self._get("/v1/launchpad/tokens/" + urllib.parse.quote(str(chain), safe="") + "/" + urllib.parse.quote(str(address), safe="") + "", {})
+    def get_launchpad_token(self, chain: Union[int, str], address: str, partial: Optional[str] = None) -> "LaunchpadToken":
+        """Launchpad kit: token page data. What a token page shows, from one call: name, symbol, logo, USD price, market cap, liquidity (thin = under $500), 24 h volume and trade count from the trades read, 24 h change, the market the trades come from, launchpad curve state, and coverage (historyFrom says where the trade data starts). links.page is the public token page (app.routerhouse.xyz/token/<chain>/<address>/, indexable, its share card is .../card.png, a 1200 x 630 PNG); tradesRead counts the trades read so far. Trades are read from the chain on the first ask for a token and extended while it keeps being asked for; holders are not read yet (null). A value that cannot be read is null. The answer waits for every part, up to its time limit. With partial=1 it comes within about 1.5 seconds: with pending = true a part is still being read (parts names it) or the markets are still being looked for (coverage.state = reading); ask again after a second or two. coverage.state is read, reading, curve-not-read (the token sits on a launchpad curve that is not read: coverage.launchpad names it) or no-market; unless it is read or reading, coverage carries requestId, requestUrl and checkUrl to ask for the launchpad to be added. Launchpad data reads have a fair-use limit per key or address and per browser origin (429 LAUNCHPAD_FAIR_USE with Retry-After); first reads of new tokens count more. priceRule: 2 = prices from trades follow this rule: only trades of $1 or more in pools holding at least $500 set a price (launch curves always count, because their price is a formula; a pool whose depth cannot be read, such as Uniswap v4, counts only while no pool known to be deep trades; a coin with only thin pools is priced from its deepest one). priceThin: true = no trading curve and no pool known to hold $500 stands behind the price. Volume counts every trade with a dollar value. The field is left out while the stored prices of a coin are not checked yet."""
+        return self._get("/v1/launchpad/tokens/" + urllib.parse.quote(str(chain), safe="") + "/" + urllib.parse.quote(str(address), safe="") + "", {"partial": partial})
 
-    def get_launchpad_trades(self, chain: Union[int, str], address: str, limit: Optional[int] = None, before: Optional[str] = None) -> "LaunchpadTrades":
-        """Launchpad kit: trades feed of a token. Newest first. side is from the token's point of view. usd and priceUsd are null when the quote token has no reference price. Page with before = the next value of the page before."""
-        return self._get("/v1/launchpad/tokens/" + urllib.parse.quote(str(chain), safe="") + "/" + urllib.parse.quote(str(address), safe="") + "/trades", {"limit": limit, "before": before})
+    def get_launchpad_trades(self, chain: Union[int, str], address: str, limit: Optional[int] = None, before: Optional[str] = None, partial: Optional[str] = None) -> "LaunchpadTrades":
+        """Launchpad kit: trades feed of a token. Newest first. side is from the token's point of view. usd and priceUsd are null when the quote token has no reference price. Page with before = the next value of the page before. setsPrice says whether a trade counts for the price; false = volume only. priceRule: 2 = prices from trades follow this rule: only trades of $1 or more in pools holding at least $500 set a price (launch curves always count, because their price is a formula; a pool whose depth cannot be read, such as Uniswap v4, counts only while no pool known to be deep trades; a coin with only thin pools is priced from its deepest one). priceThin: true = no trading curve and no pool known to hold $500 stands behind the price. Volume counts every trade with a dollar value. The field is left out while the stored prices of a coin are not checked yet."""
+        return self._get("/v1/launchpad/tokens/" + urllib.parse.quote(str(chain), safe="") + "/" + urllib.parse.quote(str(address), safe="") + "/trades", {"limit": limit, "before": before, "partial": partial})
 
-    def get_launchpad_candles(self, chain: Union[int, str], address: str, interval: Optional[str] = None, limit: Optional[int] = None) -> "LaunchpadCandles":
-        """Launchpad kit: price candles of a token. Candles in US dollars built from the trades read: [bucket start (unix seconds), open, high, low, close, volumeUsd], oldest first; a bucket with no trade is left out. source = trades, or samples (RouterHouse price samples when no trades are read: volume null), or none."""
-        return self._get("/v1/launchpad/tokens/" + urllib.parse.quote(str(chain), safe="") + "/" + urllib.parse.quote(str(address), safe="") + "/candles", {"interval": interval, "limit": limit})
+    def get_launchpad_candles(self, chain: Union[int, str], address: str, interval: Optional[str] = None, limit: Optional[int] = None, partial: Optional[str] = None) -> "LaunchpadCandles":
+        """Launchpad kit: price candles of a token. Candles in US dollars built from the trades read: [bucket start (unix seconds), open, high, low, close, volumeUsd], oldest first; a bucket with no trade is left out. source = trades, or samples (RouterHouse price samples when no trades are read: volume null), or none. priceRule: 2 = prices from trades follow this rule: only trades of $1 or more in pools holding at least $500 set a price (launch curves always count, because their price is a formula; a pool whose depth cannot be read, such as Uniswap v4, counts only while no pool known to be deep trades; a coin with only thin pools is priced from its deepest one). priceThin: true = no trading curve and no pool known to hold $500 stands behind the price. Volume counts every trade with a dollar value. The field is left out while the stored prices of a coin are not checked yet. A bucket whose stored price was not reliable and cannot be worked out again is left out, and the notes say how many."""
+        return self._get("/v1/launchpad/tokens/" + urllib.parse.quote(str(chain), safe="") + "/" + urllib.parse.quote(str(address), safe="") + "/candles", {"interval": interval, "limit": limit, "partial": partial})
 
     def get_public_figure(self, figure: str, days: Optional[int] = None) -> Any:
         """Public figures behind routerhouse.xyz (no key). Aggregates from quotes this API answered, never per caller: improvement (how much more the picked route returned than the best single venue and than the lowest venue, per chain and day), routes (the last routes, anonymised: chain, token symbols, venues, an amount band, the minute), venues (how often each venue was quoted and picked), pairs (the most-quoted pairs of well-known tokens), proof (uptime and check times from status.routerhouse.xyz, live chains and venues). Quotes in Private mode, cached answers and filtered routes are not counted. Its own small per-address limit; cached up to a minute."""

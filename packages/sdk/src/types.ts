@@ -43,7 +43,7 @@ export interface QuoteParams {
   /**
    * Your app's fee, 1..100 basis points, taken from the input together with the router fee and paid to `integrator`
    * in the same transaction (the quote's `platformFee` shows bps, amount, token and recipient). Open on the chains
-   * where chains() says `integratorFees.open` (today Base 8453, BNB Chain 56, Robinhood Chain 4663; cap =
+   * where chains() says `integratorFees.open` (cap =
    * `integratorFees.maxBps`). On another EVM chain the API refuses it and the SDK throws a RouterHouseError with code
    * 'NOT_OPEN_YET' (never a silently dropped fee). Sent as the API's `platformFeeBps`; needs `integrator`. Solana
    * integrator fees: SolanaQuoteParams.platformFeeBps + feeAccount.
@@ -320,7 +320,7 @@ export interface MarketClosed {
 }
 
 /** null when tradable; else the error code /v1/order answers for this quote. */
-export type TradableCode = 'MARKET_CLOSED' | 'FAIR_PRICE_REFUSED' | 'STOCK_TRADING_CLOSED' | 'STOCK_CHECK_UNAVAILABLE' | 'STOCK_EXCLUDED' | 'NOT_SUPPORTED_YET';
+export type TradableCode = 'MARKET_CLOSED' | 'FAIR_PRICE_REFUSED' | 'STOCK_TRADING_CLOSED' | 'STOCK_CHECK_UNAVAILABLE' | 'STOCK_EXCLUDED' | 'NOT_SUPPORTED_YET' | 'ROUTER_PAUSED';
 
 export interface FairPrice {
   verdict: 'ok' | 'warn' | 'refuse' | 'none';
@@ -392,6 +392,8 @@ export interface StockListItem {
   quoted: boolean;
   excludedReason: string | null;
   wrapper: WrapperFacts | null;
+  /** true when Cairn carries a perp-implied feed for the ticker (stockPerpImplied answers); null when Cairn's list could not be read. Not sent for Solana. */
+  perpImplied?: boolean | null;
   /** Solana: the stock's name, its reference feed, and whether an order can be built for it now. */
   name?: string;
   reference?: Record<string, unknown> | null;
@@ -587,8 +589,43 @@ export interface LaunchpadCoverage {
   notes?: string[];
 }
 
+/**
+ * One part of a token answer (price, liquidity, supply, route, chart; also curve, markets, name where they are late).
+ * read; not-read-yet = still on its way (ask again after a second); not-read = could not be read just now; none = there is none.
+ */
+export interface AnswerPart {
+  state?: 'read' | 'not-read-yet' | 'not-read' | 'none' | (string & {});
+  readAt?: string | null;
+}
+
+/** The parts of a token answer by name. With `partial`, a part that is still being read is `not-read-yet` and its field is null. */
+export type AnswerParts = Record<string, AnswerPart>;
+
+/** Market cap = price x supplyWithoutBurned: coins in the burn addresses are taken off, locked coins are not. */
+export interface MarketCap {
+  usd?: number;
+  basis?: 'supply-without-burned' | (string & {});
+  text?: string;
+  [k: string]: unknown;
+}
+
+/** Price x totalSupply, burned coins included. Not the market cap. */
+export interface FullyDiluted {
+  usd?: number;
+  text?: string;
+  [k: string]: unknown;
+}
+
 /** GET /v1/launchpad/tokens/{chain}/{address}: token page data read from chain. A field that could not be read is null. */
 export interface LaunchpadToken {
+  /** One entry per part of the answer. */
+  parts?: AnswerParts;
+  /** true = a part is still being read: ask again after a second. Absent once everything is in. */
+  pending?: boolean;
+  /** 2 = prices from trades follow the price rule; left out while the stored prices of the coin are not checked yet. */
+  priceRule?: number;
+  /** true = the price comes only from thin pools, or from pools whose depth cannot be read. Present together with priceRule. */
+  priceThin?: boolean;
   chainId?: number | string;
   address?: string;
   symbol?: string | null;
@@ -596,9 +633,20 @@ export interface LaunchpadToken {
   decimals?: number | null;
   logo?: string | null;
   price?: Record<string, unknown> | null;
-  marketCap?: Record<string, unknown> | null;
+  /** null when the price or the burned coins could not be read; notes says which. */
+  marketCap?: MarketCap | null;
+  fullyDiluted?: FullyDiluted | null;
+  /** The total supply in whole coins, burned coins included. */
+  totalSupply?: number | null;
+  /** totalSupply minus the coins held by the burn addresses, read at the same block. null = the burn addresses could not be read. */
+  supplyWithoutBurned?: number | null;
+  /** The block (Solana: slot) both supplies were read at. */
+  supplyBlock?: number | null;
   liquidity?: Record<string, unknown> | null;
+  /** usd is the whole volume, or null (never 0) while the last 24 hours are not fully known; atLeastUsd is shown with the words "at least". */
   volume24h?: Record<string, unknown> | null;
+  /** What change24hPct compares: trades of the last 24 hours, or prices RouterHouse sampled 20 to 30 hours ago and now. */
+  change24hBasis?: 'trades' | 'quote-samples' | null;
   change24hPct?: number | null;
   market?: Record<string, unknown> | null;
   curve?: Record<string, unknown>;
@@ -616,6 +664,8 @@ export interface LaunchpadTrade {
   /** Milliseconds. */
   time?: number;
   side?: 'buy' | 'sell';
+  /** false = counts for the volume only. */
+  setsPrice?: boolean;
   priceUsd?: number | null;
   amountToken?: string;
   amountQuote?: string;
@@ -624,7 +674,7 @@ export interface LaunchpadTrade {
   maker?: string | null;
   tx?: string;
   explorerUrl?: string | null;
-  /** How usd was priced: stable, at-trade (hourly or daily price series) or now (today's reference). */
+  /** How usd was priced: stable, at-trade (hourly or daily price series), quote-trades (the quote coin's own trades in the hour before) or now (today's reference). */
   usdBasis?: string | null;
   makerKind?: string | null;
   /** The venue or launchpad the trade came from. */
@@ -635,6 +685,16 @@ export interface LaunchpadTrade {
 
 /** GET /v1/launchpad/tokens/{chain}/{address}/trades: newest first; pass `next` as `before` for the page before. */
 export interface LaunchpadTrades {
+  /** true = the markets are still being looked for: ask again in a few seconds. */
+  pending?: boolean;
+  /** 2 = prices from trades follow the price rule; left out while the stored prices of the coin are not checked yet. */
+  priceRule?: number;
+  /** true = the price comes only from thin pools, or from pools whose depth cannot be read. */
+  priceThin?: boolean;
+  /** Time of the newest trade read. */
+  newestTradeAt?: string | null;
+  /** true = the newest trades of this token are not read yet. */
+  behind?: boolean;
   chainId?: number | string;
   address?: string;
   trades?: LaunchpadTrade[];
@@ -652,15 +712,17 @@ export interface LaunchpadCoverageState {
   candles?: 'live' | 'behind' | 'samples' | 'none';
   /** true = the history of this token is being read again from the chain; absent otherwise. */
   rereading?: boolean;
+  /** Time of the newest trade read. */
+  newestTradeAt?: string | null;
   holders?: string;
   historyFrom?: string | null;
   backfill?: string | null;
   markets?: number;
   text?: string;
-  /** read, curve-not-read (a launchpad curve that is not read), read-failed (ask again in a minute) or no-market. */
-  state?: 'read' | 'curve-not-read' | 'read-failed' | 'no-market';
+  /** read, reading (the markets are being looked for now: ask again in a few seconds), curve-not-read (a launchpad curve that is not read), read-failed (ask again in a minute) or no-market. */
+  state?: 'read' | 'reading' | 'curve-not-read' | 'read-failed' | 'no-market';
   launchpad?: string | null;
-  /** lpq_<12 hex>; null when state is read. */
+  /** lpq_<12 hex>; null when state is read or reading. */
   requestId?: string | null;
   requestUrl?: string | null;
   checkUrl?: string | null;
@@ -730,6 +792,20 @@ export type LaunchpadInterval = '1m' | '5m' | '15m' | '1h' | '4h' | '1d';
 
 /** GET /v1/launchpad/tokens/{chain}/{address}/candles: USD candles as [time, open, high, low, close, volume] rows. */
 export interface LaunchpadCandles {
+  /** true = the markets are still being looked for: ask again in a few seconds. */
+  pending?: boolean;
+  /** 2 = prices from trades follow the price rule; left out while the stored prices of the coin are not checked yet. */
+  priceRule?: number;
+  /** true = the price comes only from thin pools, or from pools whose depth cannot be read. */
+  priceThin?: boolean;
+  /** true = every trade of the last 24 hours is read, and the last close is near the price now. */
+  complete?: boolean;
+  /** Why complete is false. */
+  incompleteWhy?: string;
+  /** Time of the newest trade read. */
+  newestTradeAt?: string | null;
+  /** true = the newest trades of this token are not read yet. */
+  behind?: boolean;
   chainId?: number | string;
   address?: string;
   interval?: string;
@@ -760,6 +836,14 @@ export interface SolanaTokenFacts {
   price: Record<string, unknown> | null;
   unpriced: boolean;
   marketCapUsd: number | null;
+  /** Price x supplyWithoutBurned (the incinerator's coins taken off). null when the price or the burned coins could not be read. */
+  marketCap?: MarketCap | null;
+  fullyDiluted?: FullyDiluted | null;
+  /** The total supply in whole coins, burned coins included. */
+  totalSupply?: number | null;
+  supplyWithoutBurned?: number | null;
+  /** The slot both supplies were read at. */
+  supplyBlock?: number | null;
   /** Pool depth in dollars is not measured on Solana yet: always null. */
   liquidity: null;
   checks: Record<string, unknown> | null;
@@ -834,6 +918,8 @@ export interface Chain {
   integratorFees?: { open: boolean; maxBps: number };
   /** False on a chain served for quotes whose swaps are not open yet: POST /v1/order answers 422 NOT_OPEN_YET. */
   ordersOpen?: boolean;
+  /** Set while swaps through outside venues are paused on this chain: order() answers 422 ROUTER_PAUSED, quotes stay on. Clears by itself. */
+  ordersPaused?: { code: 'ROUTER_PAUSED'; text: string } | null;
   /** Set when the entry comes from the list built into the SDK because the API could not be reached. */
   fallback?: true;
 }
@@ -875,6 +961,8 @@ export interface VenueList {
   notes: string[];
   /** SHA-256 of the venue registry bundle the list was read from. */
   registrySha256?: string;
+  /** Solana: the closed list of programs an order may call (the router refuses to build an order that calls any other). null = not read right now. */
+  orderPrograms?: { standard?: Array<{ name?: string; program?: string; use?: string }>; venues?: Array<{ venue?: string; program?: string }> } | null;
 }
 
 export interface TxStatus {
@@ -988,9 +1076,22 @@ export interface TokenFacts {
   testToken: string | null;
   priceUsd: number | null;
   price: { usd: number; source: string; text: string } | null;
+  /** true only when every price read is in and none has a price. A price still being read or not readable is false, with parts.price.state. */
   unpriced: boolean;
   marketCapUsd: number | null;
-  marketCap: Record<string, unknown> | null;
+  /** Price x supplyWithoutBurned. null when the price or the burned coins could not be read; notes says which. */
+  marketCap: MarketCap | null;
+  fullyDiluted?: FullyDiluted | null;
+  /** The total supply in whole coins, burned coins included. */
+  totalSupply?: number | null;
+  /** totalSupply minus the coins held by the burn addresses, read at the same block. null = the burn addresses could not be read. */
+  supplyWithoutBurned?: number | null;
+  /** The block both supplies were read at. */
+  supplyBlock?: number | null;
+  /** One entry per part of the answer: price, liquidity, supply, route, chart; also curve, markets, name where they are late. */
+  parts?: AnswerParts;
+  /** true = a part is still being read (asked with `partial`): ask again after a second. Absent once everything is in. */
+  pending?: boolean;
   /** Depth of the pool the route delivers the token from. thin = under $500. */
   liquidity: { usd: number; thin: boolean; pool: string | null; text: string } | null;
   change24hPct: number | null;

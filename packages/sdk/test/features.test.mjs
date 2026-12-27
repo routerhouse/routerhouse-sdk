@@ -259,6 +259,22 @@ test('LIVE: an order for an empty wallet carries issues once the API checks bala
   assert.equal(o.transaction, null);
 });
 
+test('coin facts in parts: ?partial=1 only when asked; the answer carries parts and pending; the signal is still the third argument', async () => {
+  const seen = [];
+  const body = { parts: { price: { state: 'not-read-yet', readAt: null }, supply: { state: 'read', readAt: '2026-12-27T00:00:00Z' } }, pending: true, priceUsd: null, unpriced: false };
+  const rh = new RouterHouse({ fetch: async (u) => { seen.push(new URL(u)); return json(body); } });
+  const facts = await rh.tokenFacts(8453, '0xAbC', undefined, true);
+  assert.equal(facts.pending, true);
+  assert.equal(facts.parts.price.state, 'not-read-yet');
+  await rh.tokenFacts(8453, '0xAbC');
+  await rh.tokenFacts(8453, '0xAbC', new AbortController().signal);
+  await rh.tokenFacts(8453, '0xAbC', undefined, false);
+  assert.deepEqual(seen.map((u) => u.pathname + u.search), ['/v1/tokens/8453/0xAbC?partial=1', '/v1/tokens/8453/0xAbC', '/v1/tokens/8453/0xAbC', '/v1/tokens/8453/0xAbC']);
+  const stop = new AbortController(); stop.abort();
+  await assert.rejects(rh.tokenFacts(8453, '0xAbC', stop.signal, true));
+  assert.equal(seen.length, 4, 'a stopped call asks nothing');
+});
+
 test('launchpad data: coverage, token, trades and candles hit their paths with their query', async () => {
   const urls = [];
   const rh = new RouterHouse({ fetch: async (u) => { urls.push(new URL(u)); return json({}); } });

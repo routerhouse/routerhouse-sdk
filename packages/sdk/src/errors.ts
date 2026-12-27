@@ -4,7 +4,7 @@ export type RouterHouseErrorCode =
   | 'NOT_SUPPORTED_YET' | 'VENUE_FILTER_NOT_BUILDABLE' | 'INSUFFICIENT_BALANCE' | 'SIMULATION_FAILED' | 'STATE_UNREADABLE'
   | 'UPSTREAM_UNAVAILABLE' | 'VENUE_UNAVAILABLE' | 'KEYCHECK_DOWN' | 'RPC_UNAVAILABLE' | 'METHOD_NOT_ALLOWED' | 'FAIR_PRICE_REFUSED' | 'STOCK_TRADING_CLOSED' | 'NO_STOCKS' | 'ORIGIN_NOT_ALLOWED'
   | 'STOCK_EXCLUDED' | 'MARKET_CLOSED' | 'STOCK_CHECK_UNAVAILABLE' | 'VENUE_NOT_AVAILABLE' | 'PRICE_IMPACT_TOO_HIGH' | 'PAYMENT' | 'NO_PRICE' | 'TOKEN_NOT_FOUND'
-  | 'TOO_MANY_ALERTS' | 'TOO_MANY_FOLLOWS' | 'TOO_MANY_WALLETS' | 'ALERTS_OFF' | 'FOLLOWS_OFF' | 'UPSTREAM_ERROR'
+  | 'STREAM_OFF' | 'ROUTER_PAUSED' | 'TOO_MANY_ALERTS' | 'TOO_MANY_FOLLOWS' | 'TOO_MANY_WALLETS' | 'ALERTS_OFF' | 'FOLLOWS_OFF' | 'UPSTREAM_ERROR'
   | 'APPROVAL_REQUIRED' | 'SLIPPAGE_TOO_HIGH' | 'KEY_REQUIRED' | 'SERVER_ONLY' | 'TOO_MANY_ENDPOINTS' | 'DUPLICATE_ENDPOINT' | 'TOO_MANY_STREAMS' | 'EXACT_OUT_NOT_REACHED' | 'RECIPIENTS_EXCEED_MIN_OUT' | 'NOT_SUPPORTED' | 'NETWORK' | 'TIMEOUT' | 'INTERNAL'
   | 'XCHAIN_NOT_DEPLOYED' | 'XCHAIN_PRICE_STALE' | 'XCHAIN_PRICE_UNAVAILABLE' | 'XCHAIN_FEE_UNKNOWN' | 'XCHAIN_OVER_LIMIT' | 'XCHAIN_HYPE_ONLY' | 'XCHAIN_ASSET_NOT_ACCEPTED' | 'XCHAIN_AMOUNT_TOO_SMALL' | 'AMOUNT_TOO_SMALL' | 'XCHAIN_LEG_REFUSED'
   // raised by this SDK before anything is signed
@@ -74,7 +74,7 @@ export const ERROR_CLASSES: Readonly<Record<string, ErrorClass>> = {
   INVALID_KEY: AuthError, KEY_REQUIRED: AuthError, ORIGIN_NOT_ALLOWED: AuthError, SERVER_ONLY: AuthError,
   BAD_REQUEST: BadRequestError, AMOUNT_TOO_SMALL: BadRequestError, METHOD_NOT_ALLOWED: BadRequestError, SLIPPAGE_TOO_HIGH: BadRequestError, APPROVAL_REQUIRED: BadRequestError,
   TOO_MANY_ALERTS: BadRequestError, TOO_MANY_FOLLOWS: BadRequestError, TOO_MANY_WALLETS: BadRequestError, TOO_MANY_ENDPOINTS: BadRequestError,
-  DUPLICATE_ENDPOINT: BadRequestError, RECIPIENTS_EXCEED_MIN_OUT: BadRequestError, NOT_SUPPORTED: BadRequestError, ALERTS_OFF: BadRequestError, FOLLOWS_OFF: BadRequestError,
+  DUPLICATE_ENDPOINT: BadRequestError, RECIPIENTS_EXCEED_MIN_OUT: BadRequestError, NOT_SUPPORTED: BadRequestError, ALERTS_OFF: BadRequestError, FOLLOWS_OFF: BadRequestError, STREAM_OFF: BadRequestError,
   XCHAIN_OVER_LIMIT: BadRequestError, XCHAIN_HYPE_ONLY: BadRequestError, XCHAIN_ASSET_NOT_ACCEPTED: BadRequestError, XCHAIN_AMOUNT_TOO_SMALL: BadRequestError, XCHAIN_LEG_REFUSED: BadRequestError,
   NO_ROUTE: NoRouteError, EXACT_OUT_NOT_REACHED: NoRouteError, VENUE_NOT_AVAILABLE: NoRouteError, VENUE_FILTER_NOT_BUILDABLE: NoRouteError, NO_STOCKS: NoRouteError, NO_PRICE: NoRouteError,
   FAIR_PRICE_REFUSED: PriceRefusedError, PRICE_IMPACT_TOO_HIGH: PriceRefusedError, XCHAIN_PRICE_STALE: PriceRefusedError, XCHAIN_PRICE_UNAVAILABLE: PriceRefusedError,
@@ -83,7 +83,7 @@ export const ERROR_CLASSES: Readonly<Record<string, ErrorClass>> = {
   INSUFFICIENT_GAS: InsufficientGasError,
   NOT_FOUND: NotFoundError, TOKEN_NOT_FOUND: NotFoundError, UNSUPPORTED_CHAIN: NotFoundError,
   UPSTREAM_UNAVAILABLE: UpstreamError, VENUE_UNAVAILABLE: UpstreamError, UPSTREAM_ERROR: UpstreamError, RPC_UNAVAILABLE: UpstreamError, KEYCHECK_DOWN: UpstreamError,
-  STATE_UNREADABLE: UpstreamError, SIMULATION_FAILED: UpstreamError, XCHAIN_FEE_UNKNOWN: UpstreamError, INTERNAL: UpstreamError,
+  STATE_UNREADABLE: UpstreamError, ROUTER_PAUSED: UpstreamError, SIMULATION_FAILED: UpstreamError, XCHAIN_FEE_UNKNOWN: UpstreamError, INTERNAL: UpstreamError,
   NETWORK: NetworkError, TIMEOUT: NetworkError,
   NOT_OPEN_YET: NotOpenYetError, NOT_SUPPORTED_YET: NotOpenYetError, XCHAIN_NOT_DEPLOYED: NotOpenYetError,
   UNSAFE_APPROVAL: RefusedBySdkError, UNSAFE_ORDER: RefusedBySdkError, PRICE_MOVED: RefusedBySdkError, APPROVAL_PENDING: RefusedBySdkError,
@@ -107,13 +107,13 @@ export function isRouterHouseError(e: unknown): e is RouterHouseError {
  * Built but NOT OPEN YET on RouterHouse (or not yet on every chain). These features ship in the SDK so their types are
  * ready, and a call the live API does not serve yet ends in a RouterHouseError with code 'NOT_OPEN_YET' (never a
  * silent failure). Check `chains()` / the docs before relying on any of them. EVM integrator fees are open on the
- * chains where `Chain.integratorFees.open` is true (today Base 8453, BNB Chain 56, Robinhood Chain 4663); the
+ * chains where `Chain.integratorFees.open` is true; the
  * `evmIntegratorFee` entry is the error on the other EVM chains.
  */
 export const NOT_OPEN_YET = {
   signedOrders: 'Signed limit orders and DCA are not open yet.',
   crossChain: 'Cross-chain orders are not open yet.',
-  evmIntegratorFee: 'Integrator fees are not open on this chain yet (open: Base, BNB Chain, Robinhood Chain).',
+  evmIntegratorFee: 'Integrator fees are not open on this chain yet.',
   stealth: 'Stealth addresses are experimental and off.',
 } as const;
 export type NotOpenYetFeature = keyof typeof NOT_OPEN_YET;

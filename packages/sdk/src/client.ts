@@ -48,6 +48,9 @@ function query(p: QuoteParams & Partial<OrderParams>): string {
   return q.toString();
 }
 
+/** The query string quote() sends for an EVM chain. The quote stream (@routerhouse/sdk/quote-stream) sends the same one. */
+export const quoteQuery = (p: QuoteParams): string => query(p);
+
 function solanaQuery(p: SolanaQuoteParams & Partial<SolanaOrderParams>): string {
   const q = new URLSearchParams();
   q.set('chainId', 'solana');
@@ -59,9 +62,11 @@ function solanaQuery(p: SolanaQuoteParams & Partial<SolanaOrderParams>): string 
 /** The two patterns: a 0x address, or base58 (letters and digits without 0, O, I, l). The referral share is booked on the order only: a quote is the same request with or without it, so the price cannot change. */
 const refQuery = ({ referral: ref }: { referral?: string }, ok: RegExp): string => {
   if (ref && !ok.test(ref)) throw new Error('RouterHouse: referral must be a wallet address');
-  return ref ? '&ref=' + ref : '';
+  return ref ? `&ref=${ref}` : '';
 };
 const isSolana = (p: { chainId: unknown }): p is SolanaQuoteParams => p.chainId === 'solana';
+/** `?a=1&b=2`, or nothing when no parameter is set */
+const qs = (q: URLSearchParams): string => { const s = q.toString(); return s ? `?${s}` : ''; };
 const hasEvmFee = (p: QuoteParams): boolean => (p.integratorFeeBps ?? p.platformFeeBps) !== undefined || !!(p.integrator ?? p.feeRecipient);
 
 const sleep = (ms: number, signal?: AbortSignal) => new Promise<void>((resolve, reject) => {
@@ -229,8 +234,7 @@ export class RouterHouse {
     const q = new URLSearchParams();
     if (opts.limit !== undefined) q.set('limit', String(opts.limit));
     if (opts.before) q.set('before', opts.before);
-    const s = q.toString();
-    return this.get(`/v1/launchpad/tokens/${encodeURIComponent(String(chain))}/${encodeURIComponent(address)}/trades${s ? `?${s}` : ''}`, opts.signal);
+    return this.get(`/v1/launchpad/tokens/${encodeURIComponent(String(chain))}/${encodeURIComponent(address)}/trades${qs(q)}`, opts.signal);
   }
 
   /** Launchpad kit data: USD price candles of a token. */
@@ -238,8 +242,7 @@ export class RouterHouse {
     const q = new URLSearchParams();
     if (opts.interval) q.set('interval', opts.interval);
     if (opts.limit !== undefined) q.set('limit', String(opts.limit));
-    const s = q.toString();
-    return this.get(`/v1/launchpad/tokens/${encodeURIComponent(String(chain))}/${encodeURIComponent(address)}/candles${s ? `?${s}` : ''}`, opts.signal);
+    return this.get(`/v1/launchpad/tokens/${encodeURIComponent(String(chain))}/${encodeURIComponent(address)}/candles${qs(q)}`, opts.signal);
   }
 
   /**
@@ -277,9 +280,15 @@ export class RouterHouse {
     return this.get(`/v1/docs/search?${q.toString()}`, opts.signal);
   }
 
-  /** Coin facts for a token: name, symbol, logo, USD price, market cap, pool depth (thin under $500), a 24 h series. */
-  tokenFacts(chainId: number | 'solana', address: string, signal?: AbortSignal): Promise<TokenFacts> {
-    return this.get(`/v1/tokens/${encodeURIComponent(String(chainId))}/${encodeURIComponent(address)}`, signal);
+  /**
+   * Coin facts for a token: name, symbol, logo, USD price, market cap, pool depth (thin under $500), a 24 h series.
+   * The answer waits until every part is read (a coin nobody asked for lately can take some seconds). With `partial`
+   * (EVM chains) it comes within about a second with the parts read so far: a part still on its way is null with
+   * `parts.<name>.state = 'not-read-yet'`, and `pending` is true; ask again after a second.
+   */
+  tokenFacts(chainId: number | 'solana', address: string, signal?: AbortSignal, partial?: boolean): Promise<TokenFacts> {
+    // partial is written as a parameter in the path, where tools/spec.test.mjs reads the parameters the SDK sends
+    return this.get(`/v1/tokens/${encodeURIComponent(String(chainId))}/${encodeURIComponent(address)}${partial ? `?partial=${1}` : ''}`, signal);
   }
 
   /** USD prices from RouterHouse's references for up to a few tokens on one chain. */
@@ -295,8 +304,7 @@ export class RouterHouse {
     const q = new URLSearchParams();
     if (opts.chainId !== undefined) q.set('chainId', String(opts.chainId));
     if (opts.tokens?.length) q.set('tokens', opts.tokens.join(','));
-    const s = q.toString();
-    return this.get(`/v1/portfolio/${encodeURIComponent(address)}${s ? `?${s}` : ''}`, signal);
+    return this.get(`/v1/portfolio/${encodeURIComponent(address)}${qs(q)}`, signal);
   }
 
   /** Automatic checks of one token (transfer, sell-back, pool depth, ...). "No red flags found" is the most it says. */
@@ -309,16 +317,14 @@ export class RouterHouse {
     const q = new URLSearchParams();
     if (opts.chainId !== undefined) q.set('chainId', String(opts.chainId));
     if (opts.hours !== undefined) q.set('hours', String(opts.hours));
-    const s = q.toString();
-    return this.get(`/v1/wallets/${encodeURIComponent(address)}/swaps${s ? `?${s}` : ''}`, signal);
+    return this.get(`/v1/wallets/${encodeURIComponent(address)}/swaps${qs(q)}`, signal);
   }
 
   /** Wallets by realised results on swaps routed through RouterHouse. */
   leaderboard(opts: { days?: number } = {}, signal?: AbortSignal): Promise<Record<string, unknown>> {
     const q = new URLSearchParams();
     if (opts.days !== undefined) q.set('days', String(opts.days));
-    const s = q.toString();
-    return this.get(`/v1/leaderboard${s ? `?${s}` : ''}`, signal);
+    return this.get(`/v1/leaderboard${qs(q)}`, signal);
   }
 
   /** Price alerts of your API key (server to server: they need your key). Firings arrive on your webhook. */
@@ -373,9 +379,7 @@ export class RouterHouse {
     deliveries: (opts: { endpointId?: string; limit?: number } = {}, signal?: AbortSignal): Promise<{ deliveries: WebhookDelivery[] }> => {
       const q = new URLSearchParams();
       if (opts.limit !== undefined) q.set('limit', String(opts.limit));
-      if (opts.endpointId) { const s = q.toString(); return this.get(`/v1/webhooks/${encodeURIComponent(opts.endpointId)}/deliveries${s ? `?${s}` : ''}`, signal); }
-      const s = q.toString();
-      return this.get(`/v1/webhooks/deliveries${s ? `?${s}` : ''}`, signal);
+      return this.get(opts.endpointId ? `/v1/webhooks/${encodeURIComponent(opts.endpointId)}/deliveries${qs(q)}` : `/v1/webhooks/deliveries${qs(q)}`, signal);
     },
     resend: (deliveryId: string, signal?: AbortSignal): Promise<{ queued: boolean }> => this.get(`/v1/webhooks/deliveries/${encodeURIComponent(deliveryId)}/resend`, signal, 'POST'),
   };

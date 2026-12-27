@@ -1,7 +1,7 @@
 {
   "$schema": "https://typedoc.org/schema.json",
   "name": "@routerhouse/sdk",
-  "entryPoints": ["packages/sdk/src/index.ts", "packages/sdk/src/viem.ts", "packages/sdk/src/ethers.ts", "packages/sdk/src/solana.ts", "packages/sdk/src/extra.ts"],
+  "entryPoints": ["packages/sdk/src/index.ts", "packages/sdk/src/viem.ts", "packages/sdk/src/ethers.ts", "packages/sdk/src/solana.ts", "packages/sdk/src/extra.ts", "packages/sdk/src/quote-stream.ts"],
   "tsconfig": "packages/sdk/tsconfig.json",
   "out": "docs-dist/sdk",
   "readme": "none",
