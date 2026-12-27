@@ -107,13 +107,13 @@ export function isRouterHouseError(e: unknown): e is RouterHouseError {
  * Built but NOT OPEN YET on RouterHouse (or not yet on every chain). These features ship in the SDK so their types are
  * ready, and a call the live API does not serve yet ends in a RouterHouseError with code 'NOT_OPEN_YET' (never a
  * silent failure). Check `chains()` / the docs before relying on any of them. EVM integrator fees are open on the
- * chains where `Chain.integratorFees.open` is true (today Base 8453, BNB Chain 56, Robinhood Chain 4663); the
+ * chains where `Chain.integratorFees.open` is true; the
  * `evmIntegratorFee` entry is the error on the other EVM chains.
  */
 export const NOT_OPEN_YET = {
   signedOrders: 'Signed limit orders and DCA are not open yet.',
   crossChain: 'Cross-chain orders are not open yet.',
-  evmIntegratorFee: 'Integrator fees are not open on this chain yet (open: Base, BNB Chain, Robinhood Chain).',
+  evmIntegratorFee: 'Integrator fees are not open on this chain yet. GET /v1/chains lists where they are (integratorFees.open).',
   stealth: 'Stealth addresses are experimental and off.',
 } as const;
 export type NotOpenYetFeature = keyof typeof NOT_OPEN_YET;
