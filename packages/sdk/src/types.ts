@@ -43,7 +43,7 @@ export interface QuoteParams {
   /**
    * Your app's fee, 1..100 basis points, taken from the input together with the router fee and paid to `integrator`
    * in the same transaction (the quote's `platformFee` shows bps, amount, token and recipient). Open on the chains
-   * where chains() says `integratorFees.open` (today Base 8453, BNB Chain 56, Robinhood Chain 4663; cap =
+   * where chains() says `integratorFees.open` (cap =
    * `integratorFees.maxBps`). On another EVM chain the API refuses it and the SDK throws a RouterHouseError with code
    * 'NOT_OPEN_YET' (never a silently dropped fee). Sent as the API's `platformFeeBps`; needs `integrator`. Solana
    * integrator fees: SolanaQuoteParams.platformFeeBps + feeAccount.
