@@ -3,10 +3,11 @@
 // fair-price verdict and the token checks, the fees, a price chart, then a review sheet; the visitor's own wallet
 // signs (EVM: EIP-6963, Solana: Wallet Standard). When the API cannot be reached the page says so and shows the last
 // recorded quote of the pair, labelled Recorded; nothing can be signed from it.
-import { quote, tokensOf, toUnits, fromUnits, fmt, pct, toDemoError, usdSides, usd, isStable, api, pricePoints } from '../demo-kit/core.js';
+import { quote, tokensOf, toUnits, fromUnits, fmt, toDemoError, usdSides, usd, isStable, pricePoints, candlesOf, marketPrice } from '../demo-kit/core.js';
 import { put, shell, h, icon, tokenMark, tokenSheet, venueTable, checks, feeLines, review, latest, onChain, skeleton, empty, srcTag, recordedNote, routeBeams, recentQuotes, includesPanel } from '../demo-kit/ui.js';
 import { balanceOf, onWallets } from '../demo-kit/wallet.js';
 import { lineChart } from '../demo-kit/chart.js';
+import { priceSeries } from '../demo-kit/series.js';
 
 const $ = (id) => document.getElementById(id);
 const app = shell({ id: 'swap' });
@@ -17,7 +18,7 @@ const recent = recentQuotes(); $('recent').append(recent.el);
 put($('inc'), includesPanel(app.demo, { label: 'The quote, in the SDK', code: `// the hosted, version-pinned build: nothing to install\nimport { RouterHouse } from 'https://routerhouse.xyz/sdk/0.1.0/routerhouse-sdk.mjs';\n\nconst rh = new RouterHouse();\nconst q = await rh.quote({\n  chainId: 8453,\n  inputToken: '0x0000000000000000000000000000000000000000', // ETH\n  outputToken: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', // USDC\n  amount: 100000000000000000n,                              // 0.1 ETH\n});\nq.venues;     // every route scored, ranked by what you get after its network fee\nq.fairPrice;  // the verdict against an independent price\nq.safety;     // the token checks` }));
 
 function setPair(chain) { const t = tokensOf(chain.id); st.tin = t[0]; st.tout = t.find(isStable) ?? t[1]; $('amt').value = chain.id === 99901 ? '1' : '0.1'; pairChanged(); }
-function pairChanged() { st.q = null; st.px = pricePoints(`${app.chain().id}:${st.tin.symbol}>${st.tout.symbol}`); st.hist = null; paintTokens(); paintChart(); loadHistory(); loadBalance(); ask(); }
+function pairChanged() { st.q = null; st.px = pricePoints(`${app.chain().id}:${st.tin.symbol}>${st.tout.symbol}:m`); st.hist = null; paintTokens(); paintChart(); loadHistory(); loadBalance(); ask(); }
 function paintTokens() {
   put($('tin'), tokenMark(st.tin, 24), st.tin.symbol, icon('down', 14));
   put($('tout'), tokenMark(st.tout, 24), st.tout.symbol, icon('down', 14));
@@ -35,17 +36,19 @@ async function loadBalance() {
 }
 onWallets(loadBalance);
 
-// ---- price chart: the API's history of the token when it has one, then one point per live quote ----
+// ---- price chart: the API's candles of the token (a dollar pair), then one point per live quote; no line from fewer than
+// 10 points and none across a hole in the data (demo-kit/series.js) ----
+const clock = (ms) => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const chartNote = (s) => (!s.ready ? 'One price with each live quote. The line starts at 10.' : s.historyTo ? `Last 24 h in US dollars. Trades to ${clock(s.historyTo)}, then live quotes.` : `Live quotes since ${clock(s.from)}.`);
 async function loadHistory() {
   const chain = app.chain(); const tin = st.tin; const tout = st.tout;
-  if (chain.family !== 'evm' || !isStable(tout)) return;
-  const base = tin.native ? tokensOf(chain.id).find((t) => t.symbol === 'W' + tin.symbol) : tin;
-  try { const f = base ? await api(`/v1/tokens/${chain.id}/${base.id}`) : null; if (tin !== st.tin) return; const pts = f?.chart?.points ?? []; if (pts.length > 1) { st.hist = { pts, text: `${base.symbol} in US dollars${f.chart.range ? ', ' + f.chart.range : ''}, from the API's coin facts.` }; paintChart(); } } catch { /* the live line still draws */ }
+  if (!isStable(tout)) return; // the candles are in US dollars: they are this pair's price only against a dollar stablecoin
+  try { const c = await candlesOf(chain.id, tin); if (tin !== st.tin || tout !== st.tout) return; if (c) { st.hist = c; paintChart(); } } catch { /* the live line still draws */ }
 }
 function paintChart() {
-  const live = st.px?.all() ?? []; const pts = [...(st.hist?.pts ?? []), ...live];
-  chart.set(pts, document.body.classList.contains('is-offline') ? 'No live price while the API is unreachable.' : 'The line starts with the next live quote (one every 20 seconds).');
-  $('chart-n').textContent = st.hist ? `${st.hist.text} Each live quote adds a point.` : `The price of each live quote in the last 24 hours, kept in this browser (${live.length} so far). One more every 20 seconds.`;
+  const s = priceSeries(st.hist, st.px?.all() ?? []); const off = document.body.classList.contains('is-offline');
+  chart.set(s.points, off && !s.ready ? 'API not reachable' : null);
+  $('chart-n').textContent = off && !s.ready ? ' ' : chartNote(s);
 }
 
 function idle(text, d) {
@@ -65,13 +68,13 @@ const run = latest(async (signal) => {
     st.q = q; app.apiDown(Boolean(q.recorded));
     $('out').textContent = fmt(q.outAmount, q.tout.decimals);
     const u = usdSides(q); put($('usd-in'), u ? `about ${usd(u.pay)}` : null); put($('usd-out'), u ? `about ${usd(u.get)}` : null);
-    put($('hint'), srcTag(q, q.recorded ? '' : ` · ${q.ms} ms`), q.recorded ? ` ${recordedNote(q)}` : ` · at least ${fmt(q.minOut, q.tout.decimals)} ${q.tout.symbol} (price protection ${pct(q.slippageBps)})`);
+    put($('hint'), srcTag(q, q.recorded ? '' : ` · ${q.ms} ms`), q.recorded ? ` ${recordedNote(q)}` : ` · at least ${fmt(q.minOut, q.tout.decimals)} ${q.tout.symbol}`);
     put($('sum'), feeLines(q));
     put($('route-s'), srcTag(q)); put($('route'), routeBeams(q));
     put($('venues'), venueTable(q));
     put($('checks'), h('h3', {}, 'Checks'), checks(q));
     $('go').disabled = !q.tradable; recent.keep(q);
-    if (!q.recorded) { st.px.add(Number(fromUnits(q.outAmount, q.tout.decimals)) / Number(fromUnits(q.inAmount, q.tin.decimals))); paintChart(); }
+    if (!q.recorded) { st.px.add(marketPrice(q)); paintChart(); }
   } catch (e) {
     if (signal.aborted) return;
     const d = toDemoError(e); st.q = null; if (d.offline) app.apiDown(true);

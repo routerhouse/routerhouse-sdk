@@ -56,6 +56,12 @@ jobs:
         run: |
           node --test test/browser.test.mjs test/embed-browser.test.mjs test/kit-browser.test.mjs test/referral-browser.test.mjs 2>&1 | tee "$RUNNER_TEMP/b.log"
           ! grep -E '^# skipped [1-9]|^ℹ skipped [1-9]' "$RUNNER_TEMP/b.log"
+      - name: demo review sheet and terminal on phones, every demo and size (recorded API answers; must run, never skip)
+        env: { PLAYWRIGHT_PATH: '${{ runner.temp }}/pw', REQUIRE_BROWSER: '1' }
+        run: |
+          set -o pipefail
+          node --test tools/demo-phone-review.test.mjs 2>&1 | tee "$RUNNER_TEMP/d.log"
+          ! grep -E '^# skipped [1-9]|^ℹ skipped [1-9]' "$RUNNER_TEMP/d.log"
   clients:
     # the Python and Go clients: generated part current with the spec (npm test), hand-written webhook check, typed
     # errors, retries, token search and order issues against a local server

@@ -1,12 +1,12 @@
 // RouterHouse demo kit, the shared screen parts: top bar, wallet and token pickers, the venue table, the checks,
 // the fee lines and the review sheet every demo opens before a swap is signed.
 // Plain DOM. API and wallet strings always go in as text nodes, never as markup.
-import { CHAINS, servedChains, KIT, REPO, chainOf, tokensOf, tokenByAddress, fmt, pct, short, txUrl, shareLink, toDemoError, liveChains, onOffline, rh } from './core.js';
+import { CHAINS, servedChains, KIT, REPO, chainOf, tokensOf, tokenByAddress, fmt, pct, short, txUrl, shareLink, toDemoError, liveChains, onOffline, rh, usdSides, usd, isStable, loadFees } from './core.js';
 import { discover, listWallets, connect, disconnect, connection, onWallets, send } from './wallet.js';
 import { DEMOS } from './demos.js';
 import { ICON_PATHS } from './icons.js';
 import { menus } from './chrome/menus.js'; // the header's menus: the same file as on every RouterHouse site
-import { HIGH_IMPACT_BPS } from './impact.js';
+import { checkItems, checkSummary, feeRows, feeTotal, venueRows, plainVenue } from './review-model.js';
 
 // ---------- DOM ----------
 export function h(tag, attrs = {}, ...kids) {
@@ -69,14 +69,16 @@ export function toast(text, kind = '') {
 }
 /**
  * A dialog: centred on wide screens, a bottom sheet (as tall as its content) on phones. ONE at a time: opening a sheet
- * closes the one already open, so two never stack. The page header stays above the scrim: a tap on it closes the
- * sheet and reaches the header control under the finger.
+ * closes the one already open, so two never stack. The scrim covers the whole page, header included (2026-12-27: a bright
+ * header over a dimmed page read as part of the sheet); a tap on the header still closes the sheet and reaches the
+ * control under the finger.
+ * foot: an element kept at the bottom of the sheet, under the part that scrolls (the review's main button).
  */
-export function sheet(title, body, { wide = false } = {}) {
+export function sheet(title, body, { wide = false, foot = null } = {}) {
   for (const open of document.querySelectorAll('dialog.sheet[open]')) open.close();
   const d = h('dialog', { class: `sheet${wide ? ' wide' : ''}`, 'aria-label': title });
   const close = () => { d.close(); };
-  d.append(h('div', { class: 'sheet-h' }, h('h2', {}, title), h('button', { class: 'ib', type: 'button', 'aria-label': 'Close', onclick: close }, icon('x', 20))), h('div', { class: 'sheet-b' }, body));
+  d.append(h('div', { class: 'sheet-h' }, h('h2', {}, title), h('button', { class: 'ib', type: 'button', 'aria-label': 'Close', onclick: close }, icon('x', 20))), h('div', { class: 'sheet-b' }, body), foot ? h('div', { class: 'sheet-f' }, foot) : null);
   d.addEventListener('close', () => { d.remove(); document.body.classList.toggle('has-sheet', Boolean(document.querySelector('dialog.sheet[open]'))); });
   d.addEventListener('click', (e) => {
     if (e.target !== d) return;
@@ -172,8 +174,11 @@ export function shell(demo) {
   checkApi(false);
   return { chain: () => state.chain, demo, apiDown: setDown };
 }
+let feesNow = null; loadFees().then((f) => { feesNow = f; }).catch(() => {});
+// which chains carry the demo fee is read from fees.json (the file that sets it), never written here
+const demoFeeOn = (c) => { const f = feesNow; if (!f) return null; const on = c.family === 'solana' ? f.solana?.enabled : f.evm?.enabled && f.evm?.recipients?.[String(c.id)]; return on ? `demo fee ${pct(f.bps)}` : null; };
 function pickChain(offered) {
-  const s = sheet('Chain', h('ul', { class: 'pick' }, offered.map((c) => h('li', {}, h('button', { type: 'button', class: c === state.chain ? 'on' : '', onclick: () => { setChain(c.id); s.close(); } }, chainMark(c, 24), h('span', {}, c.name), c.family === 'solana' ? h('span', { class: 'muted' }, 'demo fee 0.10 %') : null, c === state.chain ? icon('check') : null)))));
+  const s = sheet('Chain', h('ul', { class: 'pick' }, offered.map((c) => h('li', {}, h('button', { type: 'button', class: c === state.chain ? 'on' : '', onclick: () => { setChain(c.id); s.close(); } }, chainMark(c, 24), h('span', {}, c.name), demoFeeOn(c) ? h('span', { class: 'muted' }, demoFeeOn(c)) : null, c === state.chain ? icon('check') : null)))));
 }
 function pickDemo(cur, home) {
   sheet('Demos', h('ul', { class: 'pick demos' }, DEMOS.map((d) => h('li', {}, h('a', { href: `${home}${d.id}/`, class: d.id === cur.id ? 'on' : '', 'aria-current': d.id === cur.id ? 'page' : null }, icon(d.icon, 20), h('span', {}, d.name, h('small', {}, d.stack)), d.id === cur.id ? icon('check') : icon('arrow')))),
@@ -289,60 +294,58 @@ export const tag = (kind, text) => h('span', { class: `tag ${kind}` }, text);
 export const skeleton = (n = 3, cls = '') => h('div', { class: `skel ${cls}`, 'aria-hidden': 'true' }, Array.from({ length: n }, () => h('i')));
 export const empty = (iconName, title, text) => h('div', { class: 'empty' }, icon(iconName, 24), h('b', {}, title), text ? h('span', {}, text) : null);
 
-/** Every venue the router compared, after the network fee. Solana shows the route it picked, leg by leg. */
+/** A venue with its official mark: the plain name; the rest of the API's exact name beside it where there is room. */
+export function venueName(name, size = 20) {
+  const v = plainVenue(name);
+  return h('span', { class: 'vn', title: v.exact }, venueMark(v.exact, size), h('span', { class: 'vn-n' }, v.name), v.detail ? h('small', { class: 'vn-x' }, v.detail) : null);
+}
+
+/**
+ * Every venue the router compared. The amount of a row is what that route pays out (the picked row = "You get"); the
+ * order and "vs the pick" count each route's network fee. Solana shows the route it picked, leg by leg.
+ */
 export function venueTable(q, { max = 8 } = {}) {
   if (q.family === 'solana') {
     return h('div', { class: 'vt' }, h('div', { class: 'vt-h' }, h('span', {}, 'Route'), h('span', {}, `${q.legs.length} step${q.legs.length === 1 ? '' : 's'}`)),
-      h('ol', { class: 'legs' }, q.legs.map((l) => h('li', {}, venueMark(l, 20), h('span', {}, l)))),
-      h('p', { class: 'risk' }, 'The Solana router answers with the route it picked. It does not list the venues it scored.'));
+      h('ol', { class: 'legs' }, q.legs.map((l) => h('li', {}, venueName(l, 20)))),
+      h('p', { class: 'risk' }, 'Solana answers with the route it picked, not every venue it scored.'));
   }
-  const rows = q.venues.slice(0, max);
+  const rows = venueRows(q, max);
   return h('div', { class: 'vt' },
-    h('div', { class: 'vt-h' }, h('span', {}, `${q.venues.length} route${q.venues.length === 1 ? '' : 's'} compared`), h('span', {}, 'after network fee')),
+    h('div', { class: 'vt-h' }, h('span', {}, `${q.venues.length} route${q.venues.length === 1 ? '' : 's'} compared`), h('span', {}, 'ranked after network fee')),
     h('div', { class: 'tw' }, h('table', { class: 't' }, h('thead', {}, h('tr', {}, h('th', {}, 'Venue'), h('th', { class: 'r' }, `You get, ${q.tout.symbol}`), h('th', { class: 'r' }, 'vs the pick'))),
-      h('tbody', {}, rows.map((v) => h('tr', { class: v.chosen ? 'on' : '' }, h('td', {}, h('span', { class: 'vn' }, venueMark(v.name, 20), v.name)), h('td', { class: 'r' }, fmt(v.net, q.tout.decimals)), h('td', { class: 'r' }, v.chosen ? tag('ok', 'Picked') : v.vs === null ? '' : pct(v.vs))))))),
-    q.rankingText ? h('p', { class: 'risk' }, 'Ranked on what you get after each route\'s network fee, so a venue with a higher raw amount can still rank lower.') : null);
+      h('tbody', {}, rows.map((v) => h('tr', { class: v.chosen ? 'on' : '' }, h('td', {}, venueName(v.exact, 20)), h('td', { class: 'r', title: `${v.afterFee} ${q.tout.symbol} after this route's network fee` }, v.get), h('td', { class: 'r' }, v.chosen ? tag('ok', 'Picked') : v.vs)))))),
+    q.rankingText ? h('p', { class: 'risk' }, 'A route that pays out more can rank lower once its network fee is counted.') : null);
 }
 
 /** Fair price, pre-sign checks and stock notes, in the API's own words. Never says "safe". */
 export function checks(q) {
-  const out = [];
-  if (q.fair) {
-    const k = q.fair.verdict === 'ok' ? 'ok' : q.fair.verdict === 'warn' ? 'warn' : q.fair.verdict === 'refuse' ? 'bad' : 'mute';
-    out.push(h('li', { class: k }, icon(k === 'ok' ? 'shield' : k === 'mute' ? 'info' : 'alert'), h('div', {}, h('b', {}, k === 'ok' ? 'Fair price: within the limit' : k === 'warn' ? 'Fair price: worse than the reference' : k === 'bad' ? 'Fair price: refused' : 'Fair price: no reference'), h('span', {}, q.fair.text))));
-  } else {
-    out.push(h('li', { class: 'mute' }, icon('info'), h('div', {}, h('b', {}, 'Fair price: not checked'), h('span', {}, q.family === 'solana' ? 'Solana routes carry no independent price check yet. Compare the amount with a price you trust.' : 'This answer carries no independent price check.'))));
-  }
-  if (q.safety) {
-    const s = q.safety.summary; const k = s === 'risk' ? 'bad' : s === 'caution' ? 'warn' : s === 'not-checked' ? 'mute' : 'ok';
-    out.push(h('li', { class: k }, icon(k === 'ok' ? 'check' : k === 'mute' ? 'info' : 'alert'), h('div', {}, h('b', {}, s === 'risk' ? 'Token checks: risk found' : s === 'caution' ? 'Token checks: caution' : s === 'not-checked' ? 'Token checks: not run' : s === 'reference-token' ? 'Token checks: well-known token' : 'Token checks: no red flags found'), h('span', {}, q.safety.text), q.safety.risks.slice(0, 3).map((r) => h('span', { class: 'sub' }, r.text)))));
-  } else if (q.family === 'solana') {
-    out.push(h('li', { class: 'mute' }, icon('info'), h('div', {}, h('b', {}, 'Token checks: not run'), h('span', {}, 'The automatic token checks cover EVM chains today.'))));
-  }
-  if (q.stock) out.push(h('li', { class: 'warn' }, icon('alert'), h('div', {}, h('b', {}, 'Stock-linked token'), h('span', {}, q.stock))));
-  if (q.impactBps >= HIGH_IMPACT_BPS) out.push(h('li', { class: 'bad' }, icon('alert'), h('div', {}, h('b', {}, `High price impact: ${pct(q.impactBps)}`), h('span', {}, 'This trade is large for the pools it goes through, so you get that much less than the market price. Try a smaller amount.'))));
-  if (!q.tradable) out.push(h('li', { class: 'bad' }, icon('lock'), h('div', {}, h('b', {}, 'Not tradable right now'), h('span', {}, q.reason ?? 'RouterHouse builds no transaction for this route.'))));
-  return h('ul', { class: 'checks' }, out);
+  return h('ul', { class: 'checks' }, checkItems(q).map((c) => h('li', { class: c.kind, 'data-check': c.id }, icon(c.icon), h('div', {}, h('b', {}, c.title), c.text ? h('span', {}, c.text) : null, c.subs.map((t) => h('span', { class: 'sub' }, t))))));
 }
 
-/** The fee lines of one swap: router fee, RouterHouse's demo fee, network fee. */
-export function feeLines(q) {
-  const rf = q.routerFee; const df = q.demoFee;
-  const row = (k, v, note) => [h('dt', {}, k), h('dd', {}, v, note ? h('small', {}, note) : null)];
-  return h('dl', { class: 'kv fees' },
-    row('Router fee', rf.amount && rf.bps !== null ? `${pct(rf.bps)} · ${fmt(rf.amount, rf.token.decimals)} ${rf.token.symbol}` : rf.bps === 0 ? 'None on this route' : 'None', rf.amount ? 'RouterHouse, on venues outside Gully Core pools' : rf.note),
-    row(df.kind === 'charged' ? `Demo fee ${pct(df.bps)}` : 'Demo fee', df.kind === 'charged' ? `${fmt(df.amount, df.token.decimals)} ${df.token.symbol}` : 'Not charged', df.kind === 'charged' ? `This demo's own integrator fee, to RouterHouse (${short(df.to)})` : df.text),
-    q.network ? row('Network fee', `about ${fmt(q.network.amount, q.network.decimals)} ${q.network.symbol}`, 'Paid to the chain from your wallet') : row('Network fee', 'Shown by your wallet', 'Paid to the chain from your wallet'));
+/**
+ * The fee lines of one swap: router fee, network fee, and RouterHouse's demo fee where one is charged (a fee that is
+ * not charged has no line). notes: the short line under each (the review shows them once Cost is open); who gets the
+ * demo fee is always said.
+ */
+export function feeLines(q, { notes = false } = {}) {
+  return h('dl', { class: 'kv fees' }, feeRows(q).map((r) => [h('dt', {}, r.label), h('dd', { 'data-fee': r.id }, r.value, (notes || r.id === 'demo') && r.note ? h('small', {}, r.note) : null)]));
 }
 
-/** The amounts block: pay, get, at least, price protection. */
+/** The amounts block: pay and get with the token marks (and dollars where one side is a dollar stablecoin), at least. */
 export function amounts(q) {
-  return h('dl', { class: 'kv' },
-    h('dt', {}, 'You pay'), h('dd', {}, `${fmt(q.inAmount, q.tin.decimals)} ${q.tin.symbol}`),
-    h('dt', {}, 'You get'), h('dd', { class: 'big' }, `${fmt(q.outAmount, q.tout.decimals)} ${q.tout.symbol}`),
-    h('dt', {}, 'At least'), h('dd', {}, `${fmt(q.minOut, q.tout.decimals)} ${q.tout.symbol}`),
-    h('dt', {}, 'Price protection'), h('dd', {}, pct(q.slippageBps), q.impactBps !== null ? h('small', {}, `Price impact ${pct(q.impactBps)}`) : null),
-    h('dt', {}, 'Route'), h('dd', {}, q.chosen || 'RouterHouse'));
+  const u = usdSides(q);
+  const side = (cls, lbl, t, raw) => h('div', { class: `am ${cls}` }, tokenMark(t, 28), h('span', { class: 'am-l' }, h('small', {}, lbl), h('b', {}, t.symbol)),
+    h('span', { class: 'am-v' }, h('b', { class: 'num' }, fmt(raw, t.decimals)), u ? h('small', { class: 'num' }, `${isStable(t) ? '' : 'about '}${usd(u[cls])}`) : null));
+  return h('div', { class: 'ams' }, side('pay', 'You pay', q.tin, q.inAmount), side('get', 'You get', q.tout, q.outAmount),
+    h('dl', { class: 'kv' }, h('dt', {}, 'At least'), h('dd', { 'data-min': '' }, `${fmt(q.minOut, q.tout.decimals)} ${q.tout.symbol}`)));
+}
+
+/** A part that opens: one line (icon, name, its state in a few words), the details under it. */
+export function fold(id, iconName, title, state, body, { open = false, kind = '', onToggle } = {}) {
+  const d = h('details', { class: `fold ${kind}`, 'data-fold': id, open }, h('summary', {}, icon(iconName, 18), h('b', {}, title), h('span', { class: 'fold-s' }, state), icon('down', 16)), h('div', { class: 'fold-b' }, body));
+  d.addEventListener('toggle', () => onToggle?.(d.open));
+  return d;
 }
 
 /** Where a quote came from: "Live quote", or "Recorded <date>" while the API is unreachable. */
@@ -368,14 +371,14 @@ export function routeBeams(q) {
   const node = (t, amount, lbl) => h('div', { class: 'bnode' }, tokenMark(t, 28), h('b', {}, t.symbol), h('span', { class: 'num' }, amount), h('small', {}, lbl));
   return h('div', { class: 'route', role: 'img', 'aria-label': `Route: ${q.tin.symbol} to ${q.tout.symbol} through ${q.chosen}` },
     node(q.tin, fmt(q.inAmount, q.tin.decimals), 'you pay'),
-    h('div', { class: 'bmid', style: `height:${H}px` }, svg, h('ul', {}, venues.map((v) => h('li', { class: v.chosen ? 'on' : '' }, venueMark(v.name, 16), h('span', {}, v.name), v.chosen && q.family !== 'solana' ? tag('ok', 'Picked') : null)))),
+    h('div', { class: 'bmid', style: `height:${H}px` }, svg, h('ul', {}, venues.map((v) => h('li', { class: v.chosen ? 'on' : '' }, venueMark(v.name, 16), h('span', { title: v.name }, plainVenue(v.name).name), v.chosen && q.family !== 'solana' ? tag('ok', 'Picked') : null)))),
     node(q.tout, fmt(q.outAmount, q.tout.decimals), 'you get'));
 }
 
 /** The last few quotes of this page, newest first. keep(q) adds one; el is the list to place. */
 export function recentQuotes(max = 6) {
   const items = []; const el = h('ol', { class: 'recent', 'aria-label': 'Recent quotes' });
-  const paint = () => put(el, items.length ? items.map((q) => h('li', {}, h('span', { class: 'num muted' }, new Date(q.at).toLocaleTimeString('en-GB')), h('span', {}, `${fmt(q.inAmount, q.tin.decimals)} ${q.tin.symbol}`), icon('arrow', 14), h('b', { class: 'num' }, `${fmt(q.outAmount, q.tout.decimals)} ${q.tout.symbol}`), h('span', { class: 'muted rv' }, venueMark(q.chosen, 14), q.chosen), q.recorded ? tag('warn', 'Recorded') : h('span', { class: 'num muted' }, `${q.ms} ms`)))
+  const paint = () => put(el, items.length ? items.map((q) => h('li', {}, h('span', { class: 'num muted' }, new Date(q.at).toLocaleTimeString('en-GB')), h('span', {}, `${fmt(q.inAmount, q.tin.decimals)} ${q.tin.symbol}`), icon('arrow', 14), h('b', { class: 'num' }, `${fmt(q.outAmount, q.tout.decimals)} ${q.tout.symbol}`), h('span', { class: 'muted rv', title: q.chosen }, venueMark(q.chosen, 14), plainVenue(q.chosen).name), q.recorded ? tag('warn', 'Recorded') : h('span', { class: 'num muted' }, `${q.ms} ms`)))
     : h('li', { class: 'muted' }, 'Quotes you ask for show here.'));
   paint();
   return { el, keep(q) { if (items[0] && items[0].inAmount === q.inAmount && items[0].outAmount === q.outAmount && items[0].tin.id === q.tin.id && items[0].tout.id === q.tout.id) { items[0] = q; } else { items.unshift(q); if (items.length > max) items.pop(); } paint(); } };
@@ -405,33 +408,56 @@ export const onSent = (f) => { sentSubs.add(f); return () => sentSubs.delete(f);
 /**
  * The review sheet. `getQuote(taker)` returns a fresh core.quote() for the review (called on open and on Refresh).
  * The swap is only ever sent by the visitor's wallet, after this sheet has shown the amounts, the checks and the fees.
+ *
+ * What a phone shows first (owner report 2026-12-27: Connect / Sign sat two screens down, under three long panels):
+ * the chain, pay and get, "at least", then three lines that open (Cost with the fees in one line, Checks with their
+ * state, Routes compared), and the main button, which stays at the bottom of the sheet. Checks open by themselves
+ * whenever one is not a pass. Nothing that was shown before signing is gone: it is one tap away, or already open.
  */
 export function review(getQuote, { title = 'Review the swap' } = {}) {
-  const body = h('div', { class: 'stack rv' });
-  const s = sheet(title, body, { wide: true });
+  const body = h('div', { class: 'stack rv' }); const foot = h('div', { class: 'rv-f' });
+  const s = sheet(title, body, { wide: true, foot });
   s.el.classList.add('rvs'); // keeps its place while the quote loads (demo.css)
   let q = null; let busy = false; let closed = false;
+  const opened = {}; // a part the visitor opened or closed stays that way through repaints
+  const wide = matchMedia('(min-width:760px)');
   s.el.addEventListener('close', () => { closed = true; });
+  const risk = (c) => h('p', { class: 'risk rv-risk' }, h('b', {}, 'Swaps can lose money.'), c ? ` You sign with ${short(c.address)}.` : ' You sign in your own wallet.');
   const load = async () => {
-    put(body, skeleton(6, 'tall'));
     const fam = currentChain().family; const c = connection(fam);
-    try { q = await getQuote(c?.address ?? null); } catch (e) { const d = toDemoError(e); put(body, empty('alert', d.offline ? 'API not reachable' : 'No quote', d.message), h('button', { class: 'btn', type: 'button', onclick: load }, icon('refresh'), 'Try again')); return; }
+    put(body, h('div', { class: 'rv-g', 'aria-busy': 'true' }, h('div', { class: 'rv-a' }, h('div', { class: 'panel pb rv-sum' }, skeleton(5, 'tall'))), h('div', { class: 'rv-b' }, skeleton(3, 'fold'))));
+    put(foot, h('div', { class: 'rv-wait', role: 'status' }, 'Reading the quote…'), risk(c));
+    try { q = await getQuote(c?.address ?? null); } catch (e) {
+      const d = toDemoError(e); if (closed) return;
+      put(body, empty('alert', d.offline ? 'API not reachable' : d.code === 'NO_ROUTE' ? 'No route' : d.code === 'RATE_LIMITED' || d.code === 'BUSY' ? 'Busy right now' : 'No quote', d.message));
+      put(foot, h('button', { class: 'btn', type: 'button', onclick: load }, icon('refresh'), 'Try again'), risk(c)); return;
+    }
     if (!closed) paint();
   };
   const paint = (steps = null, result = null) => {
     const c = connection(q.chain.family);
     const share = shareLink(q);
-    const action = result ? null
+    const items = checkItems(q); const cs = checkSummary(items); const total = feeTotal(q);
+    const part = (id, ic, name, state, content, auto, kind = '') => fold(id, ic, name, state, content, { open: opened[id] ?? auto, kind, onToggle: (v) => { opened[id] = v; } });
+    const picked = plainVenue(q.chosen || 'RouterHouse').name;
+    const action = result ? h('div', { class: 'rv-done' }, h('a', { class: 'btn p', href: txUrl(q.chain, result.hash), target: '_blank', rel: 'noopener' }, icon('ext'), 'Open in the explorer'), share ? h('a', { class: 'btn', href: share, target: '_blank', rel: 'noopener' }, icon('share'), 'Share card') : null, h('button', { class: 'btn', type: 'button', onclick: () => s.close() }, 'Done'))
       : !c ? h('button', { class: 'btn p big', type: 'button', onclick: async () => { s.close(); await walletSheet(q.chain.family); if (connection(q.chain.family)) review(getQuote, { title }); } }, icon('wallet'), q.chain.family === 'solana' ? 'Connect a Solana wallet' : 'Connect a wallet')
-        : h('button', { class: 'btn p big', type: 'button', disabled: !q.tradable || busy, onclick: sign }, icon('lock'), busy ? 'Waiting for your wallet…' : 'Sign in my wallet');
-    put(body, 
+        : h('button', { class: 'btn p big', type: 'button', disabled: !q.tradable || busy, onclick: sign }, icon('lock'), busy ? 'Waiting for your wallet…' : q.tradable ? 'Sign in my wallet' : 'Cannot be signed now');
+    put(body,
+      steps ? h('ol', { class: 'steps', 'aria-live': 'polite' }, steps.map((st) => h('li', { class: st.state }, icon(st.state === 'done' ? 'check' : st.state === 'bad' ? 'x' : 'clock'), h('span', {}, st.text), st.href ? h('a', { href: st.href, target: '_blank', rel: 'noopener' }, 'Explorer', icon('ext', 14)) : null))) : null,
       h('div', { class: 'rv-g' },
-        h('section', { class: 'panel pb stack' }, h('div', { class: 'rv-h' }, chainMark(q.chain, 20), h('b', {}, q.chain.name), h('span', { class: 'sp' }), srcTag(q), h('button', { class: 'ib', type: 'button', 'aria-label': 'Refresh the quote', disabled: busy, onclick: load }, icon('refresh'))), amounts(q), h('h3', {}, 'Fees'), feeLines(q)),
-        h('section', { class: 'stack' }, h('div', { class: 'panel pb stack' }, h('h3', {}, 'Checks'), checks(q)), h('div', { class: 'panel' }, venueTable(q, { max: 5 })))),
-      steps ? h('ol', { class: 'steps' }, steps.map((st) => h('li', { class: st.state }, icon(st.state === 'done' ? 'check' : st.state === 'bad' ? 'x' : 'clock'), h('span', {}, st.text), st.href ? h('a', { href: st.href, target: '_blank', rel: 'noopener' }, 'Explorer', icon('ext', 14)) : null))) : null,
-      result ? h('div', { class: 'row' }, h('a', { class: 'btn p', href: txUrl(q.chain, result.hash), target: '_blank', rel: 'noopener' }, icon('ext'), 'Open in the explorer'), share ? h('a', { class: 'btn', href: share, target: '_blank', rel: 'noopener' }, icon('share'), 'Share card') : null, h('button', { class: 'btn', type: 'button', onclick: () => s.close() }, 'Done')) : null,
-      action,
-      h('p', { class: 'risk' }, c ? `Signing wallet ${short(c.address)} (${c.name}). The output goes to the same account. ` : '', 'The order is built again for your wallet right before you sign, and the SDK refuses it if an approval or the swap points anywhere but the route\'s contract. Swaps can lose money.'));
+        h('div', { class: 'rv-a' },
+          h('section', { class: 'panel pb rv-sum', 'aria-label': 'The swap' },
+            h('div', { class: 'rv-h' }, chainMark(q.chain, 20), h('b', {}, q.chain.name), h('span', { class: 'sp' }), srcTag(q), h('button', { class: 'ib', type: 'button', 'aria-label': 'Refresh the quote', disabled: busy, onclick: load }, icon('refresh'))),
+            q.recorded ? h('p', { class: 'risk' }, recordedNote(q)) : null,
+            amounts(q)),
+          part('cost', 'tag', 'Cost', `${total.text}${total.usd === null ? '' : ' in fees'}`, h('div', { class: 'stack' }, feeLines(q, { notes: true }),
+            h('dl', { class: 'kv' }, h('dt', {}, 'Price protection'), h('dd', {}, pct(q.slippageBps), h('small', {}, `Under ${fmt(q.minOut, q.tout.decimals)} ${q.tout.symbol} the swap does not go through`)), q.impactBps !== null ? [h('dt', {}, 'Price impact'), h('dd', {}, pct(q.impactBps))] : null)), wide.matches)),
+        h('div', { class: 'rv-b' },
+          part('checks', cs.icon, 'Checks', cs.text, checks(q), wide.matches || cs.open, cs.kind),
+          part('routes', 'route', q.family === 'solana' ? 'Route' : 'Routes compared', q.family === 'solana' ? picked : `${q.venues.length} · ${picked} picked`, venueTable(q, { max: 5 }), wide.matches))));
+    put(foot, action, risk(c));
+    if (steps) body.parentElement.scrollTop = 0; // the steps are the news: they are at the top, in view
   };
   async function sign() {
     if (busy) return; busy = true;

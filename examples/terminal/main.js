@@ -1,23 +1,27 @@
-// Trading terminal: a live price chart and a Trade / Route / Orders drawer on the RouterHouse Order API.
-// The chart has two sources, both real: "Live" is the price of each quote since the page opened (one every 10 s);
-// "History" is the chart the API's coin facts carry for the token (EVM chains, when the API has one).
+// Trading terminal: a price chart and a Trade / Route / Orders drawer on the RouterHouse Order API.
+// The chart is one line from two real sources: the last 24 hours of the API's own candles for the coin (built from the
+// trades it reads), then the price of each live quote since the page opened (one every 10 s). It draws no line from fewer
+// than 10 points and no line across a hole in the data: it says "Collecting prices" instead (demo-kit/series.js).
 // Orders are the swaps you sent from this tab, with the state the chain reports. Every figure on this page comes from the API or the chain.
-import { quote, tokensOf, findToken, toUnits, fromUnits, fmt, pct, toDemoError, isStable, api, txUrl, pricePoints } from '../demo-kit/core.js';
-import { put, shell, h, icon, tokenMark, venueTable, checks, feeLines, review, latest, onChain, skeleton, empty, tag, sentSwaps, onSent, srcTag, recordedNote, routeBeams } from '../demo-kit/ui.js';
+import { quote, tokensOf, toUnits, fmt, toDemoError, isStable, txUrl, pricePoints, candlesOf, marketPrice } from '../demo-kit/core.js';
+import { put, shell, h, tokenMark, venueTable, venueName, checks, feeLines, review, latest, onChain, empty, tag, sentSwaps, onSent, srcTag, recordedNote, routeBeams } from '../demo-kit/ui.js';
 import { lineChart } from '../demo-kit/chart.js';
+import { priceSeries, changeOf } from '../demo-kit/series.js';
 
 const $ = (id) => document.getElementById(id);
 const app = shell({ id: 'terminal' });
 const usd = (v) => '$' + v.toLocaleString('en-US', { maximumFractionDigits: v >= 100 ? 2 : v >= 1 ? 4 : 6 });
+const clock = (ms) => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 const chart = lineChart($('chart'), { label: 'Price in US dollars', format: usd });
-const st = { base: null, usd: null, side: 'buy', q: null, px: null, hist: null, histNote: '', range: 'live', first: null };
+const st = { base: null, usd: null, side: 'buy', q: null, px: null, candles: null, hist: 'reading', rec: null };
 
 // ---- pair per chain: the chain's coin against its dollar stablecoin ----
 function setPair(chain) {
   const t = tokensOf(chain.id);
-  st.base = t[0]; st.usd = t.find(isStable) ?? t[1]; st.q = null; st.px = pricePoints(`${chain.id}:${st.base.symbol}/${st.usd.symbol}`); st.hist = null; st.first = null; st.histNote = '';
-  $('pair').textContent = `${st.base.symbol} / ${st.usd.symbol} · ${chain.name}`; $('price').textContent = ' '; put($('chg'), );
-  for (const id of ['s-venue', 's-n', 's-imp', 's-q']) $(id).textContent = ' ';
+  // ":m" = market prices (the router fee put back, core.marketPrice): never mixed with the points older versions kept
+  st.base = t[0]; st.usd = t.find(isStable) ?? t[1]; st.q = null; st.px = pricePoints(`${chain.id}:${st.base.symbol}/${st.usd.symbol}:m`); st.candles = null; st.hist = 'reading'; st.rec = null;
+  $('pair').textContent = `${st.base.symbol} / ${st.usd.symbol} · ${chain.name}`; $('price').textContent = ' '; put($('chg'), );
+  for (const id of ['s-venue', 's-n', 's-lo', 's-hi']) $(id).textContent = ' ';
   $('amt').value = st.side === 'buy' ? '25' : (chain.family === 'solana' ? '0.1' : '0.01');
   paintSide(); paintChart(); tick(); setTimeout(tick, 3000); ask(); loadHistory(chain);
 }
@@ -29,7 +33,7 @@ function paintSide() {
 }
 const pairOf = () => (st.side === 'buy' ? [st.usd, st.base] : [st.base, st.usd]);
 
-// ---- the price line: one small quote every 10 s ----
+// ---- the live price: one small quote every 10 s ----
 let ticking = false;
 async function tick() {
   if (ticking || document.hidden) return; ticking = true;
@@ -39,39 +43,35 @@ async function tick() {
     const q = await quote({ chainId: chain.id, tin: st.base, tout: st.usd, amount: toUnits(unit, st.base.decimals) });
     if (base !== st.base) return;
     app.apiDown(Boolean(q.recorded));
-    const p = Number(fromUnits(q.outAmount, q.tout.decimals)) / Number(fromUnits(q.inAmount, q.tin.decimals));
-    if (!q.recorded) { st.px.add(p); st.first ??= p; }
+    const p = marketPrice(q);
+    if (!q.recorded) st.px.add(p);
+    st.rec = q.recorded ? q : null;
     $('price').textContent = usd(p);
-    const d = st.first ? ((p - st.first) / st.first) * 100 : 0;
-    put($('chg'), q.recorded ? srcTag(q) : st.px.all().length > 1 && st.first !== p ? h('span', { class: `chip ${d >= 0 ? 'up' : 'down'}` }, `${d >= 0 ? '+' : ''}${d.toFixed(2)} % since you opened this page`) : tag('live', 'Live'));
-    $('s-venue').textContent = q.chosen || 'RouterHouse'; $('s-n').textContent = q.family === 'solana' ? `${q.legs.length} step route` : String(q.venues.length);
-    $('s-imp').textContent = q.impactBps === null ? 'not stated' : pct(q.impactBps); put($('s-q'), q.recorded ? srcTag(q) : tag('live', `Live · ${q.ms} ms`));
-    if (st.range === 'live') paintChart();
+    put($('s-venue'), q.chosen ? venueName(q.chosen, 16) : 'RouterHouse'); $('s-n').textContent = q.family === 'solana' ? `${q.legs.length} step route` : String(q.venues.length);
+    paintChart();
   } catch (e) {
     const d = toDemoError(e); if (d.offline) app.apiDown(true);
-    if (!st.px.all().length) { $('price').textContent = 'No price'; put($('s-q'), tag('warn', d.offline ? 'API not reachable' : 'No quote')); }
+    if (!st.px.all().length) { $('price').textContent = 'No price'; put($('chg'), tag('warn', d.offline ? 'API not reachable' : 'No quote')); }
   } finally { ticking = false; }
 }
 setInterval(tick, 10000);
 async function loadHistory(chain) {
-  if (chain.family !== 'evm') { st.histNote = 'The API has no price history for Solana tokens yet. The Live line is every quote since you opened this page.'; if (st.range === 'hist') paintChart(); return; }
-  const base = st.base; const wrapped = base.native ? tokensOf(chain.id).find((t) => /^W/.test(t.symbol) && t.symbol.slice(1) === base.symbol) : base;
-  try {
-    const f = wrapped ? await api(`/v1/tokens/${chain.id}/${wrapped.id}`) : null;
-    if (base !== st.base) return;
-    const pts = f?.chart?.points ?? [];
-    st.hist = pts.length > 1 ? pts : null; st.histNote = pts.length > 1 ? `${wrapped.symbol} in US dollars, ${f.chart.range ?? ''}. ${f.chart.text ?? ''}`.trim() : (f?.chart?.text || 'The API has no price history for this token yet.');
-  } catch { st.histNote = 'The price history could not be read.'; }
-  if (st.range === 'hist') paintChart();
+  const base = st.base;
+  try { const c = await candlesOf(chain.id, base); if (base !== st.base) return; st.candles = c; st.hist = c ? 'ok' : 'none'; }
+  catch { if (base !== st.base) return; st.hist = 'none'; }
+  paintChart();
 }
 function paintChart() {
-  $('r-live').classList.toggle('on', st.range === 'live'); $('r-hist').classList.toggle('on', st.range === 'hist');
-  $('r-live').setAttribute('aria-selected', st.range === 'live'); $('r-hist').setAttribute('aria-selected', st.range === 'hist');
-  if (st.range === 'live') { const live = st.px.all(); chart.set(live, document.body.classList.contains('is-offline') ? 'API not reachable: no price to draw.' : 'The line starts with the second quote, in a few seconds.'); $('cnote').textContent = `Live: the price of each quote in the last 24 hours, kept in this browser (${live.length} so far, one more every 10 s).`; }
-  else { chart.set(st.hist ?? [], st.histNote || 'Reading the price history…'); $('cnote').textContent = st.hist ? st.histNote : ' '; }
+  const s = priceSeries(st.candles, st.px?.all() ?? []); const off = document.body.classList.contains('is-offline');
+  chart.set(s.points, off && !s.ready ? 'API not reachable' : null);
+  $('cnote').textContent = !s.ready ? (off ? ' ' : 'One price every 10 s. The line starts at 10.') : s.historyTo ? `Last 24 h. Trades to ${clock(s.historyTo)}, then live quotes.` : `Live quotes since ${clock(s.from)}.`;
+  const c = changeOf(s); const day = c && c.spanMs >= 23 * 3600e3;
+  put($('chg'), st.rec ? srcTag(st.rec) : c && Math.abs(c.pct) >= 0.005 ? h('span', { class: `chip ${c.pct >= 0 ? 'up' : 'down'}` }, `${c.pct >= 0 ? '+' : ''}${c.pct.toFixed(2)} % ${day ? '· 24 h' : `since ${clock(c.from)}`}`) : st.px?.all().length ? tag('live', 'Live') : null);
+  // the range comes from the candles' own lows and highs; with no history the tiles say so
+  const has = st.hist === 'ok' && s.low !== null; const since = has && s.historyTo - s.from < 20 * 3600e3 ? ` since ${clock(s.from)}` : '';
+  $('s-lo-l').textContent = since ? `Low${since}` : '24 h low'; $('s-hi-l').textContent = since ? `High${since}` : '24 h high';
+  $('s-lo').textContent = has ? usd(s.low) : st.hist === 'reading' ? ' ' : 'No history yet'; $('s-hi').textContent = has ? usd(s.high) : st.hist === 'reading' ? ' ' : 'No history yet';
 }
-$('r-live').addEventListener('click', () => { st.range = 'live'; paintChart(); });
-$('r-hist').addEventListener('click', () => { st.range = 'hist'; paintChart(); });
 
 // ---- trade ----
 const run = latest(async (signal) => {
@@ -110,4 +110,3 @@ onSent(paintOrders); paintOrders(); paintRoute();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 onChain(setPair);
 setPair(app.chain());
-void findToken; void skeleton; void icon;

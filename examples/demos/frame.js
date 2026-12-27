@@ -2,9 +2,10 @@
 // itself on the left, and beside it what the same quote looks like through the API: the route, every venue after its
 // network fee, the checks, a price line and the example's own source. "Open the example page as is" shows the
 // example's unchanged page.
-import { quote, findToken, chainOf, toUnits, fromUnits, toDemoError, api, isStable, tokensOf, pricePoints } from './demo-kit/core.js';
+import { quote, findToken, chainOf, toUnits, toDemoError, isStable, tokensOf, pricePoints, candlesOf, marketPrice } from './demo-kit/core.js';
 import { put, shell, h, icon, venueTable, checks, latest, skeleton, empty, srcTag, routeBeams, recentQuotes, includesPanel, codeBox } from './demo-kit/ui.js';
 import { lineChart } from './demo-kit/chart.js';
+import { priceSeries } from './demo-kit/series.js';
 
 const $ = (id) => document.getElementById(id);
 const id = location.pathname.split('/').filter(Boolean).at(-1);
@@ -13,7 +14,7 @@ document.title = `${app.demo.name} · RouterHouse demo`;
 const w = $('w');
 const sync = () => w.setAttribute('theme', document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
 new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); sync();
-put($('feesum'), icon('info', 16), 'Router fee 0.15 % on venues outside Gully Core pools. The widget adds no demo fee (demo fee 0.10 % applies on Solana, in the Swap app demo).');
+put($('feesum'), icon('info', 16), 'Router fee 0.15 % on venues outside Gully Core pools. The widget adds no demo fee.');
 put($('asis'), icon('file'), 'Open the example page as is');
 const chart = lineChart($('chart'), { label: 'Price', format: (v) => v.toLocaleString('en-US', { maximumFractionDigits: v >= 100 ? 2 : 6 }) });
 const recent = recentQuotes(); $('recent').append(recent.el);
@@ -28,15 +29,19 @@ function pair() {
   const tout = findToken(chain.id, w.getAttribute('buy') ?? '') ?? t.find((x) => x.id !== tin.id);
   return { chain, tin, tout, amount: toUnits(w.getAttribute('amount') ?? '', tin.decimals) };
 }
+// the API's candles of the token (a dollar pair), then one point per live quote; no line from fewer than 10 points and none
+// across a hole in the data (demo-kit/series.js)
+const clock = (ms) => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const chartNote = (s) => (!s.ready ? 'One price with each live quote. The line starts at 10.' : s.historyTo ? `Last 24 h in US dollars. Trades to ${clock(s.historyTo)}, then live quotes.` : `Live quotes since ${clock(s.from)}.`);
 function paintChart(p) {
-  const live = px?.all() ?? []; chart.set([...(hist?.pts ?? []), ...live], document.body.classList.contains('is-offline') ? 'No live price while the API is unreachable.' : 'The line starts with the next live quote.');
+  const s = priceSeries(hist, px?.all() ?? []); const off = document.body.classList.contains('is-offline');
+  chart.set(s.points, off && !s.ready ? 'API not reachable' : null);
   $('chart-t').textContent = `${p.tin.symbol} in ${p.tout.symbol}`;
-  $('chart-n').textContent = hist ? `${hist.text} Each live quote adds a point.` : `The price of each live quote in the last 24 hours, kept in this browser (${live.length} so far).`;
+  $('chart-n').textContent = off && !s.ready ? ' ' : chartNote(s);
 }
 async function loadHistory(p, key) {
   if (!isStable(p.tout)) return;
-  const base = p.tin.native ? tokensOf(p.chain.id).find((t) => t.symbol === 'W' + p.tin.symbol) : p.tin;
-  try { const f = base ? await api(`/v1/tokens/${p.chain.id}/${base.id}`) : null; const pts = f?.chart?.points ?? []; if (key === pairKey && pts.length > 1) { hist = { pts, text: `${base.symbol} in US dollars, from the API's coin facts.` }; paintChart(p); } } catch { /* the live line still draws */ }
+  try { const c = await candlesOf(p.chain.id, p.tin); if (key === pairKey && c) { hist = c; paintChart(p); } } catch { /* the live line still draws */ }
 }
 function idle(d) {
   put($('route-s'));
@@ -47,7 +52,7 @@ function idle(d) {
 let shown = false;
 const run = latest(async (signal) => {
   const p = pair(); const key = `${p.chain.id}:${p.tin.id}>${p.tout.id}`;
-  if (key !== pairKey) { pairKey = key; px = pricePoints(`${p.chain.id}:${p.tin.symbol}>${p.tout.symbol}`); hist = null; shown = false; paintChart(p); loadHistory(p, key); }
+  if (key !== pairKey) { pairKey = key; px = pricePoints(`${p.chain.id}:${p.tin.symbol}>${p.tout.symbol}:m`); hist = null; shown = false; paintChart(p); loadHistory(p, key); }
   if (!p.amount || !p.tout) return idle();
   if (!shown) { put($('route'), h('div', { class: 'pb' }, skeleton(3, 'tall'))); put($('venues'), h('div', { class: 'pb' }, skeleton(5))); put($('checks'), skeleton(3)); }
   try {
@@ -56,7 +61,7 @@ const run = latest(async (signal) => {
     shown = true; app.apiDown(Boolean(q.recorded));
     put($('route-s'), srcTag(q)); put($('route'), routeBeams(q)); put($('venues'), venueTable(q)); put($('checks'), h('h3', {}, 'Checks'), checks(q));
     recent.keep(q);
-    if (!q.recorded) { px.add(Number(fromUnits(q.outAmount, q.tout.decimals)) / Number(fromUnits(q.inAmount, q.tin.decimals))); paintChart(p); }
+    if (!q.recorded) { px.add(marketPrice(q)); paintChart(p); }
   } catch (e) { if (signal.aborted) return; const d = toDemoError(e); shown = false; if (d.offline) app.apiDown(true); idle(d); }
 });
 let t; const ask = () => { clearTimeout(t); t = setTimeout(run, 450); };

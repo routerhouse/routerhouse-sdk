@@ -13,6 +13,7 @@ export async function marks(route) {
 }
 const aero = JSON.parse(readFileSync(join(root, 'packages/widget/test/fixtures/token-live-aero-base.json'), 'utf8'));
 const fx = JSON.parse(readFileSync(join(root, 'tools/fixtures/demos-api.json'), 'utf8'));
+const { candles: CANDLES } = JSON.parse(readFileSync(join(root, 'tools/fixtures/demos-candles.json'), 'utf8'));
 const QUOTE_DELAY = Number(process.env.DEMOS_QUOTE_DELAY_MS ?? 700);
 const json = (route, status, body) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
 // busy (2026-12-13): the first call of every path in a page is refused with 429 + Retry-After, as the keyless per-IP limit
@@ -41,6 +42,11 @@ export async function api(route, mode) {
   // the Token box (examples/token-box): AERO on Base, the answers recorded from the live API on 2026-12-14 (widget test fixtures)
   const tb = p.match(/^\/v1\/launchpad\/tokens\/8453\/0x940181a94a35a4569e4529a3cdfb74e38fd98631(\/candles|\/trades)?$/i);
   if (tb) return json(route, 200, !tb[1] ? aero.token : tb[1] === '/candles' ? aero.candles : aero.trades);
+  // the price history of the demo charts (terminal, swap, the widget pages): WETH on Base as the live API answered on 2026-12-27, with
+  // the bucket times moved so that the newest one has just ended (the pages keep the last 24 hours). An unrecorded token gets the
+  // API's own answer for a token it does not know.
+  const cd = p.match(/^\/v1\/launchpad\/tokens\/([^/]+)\/([^/]+)\/candles$/);
+  if (cd) { const rec = CANDLES[`${cd[1]}:${cd[2].toLowerCase()}`]; if (!rec) return json(route, 404, { error: { code: 'TOKEN_NOT_FOUND', message: 'No token with that address was found on this chain.' } }); const shift = Math.floor(Date.now() / 900e3) * 900 - 900 - rec.candles.at(-1)[0]; return json(route, 200, { ...rec, candles: rec.candles.map((c) => [c[0] + shift, ...c.slice(1)]) }); }
   if (/^\/v1\/safety\/8453\//.test(p)) return json(route, 200, aero.safety);
   // the Token chart reads a token's trades; an unrecorded token has none (the API's own empty answer)
   const lt = p.match(/^\/v1\/launchpad\/tokens\/([^/]+)\/([^/]+)\/trades$/); if (lt) return json(route, 200, fx.launchpadTrades?.[`${lt[1]}:${lt[2].toLowerCase()}`] ?? { chainId: Number(lt[1]) || lt[1], address: lt[2].toLowerCase(), trades: [] });
