@@ -57,7 +57,7 @@ facts card, any token address for `sell` / `buy`, and venue rows after network f
 Paste into any HTML page:
 
 ```html
-<script src="https://unpkg.com/@routerhouse/widget@0.2.1/dist/routerhouse-widget.js" defer></script>
+<script src="https://unpkg.com/@routerhouse/widget@0.4.5/dist/routerhouse-widget.js" defer></script>
 <routerhouse-swap chain="8453" sell="ETH" buy="USDC" theme="dark"></routerhouse-swap>
 ```
 
@@ -130,7 +130,7 @@ The swap parts beside `<routerhouse-swap>`, themed by the same tokens (`themeSty
 respected. One import or one script tag defines all five:
 
 ```html
-<script src="https://unpkg.com/@routerhouse/widget@0.2.1/dist/routerhouse-kit.js"></script>
+<script src="https://unpkg.com/@routerhouse/widget@0.4.5/dist/routerhouse-kit.js"></script>
 ```
 
 | Element | React (`@routerhouse/widget/kit/react`) | What it does |

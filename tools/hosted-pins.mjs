@@ -16,6 +16,7 @@ export const PINNED = [
   'docs/distribution/kits/launchpads.md',
   'README.md',
   'packages/widget/README.md',
+  'docs/quickstart/widget.md',
 ];
 export function repin(text, files) {
   for (const f of files) {
