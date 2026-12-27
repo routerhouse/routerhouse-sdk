@@ -13,7 +13,7 @@ const USDC = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913';
 const LIVE = [[1, 'Ethereum', 'ETH'], [56, 'BNB Chain', 'BNB'], [4663, 'Robinhood Chain', 'ETH'], [8453, 'Base', 'ETH'], [42161, 'Arbitrum One', 'ETH']];
 const js = (f) => readFileSync(new URL(`../dist/${f}`, import.meta.url), 'utf8');
 
-async function open(html, fn, { file = 'routerhouse-widget.js', chains = true } = {}) {
+async function open(html, fn, { file = 'routerhouse-widget.js', chains = true, busy = 0, busyCode = 429, retryAfter = 0 } = {}) {
   const asked = []; const logs = [];
   const srv = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x');
@@ -21,6 +21,7 @@ async function open(html, fn, { file = 'routerhouse-widget.js', chains = true } 
     if (u.pathname === '/w.js') { res.writeHead(200, { 'content-type': 'text/javascript' }); return res.end(js(file)); }
     if (u.pathname.startsWith('/v1/')) asked.push(u.pathname + u.search);
     if (u.pathname === '/v1/chains') return chains ? j(200, { chains: LIVE.map(([chainId, name, nativeToken]) => ({ chainId, name, nativeToken, family: 'evm', status: 'live' })) }) : j(500, { error: { code: 'INTERNAL', message: 'down' } });
+    if (u.pathname.startsWith('/v1/tokens/') && busy-- > 0) { if (retryAfter) { res.setHeader('retry-after', String(retryAfter)); res.setHeader('access-control-expose-headers', 'Retry-After'); } return j(busyCode, { error: { code: busyCode === 429 ? 'RATE_LIMITED' : 'UPSTREAM_UNAVAILABLE', message: 'later' } }); }
     if (u.pathname === '/v1/tokens/42161/0x1111111111111111111111111111111111111111') return j(200, { chainId: 42161, address: '0x1111111111111111111111111111111111111111', symbol: 'COIN', decimals: 18 });
     if (u.pathname.startsWith('/v1/')) return j(404, { error: { code: 'NO_ROUTE', message: 'no route' } });
     res.writeHead(200, { 'content-type': 'text/html' });
@@ -65,6 +66,26 @@ test('swap box: a known chain works as before, by number, by name, not set, and 
       assert.ok(trades().every((x) => x.includes(`chainId=${id}&`)), attrs + ' ' + trades()); assert.deepEqual(logs.filter((l) => l.includes('not available')), []);
     });
 });
+
+// A coin lookup the API was too busy to answer says nothing about the coin (found 2026-12-27 on the token box demo: one 429 left
+// "That token address was not found on this chain" for good, with no price, no fee row and no way to trade).
+const COIN = 'chain="42161" buy="0x1111111111111111111111111111111111111111" amount="1"';
+for (const busyCode of [429, 503]) test(`swap box: a coin lookup answered ${busyCode} is asked again, and the box never says the coin does not exist`, { skip }, () => open(swap(COIN), async ({ page, asked, trades }) => {
+  const seen = []; for (let i = 0; i < 30 && !trades().length; i++) { seen.push(await text(page)); await page.waitForTimeout(400); }
+  assert.ok(!seen.some((t) => /was not found/.test(t)), 'never "not found": ' + seen.at(-1)); assert.ok(seen.some((t) => /busy/i.test(t)), seen[0]);
+  assert.ok(trades().length, 'the price is asked once the coin is known'); assert.match(await text(page), /COIN/);
+  assert.ok(asked.filter((x) => x.startsWith('/v1/tokens/')).length <= 4, asked.join(' '));
+}, { busy: 1, busyCode }));
+test('swap box: a busy API that names a wait (Retry-After) is not asked before it, and "Try again" asks at once', { skip }, () => open(swap(COIN), async ({ page, asked, trades }) => {
+  const reads = () => asked.filter((x) => x.startsWith('/v1/tokens/')).length;
+  await page.waitForTimeout(7000); const before = reads(); assert.match(await text(page), /busy/i); assert.ok(before <= 2, 'asked before the wait was over: ' + asked.join(' ')); assert.deepEqual(trades(), []);
+  await page.locator('routerhouse-swap').getByRole('button', { name: 'Try again' }).click(); await page.waitForTimeout(2500);
+  assert.ok(reads() > before); assert.ok(trades().length, 'the price is asked after the button'); assert.match(await text(page), /COIN/);
+}, { busy: 1, retryAfter: 30 }));
+test('swap box: a coin the chain does not have still says so, and is not asked again', { skip }, () => open(swap('chain="42161" buy="0x2222222222222222222222222222222222222222" amount="1"'), async ({ page, asked, trades }) => {
+  await page.waitForTimeout(6000); assert.match(await text(page), /That token address was not found on this chain/); assert.deepEqual(trades(), []);
+  assert.ok(asked.filter((x) => x.startsWith('/v1/tokens/')).length <= 2, asked.join(' '));
+}));
 
 test('swap box: changing the chain to an unknown one takes the form away, a known one brings it back', { skip }, () => open(swap('chain="8453" amount="1"'), async ({ page, asked, trades }) => {
   assert.ok(trades().length); asked.length = 0;

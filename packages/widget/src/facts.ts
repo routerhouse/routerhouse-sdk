@@ -17,15 +17,18 @@ export interface CoinFacts {
 export const THIN_USD = 500;
 
 /** One read per token per page load at most every 30 s (the API caches 30 s too). */
-const memo = new Map<string, { at: number; p: Promise<CoinFacts | null> }>();
-export function readFacts(baseUrl: string, apiKey: string | null, chainId: number, address: string, fetchFn: typeof fetch = fetch): Promise<CoinFacts | null> {
+const memo = new Map<string, { at: number; p: Promise<CoinFacts | null | number> }>();
+/** The coin; null = the API says this chain has no such token; a number = no answer (busy, rate limit, no network), which says nothing about the token: the seconds the API asked to wait, or 0. */
+export function readToken(baseUrl: string, apiKey: string | null, chainId: number, address: string, fetchFn: typeof fetch = fetch): Promise<CoinFacts | null | number> {
   const k = `${baseUrl}|${chainId}|${address.toLowerCase()}`;
   const hit = memo.get(k);
   if (hit && Date.now() - hit.at < 30000) return hit.p;
   const p = fetchFn(`${baseUrl.replace(/\/$/, '')}/v1/tokens/${chainId}/${address}`, { headers: { accept: 'application/json', ...(apiKey ? { 'x-api-key': apiKey } : {}) } })
-    .then(async (r) => (r.ok ? ((await r.json()) as CoinFacts) : null))
-    .catch(() => null)
+    .then(async (r) => (r.ok ? ((await r.json()) as CoinFacts) : r.status === 404 || r.status === 400 ? null : Number(r.headers.get('retry-after')) || 0))
+    .catch(() => 0)
     .then((v) => { if (!v) memo.delete(k); return v; }); // a failed read (the keyless 429) is asked again, never kept as "not found"
   memo.set(k, { at: Date.now(), p });
   return p;
 }
+/** The coin, or null when it could not be read for any reason. */
+export const readFacts = (...a: Parameters<typeof readToken>): Promise<CoinFacts | null> => readToken(...a).then((v) => (typeof v === 'number' ? null : v));

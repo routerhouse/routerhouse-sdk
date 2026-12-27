@@ -20,6 +20,7 @@
     "live": "node examples/live.mjs",
     "check:meta": "node tools/sync-meta.mjs --check",
     "check:live": "node tools/live-check.mjs",
+    "check:coins": "node tools/coins-check.mjs",
     "check:stack": "node .stack/stack-check.mjs",
     "check:pkg": "node tools/check-packages.mjs",
     "check:domains": "for d in sdk mcp react widget cli react-native create-routerhouse; do (cd packages/$d && node ../../scripts/domain-sweep.mjs --rules ../../scripts/domain-rules.json --pkg .) || exit 1; done",

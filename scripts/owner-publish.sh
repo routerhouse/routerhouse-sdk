@@ -149,6 +149,11 @@ elif grep -q "could not reach the API" "$TMP/live.log"; then
   [[ "$LJ" == "success" ]] || die "this network cannot reach api.routerhouse.xyz and CI's live check on $HEAD is not green: use a phone hotspot or VPN and run again"
   ok "spec == live API (this network cannot reach the API; CI's live job on $HEAD passed)"
 else tail -20 "$TMP/live.log"; die "openapi.json or the chain list differs from the live API: ask Claude to refresh"; fi
+# Exit 1 = a coin address is wrong: stop. 2 = this network cannot read a chain: the CI job "live" read them all on this commit (step 2 refuses a red CI).
+COIN_RC=0; npm run check:coins >"$TMP/coins.log" 2>&1 || COIN_RC=$?
+if [[ $COIN_RC == 0 ]]; then ok "every coin address read from its chain"
+elif grep -q "^coins: .* 0 wrong" "$TMP/coins.log"; then ok "coin addresses: read by CI on this commit (this network could not read every chain)"
+else grep "^BAD" "$TMP/coins.log"; die "a coin address is wrong or was not checked (full log $TMP/coins.log): ask Claude"; fi
 
 for p in "${ORDER[@]}"; do
   npm pack -w "$p" --dry-run >/dev/null 2>&1 || die "npm pack $p"

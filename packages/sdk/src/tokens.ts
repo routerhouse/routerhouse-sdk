@@ -29,7 +29,8 @@ export const DEFAULT_TOKENS: Record<number, TokenInfo[]> = {
   ],
   99901: [
     { address: '0x0000000000000000000000000000000000000000', symbol: 'HYPE', decimals: 18 },
-    { address: '0xceeb06009b870430ac2872e3ba875ab6a9ab6699', symbol: 'WHYPE', decimals: 18 },
+    { address: '0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65', symbol: 'USDC', decimals: 6 },
+    { address: '0xba876237b0f021a6c6d852d6c26e107997cc5e81', symbol: 'WHYPE', decimals: 18 },
   ],
   6714: [
     { address: '0x0000000000000000000000000000000000000000', symbol: 'gasDAI', decimals: 18 },

@@ -37,6 +37,8 @@ jobs:
       - run: npm run check:meta
       - run: npm run check:pkg
       - run: npm run check:live
+      - name: every coin we name, read from its chain (symbol, decimals, contract present)
+        run: npm run check:coins
       - run: npx size-limit
       - run: node tools/import-check.mjs
       - name: publish (SDK first; the others depend on it)

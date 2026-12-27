@@ -9,7 +9,7 @@ import {
 import { CSS } from './styles.js';
 import { phoneWallets } from './phone.js';
 import { routerHouseChainMark } from './marks.js';
-import { readFacts, type CoinFacts } from './facts.js';
+import { readFacts, readToken, type CoinFacts } from './facts.js';
 import { loadFactsUi } from './facts-load.js';
 
 interface Eip1193 { request(a: { method: string; params?: unknown[] }): Promise<unknown> }
@@ -213,15 +213,24 @@ export class RouterHouseSwapElement extends Base {
   /** referral="0x…": sent on the order only, so the quote is the same with or without it. Anything else is not a wallet: not sent. Read when the visitor swaps, so nothing is redrawn when it changes. */
   private refOf(): Address | undefined { const r = this.getAttribute('referral'); return isAddr(r) ? r as Address : undefined; }
   private apiKey(): string | null { return this.getAttribute('api-key'); }
-  private resolve(addr: string) {
+  /** An address becomes a token once the API names it. No answer is not "not found": it is asked again after 4 s, 8 s, 16 s… up to a minute, never before the API's own Retry-After, or at once with the button. */
+  private resolve(addr: string, wait = 4000) {
     const k = `${this.chainId}:${addr.toLowerCase()}`;
     if (this.resolving.has(k) || this.extra.has(k)) return;
     this.resolving.add(k);
-    readFacts(this.client.baseUrl, this.apiKey(), this.chainId, addr).then((f) => {
+    readToken(this.client.baseUrl, this.apiKey(), this.chainId, addr).then((f) => {
+      if (typeof f === 'number') {
+        const again = (next: number) => { clearTimeout(t); this.resolving.delete(k); if (this.isConnected && [this.getAttribute('sell'), this.getAttribute('buy')].includes(addr)) this.resolve(addr, next); };
+        const t = setTimeout(again, Math.max(f * 1000, wait), Math.min(wait * 2, 60000));
+        this.say('RouterHouse is busy. Trying again… ', 'muted');
+        this.ui.msg.append(el('button', { class: 'pick', type: 'button', onclick: () => again(wait) }, 'Try again'));
+        return;
+      }
+      this.resolving.delete(k);
       if (!f || typeof f.decimals !== 'number') { this.say('That token address was not found on this chain.', 'err'); return; }
       this.extra.set(k, { address: addr as Address, symbol: f.symbol ?? addr.slice(0, 6), decimals: f.decimals, logo: f.logo });
       if (this.ui) { this.render(); this.ask(); this.loadFacts(); }
-    }).finally(() => this.resolving.delete(k));
+    });
   }
   /** Coin facts for the bought token: shown with lock set or facts="on", hidden with facts="off". */
   private factsOn(): boolean { const f = this.getAttribute('facts'); return f === 'off' ? false : f === 'on' || this.lock !== null; }

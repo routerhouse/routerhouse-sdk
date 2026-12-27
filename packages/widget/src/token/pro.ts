@@ -250,7 +250,7 @@ export function mountPro(slot: HTMLElement, ctx: ProCtx): ProHandle {
     try {
       const [o, t] = await Promise.all([fetchC(addr), ctx.client.launchpadToken(ctx.chain, addr, ctx.signal)]);
       cmp = { address: addr, symbol: (t as { symbol?: string | null }).symbol ?? 'token', raw: o }; closeMenus(); chart.resetData(); say(`Compared with ${cmp.symbol}`);
-    } catch { say('Token not found on this chain'); }
+    } catch (e) { say((e as { status?: number }).status === 404 ? 'Token not found on this chain' : 'Could not read this token. Try again'); }
   }
 
   // ---------- drawing ----------

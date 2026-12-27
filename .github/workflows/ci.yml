@@ -97,3 +97,5 @@ jobs:
         run: node tools/npm-state.mjs --check
       - name: live checks that turn on by themselves when the API opens token search / order issues
         run: npm ci --no-audit --no-fund && npm run build -w @routerhouse/sdk && LIVE=1 node --test packages/sdk/test/features.test.mjs
+      - name: every coin we name, read from its chain (symbol, decimals, contract present)
+        run: npm run check:coins

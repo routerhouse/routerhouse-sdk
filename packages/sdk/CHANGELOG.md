@@ -2,6 +2,7 @@
 
 ## 0.4.6
 
+- Fix: WHYPE on Kinetiq Elysium (99901) pointed at `0xceeb06009b870430ac2872e3ba875ab6a9ab6699` in every version from 0.1.0 to 0.4.5: in the SDK, the swap box and the other packages built on the SDK. That is another wrapper of HYPE, with the symbol WETH and the name "Wrapped Ether". It holds 0.01 HYPE and gives HYPE back 1:1 (`withdraw`), but it is not the WHYPE that pools, wallets and other apps use. That one is `0xba876237b0f021a6c6d852d6c26e107997cc5e81`, now in the list. If your code took WHYPE from `DEFAULT_TOKENS` or `resolveToken`, or stored the old address, update it. USDC on Elysium is now in the list too.
 - `quoteStream()` in its own entry `@routerhouse/sdk/quote-stream`: live quotes over `GET /v1/quote/stream`. The main bundle does not grow. `quoteQuery()` builds the same request for your own client.
 - Two API error codes with their own classes: `ROUTER_PAUSED` and `STREAM_OFF`. Types: `Chain.ordersPaused`, `StockListItem.perpImplied`.
 - openapi.json and the Go and Python clients regenerated from the live API.

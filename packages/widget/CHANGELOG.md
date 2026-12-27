@@ -2,10 +2,12 @@
 
 ## 0.4.6
 
+- Fix: WHYPE on Kinetiq Elysium (99901) pointed at `0xceeb06009b870430ac2872e3ba875ab6a9ab6699` in every version from 0.1.0 to 0.4.5: in the SDK, the swap box and the other packages built on the SDK. That is another wrapper of HYPE, with the symbol WETH and the name "Wrapped Ether". It holds 0.01 HYPE and gives HYPE back 1:1 (`withdraw`), but it is not the WHYPE that pools, wallets and other apps use. That one is `0xba876237b0f021a6c6d852d6c26e107997cc5e81`, now in the list. If your code took WHYPE from `DEFAULT_TOKENS` or `resolveToken`, or stored the old address, update it. USDC on Elysium is now in the list too.
 - Safety fix: a chain or token the box does not know never becomes another one. Before, `chain="solana"`, a misspelt chain or a chain RouterHouse does not serve showed Base with ETH and USDC, and a misspelt token symbol became the chain's default token. Now the swap box, the Buy button and the kit's token picker show one line ("This chain is not available in this box yet") and write the wrong value to the browser console: no form, no quote, no order. Not setting `chain` still means Base.
 - `chain` also takes the names `base`, `bnb`, `robinhood`, `elysium` and `anubis` in the swap box, as it did in the token box.
 - Solana is not available in the swap box or the Buy button before 0.5.0. The token box (`<routerhouse-token>`) shows Solana coins; those swaps are signed in the RouterHouse app.
 - Token box: says when a coin's history is being read again, and shows "Trades behind" when the newest trades are not read yet. In both cases it works out no 24 h change of its own and announces no "New high".
+- Fix: when the API was too busy to answer the lookup of a coin (429, 503) or could not be reached, the swap box said "That token address was not found on this chain" and stayed without a price, a fee row and a way to trade. Now only a real "no such token" answer says that. Any other answer says that RouterHouse is busy, asks again by itself (not before the wait the API names) and offers "Try again". `readFacts()` answers null as before; the new `readToken()` tells the cases apart.
 
 ## 0.4.5
 

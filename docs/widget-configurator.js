@@ -3,7 +3,7 @@
   'use strict';
   var TOKENS = {
     8453: ['ETH', 'USDC', 'WETH'], 56: ['BNB', 'USDT', 'USDC', 'WBNB'], 4663: ['ETH', 'USDG', 'WETH'],
-    99901: ['HYPE', 'WHYPE'], 6714: ['gasDAI', 'DAI'],
+    99901: ['HYPE', 'USDC', 'WHYPE'], 6714: ['gasDAI', 'DAI'],
   };
   var VERSION = '0.1.0';
   var form = document.getElementById('wc-form');

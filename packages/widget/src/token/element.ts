@@ -115,11 +115,14 @@ export class RouterHouseTokenElement extends Base {
   }
   /** Venues the router has paused, from the live /v1/chains/<id>/venues (never a list kept here): their pools are not offered in Markets. */
   private paused = new Set<string>();
+  private apiGet(path: string, signal: AbortSignal): Promise<Response> {
+    const key = this.getAttribute('api-key');
+    return fetch(this.client.baseUrl + path, { headers: { accept: 'application/json', ...(key ? { 'x-api-key': key } : {}) }, signal });
+  }
   private async pausedVenueNames(signal: AbortSignal): Promise<Set<string>> {
     const id = this.chainKey === null ? null : CHAIN_ID[String(this.chainKey)]; if (typeof id !== 'number') return new Set();
     try {
-      const key = this.getAttribute('api-key');
-      const ask = () => fetch(`${this.client.baseUrl}/v1/chains/${id}/venues`, { headers: { accept: 'application/json', ...(key ? { 'x-api-key': key } : {}) }, signal });
+      const ask = () => this.apiGet(`/v1/chains/${id}/venues`, signal);
       let r = await ask(); if (r.status === 429) { await new Promise((z) => setTimeout(z, 1200)); r = await ask(); }
       const j = r.ok ? ((await r.json()) as { venues?: Array<{ name?: string; paused?: boolean }> }) : null;
       return new Set((j?.venues ?? []).filter((v) => v.paused === true && v.name).map((v) => (v.name as string).toLowerCase()));
@@ -127,8 +130,7 @@ export class RouterHouseTokenElement extends Base {
   }
   private async loadSafety() {
     try {
-      const key = this.getAttribute('api-key');
-      const r = await fetch(`${this.client.baseUrl}/v1/safety/${this.chainKey}/${this.address}`, { headers: { accept: 'application/json', ...(key ? { 'x-api-key': key } : {}) }, signal: this.ac.signal });
+      const r = await this.apiGet(`/v1/safety/${this.chainKey}/${this.address}`, this.ac.signal);
       if (r.ok) { this.safety = (await r.json()) as Safety; this.paintSafety(); }
     } catch (e) { console.warn('routerhouse-token: safety line not drawn', e); }
   }

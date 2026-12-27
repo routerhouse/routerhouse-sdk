@@ -14,9 +14,7 @@ ok(chains.length >= 5 && chains.some((c) => c.chainId === 'solana'), `chains: ${
 for (const [chainId, amount] of [[8453, 10n ** 15n], [56, 10n ** 16n], [4663, 10n ** 15n], [99901, 10n ** 16n]]) {
   // a stablecoin where the chain has one; never the wrapped native coin (wrapping is not a swap: the API refuses it)
   const list = (DEFAULT_TOKENS[chainId] ?? []).filter((t) => t.address !== NATIVE && !/^W(ETH|BNB|HYPE)$/i.test(t.symbol));
-  // Kinetiq Elysium: the SDK's short list has only HYPE and WHYPE, so the example names USDC there
-  const EXTRA = { 99901: { address: '0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65', symbol: 'USDC', decimals: 6 } };
-  const out = list.find((t) => /^USD/i.test(t.symbol)) ?? EXTRA[chainId] ?? list[0];
+  const out = list.find((t) => /^USD/i.test(t.symbol)) ?? list[0];
   if (!out) { ok(false, `quote ${chainId}: the SDK lists no token to buy`); continue; }
   try {
     const q = await rh.quote({ chainId, inputToken: NATIVE, outputToken: out.address, amount });
