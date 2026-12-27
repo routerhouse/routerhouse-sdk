@@ -57,9 +57,12 @@ facts card, any token address for `sell` / `buy`, and venue rows after network f
 Paste into any HTML page:
 
 ```html
-<script src="https://unpkg.com/@routerhouse/widget@0.2.1/dist/routerhouse-widget.js" defer></script>
+<script src="https://unpkg.com/@routerhouse/widget@0.4.6/dist/routerhouse-widget.js" defer></script>
 <routerhouse-swap chain="8453" sell="ETH" buy="USDC" theme="dark"></routerhouse-swap>
 ```
+
+> **Solana is not available in the swap box or the Buy button before 0.5.0.** Versions up to 0.4.5 show Base instead when `chain` is
+> `solana` or misspelt: use 0.4.6 or later. For Solana coins use the token box (`<routerhouse-token>`) or the API.
 
 Or with npm: `npm install @routerhouse/widget`, then `import '@routerhouse/widget'` (or
 `import { RouterHouseSwap } from '@routerhouse/widget/react'`).
@@ -74,7 +77,7 @@ Or with npm: `npm install @routerhouse/widget`, then `import '@routerhouse/widge
 
 ## Guide
 
-Attributes: `chain` (a chain id; the chain menu lists every chain the API serves, read from `/v1/chains`), `sell`, `buy` (symbol or address from the token list), `amount`,
+Attributes: `chain` (a chain id, or `base`, `bnb`, `robinhood`, `elysium`, `anubis`; not set = Base; a chain or token the box does not know shows "This chain is not available in this box yet" and no swap form; the chain menu lists every chain the API serves, read from `/v1/chains`), `sell`, `buy` (symbol or address from the token list), `amount`,
 `api-key` (a Railhaus key), `base-url`, `theme` (`dark` | `light`), `accent` (`ember` | `lime` | `rail`). Property
 `tokens` adds tokens per chain. Every `--rh-*` colour can be overridden on the element. Events: `routerhouse:quote`,
 `routerhouse:sent`, `routerhouse:error`, `routerhouse:facts`.
@@ -130,7 +133,7 @@ The swap parts beside `<routerhouse-swap>`, themed by the same tokens (`themeSty
 respected. One import or one script tag defines all five:
 
 ```html
-<script src="https://unpkg.com/@routerhouse/widget@0.2.1/dist/routerhouse-kit.js"></script>
+<script src="https://unpkg.com/@routerhouse/widget@0.4.6/dist/routerhouse-kit.js"></script>
 ```
 
 | Element | React (`@routerhouse/widget/kit/react`) | What it does |

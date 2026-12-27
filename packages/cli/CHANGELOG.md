@@ -2,11 +2,11 @@
 
 ## 0.4.6
 
-- Version follows `@routerhouse/sdk` 0.4.6. No other change.
+- The key from the environment: `ROUTERHOUSE_API_KEY`, then `RAILHAUS_KEY` (new). `GULLY_RPC_KEY`, the name from before Railhaus, is still read after it, so older setups keep working. Help and docs name `RAILHAUS_KEY`.
 
 ## 0.4.5
 
-- The key from the environment: `ROUTERHOUSE_API_KEY`, then `RAILHAUS_KEY` (new). `GULLY_RPC_KEY`, the name from before Railhaus, is still read after it, so older setups keep working. Help and docs name `RAILHAUS_KEY`.
+- Version in step with the other RouterHouse packages (0.4.5). No API change.
 
 ## 0.4.4
 

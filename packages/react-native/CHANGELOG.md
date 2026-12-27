@@ -2,7 +2,7 @@
 
 ## 0.4.6
 
-- Version follows `@routerhouse/sdk` 0.4.6. No other change.
+- Version in step with the other RouterHouse packages (0.4.6). No API change.
 
 ## 0.4.5
 

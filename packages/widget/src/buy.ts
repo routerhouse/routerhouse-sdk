@@ -1,6 +1,7 @@
 // <routerhouse-buy>: a compact "Buy $SYMBOL" button for any page. A click opens the swap sheet (a <dialog>) with the
 // pair locked: <routerhouse-swap lock="pair"> selling the chain's native coin (or `sell`) for the coin in `buy`.
 // Like the swap box it never signs and holds no key: the visitor's own wallet asks for every step.
+import { chainAttr } from './chain-attr.js';
 import { readFacts } from './facts.js';
 import { defineRouterHouseSwap } from './element.js';
 
@@ -53,10 +54,10 @@ export class RouterHouseBuyElement extends Base {
     this.label();
   }
 
-  private chainId(): number { return Number(this.getAttribute('chain') ?? 8453) || 8453; }
+  private chainId(): number { return chainAttr(this); }
   private load() {
     const buy = this.getAttribute('buy') ?? '';
-    if (!/^0x[0-9a-fA-F]{40}$/.test(buy)) { this.symbol = buy || null; this.label(); return; }
+    if (!/^0x[0-9a-fA-F]{40}$/.test(buy) || !this.chainId()) { this.symbol = buy || null; this.label(); return; }
     const base = this.getAttribute('base-url') ?? 'https://api.routerhouse.xyz';
     readFacts(base, this.getAttribute('api-key'), this.chainId(), buy).then((f) => {
       if (!f) return;
@@ -96,6 +97,7 @@ export class RouterHouseBuyElement extends Base {
     const swap = document.createElement('routerhouse-swap');
     for (const a of PASS) { const v = this.getAttribute(a); if (v !== null) swap.setAttribute(a, v); }
     if (!swap.hasAttribute('sell')) swap.setAttribute('sell', '0x0000000000000000000000000000000000000000');
+    if (!swap.getAttribute('buy')) swap.setAttribute('buy', 'none'); // no coin named: the box says so, it never offers one of its own
     swap.setAttribute('lock', 'pair');
     const close = document.createElement('button');
     close.type = 'button'; close.className = 'close'; close.setAttribute('aria-label', 'Close'); close.textContent = '×';

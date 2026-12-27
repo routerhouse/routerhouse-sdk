@@ -2,7 +2,7 @@
 
 ## 0.4.6
 
-- Version follows `@routerhouse/sdk` 0.4.6. No other change.
+- The wrappers use the swap box of 0.4.6: an unknown chain or token shows no swap form instead of Base.
 
 ## 0.4.5
 

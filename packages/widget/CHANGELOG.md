@@ -2,12 +2,14 @@
 
 ## 0.4.6
 
-- Version follows `@routerhouse/sdk` 0.4.6. No other change.
+- Safety fix: a chain or token the box does not know never becomes another one. Before, `chain="solana"`, a misspelt chain or a chain RouterHouse does not serve showed Base with ETH and USDC, and a misspelt token symbol became the chain's default token. Now the swap box, the Buy button and the kit's token picker show one line ("This chain is not available in this box yet") and write the wrong value to the browser console: no form, no quote, no order. Not setting `chain` still means Base.
+- `chain` also takes the names `base`, `bnb`, `robinhood`, `elysium` and `anubis` in the swap box, as it did in the token box.
+- Solana is not available in the swap box or the Buy button before 0.5.0. The token box (`<routerhouse-token>`) shows Solana coins; those swaps are signed in the RouterHouse app.
+- Token box: says when a coin's history is being read again, and shows "Trades behind" when the newest trades are not read yet. In both cases it works out no 24 h change of its own and announces no "New high".
 
 ## 0.4.5
 
 - Fix: a site's `referral` is now sent with the swaps made in the box. Until 0.4.4 only the link to the RouterHouse app carried it, so swaps in the box earned the site nothing. `referral="0x..."` works on `<routerhouse-swap>`, `<routerhouse-buy>` and `<routerhouse-token>` and in the React wrappers; `referral-solana` names the Solana wallet for the app link of a Solana token. Without it nothing changes.
-- Token box: says when a coin's history is being read again, and shows "Trades behind" when the newest trades are not read yet. In both cases it works out no 24 h change of its own and announces no "New high".
 
 ## 0.4.4
 

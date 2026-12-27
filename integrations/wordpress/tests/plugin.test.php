@@ -19,13 +19,21 @@ function ok( $c, $m ) { global $fail; if ( $c ) { echo "ok   $m\n"; } else { ech
 $m = routerhouse_swap_shortcode( array( 'chain' => '56' ) );
 ok( strpos( $m, '<routerhouse-swap chain="56" sell="BNB" buy="USDT" theme="auto">' ) !== false, 'BNB Chain defaults' );
 ok( in_array( 'routerhouse-swap-widget', $GLOBALS['enq'], true ), 'the shortcode enqueues the widget' );
-$m = routerhouse_swap_markup( array( 'chain' => '1', 'sell' => '"><script>', 'buy' => '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', 'theme' => 'pink', 'amount' => '1e9', 'accent' => 'red' ) );
-ok( strpos( $m, 'chain="8453" sell="ETH" buy="0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" theme="auto"></routerhouse-swap>' ) !== false, 'bad values fall back, an address is kept: ' . $m );
-ok( strpos( $m, 'script' ) === false && strpos( $m, 'amount' ) === false && strpos( $m, 'accent' ) === false, 'nothing unchecked reaches the page' );
+$m = routerhouse_swap_markup( array( 'chain' => '8453', 'sell' => '"><script>', 'buy' => '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', 'theme' => 'pink', 'amount' => '1e9', 'accent' => 'red' ) );
+ok( strpos( $m, 'chain="8453" sell="script" buy="0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" theme="auto"></routerhouse-swap>' ) !== false, 'bad values are cleaned, an address is kept: ' . $m );
+ok( strpos( $m, '<script' ) === false && strpos( $m, 'amount' ) === false && strpos( $m, 'accent' ) === false, 'nothing unchecked reaches the page' );
 ok( strpos( routerhouse_swap_markup( array( 'amount' => '0.5', 'accent' => '#FD7716', 'theme' => 'dark', 'chain' => 4663 ) ), 'chain="4663" sell="ETH" buy="USDG" theme="dark" amount="0.5" accent="#FD7716"' ) !== false, 'amount, accent, Robinhood defaults' );
 ok( strpos( $m, 'api-key' ) === false, 'no API key is ever written into a page' );
 ok( strpos( routerhouse_swap_markup( array( 'chain' => '8453', 'buy' => '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', 'lock' => 'buy', 'facts' => 'on', 'share' => 'off' ) ), 'lock="buy" facts="on" share="off"' ) !== false, 'lock, facts and share pass through' );
 ok( strpos( routerhouse_swap_markup( array( 'lock' => 'everything', 'facts' => 'maybe' ) ), 'lock=' ) === false, 'unknown lock / facts values are dropped' );
+// an unknown chain or token is handed on, so the box says it is not available; it never becomes Base, ETH or USDC
+foreach ( array( 'solana', '137', 'xyz', '"' ) as $c ) {
+	$u = routerhouse_swap_markup( array( 'chain' => $c ) ) . routerhouse_buy_shortcode( array( 'chain' => $c, 'buy' => 'USDC' ) );
+	ok( strpos( $u, '8453' ) === false && substr_count( $u, 'chain="' . ( '"' === $c ? 'unknown' : $c ) . '"' ) === 2, 'chain ' . $c . ' never becomes Base' );
+}
+$mint = 'pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn';
+ok( strpos( routerhouse_swap_markup( array( 'buy' => $mint, 'sell' => 'ETHH' ) ), 'sell="ETHH" buy="' . $mint . '"' ) !== false, 'an unknown token never becomes USDC or ETH' );
+ok( strpos( routerhouse_swap_markup( array() ), 'chain="8453" sell="ETH" buy="USDC"' ) !== false, 'nothing set: Base, ETH, USDC' );
 $b = routerhouse_buy_shortcode( array( 'chain' => '8453', 'buy' => '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', 'label' => '<b>Get MOON</b>', 'theme' => 'light' ) );
 ok( $b === '<routerhouse-buy chain="8453" buy="0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" theme="light" label="Get MOON"></routerhouse-buy>', 'buy button markup: ' . $b );
 
