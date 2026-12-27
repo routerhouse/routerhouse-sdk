@@ -18,6 +18,7 @@ let chromium;
 for (const p of [process.env.PLAYWRIGHT_PATH, root, process.env.USERPROFILE, process.env.HOME].filter(Boolean)) { try { ({ chromium } = createRequire(pathToFileURL(join(p, 'x.js')))('playwright-core')); break; } catch { /* next */ } }
 if (!chromium) { console.error('playwright-core not found (npm i -D playwright-core, or set PLAYWRIGHT_PATH)'); process.exit(2); }
 import { api, marks } from './demo-api-fixtures.mjs';
+import { liveCount } from './demos-gate.mjs';
 // A wallet that announces itself (EIP-6963), shares one address and declines every signature.
 const STUB = `(() => { const p = { request: async ({ method }) => { if (method === 'eth_requestAccounts' || method === 'eth_accounts') return ['0x00000000000000000000000000000000000000aa']; if (method === 'eth_chainId') return '0x2105'; if (method === 'wallet_switchEthereumChain') return null; throw Object.assign(new Error('User rejected the request'), { code: 4001 }); }, on() {} };
   const announce = () => window.dispatchEvent(new CustomEvent('eip6963:announceProvider', { detail: Object.freeze({ info: { uuid: '1', name: 'Test Wallet', icon: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E', rdns: 'test.wallet' }, provider: p }) }));
@@ -30,6 +31,7 @@ const STUB = `(() => { const p = { request: async ({ method }) => { if (method =
   try { window.dispatchEvent(new CustomEvent('wallet-standard:register-wallet', { detail: reg })); } catch {}
   window.__cls = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) { window.__cls += e.value; (window.__clsSrc ??= []).push(e.value.toFixed(3) + ' t' + Math.round(e.startTime) + ' ' + e.sources.map((x) => (x.node?.id ? '#' + x.node.id : (x.node?.nodeName ?? '?').toLowerCase() + (typeof x.node?.className === 'string' && x.node.className ? '.' + x.node.className.split(' ')[0] : '')) + ' y' + Math.round(x.previousRect.y) + '>' + Math.round(x.currentRect.y)).join(', ')); } }).observe({ type: 'layout-shift', buffered: true }); } catch {} })();`;
 
+const counted = liveCount();
 const built = await fetch(BASE + '/build.json').then((r) => r.json());
 const fails = []; const fail = (where, what) => { fails.push(`${where}: ${what}`); console.log(`FAIL ${where}: ${what}`); };
 const sheetOpen = (page) => page.locator('dialog.sheet[open]').first();
@@ -97,7 +99,7 @@ for (const mode of MODES) for (const width of WIDTHS) for (const theme of mode =
   await ctx.addInitScript(STUB);
   await ctx.route('**/__events', (r) => r.abort()); // the preview server's live reload must not reload a page under test
   if (mode !== 'live') await ctx.route('https://api.routerhouse.xyz/**', (r) => api(r, mode));
-  if (mode === 'live') ctx.on('request', (q) => apiCall(q.url()));
+  if (mode === 'live') ctx.on('request', (q) => { apiCall(q.url()); counted.seen(q.url()); });
   if (mode !== 'live') await ctx.route('https://routerhouse.xyz/**', (r) => marks(r)); // chain + venue marks from the repo; hosted builds: not part of this check
   for (const route of routes) {
     const w = `/${route}${route ? '/' : ''} ${width} ${theme} ${mode}`;
@@ -184,4 +186,5 @@ if (!LIVE && (!ONLY || ONLY.split(',').includes('swap'))) for (const fam of ['ev
 }
 await browser.close();
 console.log(fails.length ? `DEMOS CHECK: FAIL (${fails.length})` : `DEMOS CHECK: PASS (${routes.length} routes, ${WIDTHS.join(' + ')} px, dark + light, API ${LIVE ? 'live' : MODES.join(' + ').replace('fixtures', 'recorded answers').replace('down', 'unreachable')})`);
+if (LIVE) console.log(counted.say());
 process.exit(fails.length ? 1 : 0);
