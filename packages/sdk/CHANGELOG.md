@@ -2,6 +2,8 @@
 
 ## 0.4.6
 
+- Solana price impact: `executeSolanaOrder` asks `confirmImpact` before the wallet when a trade loses 15 % or more, and refuses without it (`PRICE_IMPACT_CONFIRM`). `order()` takes `acceptPriceImpactBps`.
+- `executeSolanaOrder` takes `beforeSign`: check or show the order before the wallet opens; throw to stop.
 - `quoteStream()` in its own entry `@routerhouse/sdk/quote-stream`: live quotes over `GET /v1/quote/stream`. The main bundle does not grow. `quoteQuery()` builds the same request for your own client.
 - Two API error codes with their own classes: `ROUTER_PAUSED` and `STREAM_OFF`. Types: `Chain.ordersPaused`, `StockListItem.perpImplied`.
 - openapi.json and the Go and Python clients regenerated from the live API.

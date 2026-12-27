@@ -55,6 +55,7 @@ function solanaQuery(p: SolanaQuoteParams & Partial<SolanaOrderParams>): string 
   const q = new URLSearchParams();
   q.set('chainId', 'solana');
   put(q, p, 'inputMint', 'outputMint', 'amount', 'slippageBps', 'dexes', 'excludeDexes', 'platformFeeBps', 'feeAccount', 'platformFeeMode', 'taker');
+  if (p.taker) put(q, p, 'acceptPriceImpactBps');
   if (p.taker && p.closeInputAccount) q.set('closeInputAccount', String(p.closeInputAccount));
   if (p.private) q.set('private', '1');
   return q.toString();

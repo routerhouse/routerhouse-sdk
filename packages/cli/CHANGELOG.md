@@ -2,6 +2,7 @@
 
 ## 0.4.6
 
+- Solana: the price impact is printed. An order that loses 15 % or more needs `--accept-impact <percent>`.
 - Version follows `@routerhouse/sdk` 0.4.6. No other change.
 
 ## 0.4.5

@@ -6,10 +6,10 @@
 // @routerhouse/sdk/solana: run a RouterHouse Solana order in a Wallet Standard wallet (Phantom, Solflare, Backpack...,
 // as listed by @wallet-standard/app's getWallets()). No Solana library is imported: the transaction RouterHouse built
 // (base64) goes to the wallet as bytes, the wallet signs and sends it. RouterHouse never holds a key.
-import { routerHouseError } from './errors.js';
+import { routerHouseError, type RouterHouseError } from './errors.js';
 import { assertNoIssues } from './client.js';
 import type { RouterHouse } from './client.js';
-import type { SolanaOrder, SolanaOrderParams } from './types.js';
+import type { SolanaOrder, SolanaOrderParams, SolanaQuote } from './types.js';
 
 export const SOLANA_MAINNET = 'solana:mainnet' as const;
 
@@ -71,9 +71,32 @@ export interface ExecuteSolanaOptions {
   signal?: AbortSignal;
   /** Called before the wallet prompt, with the order RouterHouse built. */
   onStep?(step: { kind: 'swap'; order: SolanaOrder }): void;
+  /**
+   * Asked before the wallet when the trade loses 15 % or more. Show the loss, answer true only when the person agrees.
+   * Without it such a trade ends in PRICE_IMPACT_CONFIRM. It can be asked again when the price got worse meanwhile.
+   */
+  confirmImpact?(d: { priceImpactBps: number; quote?: Partial<SolanaQuote> }): boolean | Promise<boolean>;
+  /** Last look before the wallet: check, simulate or show the order here. Throw to stop; nothing reaches the wallet then. */
+  beforeSign?(d: { order: SolanaOrder; transaction: Uint8Array; taker: string }): void | Promise<void>;
   /** Ask the wallet to connect when it lists no account (default true). */
   connect?: boolean;
   options?: { skipPreflight?: boolean; maxRetries?: number };
+}
+
+/** From here a Solana trade needs the person's own yes. */
+export const IMPACT_CONFIRM_BPS = 1500;
+async function orderAfterYes(client: RouterHouse, params: SolanaOrderParams, opts: ExecuteSolanaOptions): Promise<SolanaOrder> {
+  for (;;) {
+    const yes = params.acceptPriceImpactBps ?? 0;
+    let refused = undefined as RouterHouseError | undefined;
+    const o = await client.order(params, opts.signal).catch((e: RouterHouseError) => { if (e.code !== 'PRICE_IMPACT_CONFIRM') throw e; refused = e; });
+    const priceImpactBps = Number((o ?? refused?.details)?.priceImpactBps ?? 0);
+    if (o && !(priceImpactBps >= IMPACT_CONFIRM_BPS && priceImpactBps > yes)) return o;
+    if (!(priceImpactBps > yes && await opts.confirmImpact?.({ priceImpactBps, quote: (o ?? refused?.details?.quote) as Partial<SolanaQuote> }))) {
+      throw refused ?? routerHouseError(`Price impact is ${priceImpactBps / 100} %: ask the person first`, 'PRICE_IMPACT_CONFIRM', 0, { priceImpactBps });
+    }
+    params = { ...params, acceptPriceImpactBps: Math.min(10000, Math.ceil(priceImpactBps) + 100) };
+  }
 }
 
 /**
@@ -89,15 +112,18 @@ export async function executeSolanaOrder(client: RouterHouse, wallet: StandardSo
   if (!account) throw routerHouseError(params.taker ? 'The wallet does not hold the taker account' : 'The wallet has no account connected', 'UNSAFE_ORDER', 0);
   if (account.chains && account.chains.length && !account.chains.includes(SOLANA_MAINNET)) throw routerHouseError('The wallet account is not on Solana mainnet', 'UNSAFE_ORDER', 0);
 
-  const order = await client.order({ ...params, chainId: 'solana', taker: account.address } as SolanaOrderParams, opts.signal);
+  const order = await orderAfterYes(client, { ...params, chainId: 'solana', taker: account.address } as SolanaOrderParams, opts);
   assertNoIssues(order);
   if (!order.transaction) throw routerHouseError('RouterHouse built no transaction for this order', 'NO_ROUTE', 0);
   const bytes = fromBase64(order.transaction);
   // The transaction must be paid and signed by the account the order was asked for, never by another one.
   if (feePayerOf(bytes) !== account.address) throw routerHouseError('The transaction is paid by another account', 'UNSAFE_ORDER', 0);
+  await opts.beforeSign?.({ order, transaction: bytes, taker: account.address });
   opts.onStep?.({ kind: 'swap', order });
   if (opts.signal?.aborted) throw opts.signal.reason ?? new Error('aborted');
   const [res] = await feature.signAndSendTransaction({ account, transaction: bytes, chain: SOLANA_MAINNET, ...(opts.options ? { options: opts.options } : {}) });
   if (!res?.signature) throw routerHouseError('The wallet returned no signature', 'SIMULATION_FAILED', 0);
   return { order, signature: base58(res.signature) };
 }
+
+export * from './solana-check.js';

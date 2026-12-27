@@ -29,7 +29,7 @@ type Market = { kind?: string; venue?: string; pool?: string; quote?: { symbol?:
 type Chain = import('@routerhouse/sdk').LaunchpadChain;
 
 export class RouterHouseTokenElement extends Base {
-  static observedAttributes = ['chain', 'token', 'layout', 'theme', 'accent', 'range', 'trades', 'markers', 'sell', 'amount', 'fee-bps', 'fee-recipient', 'referral', 'referral-solana', 'api-key', 'base-url', 'swap', 'logos', 'fit'];
+  static observedAttributes = ['chain', 'token', 'layout', 'theme', 'accent', 'range', 'trades', 'markers', 'sell', 'amount', 'fee-bps', 'fee-recipient', 'fee-recipient-solana', 'referral', 'referral-solana', 'api-key', 'base-url', 'swap', 'logos', 'fit'];
   private root: ShadowRoot;
   private client!: RouterHouse;
   private box!: HTMLElement;
@@ -297,16 +297,15 @@ export class RouterHouseTokenElement extends Base {
     const r = this.getAttribute('referral');
     return this.chainKey === 'solana' ? this.getAttribute('referral-solana') ?? (r?.startsWith('0x') ? null : r) : r; // a 0x wallet earns nothing on Solana: not sent
   }
-  /** The swap box of an EVM chain: <routerhouse-swap>, locked to this token. Solana has its own box (the widget signs EVM only). */
+  /** The swap box: <routerhouse-swap>, locked to this token, on every chain (Solana loads its own part of it). */
   private swapBox(): HTMLElement {
-    if (this.chainKey === 'solana') return this.solanaBox();
     defineRouterHouseSwap();
     const t = this.tokenA; const sw = document.createElement('routerhouse-swap');
     const set = (k: string, v: string | null) => { if (v) sw.setAttribute(k, v); };
-    const dflt = DEFAULT_SELL[String(this.chainKey)];
+    const dflt = this.chainKey === 'solana' ? ['SOL', '0.1'] : DEFAULT_SELL[String(this.chainKey)];
     set('chain', String(this.chainKey)); set('buy', this.address); set('sell', this.getAttribute('sell') ?? dflt?.[0] ?? 'ETH'); set('amount', this.getAttribute('amount') ?? (this.getAttribute('sell') ? null : dflt?.[1] ?? null));
     sw.setAttribute('lock', 'buy'); sw.setAttribute('compact', ''); sw.setAttribute('facts', 'off'); sw.setAttribute('share', 'off');
-    for (const a of ['fee-bps', 'fee-recipient', 'referral', 'api-key', 'base-url', 'theme', 'accent', 'logos']) set(a, this.getAttribute(a));
+    for (const a of ['fee-bps', 'fee-recipient', 'fee-recipient-solana', 'referral', 'referral-solana', 'solana-rpc', 'api-key', 'base-url', 'theme', 'accent', 'logos']) set(a, this.getAttribute(a));
     const fees = h('div', { class: 'fees', 'data-fees': '', 'data-feature': 'fees-breakdown' });
     sw.addEventListener('routerhouse:quote', (e) => this.onQuote((e as CustomEvent).detail as Record<string, unknown>));
     const ref = this.refOf();
@@ -315,6 +314,12 @@ export class RouterHouseTokenElement extends Base {
   }
   private onQuote(q: Record<string, unknown>) {
     try {
+      if (this.chainKey === 'solana') {
+        const line = (label: string, f: { amount: string; feeBps: number; mode?: string } | null | undefined) => (f ? [{ label, amount: f.amount, bps: f.feeBps, onInput: f.mode !== 'outputMint' }] : []);
+        type F = Parameters<typeof line>[1]; const r = q.gullyFee as (F & { status?: string }) | null; const sold = this.getAttribute('sell');
+        this.setQuote({ inAmount: String(q.inAmount), outAmount: String(q.outAmount), fees: [...line('Router fee', r?.status === 'charged' ? r : null), ...line('App fee', q.platformFee as F)] }, !sold || sold === 'SOL' ? { sym: 'SOL', dec: 9 } : null);
+        return;
+      }
       const rf = q.routerFee as { bps: number | null; amount: string; token: string } | undefined; const pf = q.platformFee as { supported: boolean; bps?: number; amount?: string; token?: string; recipient?: string } | undefined;
       const inT = String(q.inputToken ?? '').toLowerCase();
       const fees: Array<{ label: string; amount?: string; bps?: number | null; onInput: boolean; to?: string }> = [];
@@ -340,12 +345,6 @@ export class RouterHouseTokenElement extends Base {
     this.box.querySelectorAll('[data-fees]').forEach((n) => (n as HTMLElement).replaceChildren(...(body.length ? [h('details', { class: 'fees-d' }, h('summary', {}, 'Fees', h('span', { class: 'sp' }), h('span', { class: 'muted' }, total > 0 ? `≈ ${usd(total)}` : (led.lines[0]?.bps != null ? `${(led.lines[0].bps / 100).toFixed(2)}% router fee` : ''))), h('div', { class: 'in' }, ...body.map((x) => x.cloneNode(true))))] : [])));
   }
   private gasLine = '';
-  /** Solana: the widget signs EVM only, so a lazy module quotes through /v1/quote and hands the buy to the RouterHouse app. */
-  private solanaBox(): HTMLElement {
-    const slot = h('div', { 'data-feature': 'swap-box wallet-connect integrator-fee referral slippage' }, h('div', { class: 'skeleton', role: 'status', 'aria-label': 'Loading the swap box' }));
-    void import('./solana.js').then(({ solanaBox }) => slot.replaceChildren(solanaBox({ token: this.tokenA, address: this.address, base: this.client.baseUrl, apiKey: this.getAttribute('api-key'), referral: this.refOf(), amount: this.getAttribute('amount'), signal: this.ac.signal, venueImg, setQuote: (q, i) => this.setQuote(q, i) })));
-    return slot;
-  }
 
   // ---------- chart ----------
   private paintStrip() {

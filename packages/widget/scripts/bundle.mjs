@@ -3,11 +3,12 @@
 // src/token/procss.ts are minified by esbuild's CSS minifier before bundling (smaller scripts, same rules).
 import { build, transform } from 'esbuild';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 
 const cssPlugin = {
   name: 'minify-css-templates',
   setup(b) {
-    b.onLoad({ filter: /src[\\/](styles|facts-ui|buy|token[\\/]css|token[\\/]procss)\.ts$/ }, async (a) => {
+    b.onLoad({ filter: /src[\\/](styles|facts-ui|buy|token[\/]css|token[\/]procss|solana[\/]css)\.ts$/ }, async (a) => {
       const src = readFileSync(a.path, 'utf8').replace(/\r\n/g, '\n');
       const m = src.match(/^((?:export )?const \w+ = `)([\s\S]*?)(`;)$/m);
       if (!m || /\$\{|\\/.test(m[2])) throw new Error(`${a.path}: expected one plain CSS template (no \${} and no backslashes)`);
@@ -21,6 +22,20 @@ const inlineFacts = { name: 'inline-facts', setup(b) { b.onResolve({ filter: /fa
 // private member names of the widget's own classes (never read from outside, never an API field): shortened in the bundles
 const PRIVATE = ['refOf', 'connect', 'pick', 'render', 'root', 'account', 'amountRaw', 'chooseWallet', 'factsFor', 'factsOn', 'feeParams', 'loadChains', 'loadFacts', 'lockedToken', 'openSheet', 'paintFacts', 'resolving', 'showQuote', 'unresolved', 'updateButton', 'ui', 'busy', 'timer', 'extra', 'fetchFn', 'specCache', 'chainCache', 'once', 'ask', 'say', 'onGo', 'emit', 'wallet'];
 const common = { mangleProps: new RegExp(`^(${PRIVATE.join('|')})$`), bundle: true, minify: true, target: 'es2020', plugins: [cssPlugin], logLevel: 'warning' };
-await build({ ...common, plugins: [cssPlugin, inlineFacts], entryPoints: ['src/index.ts'], format: 'iife', legalComments: 'inline', outfile: 'dist/routerhouse-widget.js' });
+// The Solana part: a file of its own, only downloaded on Solana. No shortened names here: it calls wallets by their real field names
+// (`connect`, `account`), and what it shares with the widget (SolHost, SolPanel) may not use one of the PRIVATE names either.
+{
+  const host = readFileSync('src/solana/box.ts', 'utf8').match(/export interface SolHost \{[\s\S]*?\n\}\nexport interface SolPanel .*/)[0];
+  const clash = [...host.matchAll(/(\w+)\??(?:<[^>]*>)?[(:]/g)].map((m) => m[1]).filter((n) => PRIVATE.includes(n));
+  if (clash.length) throw new Error(`src/solana/box.ts: SolHost / SolPanel use names the widget bundle shortens: ${clash.join(', ')}`);
+}
+const part = { bundle: true, minify: true, target: 'es2020', plugins: [cssPlugin], logLevel: 'warning', entryPoints: ['src/solana-box.ts'], legalComments: 'none' };
+await build({ ...part, format: 'iife', globalName: 'RouterHouseSolanaBox', outfile: 'dist/routerhouse-widget-solana.js' });
+const partSri = 'sha384-' + createHash('sha384').update(readFileSync('dist/routerhouse-widget-solana.js')).digest('base64');
+const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
+const scriptLoader = { name: 'solana-script', setup(b) { b.onResolve({ filter: /solana-load\.js$/ }, () => ({ path: new URL('../src/solana-load-script.ts', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1') })); } };
+const besideToken = { name: 'solana-beside', setup(b) { b.onResolve({ filter: /solana-box\.js$/ }, () => ({ path: './routerhouse-token-solana.js', external: true })); } };
+await build({ ...common, plugins: [cssPlugin, inlineFacts, scriptLoader], define: { __RH_SOLANA__: JSON.stringify({ v: version, sri: partSri }) }, entryPoints: ['src/index.ts'], format: 'iife', legalComments: 'inline', outfile: 'dist/routerhouse-widget.js' });
 await build({ ...common, entryPoints: ['src/kit.ts'], format: 'iife', legalComments: 'inline', outfile: 'dist/routerhouse-kit.js' });
-await build({ ...common, entryPoints: ['src/token.ts'], format: 'esm', splitting: true, legalComments: 'linked', outdir: 'dist/token', entryNames: 'routerhouse-token', chunkNames: 'chunk-[hash]' });
+await build({ ...common, plugins: [cssPlugin, besideToken], entryPoints: ['src/token.ts'], format: 'esm', splitting: true, legalComments: 'linked', outdir: 'dist/token', entryNames: 'routerhouse-token', chunkNames: 'chunk-[hash]' });
+await build({ ...part, format: 'esm', outfile: 'dist/token/routerhouse-token-solana.js' });

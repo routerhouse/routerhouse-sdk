@@ -2,6 +2,7 @@
 
 ## 0.4.6
 
+- Solana: `quote` gives the price impact in basis points and in words. `build_order` gives no transaction from 15 % until the person agreed (`acceptPriceImpactBps`).
 - Version follows `@routerhouse/sdk` 0.4.6. No other change.
 
 ## 0.4.5

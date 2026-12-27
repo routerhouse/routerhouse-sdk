@@ -14,7 +14,9 @@ const DEFS: Array<{ id: string; name: string; chains?: number[]; link: ((u: stri
   { id: 'rabby', name: 'Rabby', link: null },
 ];
 
-/** the phone wallets for an EVM chain id, each with its link to `url` (null = copy the link instead) */
-export function phoneWallets(chainId: number, url: string): PhoneWallet[] {
+/** the phone wallets for an EVM chain id or Solana, each with its link to `url` (null = copy the link instead) */
+export function phoneWallets(chainId: number | 'solana', url: string): PhoneWallet[] {
+  // Solana: the two whose own docs give a link for it (Phantom's browser; Trust's coin_id 501)
+  if (chainId === 'solana') return DEFS.filter((d) => d.id === 'phantom' || d.id === 'trust').map((d) => ({ id: d.id, name: d.name, mark: WALLET_MARKS[d.id] ?? '', href: d.link!(url).replace('coin_id=60&', 'coin_id=501&') }));
   return DEFS.filter((d) => !d.chains || d.chains.includes(chainId)).map((d) => ({ id: d.id, name: d.name, mark: WALLET_MARKS[d.id] ?? '', href: d.link ? d.link(url) : null }));
 }

@@ -45,7 +45,8 @@ const usage = () => `Usage: routerhouse <command> [options]   (short name: rh)
   chains                                       chains served, venues, router fee
   venues  --chain base                         venues on a chain and how each is reached
   quote   --chain base --in ETH --out USDC --amount 0.01 [--slippage auto|<bps>] [--venues A,B] [--exclude A,B]
-          --chain solana --in SOL --out DEEP --amount 0.01  (Solana: base58 mints; --venues takes names, e.g. DeepSwap)
+          --chain solana --in SOL --out DEEP --amount 0.01  (Solana: base58 mints; --venues takes names, e.g. DeepSwap;
+          an order that loses 15 % or more needs --accept-impact <percent>)
   order   --chain base --in ETH --out USDC --amount 0.01 --taker 0x... --dry-run [--recipient 0x...]
   status  --chain base --tx 0x...
   init    [--chain base] [--base-url <url>]    save a default chain (and API URL) for this computer
@@ -244,11 +245,19 @@ export async function run(argv: string[], outOrEnv?: ((s: string) => void) | Run
       const base = { chainId: 'solana' as const, inputMint: tin.mint, outputMint: tout.mint, amount, slippageBps: slip as number | 'auto' | undefined,
         dexes: typeof f.venues === 'string' ? f.venues.split(',') : undefined, excludeDexes: typeof f.exclude === 'string' ? f.exclude.split(',') : undefined };
       if (cmd === 'order' && f['dry-run'] !== true) { out('error: routerhouse never signs. Use --dry-run to print the transaction, then sign it in your wallet.'); return 2; }
-      const q = cmd === 'quote' ? await rh.quote(base) : await rh.order({ ...base, taker: s(f.taker, 'taker') });
+      const yes = typeof f['accept-impact'] === 'string' ? Math.round(Number(f['accept-impact']) * 100) : 0;
+      if (!(yes >= 0 && yes <= 10000)) throw new Usage('--accept-impact is a percentage, 0 to 100');
+      const ask = (n: number) => { out(`error: this trade moves the price by ${(n / 100).toFixed(2)} %, and you lose about that much. Trade a smaller amount, or accept it with --accept-impact ${Math.min(100, Math.ceil(n / 100) + 1)}`); return 1; };
+      let q;
+      try { q = cmd === 'quote' ? await rh.quote(base) : await rh.order({ ...base, taker: s(f.taker, 'taker'), ...(yes ? { acceptPriceImpactBps: yes } : {}) }); }
+      catch (e) { if (e instanceof RouterHouseError && e.code === 'PRICE_IMPACT_CONFIRM') return ask(Number(e.details?.priceImpactBps)); throw e; }
+      const impact = q.priceImpactBps ?? null;
+      if (cmd === 'order' && impact !== null && impact >= 1500 && impact > yes) return ask(impact);
       if (json) return out(JSON.stringify(q, null, 2)), 0;
       head();
       out(`${formatUnits(q.inAmount, tin.decimals)} ${tin.symbol} -> about ${accent(st, `${formatUnits(q.outAmount, tout.decimals)} ${tout.symbol}`, true)} on Solana`);
       out(`at least ${formatUnits(q.otherAmountThreshold, tout.decimals)} ${tout.symbol} (price protection ${bps(q.slippageBps)})`);
+      if (impact !== null) out(`price impact ${bps(impact)}${impact >= 1500 ? ': you lose about that much' : ''}`);
       const g = q.gullyFee;
       out(`router fee ${!g || g.status === 'none' ? 'none (Gully Core pools)' : g.status === 'charged' ? `${bps(g.feeBps)} (${g.amount} ${g.paidAs === 'lamports' ? 'lamports' : 'in the token'})` : g.status === 'not_configured' ? 'not collected' : 'skipped'}`);
       out(`route: ${q.routePlan.map((r) => r.venue ?? r.swapInfo?.label ?? '?').join(' + ')}`);

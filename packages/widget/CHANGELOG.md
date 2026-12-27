@@ -2,6 +2,7 @@
 
 ## 0.4.6
 
+- `chain="solana"` says the box cannot swap on Solana and links to the app. It showed Base before.
 - Version follows `@routerhouse/sdk` 0.4.6. No other change.
 
 ## 0.4.5

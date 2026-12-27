@@ -220,6 +220,12 @@ export function quoteView(q: Quote, p: Prepared) {
   };
 }
 
+const pct2 = (n: number) => `${(n / 100).toFixed(2)} %`;
+const impactWords = (n: number | null | undefined) => (n === null || n === undefined ? 'Not measured: compare the amount before signing.'
+  : n >= 1500 ? `This trade moves the price by ${pct2(n)}: the person loses about that much and has to agree first.` : `This trade moves the price by ${pct2(n)}.`);
+/** An agent never says yes for the person: no transaction, and the loss in words. */
+const needsYes = (n: number) => new ToolError('needs_user_confirmation', `${impactWords(n)} Show this to the person. Only if they agree, call build_order again with acceptPriceImpactBps=${Math.min(10000, Math.ceil(n) + 100)}. Otherwise try a smaller amount.`, { priceImpactBps: n });
+
 function solanaView(q: SolanaQuote, p: Prepared) {
   const leg0 = q.routePlan?.[0] as { inputMintDecimals?: number } | undefined;
   const legN = q.routePlan?.[q.routePlan.length - 1] as { outputMintDecimals?: number } | undefined;
@@ -230,7 +236,7 @@ function solanaView(q: SolanaQuote, p: Prepared) {
     input: { mint: q.inputMint, symbol: tin.symbol, decimals: tin.decimals, amountRaw: q.inAmount, amount: fmt(q.inAmount, tin) },
     output: { mint: q.outputMint, symbol: tout.symbol, decimals: tout.decimals, amountRaw: q.outAmount, amount: fmt(q.outAmount, tout), minimumRaw: q.otherAmountThreshold, minimum: fmt(q.otherAmountThreshold, tout) },
     route: (q.routePlan ?? []).map((l) => ({ venue: l.venue ?? l.swapInfo?.label ?? null, inAmount: l.inAmount ?? null, outAmount: l.outAmount ?? null })),
-    priceImpactPct: q.priceImpactPct ?? null, slippageBps: q.slippageBps,
+    priceImpactBps: q.priceImpactBps ?? null, priceImpact: impactWords(q.priceImpactBps), slippageBps: q.slippageBps,
     routerFee: q.gullyFee, platformFee: q.platformFee, requestId: q.requestId ?? null, apiNotes: q.notes,
   };
 }
@@ -364,6 +370,7 @@ export const TOOLS: Tool[] = [
       ...quoteShape,
       taker: z.string().min(32).max(64).describe('The wallet that will sign and send (EVM 0x address or Solana base58).'),
       recipient: z.string().regex(/^0x[0-9a-fA-F]{40}$/).optional().describe('EVM only: who receives the output (default: the taker).'),
+      acceptPriceImpactBps: z.number().int().min(0).max(10000).optional().describe('Solana only: the highest price impact the PERSON agreed to, in basis points. Needed from 1500 (15 %). Never set it without asking them.'),
       batch: z.boolean().optional().describe('EVM only: true when the taker is a smart account that confirms several calls at once (approvals + swap in one batch).'),
     },
     async run(ctx, a) {
@@ -371,7 +378,10 @@ export const TOOLS: Tool[] = [
       if (p.chain.id === 'solana') {
         if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a.taker)) throw new ToolError('bad_input', 'On Solana the taker is a base58 wallet address.');
         let o: SolanaOrder;
-        try { o = await ctx.client.order({ ...solParams(p, a), taker: a.taker }); } catch (e) { throw apiError(e); }
+        const yes = a.acceptPriceImpactBps ?? 0;
+        try { o = await ctx.client.order({ ...solParams(p, a), taker: a.taker, ...(yes ? { acceptPriceImpactBps: yes } : {}) }); }
+        catch (e) { throw isRouterHouseError(e) && e.code === 'PRICE_IMPACT_CONFIRM' ? needsYes(Number(e.details?.priceImpactBps)) : apiError(e); }
+        if ((o.priceImpactBps ?? 0) >= 1500 && o.priceImpactBps! > yes) throw needsYes(o.priceImpactBps!);
         return {
           data: { ...solanaView(o, p), taker: a.taker, transaction: o.transaction, transactionEncoding: 'base64 versioned transaction', lastValidBlockHeight: o.lastValidBlockHeight ?? null },
           notes: [UNSIGNED, 'The Solana transaction was built and simulated by the RouterHouse Solana router; both fees are inside it and shown above.'],

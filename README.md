@@ -53,7 +53,7 @@ user's own wallet.
   <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/how-it-works-dark-narrow.svg">
   <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/how-it-works-light-narrow.svg">
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/how-it-works-dark.svg">
-  <img alt="How RouterHouse works: 1 your app asks for a quote, 2 RouterHouse compares every venue on the chain ranked after fees, 3 you get one unsigned order simulated first, 4 your user signs in their own wallet." src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/how-it-works-light.svg" width="100%">
+  <img alt="How RouterHouse works: 1 your app asks for a quote, 2 RouterHouse compares every venue we route on a chain, ranked after fees, 3 you get one unsigned order simulated first, 4 your user signs in their own wallet." src="https://raw.githubusercontent.com/routerhouse/routerhouse-sdk/main/brand/github/how-it-works-light.svg" width="100%">
 </picture>
 
 <picture>
