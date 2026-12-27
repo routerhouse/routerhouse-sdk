@@ -26,7 +26,7 @@ export function readToken(baseUrl: string, apiKey: string | null, chainId: numbe
   const p = fetchFn(`${baseUrl.replace(/\/$/, '')}/v1/tokens/${chainId}/${address}`, { headers: { accept: 'application/json', ...(apiKey ? { 'x-api-key': apiKey } : {}) } })
     .then(async (r) => (r.ok ? ((await r.json()) as CoinFacts) : r.status === 404 || r.status === 400 ? null : Number(r.headers.get('retry-after')) || 0))
     .catch(() => 0)
-    .then((v) => { if (!v) memo.delete(k); return v; }); // a failed read (the keyless 429) is asked again, never kept as "not found"
+    .then((v) => { if (!v || typeof v === 'number') memo.delete(k); return v; }); // a failed read (the keyless 429) is asked again, never kept as "not found"
   memo.set(k, { at: Date.now(), p });
   return p;
 }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { usd, pct, shareUrl, readFacts } from '../dist/index.js';
+import { usd, pct, shareUrl, readFacts, readToken } from '../dist/index.js';
 
 test('usd: compact for big figures, 4 significant digits for small prices, empty for unread', () => {
   assert.equal(usd(19970000, { compact: true }), '$19.97M');
@@ -41,4 +41,11 @@ test('readFacts: a failed read (the keyless 429) is not kept for 30 s as "not fo
   assert.equal(await readFacts('https://x.test', null, 8453, '0x00000000000000000000000000000000000000aa', f), null);
   const again = await readFacts('https://x.test', null, 8453, '0x00000000000000000000000000000000000000aa', f);
   assert.equal(again?.decimals, 18); assert.equal(calls, 2);
+});
+
+test('readToken: a 404 is null, a busy answer is the seconds to wait and is never kept', async () => {
+  let calls = 0; const A = '0x00000000000000000000000000000000000000bb';
+  const f = async () => (++calls === 1 ? new Response('{}', { status: 429, headers: { 'retry-after': '30' } }) : calls === 2 ? new Response('{}', { status: 503 }) : calls === 3 ? new Response('{}', { status: 404 }) : new Response(JSON.stringify({ decimals: 18, symbol: 'X' })));
+  assert.equal(await readToken('https://y.test', null, 8453, A, f), 30); assert.equal(await readToken('https://y.test', null, 8453, A, f), 0);
+  assert.equal(await readToken('https://y.test', null, 8453, A, f), null); assert.equal((await readToken('https://y.test', null, 8453, A, f)).symbol, 'X');
 });
