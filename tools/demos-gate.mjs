@@ -126,6 +126,17 @@ export async function runGate({ base = 'http://127.0.0.1:4890', only = null, siz
   const PACE = { rps: 1.5, burst: 6 }; const bucket = { tokens: PACE.burst, at: Date.now() };
   const refill = () => { const now = Date.now(); bucket.tokens = Math.min(PACE.burst, bucket.tokens + ((now - bucket.at) / 1000) * PACE.rps); bucket.at = now; };
   const visitorPace = async () => { if (apiOverride) return; for (;;) { refill(); if (bucket.tokens >= PACE.burst - 0.01) return; await new Promise((r) => setTimeout(r, Math.ceil(((PACE.burst - bucket.tokens) / PACE.rps) * 1000))); } };
+  // One run asks the live API each question once (2026-12-27: these runs took a large part of the API's small capacity while the "refusing swaps"
+  // alert was open). The first page that asks gets the live answer, as late or refused as it comes; the same question from a later page or size
+  // gets that answer again. Only a 200 is kept. Streams and anything that is not a GET go to the API as before.
+  const asked = new Map(); let live = 0;
+  const once = async (route) => {
+    const q = route.request(); const u = q.url(); if (q.method() !== 'GET' || /stream/.test(u) || /event-stream/.test(q.headers().accept ?? '')) { live++; return route.continue(); }
+    const had = await asked.get(u); if (had) return route.fulfill(had).catch(() => {});
+    live++; const p = (async () => { try { const a = await route.fetch({ timeout: 30000 }); return { status: a.status(), headers: a.headers(), body: await a.body() }; } catch { return null; } })();
+    asked.set(u, p.then((a) => (a?.status === 200 ? a : null))); const a = await p; if (a?.status !== 200) asked.delete(u);
+    return (a ? route.fulfill(a) : route.abort()).catch(() => {});
+  };
   const fail = (demo, where, what) => { (per[demo] ??= []).push(`${where}: ${what}`); fails.push(`${demo} ${where}: ${what}`); if (!quiet) console.log(`FAIL ${demo} ${where}: ${what}`); };
   // the live facts, read once by the browser
   const ctx0 = await browser.newContext(); const p0 = await ctx0.newPage(); await p0.goto('about:blank');
@@ -144,9 +155,9 @@ export async function runGate({ base = 'http://127.0.0.1:4890', only = null, siz
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: Number(dsf), hasTouch: w < 700, isMobile: w < 700, reducedMotion: 'reduce' });
       await ctx.addInitScript((t) => { try { localStorage.setItem('rh-demo-theme', t); } catch { /* none */ } }, theme);
       await ctx.route('**/__events', (r) => r.abort());
-      if (apiOverride) await ctx.route('https://api.routerhouse.xyz/**', apiOverride);
+      await ctx.route('https://api.routerhouse.xyz/**', apiOverride ?? once);
       await new Promise((r) => setTimeout(r, Number(process.env.GATE_PACE_MS ?? 2500)));
-      await visitorPace(); ctx.on('request', (q) => { if (q.url().startsWith('https://api.routerhouse.xyz')) { refill(); bucket.tokens -= 1; } });
+      await visitorPace(); ctx.on('request', (q) => { if (q.url().startsWith('https://api.routerhouse.xyz') && !asked.has(q.url())) { refill(); bucket.tokens -= 1; } });
       const page = await ctx.newPage(); const errs = [];
       page.on('console', (m) => { if (m.type() === 'error' && !/status of (429|503) /.test(m.text())) errs.push(m.text().slice(0, 220)); });
       page.on('pageerror', (e) => errs.push('pageerror ' + String(e).slice(0, 200)));
