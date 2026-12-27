@@ -1,21 +1,20 @@
 # Hosted builds (no npm)
 
-Every release of the SDK and the widget is also served from `routerhouse.xyz` as plain files. A versioned path never
-changes, so you can pin it with a hash.
+Every npm release of the SDK and the widget is also served by jsDelivr as plain files. A versioned path never changes, so
+you can pin it with a hash. `routerhouse.xyz/sdk/` hosts builds too; `manifest.json` there lists the versions it has.
 
 | File | What | Hash (sha384) |
 |---|---|---|
-| `https://routerhouse.xyz/sdk/0.4.5/routerhouse-widget.js` | `<routerhouse-swap>` swap box, classic script | `sha384-vLyuV51oMNnKF9WQzfjKE9YbbpvP95rHU6db80SfPGl60Ps3dF/cd/Geja6I/LVe` |
-| `https://routerhouse.xyz/sdk/0.4.5/routerhouse-kit.js` | Kit parts (token picker, route viewer, order status), classic script | `sha384-WGtupJQUyzRt0gPkryKyYs+JHttPFUDFz2xCnzvlTwkwjmHZDD0yNK/ThYiOH2ac` |
-| `https://routerhouse.xyz/sdk/0.4.5/routerhouse-sdk.mjs` | The SDK as one ES module | `sha384-ATn70rqs87kJWQGr2Z/KKbTnaj4jyA0QAB+pKNS8AgNoCQY3yoFz3I7+d8xXnTNc` |
-| `https://routerhouse.xyz/sdk/0.4.5/routerhouse-sdk.js` | The SDK as a classic script (`window.RouterHouseSDK`) | `sha384-Uato3YANkLDwQQQOjPyVUuII+FBQxoE9YkSNeavNwd/RvqL8XiCtvtO/fM5JVVj+` |
-| `https://routerhouse.xyz/sdk/manifest.json` | Every file, size and hash; which version is the latest | changes with releases |
-| `https://routerhouse.xyz/w.js` | The latest widget | changes with releases |
+| `https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.5/dist/routerhouse-widget.js` | `<routerhouse-swap>` swap box, classic script | `sha384-vLyuV51oMNnKF9WQzfjKE9YbbpvP95rHU6db80SfPGl60Ps3dF/cd/Geja6I/LVe` |
+| `https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.5/dist/routerhouse-kit.js` | Kit parts (token picker, route viewer, order status), classic script | `sha384-WGtupJQUyzRt0gPkryKyYs+JHttPFUDFz2xCnzvlTwkwjmHZDD0yNK/ThYiOH2ac` |
+| `https://cdn.jsdelivr.net/npm/@routerhouse/sdk@0.4.5/dist/index.js` | The SDK as an ES module | loads a second file, so pin the version |
+| `https://routerhouse.xyz/sdk/manifest.json` | The builds on routerhouse.xyz, with size and hash | changes with releases |
+| `https://routerhouse.xyz/w.js` | The newest widget hosted on routerhouse.xyz | changes with releases |
 
 ## Swap box in one line
 
 ```html
-<script src="https://routerhouse.xyz/sdk/0.4.5/routerhouse-widget.js"
+<script src="https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.5/dist/routerhouse-widget.js"
         integrity="sha384-vLyuV51oMNnKF9WQzfjKE9YbbpvP95rHU6db80SfPGl60Ps3dF/cd/Geja6I/LVe"
         crossorigin="anonymous" defer></script>
 <routerhouse-swap chain="8453" sell="ETH" buy="USDC"></routerhouse-swap>
@@ -25,7 +24,7 @@ changes, so you can pin it with a hash.
 
 ```html
 <script type="module">
-  import { RouterHouse } from 'https://routerhouse.xyz/sdk/0.4.5/routerhouse-sdk.mjs';
+  import { RouterHouse } from 'https://cdn.jsdelivr.net/npm/@routerhouse/sdk@0.4.5/dist/index.js';
   const rh = new RouterHouse();
   const q = await rh.quote({ chainId: 8453, inputToken: '0x0000000000000000000000000000000000000000',
     outputToken: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', amount: '1000000000000000' });
@@ -39,7 +38,7 @@ changes, so you can pin it with a hash.
 - `w.js` moves with releases and has no fixed hash. Use it only if you accept that.
 - Files are served with `Access-Control-Allow-Origin: *` and `Cross-Origin-Resource-Policy: cross-origin`, cached for a
   year (`immutable`). `manifest.json` and `w.js` are cached for a few minutes.
-- If your site sends a Content-Security-Policy, allow `script-src https://routerhouse.xyz` and
+- If your site sends a Content-Security-Policy, allow `script-src https://cdn.jsdelivr.net` and
   `connect-src https://api.routerhouse.xyz`.
 - The widget and the SDK never sign. The visitor's own wallet signs every transaction. Never put an API key in a page.
 - You can also copy the files to your own server: the hashes in `manifest.json` let you check them.
