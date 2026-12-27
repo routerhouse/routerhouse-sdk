@@ -21,6 +21,7 @@ async function open(html, fn, { file = 'routerhouse-widget.js', chains = true } 
     if (u.pathname === '/w.js') { res.writeHead(200, { 'content-type': 'text/javascript' }); return res.end(js(file)); }
     if (u.pathname.startsWith('/v1/')) asked.push(u.pathname + u.search);
     if (u.pathname === '/v1/chains') return chains ? j(200, { chains: LIVE.map(([chainId, name, nativeToken]) => ({ chainId, name, nativeToken, family: 'evm', status: 'live' })) }) : j(500, { error: { code: 'INTERNAL', message: 'down' } });
+    if (u.pathname === '/v1/tokens/42161/0x1111111111111111111111111111111111111111') return j(200, { chainId: 42161, address: '0x1111111111111111111111111111111111111111', symbol: 'COIN', decimals: 18 });
     if (u.pathname.startsWith('/v1/')) return j(404, { error: { code: 'NO_ROUTE', message: 'no route' } });
     res.writeHead(200, { 'content-type': 'text/html' });
     res.end(`<!doctype html><body>${html.replaceAll('BASE', `http://127.0.0.1:${srv.address().port}`)}<script src="/w.js"></script>`);
@@ -45,12 +46,12 @@ for (const [name, attrs, value] of [
   assert.equal(await text(page), CHAIN_LINE);
   assert.equal(await page.locator('routerhouse-swap button, routerhouse-swap input').count(), 0);
   assert.deepEqual(trades(), []);
-  assert.equal(logs.filter((l) => l.includes(`unknown chain "${value}"`)).length, 1, logs.join('\n'));
+  assert.equal(logs.filter((l) => l === `RouterHouse: This chain is not available in this box yet ${value}`).length, 1, logs.join('\n'));
 }));
 
 for (const [name, attrs] of [['a misspelt coin to buy', 'chain="8453" buy="UDSC"'], ['a misspelt coin to sell', 'chain="8453" sell="ETHH"'], ['a coin of another chain', 'chain="56" buy="USDG"'], ['a Solana mint on Base', `chain="8453" buy="${DEEP}"`]])
   test(`swap box, ${name}: no form, no quote, one line`, { skip }, () => open(swap(attrs), async ({ page, trades, logs }) => {
-    assert.equal(await text(page), TOKEN_LINE); assert.deepEqual(trades(), []); assert.ok(logs.some((l) => l.includes('unknown token')));
+    assert.equal(await text(page), TOKEN_LINE); assert.deepEqual(trades(), []); assert.ok(logs.some((l) => l.includes('This token is not available')));
   }));
 
 test('swap box: an unknown chain stays unknown when the chain list cannot be read', { skip }, () => open(swap('chain="solana"'), async ({ page, trades }) => {
@@ -61,7 +62,7 @@ test('swap box: a known chain works as before, by number, by name, not set, and 
   for (const [attrs, id] of [['', 8453], ['chain="8453"', 8453], ['chain="base"', 8453], ['chain="BNB"', 56], ['chain="56"', 56], ['chain="42161" buy="0x1111111111111111111111111111111111111111"', 42161]])
     await open(swap(attrs + ' amount="1"'), async ({ page, trades, logs }) => {
       assert.ok(await page.locator('routerhouse-swap input').count(), attrs); assert.ok(trades().length, attrs);
-      assert.ok(trades().every((x) => x.includes(`chainId=${id}&`)), attrs + ' ' + trades()); assert.deepEqual(logs.filter((l) => l.includes('unknown')), []);
+      assert.ok(trades().every((x) => x.includes(`chainId=${id}&`)), attrs + ' ' + trades()); assert.deepEqual(logs.filter((l) => l.includes('not available')), []);
     });
 });
 
@@ -97,6 +98,6 @@ for (const [name, attrs] of [['a misspelt chain', `chain="solanna" token="${DEEP
       const page = await browser.newPage(); const logs = []; page.on('console', (m) => logs.push(m.text()));
       await page.goto(`http://127.0.0.1:${srv.address().port}/?attrs=${encodeURIComponent(attrs)}`); await page.waitForTimeout(1200);
       assert.equal(await page.locator('routerhouse-swap').count(), 0); assert.match(await text(page, 'routerhouse-token'), /Token not found/);
-      assert.ok(!seen.some((x) => /^\/v1\/(quote|order|launchpad|safety)/.test(x)), seen.join(' ')); assert.ok(logs.some((l) => l.includes('unknown chain')));
+      assert.ok(!seen.some((x) => /^\/v1\/(quote|order|launchpad|safety)/.test(x)), seen.join(' ')); assert.ok(logs.some((l) => l.includes('This chain is not available')));
     } finally { await browser.close(); srv.close(); }
   });

@@ -3,9 +3,12 @@
 import { CHAIN_IDS } from '@routerhouse/sdk';
 
 export function chainAttr(e: Element): number {
-  const v = (e.getAttribute('chain') ?? '8453').trim().toLowerCase();
-  return Number((CHAIN_IDS as Record<string, number>)[v] ?? v) || 0;
+  const v = e.getAttribute('chain') ?? '8453';
+  return Number((CHAIN_IDS as Record<string, number>)[v.toLowerCase()] ?? v) || 0;
 }
-/** What the box says instead of a swap form. */
-export const notAvailable = (what: string) => `This ${what} is not available in this box yet`;
-export const warnUnknown = (tag: string, what: string, value: string | null) => console.warn(`<${tag}>: unknown ${what} "${value}". No swap form is shown. Docs: https://docs.routerhouse.xyz/widget/`);
+/** What the box says instead of a swap form; the wrong value goes to the browser console. */
+export function notAvailable(what: string, value: string | null | false): string {
+  const text = `This ${what} is not available in this box yet`;
+  if (value !== false) console.warn('RouterHouse:', text, value);
+  return text;
+}

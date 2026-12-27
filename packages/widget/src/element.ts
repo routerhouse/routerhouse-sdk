@@ -1,7 +1,7 @@
 // <routerhouse-swap>: a swap box for any web page. One script tag, or `import '@routerhouse/widget'`.
 // It never signs: every transaction goes to the wallet the visitor picks (EIP-6963 wallets such as the Gully Wallet,
 // MetaMask, Rabby, or window.ethereum), and the wallet asks the visitor. No innerHTML with data from the network.
-import { chainAttr, notAvailable, warnUnknown } from './chain-attr.js';
+import { chainAttr, notAvailable } from './chain-attr.js';
 import {
   RouterHouse, RouterHouseError, isEvmChain, FALLBACK_CHAINS, tokensFor, chainName, executeOrder, eip1193Sender, formatUnits, parseUnits, bps,
   type Quote, type TokenInfo, type Address, type ChainIdentity,
@@ -117,7 +117,7 @@ export class RouterHouseSwapElement extends Base {
   tokens: Record<number, TokenInfo[]> = {};
   private root: ShadowRoot;
   private client!: RouterHouse;
-  private quote: Quote | null = null;
+  private curQuote: Quote | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private ac: AbortController | null = null;
   private account: Address | null = null;
@@ -131,7 +131,7 @@ export class RouterHouseSwapElement extends Base {
   /** Tokens named by address in sell / buy, resolved through /v1/tokens (symbol, decimals, logo), per chain. */
   private extra = new Map<string, TokenInfo & { logo?: string | null }>();
   private resolving = new Set<string>();
-  private facts: CoinFacts | null = null;
+  private curFacts: CoinFacts | null = null;
   private factsFor = '';
 
   constructor() {
@@ -151,12 +151,12 @@ export class RouterHouseSwapElement extends Base {
     this.client.getChains().then((c) => {
       const next = c.filter(isEvmChain).filter((x) => x.family === 'evm' && x.status !== 'unavailable');
       const key = (l: readonly ChainIdentity[]) => l.map((x) => `${x.chainId}:${x.name}`).join(',');
-      if (!next.length || key(next) === key(this.chains)) return false;
+      if (!next.length || key(next) === key(this.chains)) return this.unknown();
       this.chains = next;
       return true;
-    }).catch(() => false /* keep the built-in list */).then((changed) => {
+    }).catch(() => this.unknown() /* keep the built-in list */).then((redraw) => {
       this.loaded = true;
-      if (changed || this.unknown()) { this.render(); this.ask(); }
+      if (redraw) { this.render(); this.ask(); }
     });
   }
   disconnectedCallback() { this.ac?.abort(); clearTimeout(this.timer); }
@@ -179,17 +179,17 @@ export class RouterHouseSwapElement extends Base {
     return this.chains.some((c) => c.chainId === n) ? n : 0;
   }
   /** The attribute that names something this box does not know: then there is no form, no quote and no order. */
-  private unknown(): 'chain' | 'sell' | 'buy' | null {
+  private unknown(): 'chain' | 'sell' | 'buy' | undefined {
     if (!this.chainId) return 'chain';
-    return (['sell', 'buy'] as const).find((a) => { const v = this.getAttribute(a); return v && !isAddr(v) && !this.named(v); }) ?? null;
+    return (['sell', 'buy'] as const).find((a) => { const v = this.getAttribute(a); return v && !isAddr(v) && !this.named(v); });
   }
   private named(v: string): TokenInfo | undefined {
     const lc = v.toLowerCase();
-    return this.list().find((t) => t.symbol.toLowerCase() === lc || t.address.toLowerCase() === lc || (lc === 'native' && t.address === ZERO));
+    return this.tokenList().find((t) => t.symbol.toLowerCase() === lc || t.address.toLowerCase() === lc || (lc === 'native' && t.address === ZERO));
   }
   /** lock="buy": the visitor cannot change the token bought (nor the chain); lock="pair": nor the token sold. */
   get lock(): 'buy' | 'pair' | null { const v = this.getAttribute('lock'); return v === 'buy' || v === 'pair' ? v : null; }
-  private list(): TokenInfo[] {
+  private tokenList(): TokenInfo[] {
     const base = [...tokensFor(this.chainId, this.chains), ...(this.tokens[this.chainId] ?? [])];
     for (const [k, t] of this.extra) if (k.startsWith(this.chainId + ':') && !base.some((b) => b.address.toLowerCase() === t.address.toLowerCase())) base.push(t);
     return base;
@@ -197,11 +197,11 @@ export class RouterHouseSwapElement extends Base {
   /** True while sell / buy names a token address whose decimals are not known yet (no quote until it is). */
   private unresolved(attr: 'sell' | 'buy'): boolean {
     const v = this.getAttribute(attr);
-    return isAddr(v) && !this.list().some((t) => t.address.toLowerCase() === v.toLowerCase());
+    return isAddr(v) && !this.named(v);
   }
   private pick(attr: 'sell' | 'buy', fallbackIndex: number): TokenInfo {
     const v = this.getAttribute(attr);
-    const l = this.list();
+    const l = this.tokenList();
     const hit = v ? this.named(v) : undefined;
     if (hit) return hit;
     if (isAddr(v)) { this.resolve(v); return { address: v as Address, symbol: v.slice(0, 6) + '…' + v.slice(-4), decimals: 18 }; }
@@ -226,25 +226,25 @@ export class RouterHouseSwapElement extends Base {
   /** Coin facts for the bought token: shown with lock set or facts="on", hidden with facts="off". */
   private factsOn(): boolean { const f = this.getAttribute('facts'); return f === 'off' ? false : f === 'on' || this.lock !== null; }
   private loadFacts() {
-    if (!this.factsOn() || this.unknown()) { this.facts = null; return; }
+    if (!this.factsOn() || this.unknown()) { this.curFacts = null; return; }
     const buy = this.pick('buy', 1);
     if (!buy || buy.address.toLowerCase() === ZERO || this.unresolved('buy')) return;
     const k = `${this.chainId}:${buy.address.toLowerCase()}`;
-    if (this.factsFor === k && this.facts) return;
+    if (this.factsFor === k && this.curFacts) return;
     this.factsFor = k;
     readFacts(this.client.baseUrl, this.apiKey(), this.chainId, buy.address).then((f) => {
       if (this.factsFor !== k) return;
-      this.facts = f;
+      this.curFacts = f;
       this.paintFacts();
       if (f) this.emit('facts', f);
     });
   }
   private async paintFacts() {
-    const f = this.facts;
+    const f = this.curFacts;
     if (!f || !this.factsOn()) { const b = this.ui?.coin; if (b) { b.replaceChildren(); b.hidden = true; } return; }
     const m = await loadFactsUi();
     if (!factsCss) { factsCss = m.FACTS_CSS; if (shared) shared.replaceSync(CSS + factsCss); else this.root.querySelector('style')?.append(factsCss); }
-    const box = this.ui?.coin; if (!box || this.facts !== f) return;
+    const box = this.ui?.coin; if (!box || this.curFacts !== f) return;
     box.replaceChildren(); box.hidden = false;
     box.append(m.factsCard(el, f, this.getAttribute('share') !== 'off' ? { share: () => this.share(f) } : {}));
   }
@@ -259,22 +259,15 @@ export class RouterHouseSwapElement extends Base {
   private mount(card: HTMLElement) {
     // A constructed stylesheet works under a strict Content-Security-Policy (no 'unsafe-inline' for styles); a <style>
     // element is the fallback for browsers without adoptedStyleSheets.
-    if (sheet()) {
-      this.root.adoptedStyleSheets = [sheet()!];
-      this.root.replaceChildren(card);
-    } else {
-      const style = document.createElement('style');
-      style.textContent = CSS + factsCss;
-      this.root.replaceChildren(style, card);
-    }
+    const css = sheet();
+    if (css) this.root.adoptedStyleSheets = [css];
+    this.root.replaceChildren(css ? '' : el('style', {}, CSS + factsCss), card);
   }
 
   private render() {
     const bad = this.unknown();
     if (bad) {
-      const what = bad === 'chain' ? 'chain' : 'token';
-      if (this.loaded) warnUnknown('routerhouse-swap', what, this.getAttribute(bad));
-      return this.mount(el('div', { class: 'card', part: 'card', role: 'status', 'data-unknown': bad }, notAvailable(what)));
+      return this.mount(el('div', { class: 'card', part: 'card' }, notAvailable(bad === 'chain' ? bad : 'token', this.loaded && this.getAttribute(bad))));
     }
     const sell = this.pick('sell', 0);
     const buy = this.pick('buy', 1);
@@ -290,7 +283,7 @@ export class RouterHouseSwapElement extends Base {
       el('span', {}, chainName(this.chainId, this.chains)), lock ? null : icon('down', 14));
     const locked = (which: 'sell' | 'buy') => lock === 'pair' || (lock === 'buy' && which === 'buy');
     const tokSel = (which: 'sell' | 'buy', cur: TokenInfo) => locked(which) ? this.lockedToken(which, cur) : el('button', { class: 'pick tok', type: 'button', 'aria-haspopup': 'dialog', 'aria-label': `${which === 'sell' ? 'Token you sell' : 'Token you buy'}: ${cur.symbol}. Change`,
-      onclick: () => this.openSheet(which === 'sell' ? 'Token you sell' : 'Token you buy', this.list().map((t) => ({ key: t.address, label: t.symbol, sub: /^0x0{40}$/.test(t.address) ? 'native coin' : `${t.address.slice(0, 6)}…${t.address.slice(-4)}`, on: t.address === cur.address })), (k) => this.setAttribute(which, k), true) },
+      onclick: () => this.openSheet(which === 'sell' ? 'Token you sell' : 'Token you buy', this.tokenList().map((t) => ({ key: t.address, label: t.symbol, sub: /^0x0{40}$/.test(t.address) ? 'native coin' : `${t.address.slice(0, 6)}…${t.address.slice(-4)}`, on: t.address === cur.address })), (k) => this.setAttribute(which, k), true) },
       el('span', {}, cur.symbol), icon('down', 14));
     const amount = el('input', { type: 'text', inputMode: 'decimal', autocomplete: 'off', placeholder: '0.0', 'aria-label': 'Amount you sell', value: this.getAttribute('amount') ?? '',
       oninput: (e: Event) => { this.setAttribute('amount', (e.target as HTMLInputElement).value); } });
@@ -360,7 +353,7 @@ export class RouterHouseSwapElement extends Base {
   private ask() {
     clearTimeout(this.timer);
     this.ac?.abort();
-    this.quote = null;
+    this.curQuote = null;
     if (this.unknown()) return;
     this.showQuote();
     const raw = this.amountRaw();
@@ -372,13 +365,13 @@ export class RouterHouseSwapElement extends Base {
       try {
         const q = await this.client.quote({ chainId: this.chainId, inputToken: sell.address, outputToken: buy.address, amount: raw, ...this.feeParams() }, ac.signal);
         if (ac.signal.aborted) return;
-        this.quote = q; this.say('', '');
+        this.curQuote = q; this.say('', '');
         this.showQuote();
         this.emit('quote', q);
       } catch (e) {
         if (ac.signal.aborted) return;
         const noRoute = e instanceof RouterHouseError && e.code === 'NO_ROUTE';
-        const curveNote = noRoute && this.facts?.curve && !this.facts.curve.onCurve && this.facts.curve.routing === 'not-listed'
+        const curveNote = noRoute && this.curFacts?.curve && !this.curFacts.curve.onCurve && this.curFacts.curve.routing === 'not-listed'
           ? ' If this coin is still on a launchpad curve, RouterHouse routes it once that launchpad is listed.' : '';
         this.say(noRoute ? 'No route for this pair and amount.' + curveNote : (e as Error).message, 'err');
       }
@@ -387,7 +380,7 @@ export class RouterHouseSwapElement extends Base {
 
   private showQuote() {
     const { out, facts, venues } = this.ui;
-    const q = this.quote;
+    const q = this.curQuote;
     const buy = this.pick('buy', 1);
     out.textContent = q ? formatUnits(q.outAmount, buy.decimals) : '0.0';
     facts.replaceChildren();
@@ -422,9 +415,9 @@ export class RouterHouseSwapElement extends Base {
 
   private updateButton() {
     const go = this.ui.go as HTMLButtonElement;
-    const blocked = !!this.quote && (this.quote.tradable === false || this.quote.fairPrice?.verdict === 'refuse');
-    go.textContent = this.busy ? 'Waiting for your wallet…' : !this.account ? 'Connect wallet' : !this.quote ? 'Enter an amount' : blocked ? 'Not tradable' : `Swap on ${chainName(this.chainId, this.chains)}`;
-    go.disabled = this.busy || (!!this.account && (!this.quote || blocked));
+    const blocked = !!this.curQuote && (this.curQuote.tradable === false || this.curQuote.fairPrice?.verdict === 'refuse');
+    go.textContent = this.busy ? 'Waiting for your wallet…' : !this.account ? 'Connect wallet' : !this.curQuote ? 'Enter an amount' : blocked ? 'Not tradable' : `Swap on ${chainName(this.chainId, this.chains)}`;
+    go.disabled = this.busy || (!!this.account && (!this.curQuote || blocked));
   }
 
   private emit(n: string, detail: unknown) { this.dispatchEvent(new CustomEvent('routerhouse:' + n, { detail, bubbles: true, composed: true })); }
@@ -432,8 +425,8 @@ export class RouterHouseSwapElement extends Base {
 
   private async onGo() {
     if (!this.account) return this.chooseWallet();
-    if (!this.quote || !this.wallet) return;
-    if (this.quote.tradable === false || this.quote.fairPrice?.verdict === 'refuse') return;
+    if (!this.curQuote || !this.wallet) return;
+    if (this.curQuote.tradable === false || this.curQuote.fairPrice?.verdict === 'refuse') return;
     const sell = this.pick('sell', 0); const buy = this.pick('buy', 1);
     const raw = this.amountRaw(); if (!raw) return;
     this.busy = true; this.updateButton();
