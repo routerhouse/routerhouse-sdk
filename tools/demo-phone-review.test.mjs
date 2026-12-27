@@ -146,10 +146,9 @@ for (const [verdict, kind, words] of [['refuse', 'bad', /failed/], ['warn', 'war
   assert.match(m.reason, /REASON FROM THE API: 9\.1 % worse than the reference\./); assert.ok(m.shown);
   const want = await page.evaluate((c) => { const i = document.createElement('i'); i.style.color = c; document.body.append(i); const v = getComputedStyle(i).color; i.remove(); return v; }, kind === 'bad' ? m.down : m.warn);
   assert.equal(m.color, want, 'the state line is in the kit\'s own colour for it');
-  if (verdict === 'refuse') { // connected: the sign button is off, and says so
-    await page.locator(`${SHEET} .btn.big`).click(); await page.locator(`${SHEET} .pick.wl button`).last().click(); await page.waitForSelector(`${SHEET} .btn.big`, { timeout: 20000 });
-    const b = await page.locator(`${SHEET} .btn.big`).evaluate((x) => ({ off: x.disabled, text: x.textContent })); assert.equal(b.off, true, 'a refused swap can be signed'); assert.match(b.text, /Cannot be signed/);
-  }
+  const b = await page.locator(`${SHEET} .btn.big`).evaluate((x) => ({ off: x.disabled, text: x.textContent }));
+  if (verdict === 'refuse') { assert.equal(b.off, true, 'a refused swap offers a wallet step'); assert.match(b.text, /Cannot be signed now/); } // no wallet step at all
+  else { assert.equal(b.off, false); assert.match(b.text, /Connect a wallet/); } // a warning is the visitor's to weigh: it is open, in amber, above the button
   await ctx.close();
 });
 
@@ -224,15 +223,27 @@ T('states · loading: the sheet opens at its full size with the button\'s place 
   assert.equal(b.h, a.h, 'the sheet changed size when the quote arrived'); assert.equal(b.top, a.top, 'the button is not where its place was kept');
   await ctx.close();
 });
-for (const [name, status, body, headers, title] of [['no route', 422, { error: { code: 'NO_ROUTE', message: 'No route for this pair and amount.' } }, {}, /No route/], ['API busy', 429, { error: { code: 'RATE_LIMITED', message: 'Rate limit reached (2/s).' } }, { 'retry-after': '1' }, /Busy right now/], ['API not reachable', 0, null, {}, /API not reachable/]]) T(`states · ${name}: plain words, a "Try again" button in view, no numbers`, async () => {
+for (const [name, status, body, headers, title] of [['no route', 422, { error: { code: 'NO_ROUTE', message: 'No route for this pair and amount.' } }, {}, /No route/], ['API busy', 429, { error: { code: 'RATE_LIMITED', message: 'Rate limit reached (2/s).' } }, { 'retry-after': '1' }, /Busy right now/]]) T(`states · ${name}: plain words, a "Try again" button in view, no numbers`, async () => {
   let on = false;
-  const { page, ctx } = await open(390, 800, '/swap/', { answer: async (r, u) => { if (!on || !/^\/v1\/(quote|order)$/.test(u.pathname)) return false; if (status) await json(r, status, body, headers); else await r.abort('connectionrefused'); return true; } });
+  const { page, ctx } = await open(390, 800, '/swap/', { answer: async (r, u) => { if (!on || !/^\/v1\/(quote|order)$/.test(u.pathname)) return false; await json(r, status, body, headers); return true; } });
   await page.waitForFunction(() => !document.querySelector('#go').disabled, null, { timeout: 20000 }); on = true; await page.click('#go');
   await page.waitForSelector(`${SHEET} .empty`, { timeout: 40000 });
   const m = await page.evaluate((S) => { const d = document.querySelector(S); const b = d.querySelector('.rv-f .btn'); const r = b.getBoundingClientRect(); return { title: d.querySelector('.empty b').textContent, text: d.querySelector('.sheet-b').innerText, btn: b.textContent.trim(), inView: r.top >= 0 && r.bottom <= innerHeight, h: r.height, risk: /Swaps can lose money\./.test(d.querySelector('.sheet-f').textContent) }; }, SHEET);
   assert.match(m.title, title); assert.equal(m.btn, 'Try again'); assert.ok(m.inView && m.h >= 44); assert.ok(m.risk);
   assert.doesNotMatch(m.text, /\d+\.\d+/, 'a figure shows with no quote behind it');
   on = false; await page.locator(`${SHEET} .rv-f .btn`).click(); await page.waitForSelector(`${SHEET} .btn.big`, { timeout: 20000 }); // and it recovers
+  await ctx.close();
+});
+for (const [demo, recorded] of [['swap', true], ['terminal', false]]) T(`states · API not reachable, ${recorded ? 'a recorded quote for the pair: shown as Recorded with its date, and it cannot be signed' : 'no recorded quote for the pair: plain words and "Try again", no numbers'}`, async () => {
+  let down = false;
+  const { page, ctx } = await open(390, 800, `/${demo}/`, { answer: async (r) => { if (!down) return false; await r.abort('connectionrefused'); return true; } });
+  await page.waitForFunction(() => !document.querySelector('#go').disabled, null, { timeout: 20000 }); down = true; await page.click('#go');
+  await page.waitForSelector(recorded ? `${SHEET} .btn.big` : `${SHEET} .empty`, { timeout: 60000 });
+  const m = await page.evaluate((S) => { const d = document.querySelector(S); const b = d.querySelector('.rv-f .btn'); const r = b.getBoundingClientRect(); const c = d.querySelector('details[data-fold="checks"]');
+    return { btn: b.textContent.trim(), off: b.disabled, inView: r.top >= 0 && r.bottom <= innerHeight, title: d.querySelector('.empty b')?.textContent ?? '', body: d.querySelector('.sheet-b').innerText, tag: d.querySelector('.rv-h .tag')?.textContent ?? '', checks: c ? { open: c.open, cls: c.className, text: c.innerText } : null }; }, SHEET);
+  assert.ok(m.inView, 'the button is out of view');
+  if (recorded) { assert.match(m.tag, /^Recorded \d+ \w+ \d{4}$/); assert.equal(m.off, true, 'a recorded quote can be signed'); assert.equal(m.btn, 'Cannot be signed now'); assert.equal(m.checks.open, true); assert.match(m.checks.cls, /\bbad\b/); assert.match(m.checks.text, /This is a recorded quote\. Signing opens again when the API answers\./); assert.match(m.body, /not a live price/); }
+  else { assert.match(m.title, /API not reachable/); assert.equal(m.btn, 'Try again'); assert.doesNotMatch(m.body, /\d+\.\d+/, 'a figure shows with no quote behind it'); }
   await ctx.close();
 });
 T('states · wallet not connected, connected, sending, failed: one button at the bottom through all of them, the outcome in plain words at the top', async () => {
@@ -282,9 +293,12 @@ T('fault 8 · terminal: with no history and two live quotes there is no line, on
 });
 T('fault 9 · terminal: the tiles help to decide (best venue, routes compared, the day\'s low and high); no "Price impact 0.00 %", no quote speed', async () => {
   const { page, ctx } = await open(1440, 900, '/terminal/', { stub: null });
-  await page.waitForFunction(() => /\$\d/.test(document.querySelector('#s-lo')?.textContent ?? ''), null, { timeout: 20000 });
+  await page.waitForFunction(() => /\$\d/.test(document.querySelector('#s-lo')?.textContent ?? '') && /\d/.test(document.querySelector('#s-n')?.textContent ?? ''), null, { timeout: 20000 });
   const t = (await page.locator('.strip').innerText()).replace(/\s+/g, ' ');
   assert.doesNotMatch(t, /Price impact|\d ms\b|Quote/); assert.match(t, /Best venue now PancakeSwap v3 Routes compared 5 24 h low \$[\d,.]+ 24 h high \$[\d,.]+/);
+  // the day's low and high are those of the line: the real candles carry a "high" of $82,355,363 from one odd trade (2026-12-27)
+  const range = await page.evaluate(() => ({ lo: document.querySelector('#s-lo').textContent, hi: document.querySelector('#s-hi').textContent, y: [...document.querySelectorAll('#chart .cy')].map((s) => s.textContent) }));
+  assert.deepEqual([range.hi, range.lo], range.y, 'the tiles and the chart\'s own scale say different things');
   const chart = await page.evaluate(() => document.querySelector('#chart').getBoundingClientRect().height); assert.ok(chart >= 280, `desktop chart ${chart}px`);
   await ctx.close();
 });

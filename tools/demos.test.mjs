@@ -215,7 +215,9 @@ test('Solana price impact: the API sends a fraction, the page shows the real per
   assert.equal(solanaImpactBps({ priceImpactPct: '0.995431084139' }), 9954); assert.equal(solanaImpactBps({ priceImpactPct: '0.0012' }), 12);
   assert.equal(solanaImpactBps({}), null);
   const core = readFileSync(ex('demo-kit/core.js'), 'utf8'); assert.match(core, /impactBps: solanaImpactBps\(q\)/); assert.doesNotMatch(core, /priceImpactPct\) \* 100\b/);
-  assert.match(readFileSync(ex('demo-kit/ui.js'), 'utf8'), /q\.impactBps >= HIGH_IMPACT_BPS/);
+  // the red "High price impact" check: since 2026-12-27 the checks are built in review-model.js (ui.js draws what it returns)
+  assert.match(readFileSync(ex('demo-kit/review-model.js'), 'utf8'), /q\.impactBps >= HIGH_IMPACT_BPS/);
+  assert.match(readFileSync(ex('demo-kit/ui.js'), 'utf8'), /checkItems\(q\)\.map/, 'the page draws every check the model returns');
 });
 test('a check on live data counts its Solana quotes and stops at the cap', () => {
   assert.ok(isSolanaQuote('https://api.routerhouse.xyz/v1/quote?chain=solana&tokenIn=a')); assert.ok(isSolanaQuote('https://api.routerhouse.xyz/v1/order?chainId=solana'));

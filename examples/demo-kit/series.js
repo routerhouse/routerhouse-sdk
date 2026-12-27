@@ -14,14 +14,14 @@ const STEP_MS = { '1m': 60e3, '5m': 300e3, '15m': 900e3, '1h': 3600e3, '4h': 4 *
  * candles: the answer of GET /v1/launchpad/tokens/<chain>/<address>/candles ({ interval, candles: [[bucket start in
  *          unix seconds, open, high, low, close, volume]] }), or null;
  * live:    [[unix ms, price]] of this browser's live quotes.
- * -> { points: [[ms, price, startsNewLine]], ready, count, need, historyTo, from, low, high }
+ * -> { points: [[ms, price, startsNewLine]], ready, count, need, historyTo, from, low, high (of the points) }
  */
 export function priceSeries(candles, live = [], { now = Date.now(), windowMs = 24 * 3600e3, liveGapMs = 5 * 60e3 } = {}) {
   const step = STEP_MS[candles?.interval] ?? STEP_MS['15m'];
   const t0 = now - windowMs;
   const ok = (v) => Number.isFinite(v) && v > 0;
   const hist = (candles?.candles ?? []).filter((c) => Array.isArray(c) && ok(c[4]) && Number.isFinite(c[0]))
-    .map((c) => ({ t: Math.min(c[0] * 1000 + step, now), v: c[4], lo: ok(c[3]) ? c[3] : c[4], hi: ok(c[2]) ? c[2] : c[4] }))
+    .map((c) => ({ t: Math.min(c[0] * 1000 + step, now), v: c[4] }))
     .filter((p) => p.t > t0).sort((a, b) => a.t - b.t);
   const points = [];
   // a quiet market leaves buckets out; a few missing ones are a flat stretch, a long hole is a break in the line
@@ -32,7 +32,9 @@ export function priceSeries(candles, live = [], { now = Date.now(), windowMs = 2
     const prev = points[points.length - 1]; const first = prev && prev[0] === historyTo;
     points.push([p[0], p[1], Boolean(prev) && p[0] - prev[0] > (first ? 2 * step : liveGapMs)]);
   }
-  const vals = [...hist.flatMap((p) => [p.lo, p.hi]), ...fresh.map((p) => p[1])];
+  // low and high are those of the line drawn (the candles' closes and the live quotes). A candle's own high and low are not
+  // used: one odd trade in one pool sets them (2026-12-27, WETH on Base: a "high" of $82,355,363 beside closes near $1,580).
+  const vals = points.map((p) => p[1]);
   return { points, count: points.length, need: MIN_POINTS, ready: points.length >= MIN_POINTS, historyTo, from: points.length ? points[0][0] : null,
     low: vals.length ? Math.min(...vals) : null, high: vals.length ? Math.max(...vals) : null, live: fresh.length };
 }

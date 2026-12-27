@@ -441,8 +441,11 @@ export function review(getQuote, { title = 'Review the swap' } = {}) {
     const part = (id, ic, name, state, content, auto, kind = '') => fold(id, ic, name, state, content, { open: opened[id] ?? auto, kind, onToggle: (v) => { opened[id] = v; } });
     const picked = plainVenue(q.chosen || 'RouterHouse').name;
     const action = result ? h('div', { class: 'rv-done' }, h('a', { class: 'btn p', href: txUrl(q.chain, result.hash), target: '_blank', rel: 'noopener' }, icon('ext'), 'Open in the explorer'), share ? h('a', { class: 'btn', href: share, target: '_blank', rel: 'noopener' }, icon('share'), 'Share card') : null, h('button', { class: 'btn', type: 'button', onclick: () => s.close() }, 'Done'))
+      // a swap that cannot be signed (a refusal, a recorded quote, a chain whose swaps are not open) offers no wallet step:
+      // the button is off and the reason is open, in red, in Checks
+      : !q.tradable ? h('button', { class: 'btn p big', type: 'button', disabled: true }, icon('lock'), 'Cannot be signed now')
       : !c ? h('button', { class: 'btn p big', type: 'button', onclick: async () => { s.close(); await walletSheet(q.chain.family); if (connection(q.chain.family)) review(getQuote, { title }); } }, icon('wallet'), q.chain.family === 'solana' ? 'Connect a Solana wallet' : 'Connect a wallet')
-        : h('button', { class: 'btn p big', type: 'button', disabled: !q.tradable || busy, onclick: sign }, icon('lock'), busy ? 'Waiting for your wallet…' : q.tradable ? 'Sign in my wallet' : 'Cannot be signed now');
+        : h('button', { class: 'btn p big', type: 'button', disabled: busy, onclick: sign }, icon('lock'), busy ? 'Waiting for your wallet…' : 'Sign in my wallet');
     put(body,
       steps ? h('ol', { class: 'steps', 'aria-live': 'polite' }, steps.map((st) => h('li', { class: st.state }, icon(st.state === 'done' ? 'check' : st.state === 'bad' ? 'x' : 'clock'), h('span', {}, st.text), st.href ? h('a', { href: st.href, target: '_blank', rel: 'noopener' }, 'Explorer', icon('ext', 14)) : null))) : null,
       h('div', { class: 'rv-g' },

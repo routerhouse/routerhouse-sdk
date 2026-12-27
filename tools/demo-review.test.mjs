@@ -150,7 +150,9 @@ test('fault 8: the line starts on real history (the API\'s candles, with its tim
   const real = new Set([...c.candles.map((x) => x[4]), ...live.map((p) => p[1])]);
   for (const p of s.points) assert.ok(real.has(p[1]), `${p[1]} is in no source`);
   for (let i = 1; i < s.points.length; i++) assert.ok(s.points[i][0] > s.points[i - 1][0], 'in time order');
-  assert.equal(s.low, Math.min(...c.candles.filter((x) => x[0] * 1000 + 900e3 > now - 24 * 3600e3).map((x) => x[3]), ...live.map((p) => p[1])));
+  // low and high are those of the line: the recorded candles carry a "high" of $82,355,363 from one odd trade, which must not show
+  assert.equal(s.low, Math.min(...s.points.map((p) => p[1]))); assert.equal(s.high, Math.max(...s.points.map((p) => p[1])));
+  assert.ok(Math.max(...c.candles.map((x) => x[2])) > 1e6 && s.high < 2000, `high ${s.high}`);
 });
 
 test('fault 8: no line across a hole: old history and a quote from now are two parts, not one rising stroke', () => {
