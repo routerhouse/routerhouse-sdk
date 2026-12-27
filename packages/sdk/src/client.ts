@@ -48,6 +48,9 @@ function query(p: QuoteParams & Partial<OrderParams>): string {
   return q.toString();
 }
 
+/** The query string quote() sends for an EVM chain. The quote stream (@routerhouse/sdk/quote-stream) sends the same one. */
+export const quoteQuery = (p: QuoteParams): string => query(p);
+
 function solanaQuery(p: SolanaQuoteParams & Partial<SolanaOrderParams>): string {
   const q = new URLSearchParams();
   q.set('chainId', 'solana');
@@ -59,7 +62,7 @@ function solanaQuery(p: SolanaQuoteParams & Partial<SolanaOrderParams>): string 
 /** The two patterns: a 0x address, or base58 (letters and digits without 0, O, I, l). The referral share is booked on the order only: a quote is the same request with or without it, so the price cannot change. */
 const refQuery = ({ referral: ref }: { referral?: string }, ok: RegExp): string => {
   if (ref && !ok.test(ref)) throw new Error('RouterHouse: referral must be a wallet address');
-  return ref ? '&ref=' + ref : '';
+  return ref ? `&ref=${ref}` : '';
 };
 const isSolana = (p: { chainId: unknown }): p is SolanaQuoteParams => p.chainId === 'solana';
 const hasEvmFee = (p: QuoteParams): boolean => (p.integratorFeeBps ?? p.platformFeeBps) !== undefined || !!(p.integrator ?? p.feeRecipient);

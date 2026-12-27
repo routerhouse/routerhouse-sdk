@@ -19,8 +19,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const ROUTERHOUSE_SWAP_VERSION = '0.2.0';
 // The widget this plugin ships (assets/routerhouse-widget.js) is byte-identical to the hosted, version-pinned file:
-const ROUTERHOUSE_SWAP_HOSTED_URL = 'https://routerhouse.xyz/sdk/0.4.5/routerhouse-widget.js';
-const ROUTERHOUSE_SWAP_INTEGRITY  = 'sha384-vLyuV51oMNnKF9WQzfjKE9YbbpvP95rHU6db80SfPGl60Ps3dF/cd/Geja6I/LVe';
+const ROUTERHOUSE_SWAP_HOSTED_URL = 'https://routerhouse.xyz/sdk/0.4.6/routerhouse-widget.js';
+const ROUTERHOUSE_SWAP_INTEGRITY  = 'sha384-b66UpwHv7a0pJMLQ2XwLiD80i3/zzQlBsXv65QH0A7qzjC4mehGJ7QpWjgQFb5mF';
 
 /** Chains the swap box can open on: id => name. */
 function routerhouse_swap_chains() {
