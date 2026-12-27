@@ -10,6 +10,7 @@ import { readFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
+import http from 'node:http';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2); const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
@@ -184,6 +185,31 @@ if (!LIVE && (!ONLY || ONLY.split(',').includes('swap'))) for (const fam of ['ev
     }
   }
   await ctx.close();
+}
+// the page's HTML arriving in two parts, cut inside the header (a slow connection, a busy phone): the parts already painted stay where
+// they are when the rest comes in. By chance this moved "Open app" by 245 px in one run of three; here it is forced every time.
+if (!LIVE && (!ONLY || ONLY.split(',').includes('vite'))) {
+  const CUTS = ['Open app</a>', '<div class="rh-mi rh-lang"', 'data-rh-theme']; let slow = null;
+  const srv = http.createServer(async (q, s) => {
+    const u = new URL(q.url, 'http://x'); const up = await fetch(BASE + u.pathname, { headers: { accept: q.headers.accept ?? '*/*' } }); const b = Buffer.from(await up.arrayBuffer()); const type = up.headers.get('content-type') ?? '';
+    s.writeHead(up.status, { 'content-type': type }); const i = type.includes('html') && slow ? b.indexOf(slow) : -1;
+    if (i < 0) return s.end(b);
+    s.write(b.subarray(0, i)); setTimeout(() => s.end(b.subarray(i)), 900);
+  });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  for (const width of [390, 768, 1440]) for (const cut of CUTS) {
+    slow = cut; const w = `/vite/ ${width} header in two parts, cut at ${cut}`;
+    if (!(await (await fetch(`${BASE}/vite/`)).text()).includes(cut)) { fail(w, 'the header no longer has this text: update CUTS'); continue; }
+    const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+    await ctx.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
+    await ctx.addInitScript(() => { window.__head = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput && e.sources.some((x) => x.node?.closest?.('[data-chrome="header"]') ?? x.node?.parentElement?.closest('[data-chrome="header"]'))) window.__head.push(e.value); }).observe({ type: 'layout-shift', buffered: true }); });
+    const page = await ctx.newPage(); await page.goto(`http://127.0.0.1:${srv.address().port}/vite/?theme=light`, { waitUntil: 'load' }); await page.waitForTimeout(500);
+    const m = await page.evaluate(() => ({ moved: window.__head.reduce((a, b) => a + b, 0), shown: getComputedStyle(document.querySelector('header .rh-top-act')).visibility }));
+    if (m.moved > 0.001) fail(w, `the header moved by ${m.moved.toFixed(4)} when its second part arrived`);
+    if (m.shown !== 'visible') fail(w, 'the header buttons stay hidden after the page has loaded');
+    await ctx.close();
+  }
+  srv.close();
 }
 await browser.close();
 console.log(fails.length ? `DEMOS CHECK: FAIL (${fails.length})` : `DEMOS CHECK: PASS (${routes.length} routes, ${WIDTHS.join(' + ')} px, dark + light, API ${LIVE ? 'live' : MODES.join(' + ').replace('fixtures', 'recorded answers').replace('down', 'unreachable')})`);

@@ -137,6 +137,7 @@ test('boot.js sets the theme and asks for the preloaded fonts; the page shows af
   assert.match(boot, /'rh-demo-theme'/, 'the same theme key as ui.js');
   assert.match(readFileSync(ex('demo-kit/ui.js'), 'utf8'), /const THEME_KEY = 'rh-demo-theme'/);
   assert.match(readFileSync(ex('demo-kit/ui.js'), 'utf8'), /querySelector\('\.dbar\[data-ph\]'\)/, 'ui.js replaces the empty demo bar');
+  assert.match(readFileSync(ex('demo-kit/demo.css'), 'utf8'), /\[data-chrome="header"\]:not\(:has\(\+ \*\)\) :is\(\.rh-nav,\.rh-top-act\)\{visibility:hidden\}/, 'a half-arrived header does not show its buttons');
 });
 
 // The built site (2026-12-14, speed + Blueprint): built once into a temp folder and read as served
