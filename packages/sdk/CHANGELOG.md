@@ -5,6 +5,8 @@
 - `quoteStream()` in its own entry `@routerhouse/sdk/quote-stream`: live quotes over `GET /v1/quote/stream`. The main bundle does not grow. `quoteQuery()` builds the same request for your own client.
 - Two API error codes with their own classes: `ROUTER_PAUSED` and `STREAM_OFF`. Types: `Chain.ordersPaused`, `StockListItem.perpImplied`.
 - openapi.json and the Go and Python clients regenerated from the live API.
+- `tokenFacts(chainId, address, signal, true)` sends the API's `?partial=1` (EVM chains): the answer comes within about a second with the parts read so far, `pending` is true and `parts.<name>.state` says `not-read-yet` for a part still on its way.
+- Types for what the API now sends: `parts`, `pending`, `fullyDiluted`, `totalSupply`, `supplyWithoutBurned`, `supplyBlock` and a typed `marketCap` on coin facts; `priceRule`, `priceThin`, `behind`, `newestTradeAt`, `complete` on the launchpad reads; `VenueList.orderPrograms`.
 
 ## 0.4.5
 
