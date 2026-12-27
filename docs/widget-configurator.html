@@ -15,9 +15,14 @@
     <form id="wc-form" class="wc-form" aria-label="Widget options">
       <label>Chain <select name="chain">
         <option value="8453">Base</option><option value="56">BNB Chain</option><option value="4663">Robinhood Chain</option>
-        <option value="99901">Kinetiq Elysium</option><option value="6714">Anubis</option></select></label>
+        <option value="99901">Kinetiq Elysium</option><option value="6714">Anubis</option><option value="solana">Solana</option></select></label>
       <label>You sell <select name="sell"></select></label>
       <label>You buy <select name="buy"></select></label>
+      <label data-solana hidden>Or a coin address to buy <input name="mint" autocomplete="off" spellcheck="false" placeholder="Solana address"></label>
+      <label data-solana hidden>Visitors can change <select name="lock"><option value="">both coins</option><option value="buy">only the coin they pay with</option><option value="pair">neither coin</option></select></label>
+      <label data-solana hidden>Your fee in % (optional) <input name="fee" inputmode="decimal" placeholder="0.5"></label>
+      <label data-solana hidden>Your Solana fee wallet <input name="wallet" autocomplete="off" spellcheck="false" placeholder="Solana address"></label>
+      <p class="note" id="wc-err" role="status"></p>
       <label>Start amount <input name="amount" inputmode="decimal" placeholder="0.01"></label>
       <label>Theme <select name="theme"><option>dark</option><option>light</option></select></label>
       <label>Accent <select name="accent"><option>ember</option><option>lime</option><option>rail</option></select></label>
@@ -28,7 +33,7 @@
   <h2>Snippet</h2>
   <pre class="wc-code"><code id="wc-code"></code></pre>
   <button type="button" id="wc-copy" class="wc-copy">Copy</button>
-  <p class="note">Outside venues pass through the fill router contract. The widget does not add a site fee to swaps yet; integrator fees are open in the API and SDK on Base, BNB Chain and Robinhood Chain.</p>
+  <p class="note">Your own fee is paid to you in the swap itself. For a Solana pair without SOL, your wallet needs a token account for the coin sold.</p>
 </main>
 <script src="routerhouse-widget.js"></script>
 <script src="widget-configurator.js"></script>
