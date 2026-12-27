@@ -38,8 +38,8 @@ On top, the demos set RouterHouse's own integrator fee where the chain takes one
 - **Solana: 10 bps ("Demo fee 0.10 %")** to the RouterHouse Squads vault `6hbgMtJxFruCv7nRm14qQeqsLirTs9Tat5QujYVYrc4r`.
   SOL is paid as lamports to the vault. USDC, USDT and DEEP go to the vault's token account of that mint once those
   accounts exist (none yet); until then a pair with no SOL side is quoted without the demo fee and the page says so.
-- **EVM: off.** Integrator fees are open on Base, BNB Chain and Robinhood Chain (Kinetiq Elysium and Anubis answer
-  `422 NOT_SUPPORTED_YET`), but the demos do not charge one on EVM yet (owner decision). `fees.json` has the switch
+- **EVM: off.** `GET /v1/chains` says where integrator fees are open (`integratorFees.open`); the demos do not charge one on
+  EVM (owner decision). `fees.json` has the switch
   (`evm.enabled` and one recipient per chain); a test keeps it off until the owner-approved PR that names the
   RouterHouse Safe. If the switch is on and a chain still refuses, the quote is asked
   again without the fee and the page says the fee was not charged.

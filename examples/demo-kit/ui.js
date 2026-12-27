@@ -6,6 +6,7 @@ import { discover, listWallets, connect, disconnect, connection, onWallets, send
 import { DEMOS } from './demos.js';
 import { ICON_PATHS } from './icons.js';
 import { menus } from './chrome/menus.js'; // the header's menus: the same file as on every RouterHouse site
+import { HIGH_IMPACT_BPS } from './impact.js';
 
 // ---------- DOM ----------
 export function h(tag, attrs = {}, ...kids) {
@@ -82,7 +83,7 @@ export function sheet(title, body, { wide = false } = {}) {
     const r = d.getBoundingClientRect(); const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
     if (inside) return;
     close();
-    const tops = [document.querySelector('header.top'), document.querySelector('.dbar')].filter(Boolean);
+    const tops = [document.querySelector('header.rh-top'), document.querySelector('.dbar')].filter(Boolean);
     const top = tops.find((t) => { const b = t.getBoundingClientRect(); return e.clientY >= b.top && e.clientY <= b.bottom; });
     if (top) { const t = document.elementFromPoint(e.clientX, e.clientY)?.closest('button,a'); if (t && top.contains(t)) t.click(); }
   });
@@ -319,6 +320,7 @@ export function checks(q) {
     out.push(h('li', { class: 'mute' }, icon('info'), h('div', {}, h('b', {}, 'Token checks: not run'), h('span', {}, 'The automatic token checks cover EVM chains today.'))));
   }
   if (q.stock) out.push(h('li', { class: 'warn' }, icon('alert'), h('div', {}, h('b', {}, 'Stock-linked token'), h('span', {}, q.stock))));
+  if (q.impactBps >= HIGH_IMPACT_BPS) out.push(h('li', { class: 'bad' }, icon('alert'), h('div', {}, h('b', {}, `High price impact: ${pct(q.impactBps)}`), h('span', {}, 'This trade is large for the pools it goes through, so you get that much less than the market price. Try a smaller amount.'))));
   if (!q.tradable) out.push(h('li', { class: 'bad' }, icon('lock'), h('div', {}, h('b', {}, 'Not tradable right now'), h('span', {}, q.reason ?? 'RouterHouse builds no transaction for this route.'))));
   return h('ul', { class: 'checks' }, out);
 }

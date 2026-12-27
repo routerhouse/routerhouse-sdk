@@ -5,12 +5,12 @@
   "solana": {
     "enabled": true,
     "wallet": "6hbgMtJxFruCv7nRm14qQeqsLirTs9Tat5QujYVYrc4r",
-    "tokenAccountsNote": "The RouterHouse Squads vault has no USDC, USDT or DEEP token account yet (read from Solana 2026-12-20). Until they exist, only SOL is taken as the demo fee; a pair with no SOL side is quoted without it.",
+    "tokenAccountsNote": "Only SOL is taken as the demo fee. A pair with no SOL side is quoted without it.",
     "tokenAccounts": {}
   },
   "evm": {
     "enabled": false,
-    "why": "Integrator fees are open on Base, BNB Chain and Robinhood Chain (Kinetiq Elysium and Anubis answer 422 NOT_SUPPORTED_YET). The demos do not charge one on EVM yet; it will be switched on per chain once each chain's RouterHouse Safe is set as the recipient.",
+    "why": "The demos charge no fee of their own on EVM chains. GET /v1/chains says where integrator fees are open (integratorFees.open).",
     "recipients": {}
   }
 }
