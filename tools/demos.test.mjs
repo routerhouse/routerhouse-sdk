@@ -7,6 +7,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROUTES, parserBundle } from './build-demos.mjs';
 import { feeClaims } from './demos-gate.mjs';
+import { solanaImpactBps } from '../examples/demo-kit/impact.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ex = (...p) => join(root, 'examples', ...p);
@@ -198,11 +199,20 @@ test('the header and footer are the ones of every RouterHouse site: the generate
   assert.ok(sums.length >= 10);
   for (const [sha, f] of sums) assert.equal(createHash('sha256').update(readFileSync(join(dir, f))).digest('hex'), sha, `${f}: written by gully-ops sites/routerhouse/export-chrome.mjs, never edited here`);
   const ui = readFileSync(ex('demo-kit/ui.js'), 'utf8'); assert.doesNotMatch(ui, /h\('(header|footer)'/, 'ui.js draws no header or footer of its own');
-  for (const w of ['Swap', 'Venues', 'Explorer', 'Build', 'More', 'Open app', 'Theme: ']) assert.ok(CHROME.header.includes(w), w);
+  for (const w of ['Swap', 'Stocks', 'Venues', 'Explorer', 'Docs', 'Open app', 'Theme: ', 'aria-label="Menu"']) assert.ok(CHROME.header.includes(w), w);
 });
 
 test('the featured quote box reserves the venue line before the quote arrives (no layout shift on load)', () => {
   const src = readFileSync(join(root, 'tools', 'build-demos.mjs'), 'utf8');
   const box = src.split('\n').find((l) => l.includes('id="live"'));
   assert.ok(box && box.includes('class="vline"'), 'the skeleton of #live has the vline row that liveQuote() fills');
+});
+
+// 2026-12-27: the fraction was read as a percent, so a trade that loses 99.54 % showed "Price impact 1.00 %"
+test('Solana price impact: the API sends a fraction, the page shows the real percent', () => {
+  assert.equal(solanaImpactBps({ priceImpactPct: '0.995431084139', priceImpactBps: 9954.31 }), 9954.31);
+  assert.equal(solanaImpactBps({ priceImpactPct: '0.995431084139' }), 9954); assert.equal(solanaImpactBps({ priceImpactPct: '0.0012' }), 12);
+  assert.equal(solanaImpactBps({}), null);
+  const core = readFileSync(ex('demo-kit/core.js'), 'utf8'); assert.match(core, /impactBps: solanaImpactBps\(q\)/); assert.doesNotMatch(core, /priceImpactPct\) \* 100\b/);
+  assert.match(readFileSync(ex('demo-kit/ui.js'), 'utf8'), /q\.impactBps >= HIGH_IMPACT_BPS/);
 });

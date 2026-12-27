@@ -6,6 +6,7 @@
 //   - the visitor's own wallet signs; nothing here ever sees a key;
 //   - the fair-price verdict, the pre-sign checks and the fees are shown before anything is signed.
 import { RouterHouse, DEFAULT_TOKENS, SOLANA_TOKENS, isRouterHouseError } from './sdk.js';
+import { solanaImpactBps } from './impact.js';
 
 export const KIT = new URL('.', import.meta.url).href;
 // reads are retried on 429 / 503 / network errors (the SDK honours Retry-After): a busy moment on the keyless per-IP limit
@@ -224,7 +225,7 @@ function normSolana(q, { chain, tin, tout, fee, ms, params, taker }) {
   const why = { none: 'No router fee on this route (Gully Core pool).', not_configured: 'The router fee is not collected right now.', no_fee_account: 'The router fee is skipped on this pair (no fee account).' };
   return {
     family: 'solana', chain, tin, tout, taker: taker ?? null, inAmount: q.inAmount, outAmount: q.outAmount, minOut: q.otherAmountThreshold, slippageBps: q.slippageBps, slippageRule: null,
-    impactBps: q.priceImpactPct !== undefined ? Math.round(Number(q.priceImpactPct) * 100) : null,
+    impactBps: solanaImpactBps(q),
     // The Solana router answers with the route it picked (routePlan), not a list of every venue it scored.
     venues: [], legs, chosen: [...new Set(legs)].join(' then '), rankingText: null,
     routerFee: g ? { bps: g.bps, amount: g.amount, token: g.token, note: 'Inside the amounts above; paid to RouterHouse in the same transaction.' } : { bps: null, amount: null, token: tin, note: why[q.gullyFee?.status] ?? 'No router fee on this route.' },
