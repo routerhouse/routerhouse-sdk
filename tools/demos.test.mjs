@@ -199,7 +199,7 @@ test('the header and footer are the ones of every RouterHouse site: the generate
   assert.ok(sums.length >= 10);
   for (const [sha, f] of sums) assert.equal(createHash('sha256').update(readFileSync(join(dir, f))).digest('hex'), sha, `${f}: written by gully-ops sites/routerhouse/export-chrome.mjs, never edited here`);
   const ui = readFileSync(ex('demo-kit/ui.js'), 'utf8'); assert.doesNotMatch(ui, /h\('(header|footer)'/, 'ui.js draws no header or footer of its own');
-  for (const w of ['Swap', 'Stocks', 'Venues', 'Explorer', 'Docs', 'Open app', 'Theme: ', 'aria-label="Menu"']) assert.ok(CHROME.header.includes(w), w);
+  for (const w of ['Swap', 'Venues', 'Explorer', 'Build', 'More', 'Open app', 'Theme: ']) assert.ok(CHROME.header.includes(w), w);
 });
 
 test('the featured quote box reserves the venue line before the quote arrives (no layout shift on load)', () => {
