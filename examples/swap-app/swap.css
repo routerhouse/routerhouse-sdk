@@ -2,7 +2,7 @@
 .col{display:grid;gap:16px;min-width:0;align-content:start}
 @media (min-width:960px){.lay{grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:24px}}
 .form{gap:12px}
-.sum{min-height:196px;display:grid;gap:12px;align-content:start}
+.sum{min-height:96px;display:grid;gap:12px;align-content:start}
 /* each panel has the room of a typical quote from the first paint (5 venues on Base), so a quote arriving moves nothing */
 .routebox{min-height:244px}
 #venues{min-height:436px}#checks{min-height:246px}#recent{min-height:40px}

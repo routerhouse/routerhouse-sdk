@@ -39,8 +39,6 @@ export const txUrl = (chain, hash) => (chain.explorer ? `${chain.explorer}/tx/${
 const TOKEN_MARK = { ETH: 'eth.svg', WETH: 'eth.svg', USDC: 'usdc.svg', USDT: 'usdt.svg', USDG: 'usdg.png', BNB: 'bnb.svg', WBNB: 'bnb.svg', SOL: 'sol.svg', DEEP: 'deep.png' };
 const EXTRA = { 1: [{ address: NATIVE, symbol: 'ETH', decimals: 18 }, { address: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', symbol: 'USDC', decimals: 6 }, { address: '0xdac17f958d2ee523a2206206994597c13d831ec7', symbol: 'USDT', decimals: 6 }, { address: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2', symbol: 'WETH', decimals: 18 }],
   99901: [{ address: '0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65', symbol: 'USDC', decimals: 6 }] };
-const STABLE = new Set(['USDC', 'USDT', 'USDG', 'DAI']);
-export const isStable = (t) => STABLE.has(t.symbol);
 const mk = (chain, id, symbol, decimals) => ({ chain: chain.id, id, symbol, decimals, native: id === NATIVE || id === SOL,
   mark: TOKEN_MARK[symbol] ? `${KIT}marks/tokens/${TOKEN_MARK[symbol]}` : symbol.includes('HYPE') ? `${KIT}marks/chains/elysium.svg` : null });
 
@@ -85,29 +83,9 @@ export async function api(path, signal, tries = 0) {
 }
 
 // ---------- amounts ----------
-export function toUnits(v, dec) {
-  const s = String(v ?? '').trim().replace(',', '.');
-  if (!/^(\d+\.?\d*|\.\d+)$/.test(s)) return null;
-  const [w, f = ''] = s.split('.');
-  if (f.length > dec && /[1-9]/.test(f.slice(dec))) return null;
-  const n = BigInt(w || '0') * 10n ** BigInt(dec) + BigInt((f + '0'.repeat(dec)).slice(0, dec) || '0');
-  return n > 0n ? n : null;
-}
-export function fromUnits(raw, dec) {
-  const b = BigInt(raw ?? 0); const d = 10n ** BigInt(dec);
-  const frac = (b % d).toString().padStart(dec, '0').replace(/0+$/, '');
-  return `${b / d}${frac ? '.' + frac : ''}`;
-}
-/** A number people read: 4 significant decimals under 1, 2 to 4 above, thousands separators. */
-export function fmt(raw, dec, max) {
-  const n = Number(fromUnits(raw, dec));
-  if (!Number.isFinite(n)) return '0';
-  if (n === 0) return '0';
-  const digits = max ?? (n >= 1000 ? 2 : n >= 1 ? 4 : n >= 0.01 ? 5 : 8);
-  return n.toLocaleString('en-US', { maximumFractionDigits: digits });
-}
-export const pct = (bps, d = 2) => `${(Number(bps) / 100).toFixed(d)} %`;
-export const short = (a) => (a && a.length > 12 ? `${a.slice(0, 6)}…${a.slice(-4)}` : a ?? '');
+// in units.js (no imports), so the review's summary and the price series are tested without a browser
+import { toUnits, fromUnits, fmt, pct, short, isStable, usd } from './units.js';
+export { toUnits, fromUnits, fmt, pct, short, isStable, usd };
 
 // ---------- the demo fee ----------
 let feesP;
@@ -249,7 +227,6 @@ export function usdOf(q) {
 }
 /** { pay, get } in US dollars when one side is a dollar stablecoin (the other side is valued through it); else null. */
 export function usdSides(q) { const v = usdOf(q); return v === null ? null : { pay: v, get: v }; }
-export const usd = (v) => '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: v >= 100 ? 2 : v >= 1 ? 2 : 4, minimumFractionDigits: v >= 1 ? 2 : 0 });
 /** Output per one input token. */
 export const priceOf = (q) => Number(fromUnits(q.outAmount, q.tout.decimals)) / Number(fromUnits(q.inAmount, q.tin.decimals));
 
@@ -288,4 +265,28 @@ export function pricePoints(key, { keepMs = 24 * 3600e3, max = 400 } = {}) {
     all: () => pts.slice(),
     add(v) { if (!Number.isFinite(v) || v <= 0) return; pts.push([Date.now(), v]); if (pts.length > max) pts = pts.slice(-max); try { localStorage.setItem(k, JSON.stringify(pts)); } catch { /* storage full or off: the line still draws for this visit */ } },
   };
+}
+
+// ---------- price history ----------
+/**
+ * A token's price history in US dollars: the API's own candles (GET /v1/launchpad/tokens/<chain>/<address>/candles,
+ * built from the trades it reads). A native coin is read through its wrapped token. null when the API has none: the
+ * chart then shows live quotes only, and says so. Nothing is filled in.
+ */
+export async function candlesOf(chainId, token, signal) {
+  const chain = chainOf(chainId); if (!chain || !token) return null;
+  const t = !token.native || chain.family === 'solana' ? token : tokensOf(chain.id).find((x) => x.symbol === 'W' + token.symbol);
+  if (!t) return null;
+  const c = await api(`/v1/launchpad/tokens/${chain.id}/${t.id}/candles?interval=15m&limit=100`, signal);
+  if (c?.priceIn !== 'usd' || !Array.isArray(c.candles) || !c.candles.length) return null;
+  return { interval: c.interval ?? '15m', candles: c.candles, source: c.source ?? null, symbol: t.symbol };
+}
+/**
+ * The market price a quote implies, output per input, with the router fee put back: the fee is a cost of the swap and
+ * has its own line; drawn into the price it would show as a drop of 0.15 % where the live points join the history.
+ */
+export function marketPrice(q) {
+  let i = BigInt(q.inAmount), o = BigInt(q.outAmount); const f = q.routerFee;
+  if (f?.amount) { if (f.token === q.tout) o += BigInt(f.amount); else i -= BigInt(f.amount); }
+  return i > 0n ? Number(fromUnits(o, q.tout.decimals)) / Number(fromUnits(i, q.tin.decimals)) : NaN;
 }

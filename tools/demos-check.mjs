@@ -37,7 +37,7 @@ const built = await fetch(BASE + '/build.json').then((r) => r.json());
 const fails = []; const fail = (where, what) => { fails.push(`${where}: ${what}`); console.log(`FAIL ${where}: ${what}`); };
 const sheetOpen = (page) => page.locator('dialog.sheet[open]').first();
 const FLOWS = {
-  async swap(page, w) { await page.fill('#amt', '0.02'); await page.waitForFunction(() => !document.querySelector('#go').disabled, null, { timeout: 15000 }); if (!(await page.locator('#venues table.t tbody tr').count())) fail(w, 'no venue rows'); if (!/Demo fee/.test(await page.locator('#sum').innerText())) fail(w, 'no demo fee line'); await page.click('#go'); await review(page, w); },
+  async swap(page, w) { await page.fill('#amt', '0.02'); await page.waitForFunction(() => !document.querySelector('#go').disabled, null, { timeout: 15000 }); if (!(await page.locator('#venues table.t tbody tr').count())) fail(w, 'no venue rows'); { const sum = await page.locator('#sum').innerText(); if (!/Router fee/.test(sum) || !/Network fee/.test(sum)) fail(w, 'no fee lines under the swap'); if (/Demo fee|Not charged/.test(sum)) fail(w, 'a demo fee line shows on a swap that charges none (owner 2026-12-27: a fee that is not charged has no line)'); } await page.click('#go'); await review(page, w); },
   // Solana on the swap app: the demo fee line must name 0.10 % and the RouterHouse Squad before anything is signed
   async 'swap-solana'(page, w) { await page.fill('#amt', '0.1'); await page.waitForFunction(() => !document.querySelector('#go').disabled, null, { timeout: 15000 }); const sum = await page.locator('#sum').innerText(); if (!/Demo fee 0\.10 %/.test(sum) || !/6hbgMt…rc4r/.test(sum)) fail(w, `the Solana fee lines do not show the 0.10 % demo fee to the Squad: ${sum.replace(/\n/g, ' | ').slice(0, 200)}`); await page.click('#go'); await review(page, w, ['Router fee', 'Demo fee 0.10 %', 'You get', 'At least']); },
   async terminal(page, w) { await page.waitForFunction(() => /\$/.test(document.querySelector('#price').textContent), null, { timeout: 15000 }); await page.waitForFunction(() => !document.querySelector('#go').disabled, null, { timeout: 15000 }); await page.click('#t-route'); if (!(await page.locator('#p-route table.t tbody tr').count())) fail(w, 'route tab has no venues'); await page.click('#t-orders'); await page.click('#t-trade'); await page.click('#go'); await review(page, w); },
@@ -66,11 +66,19 @@ const widgetFlow = async (page, w) => { await page.waitForSelector('#venues tabl
   if (vm.rows && vm.marks < vm.rows) fail(w, `the venue comparison shows ${vm.marks} venue marks for ${vm.rows} venues`);
   await widgetChainSheet(page, w); };
 for (const r of ['html', 'html-widget', 'vite', 'nextjs']) FLOWS[r] = widgetFlow;
-async function review(page, w, needs = ['Router fee', 'Demo fee', 'Network fee', 'Fair price', 'You get', 'At least']) {
+// The review sheet (2026-12-27): the swap, the fees in one line and the state of the checks are in the first view with the main
+// button; the fee lines, the checks and the routes open under it. Every fact must still be there: `first` in the first view,
+// `needs` once the parts are open. A demo fee line shows exactly when one is charged (Solana), never as "Not charged".
+async function review(page, w, needs = ['Router fee', 'Network fee', 'Fair price', 'You get', 'At least'], first = ['You pay', 'You get', 'At least', 'Cost', 'Checks', 'Swaps can lose money']) {
   const d = sheetOpen(page); await d.waitFor({ timeout: 10000 });
   await d.locator('.btn.big').waitFor({ timeout: 15000 });
+  const seen = await d.innerText();
+  for (const need of first) if (!seen.includes(need)) fail(w, `the first view of the review sheet lacks "${need}"`);
+  if (!(await d.locator('.btn.big').evaluate((b) => { const r = b.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }))) fail(w, 'the main button of the review sheet is not in view when it opens');
+  for (let i = 0; i < 6 && (await d.locator('details.fold:not([open]) > summary').count()); i++) await d.locator('details.fold:not([open]) > summary').first().click(); // opened as a visitor does, by a tap
   const text = await d.innerText();
   for (const need of needs) if (!text.includes(need)) fail(w, `review sheet lacks "${need}"`);
+  if (!needs.some((n) => /Demo fee/.test(n)) && /Demo fee|Not charged/.test(text)) fail(w, 'the review sheet shows a demo fee line on a swap that charges none');
   let b = d.locator('.btn.big'); if (/Connect/.test(await b.innerText())) { await b.click(); if ((await page.locator('dialog.sheet[open]').count()) !== 1) fail(w, 'the review and the wallet sheet are open at the same time'); await page.locator('dialog.sheet[open] .pick.wl button').last().click(); b = sheetOpen(page).locator('.btn.big'); await page.waitForFunction(() => /Sign in my wallet|does not hold enough/.test(document.querySelector('dialog.sheet[open]')?.textContent ?? ''), null, { timeout: 15000 }); }
   // against the live API the test wallet holds nothing: the order is refused before signing, in plain words. That is the end state.
   if (LIVE && /does not hold enough/.test(await sheetOpen(page).innerText())) { await sheetOpen(page).locator('.sheet-h .ib').click(); return; }

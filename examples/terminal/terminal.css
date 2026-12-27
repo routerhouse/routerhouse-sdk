@@ -4,14 +4,13 @@
 .pairbox{display:grid;gap:0;min-width:0}
 .head h1{font:600 28px/36px var(--rh-mono);min-height:36px}
 .chgbox{min-height:24px;display:inline-flex;align-items:center}
-.ranges{display:flex;gap:4px}
-@media (pointer:coarse){.ranges .chip{height:44px;padding:0 16px}}
 .chartwrap{position:relative;min-height:220px}
 #chart{position:absolute;inset:0}
 .strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .strip div{background:var(--rh-surface);border:1px solid var(--rh-line);border-radius:8px;padding:12px;min-width:0}
 .strip small{display:block;color:var(--rh-muted);font-size:11px;line-height:16px}
-.strip b{display:block;font:500 15px/20px var(--rh-mono);min-height:20px;overflow-wrap:anywhere}
+.strip b{display:block;font:500 15px/20px var(--rh-mono);min-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strip b .vn{font-family:var(--rh-text)}.strip b .vn-x{display:none}
 .drawer{border-top:1px solid var(--rh-line);background:var(--rh-surface);display:grid;grid-template-rows:auto 1fr;min-width:0}
 .tabs{display:flex;border-bottom:1px solid var(--rh-line)}
 .tabs button{flex:1;height:48px;border:0;background:none;font:600 13px/20px var(--rh-text);color:var(--rh-muted);cursor:pointer}
@@ -36,13 +35,16 @@ span.tok{cursor:default}
   .drawer{border-top:0;border-left:1px solid var(--rh-line)}
   .dbody{padding:16px}
 }
-@media (max-width:700px){.head{min-height:112px;align-content:flex-start}.head .ranges{flex-basis:100%}} /* the price row and its chip may take two lines on a phone (Recorded with its date): the room is kept from the first paint */
+/* the price and its chip are one row; a long chip (Recorded with its date) takes the row under it, whose room is kept */
+@media (max-width:700px){.head{min-height:52px;align-items:flex-end}}
 
 /* compact scale (2026-12-15): laptop controls <= 40 px; on a phone the trade box comes right after the price, the chart under it */
 @media (min-width:1000px) and (pointer:fine){ .tabs button{height:40px}.seg button{height:32px}.dbody{padding:12px;gap:8px}.left{padding:12px 20px;gap:8px}.strip div{padding:8px 12px}.head h1{font-size:28px}}
 @media (max-width:999px){
   .lay{display:flex;flex-direction:column}.left{display:contents}
-  .head{order:1;padding:12px 12px 0;min-height:0}.drawer{order:2;border-top:0}.chartwrap{order:3;height:240px;min-height:240px;margin:8px 12px 0}#cnote{order:4;margin:0 12px}.strip{order:5;margin:0 12px 12px}
+  /* phones and tablets (owner report 2026-12-27: Live / History stood there with no chart under them, the chart was a screen
+     below): the price, a small real chart, then the trade box with its button in the first view; the figures after it */
+  .head{order:1;padding:12px 12px 0}.chartwrap{order:2;height:200px;min-height:200px;margin:8px 12px 0}#cnote{order:3;margin:4px 12px 8px;min-height:16px}.drawer{order:4;border-top:1px solid var(--rh-line)}.strip{order:5;margin:12px}
   .head h1{font-size:24px;line-height:32px;min-height:32px}
 }
 
@@ -50,4 +52,5 @@ span.tok{cursor:default}
 @media (min-width:1000px){.lay{align-items:start}.left{grid-template-rows:auto auto auto auto}.chartwrap{height:clamp(280px,48dvh,520px)}}
 
 /* stacked layouts (the trade box sits above the chart): the fee lines have their room before the quote arrives, so the chart does not move */
-@media (max-width:999px){.feesbox{min-height:156px}}
+@media (max-width:999px){.feesbox{min-height:76px}}
+@media (max-width:700px){.chartwrap{height:120px;min-height:120px}.dbody{padding:12px;gap:8px}.dbody .field{padding:8px 12px}}

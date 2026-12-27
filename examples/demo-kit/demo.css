@@ -76,7 +76,7 @@ button.chip{cursor:pointer;height:32px;padding:0 12px}button.chip.on,.chip.ac{ba
 .vt{display:grid;gap:8px;padding:12px 0 12px}
 .vt-h{display:flex;justify-content:space-between;gap:8px;padding:0 12px;font-size:12px;line-height:16px;color:var(--rh-muted)}
 .vt .risk{padding:0 12px}
-table.t td:first-child,table.t th:first-child{white-space:normal}
+.vt table.t td:first-child{max-width:0;width:100%;overflow:hidden} /* the venue takes the room that is left and ends in … : a row is one line at every width */
 .tw{overflow-x:auto}
 table.t{width:100%;border-collapse:collapse;font-size:13px;line-height:20px}
 table.t th{text-align:left;font-weight:500;color:var(--rh-muted);padding:8px 12px;border-bottom:1px solid var(--rh-line);white-space:nowrap;font-size:12px}
@@ -84,7 +84,9 @@ table.t td{padding:8px 12px;border-bottom:1px solid var(--rh-line);white-space:n
 table.t tr:last-child td{border-bottom:0}
 table.t td.r,table.t th.r{text-align:right;font-family:var(--rh-mono)}
 table.t tr.on td{background:var(--rh-accent-soft)}
-.vn{display:inline-flex;gap:8px;align-items:center;white-space:normal}
+.vn{display:flex;gap:8px;align-items:center;white-space:nowrap;min-width:0}
+.vn-n{overflow:hidden;text-overflow:ellipsis;min-width:0}.vn-x{font:400 11px/16px var(--rh-text);color:var(--rh-muted);flex:none}
+@media (max-width:700px){.vn-x{display:none}} /* phones: the venue; its pool note is in the row's title and on wider screens */
 .legs{list-style:none;margin:0;padding:0 12px;display:grid;gap:8px}.legs li{display:flex;gap:8px;align-items:center;min-height:32px}
 /* checks and steps */
 .checks,.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
@@ -122,15 +124,22 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.6)}
 .toast{background:var(--rh-surface-2);border:1px solid var(--rh-line-2);border-radius:8px;padding:12px 16px;box-shadow:var(--rh-shadow);font-size:13px;display:flex;gap:8px;align-items:center;max-width:360px;pointer-events:auto}
 .toast.ok .ic{color:var(--rh-up)}.toast.bad .ic{color:var(--rh-down)}
 /* chart */
-.chartbox{position:relative;min-height:200px;height:100%}
+.chartbox{position:relative;min-height:120px;height:100%}
+.chartbox .cplot{position:absolute;inset:0 0 20px}
 .chartbox svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.chartbox .cl.cd{stroke-width:5;stroke-linecap:round}
+.chartbox .cxl{position:absolute;left:0;right:0;bottom:0;height:16px;display:flex;justify-content:space-between;font:11px/16px var(--rh-mono);color:var(--rh-muted)}
 .chartbox .cl{fill:none;stroke:var(--rh-accent);stroke-width:2;vector-effect:non-scaling-stroke}
 .chartbox .ca{fill:var(--rh-accent);opacity:.12}
 .chartbox .cg{stroke:var(--rh-line);stroke-width:1;vector-effect:non-scaling-stroke}
 .chartbox .cx{stroke:var(--rh-muted);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
 .chartbox .ct{position:absolute;top:0;left:0;font:12px/16px var(--rh-mono);color:var(--rh-ink-2);background:var(--rh-surface-2);border:1px solid var(--rh-line-2);border-radius:4px;padding:2px 6px;pointer-events:none;white-space:nowrap}
 .chartbox .cy{position:absolute;right:0;font:11px/16px var(--rh-mono);color:var(--rh-muted);transform:translateY(-50%);background:var(--rh-bg);padding-left:4px}
-.chartbox .cn{position:absolute;inset:0;display:grid;place-items:center}
+.chartbox .cn{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:4px;text-align:center;font-size:12px;line-height:16px;border:1px dashed var(--rh-line-2);border-radius:8px}
+.chartbox .cn b{font:600 13px/20px var(--rh-display);color:var(--rh-ink-2)}
+.cdots{display:flex;gap:4px;height:8px}.cdots i{width:6px;height:6px;border-radius:50%;background:var(--rh-accent);opacity:.35}
+@media (prefers-reduced-motion:no-preference){.cdots i{animation:cdot 1.2s ease-in-out infinite}.cdots i:nth-child(2){animation-delay:.2s}.cdots i:nth-child(3){animation-delay:.4s}}
+@keyframes cdot{40%{opacity:1;transform:translateY(-2px)}}
 @media (max-width:700px){.hide-s{display:none!important}}
 @media (min-width:701px){.hide-l{display:none!important}.top{padding:0 16px}.strip0,.foot{padding-left:16px;padding-right:16px}.wrap{padding:24px 16px}}
 
@@ -191,10 +200,10 @@ body{background-image:linear-gradient(color-mix(in srgb,var(--rh-line) 32%,trans
 /* ---- direction B "Plan view" chrome (same as routerhouse.xyz): 56 px header over the 16 px plan grid, wordmark per theme ---- */
 body{background-attachment:fixed}
 html[data-theme="dark"] .on-light,html[data-theme="light"] .on-dark{display:none!important}
-/* the scrim never covers the header: header controls stay at full contrast; a tap there closes the sheet and reaches the
-   control (ui.js sheet()) */
-dialog.sheet::backdrop{background:linear-gradient(transparent 0 56px,rgba(0,0,0,.55) 56px)}
-html[data-theme="light"] dialog.sheet::backdrop{background:linear-gradient(transparent 0 56px,rgba(15,14,11,.38) 56px)}
+/* the scrim covers the whole page, header included (2026-12-27: a bright header over a dimmed page read as part of the
+   sheet and hid the page behind it); a tap there still closes the sheet and reaches the control (ui.js sheet()) */
+dialog.sheet::backdrop{background:rgba(0,0,0,.6)}
+html[data-theme="light"] dialog.sheet::backdrop{background:rgba(15,14,11,.45)}
 @media (max-width:700px){dialog.sheet,dialog.sheet.wide{max-height:calc(100dvh - 64px)}}
 /* "Open in <wallet>" rows on a phone */
 .phonew h3{font:600 13px/20px var(--rh-text);color:var(--rh-ink-2)}
@@ -208,7 +217,7 @@ html[data-theme="light"] dialog.sheet::backdrop{background:linear-gradient(trans
 /* the review sheet keeps its place while the quote loads (the placeholder rows and the answer differ in height):
    anchored at the top on wide screens, full height on phones. A sheet that moved after it opened is a layout shift. */
 dialog.sheet.rvs{margin-top:72px;max-height:calc(100dvh - 88px)}
-@media (max-width:700px){dialog.sheet.rvs{margin:auto 0 0;height:calc(100dvh - 64px);max-height:calc(100dvh - 64px)}}
+@media (max-width:700px){dialog.sheet.rvs{margin:auto 0 0;height:calc(100dvh - 32px);max-height:calc(100dvh - 32px)}}
 /* ==== Blueprint, direction A (owner pick 2026-12-13; ported from gully-protocol design/hybrid-directions-2026-12-13:
    d/tokens.css rh-a, d/dirs.css rh-a, lib/base.css header/buttons/chips/cards/page head, d/rha.css footer and theme switch).
    Kit colours only (tokens.css + the pack's rh-a values, unchanged). The build marks every page <html data-design="blueprint">. */
@@ -250,9 +259,7 @@ button.chip.on,.chip.ac{border-color:var(--acc-line)}
 .chip.live{color:var(--rh-up);border-color:color-mix(in srgb,var(--rh-up) 45%,transparent);background:var(--ok-soft)}
 .chip.soon{color:var(--rh-accent-text);border-color:var(--acc-line);background:var(--rh-accent-soft)}
 .ra-lead{color:var(--rh-ink-2);font-size:16px;line-height:24px;max-width:72ch;margin-top:8px}
-/* sheets open under the 69 px header */
-dialog.sheet::backdrop{background:linear-gradient(transparent 0 var(--top-h),rgba(0,0,0,.55) var(--top-h))}
-html[data-theme="light"] dialog.sheet::backdrop{background:linear-gradient(transparent 0 var(--top-h),rgba(15,14,11,.38) var(--top-h))}
+/* sheets open under the 69 px header; the scrim is over the header too (see above) */
 dialog.sheet.rvs{margin-top:84px;max-height:calc(100dvh - 100px)}
 @media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
 html[data-design="blueprint"] .wrap{max-width:1312px}
@@ -273,14 +280,14 @@ html[data-design="blueprint"] .wrap{max-width:1312px}
 .ra-lead{font-size:13px;line-height:20px;margin-top:0;color:var(--rh-ink-2)}
 .pb{padding:12px}
 .ph h3{font:600 14px/20px var(--rh-display)}
-.vn{min-width:0;overflow:visible;max-width:100%}.vn>*:first-child{flex:none}
+.vn{max-width:100%}.vn>*:first-child{flex:none}
 @media (min-width:769px) and (pointer:fine){
   .btn.big{height:40px;font-size:14px}.btn{font-size:14px}
   .field{padding:8px 12px;gap:2px}.field .frow{min-height:36px}
   .field input,.field output{font:500 20px/28px var(--rh-mono);height:36px}
   .tok{height:32px}
 }
-@media (max-width:520px){.bmid ul{padding:0 8%}.bmid li span{white-space:normal;overflow:visible;text-align:center;line-height:14px}}
+@media (max-width:520px){.bmid ul{padding:0 8%}}
 @media (min-width:700px){.hb.sw{flex:none;max-width:none}}
 /* small phones: the demo's whole name fits beside the chain and the wallet button */
 @media (max-width:420px){.dbar-in{gap:4px}.dbar .hb{padding-inline:6px;gap:4px}.dbar .hb.sw span{white-space:normal;text-align:left;line-height:18px}}
@@ -288,3 +295,52 @@ h1,h2,h3,.ph h3{word-spacing:.08em}
 /* embed mode (?embed=1, the lazy iframes in the docs): the tool alone */
 html.embed [data-chrome],html.embed .dbar,html.embed .pghead,html.embed .toasts-hint{display:none}
 html.embed body,html.embed .wrap{padding-top:0}html.embed main.wrap{padding-top:8px}
+
+/* ==== the review sheet, 2026-12-27 (owner: "bad ux"): the swap in one view, the rest one tap away, the main button always
+   in sight. .sheet-f is the foot of a sheet: it does not scroll, and it clears the phone's home bar. */
+.sheet-f{flex:none;border-top:1px solid var(--rh-line);background:var(--rh-bg);padding:12px 16px max(12px,env(safe-area-inset-bottom,0px))}
+.sheet-b{flex:1 1 auto;min-height:0;align-content:start}
+.rv-f{display:grid;gap:8px}
+.rv-f .btn{width:100%;height:48px}
+.rv-wait{height:48px;border-radius:8px;background:var(--rh-surface-2);color:var(--rh-muted);display:grid;place-items:center;font-size:13px}
+.rv-done{display:flex;gap:8px;flex-wrap:wrap}.rv-done .btn{flex:1 1 140px;width:auto}
+.rv-risk{text-align:center}.rv-risk b{color:var(--rh-ink-2);font-weight:600}
+.rv.stack{gap:12px}
+.rv-g{gap:12px;align-items:start}.rv-a,.rv-b{display:grid;gap:8px;min-width:0;align-content:start}
+.rv-sum{display:grid;gap:12px}
+.rv-h{margin:-8px -8px -8px 0}
+.ams{display:grid;gap:8px}
+.am{display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 12px;border-radius:8px;background:var(--rh-surface-2);min-width:0}
+.am-l{display:grid;flex:none}.am-l small{font-size:11px;line-height:16px;color:var(--rh-muted)}.am-l b{font:600 14px/20px var(--rh-text)}
+.am-v{display:grid;justify-items:end;flex:1;min-width:0}.am-v b{font:500 16px/24px var(--rh-mono);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.am-v small{font-size:12px;line-height:16px;color:var(--rh-muted)}
+.am.get .am-v b{font-size:20px;line-height:24px;font-weight:600}
+.ams .kv{padding:0 12px}
+.fold{border:1px solid var(--rh-line);border-radius:6px;background:var(--rh-surface);min-width:0}
+.fold>summary{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 12px;cursor:pointer;list-style:none;font-size:13px;line-height:20px;border-radius:6px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary>.ic:first-child{color:var(--rh-accent-text)}
+.fold>summary b{font:600 14px/20px var(--rh-display);flex:none}
+.fold-s{flex:1;min-width:0;text-align:right;color:var(--rh-ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fold>summary>.ic:last-child{color:var(--rh-muted);transition:transform .2s}
+.fold[open]>summary>.ic:last-child{transform:rotate(180deg)}
+.fold>summary:hover{background:var(--rh-surface-2)}
+.fold.ok>summary>.ic:first-child,.fold.ok .fold-s{color:var(--rh-up)}
+.fold.warn{border-color:var(--rh-warn)}.fold.warn>summary>.ic:first-child,.fold.warn .fold-s{color:var(--rh-warn)}
+.fold.bad{border-color:var(--rh-down)}.fold.bad>summary>.ic:first-child,.fold.bad .fold-s{color:var(--rh-down)}.fold.bad .fold-s{font-weight:600}
+.fold-b{padding:4px 12px 12px;border-top:1px solid var(--rh-line)}
+.fold-b>.vt{padding:8px 0 0}.fold-b .vt-h,.fold-b .vt .risk{padding:0}.fold-b table.t th,.fold-b table.t td{padding-left:0;padding-right:0}.fold-b table.t td+td,.fold-b table.t th+th{padding-left:12px}.fold-b table.t tr.on td:first-child{box-shadow:-12px 0 0 var(--rh-accent-soft)}.fold-b table.t tr.on td:last-child{box-shadow:12px 0 0 var(--rh-accent-soft)}
+.fold-b>.checks,.fold-b>.stack{padding-top:8px}
+.skel.fold i{height:48px;width:100%;border-radius:6px}
+.rvs .steps{background:var(--rh-surface)}
+@media (prefers-reduced-motion:reduce){.fold>summary>.ic:last-child{transition:none}}
+/* the review sheet has its size from the moment it opens, so its foot (the main button) never moves when the quote lands:
+   on a phone nearly the whole screen, from the bottom; on wider screens under the header, as tall as its parts when open */
+@media (min-width:701px){dialog.sheet.rvs{height:min(calc(100dvh - 100px),800px)}}
+@media (max-width:700px){dialog.sheet.rvs{margin:auto 0 0;height:calc(100dvh - 32px);max-height:calc(100dvh - 32px)}}
+/* a short phone on its side: the sheet takes the whole screen and its foot is one row, so the swap keeps the room */
+@media (max-height:480px){
+  dialog.sheet.rvs{margin:0 auto;height:100dvh;max-height:100dvh;border-radius:0}
+  .rvs .sheet-f{padding-top:8px;padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
+  .rvs .rv-f{grid-template-columns:minmax(0,1fr) minmax(200px,auto);align-items:center}.rvs .rv-f>:first-child{order:2}.rvs .rv-risk{text-align:left}
+  .rvs .rv-f .btn,.rv-wait{height:44px}
+}
