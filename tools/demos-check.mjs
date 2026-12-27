@@ -99,7 +99,8 @@ for (const mode of MODES) for (const width of WIDTHS) for (const theme of mode =
   await ctx.addInitScript(STUB);
   await ctx.route('**/__events', (r) => r.abort()); // the preview server's live reload must not reload a page under test
   if (mode !== 'live') await ctx.route('https://api.routerhouse.xyz/**', (r) => api(r, mode));
-  if (mode === 'live') ctx.on('request', (q) => { apiCall(q.url()); counted.seen(q.url()); });
+  if (mode === 'live') ctx.on('request', (q) => apiCall(q.url()));
+  if (mode === 'live') ctx.on('request', (q) => counted.seen(q.url()));
   if (mode !== 'live') await ctx.route('https://routerhouse.xyz/**', (r) => marks(r)); // chain + venue marks from the repo; hosted builds: not part of this check
   for (const route of routes) {
     const w = `/${route}${route ? '/' : ''} ${width} ${theme} ${mode}`;
