@@ -106,10 +106,13 @@ for (const mode of MODES) for (const width of WIDTHS) for (const theme of mode =
     const page = await ctx.newPage(); const errs = [];
     page.on('console', (m) => { if (m.type() === 'error' && !(mode !== 'live' && /ERR_CONNECTION_REFUSED/.test(m.text())) && !(mode === 'live' && /status of (409|429|503) /.test(m.text())) && !(mode === 'busy' && /status of 429 /.test(m.text()))) errs.push(m.text().slice(0, 200)); }); // live: the empty test wallet gets 409 INSUFFICIENT_BALANCE, a burst of checks can get 429 or 503 BUSY (the API's capacity guard, Retry-After); the pages answer all three in plain words
     page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(BASE)) errs.push(`${r.status()} ${r.url().slice(BASE.length)}`); });
+    // the first coin is asked for once: a second round cancels the first and costs a visitor seconds (2026-12-27, /token-box/ over 3 s)
+    const coin = []; if (mode !== 'live') page.on('request', (q) => { const u = new URL(q.url()); if (/^\/v1\/launchpad\/tokens\/[^/]+\/[^/]+$/.test(u.pathname)) coin.push(u.pathname); });
     page.on('pageerror', (e) => errs.push('pageerror ' + String(e).slice(0, 200)));
     try {
       await page.goto(route === 'swap-solana' ? `${BASE}/swap/?chain=solana&theme=${theme}` : `${BASE}/${route}${route ? '/' : ''}?theme=${theme}`, { waitUntil: 'load' });
       await page.waitForTimeout(mode === 'down' ? 2500 : 1500);
+      if (route === 'token-box' && mode === 'fixtures' && coin.length !== 1) fail(w, `the first coin was asked for ${coin.length} times, not once`);
       if (mode === 'down') {
         if (!(await page.locator('.apidown:not([hidden])').count())) fail(w, 'API down but no "not reachable" banner');
         // a figure may show only as the recorded quote, labelled Recorded, and nothing can be signed from it

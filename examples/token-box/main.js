@@ -23,7 +23,8 @@ const valid = (c, a) => (c.family === 'solana' ? /^[1-9A-HJ-NP-Za-km-z]{32,44}$/
 let current = { chain: null, address: null };
 function show(c, address, symbol) {
   current = { chain: c, address };
-  box.setAttribute('chain', slug(c)); box.setAttribute('token', address);
+  // only a real change: the box starts all its requests again when chain or token is set, also to the same value (the first token took over 3 s)
+  for (const [k, v] of [['chain', slug(c)], ['token', address]]) if (box.getAttribute(k) !== v) box.setAttribute(k, v);
   const u = new URL(location.href); u.searchParams.set('chain', slug(c)); u.searchParams.set('token', address); history.replaceState(null, '', u);
   if (symbol) remember(c, address, symbol);
   paintRecent(); code();
