@@ -39,6 +39,9 @@ body.is-offline .toasts{bottom:120px}
 /* the page shows once the kit fonts are in (boot.js, max 2.5 s); the top bar has an empty same-size header in the HTML until ui.js draws it */
 body:not(.rh-ready)>main{visibility:hidden;animation:rhshow 0s 4s forwards}
 html:not(.rh-fonts) .pghead{visibility:hidden;animation:rhshow 0s 4s forwards}
+/* the header's menus and buttons show once the whole header has arrived (something follows it in the page): painted half-way,
+   "Open app" stood at the right edge and jumped 245 px as the buttons after it came in (2026-12-27, 768 px, shift 0.0112) */
+[data-chrome="header"]:not(:has(+ *)) :is(.rh-nav,.rh-top-act){visibility:hidden}
 @keyframes rhshow{to{visibility:visible}}
 .apidown[hidden]{display:none}.apidown .ic{color:var(--rh-warn)}.apidown span{flex:1;min-width:0}
 .strip0{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--rh-line);background:var(--rh-surface);flex-wrap:wrap}

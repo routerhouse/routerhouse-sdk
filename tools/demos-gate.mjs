@@ -108,6 +108,14 @@ function scan({ main, venues, skip, paused }) {
   return { clipped: [...new Set(clipped)].slice(0, 6), outside: [...new Set(outside)].slice(0, 6), main: mainEl ? { top: mr.top, bottom: mr.bottom, ok: mr.top >= 0 && mr.bottom <= vh } : null, broken: broken.slice(0, 5), dots: dots.slice(0, 5), text, listed: [...new Set(listed)], pageScroll: scrollY, sideways: hs, small };
 }
 
+/** Counts what a check asks of the live API (coordinator 2026-12-27): a Solana quote costs credits of a plan every visitor shares. At the cap the check ends red. */
+export const isSolanaQuote = (url) => { const u = new URL(url); return /\/(quote|order|price|route)s?\b/.test(u.pathname) && /solana/i.test(u.pathname + u.search); };
+export function liveCount(cap = Number(process.env.LIVE_SOLANA_MAX ?? 2000), stop = (why) => { console.log(`FAIL ${why}`); process.exit(1); }) {
+  const c = { calls: 0, solana: 0 }; const say = () => `live calls: ${c.calls}, of them Solana quotes: ${c.solana} (cap ${cap})`;
+  return { c, say, seen(url) { if (!url.startsWith('https://api.routerhouse.xyz/')) return; c.calls += 1; if (isSolanaQuote(url) && ++c.solana >= cap) stop(`${say()}: stopped`); } };
+}
+const counted = liveCount();
+
 /** playwright-core from PLAYWRIGHT_PATH (the CI image), the repo, or the home folder. */
 export function loadChromium() {
   for (const p of [process.env.PLAYWRIGHT_PATH, root, process.env.USERPROFILE, process.env.HOME].filter(Boolean)) { for (const m of ['playwright-core', 'playwright']) { try { return createRequire(pathToFileURL(join(p, 'x.js')))(m).chromium; } catch { /* next */ } } }
@@ -146,7 +154,7 @@ export async function runGate({ base = 'http://127.0.0.1:4890', only = null, siz
       await ctx.route('**/__events', (r) => r.abort());
       if (apiOverride) await ctx.route('https://api.routerhouse.xyz/**', apiOverride);
       await new Promise((r) => setTimeout(r, Number(process.env.GATE_PACE_MS ?? 2500)));
-      await visitorPace(); ctx.on('request', (q) => { if (q.url().startsWith('https://api.routerhouse.xyz')) { refill(); bucket.tokens -= 1; } });
+      await visitorPace(); ctx.on('request', (q) => { if (!apiOverride) counted.seen(q.url()); if (q.url().startsWith('https://api.routerhouse.xyz')) { refill(); bucket.tokens -= 1; } });
       const page = await ctx.newPage(); const errs = [];
       page.on('console', (m) => { if (m.type() === 'error' && !/status of (429|503) /.test(m.text())) errs.push(m.text().slice(0, 220)); });
       page.on('pageerror', (e) => errs.push('pageerror ' + String(e).slice(0, 200)));
@@ -210,6 +218,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   }
   const { fails, per } = all;
   if (o('json', null)) (await import('node:fs')).writeFileSync(o('json'), JSON.stringify(per, null, 2));
+  console.log(counted.say());
   console.log(fails.length ? `\n${fails.length} failure(s) in ${Object.keys(per).length} demo(s)` : '\nthe demos gate is green');
   process.exit(fails.length ? 1 : 0);
 }

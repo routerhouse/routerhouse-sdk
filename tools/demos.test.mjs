@@ -6,7 +6,7 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROUTES, parserBundle } from './build-demos.mjs';
-import { feeClaims } from './demos-gate.mjs';
+import { feeClaims, isSolanaQuote, liveCount } from './demos-gate.mjs';
 import { solanaImpactBps } from '../examples/demo-kit/impact.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -137,6 +137,7 @@ test('boot.js sets the theme and asks for the preloaded fonts; the page shows af
   assert.match(boot, /'rh-demo-theme'/, 'the same theme key as ui.js');
   assert.match(readFileSync(ex('demo-kit/ui.js'), 'utf8'), /const THEME_KEY = 'rh-demo-theme'/);
   assert.match(readFileSync(ex('demo-kit/ui.js'), 'utf8'), /querySelector\('\.dbar\[data-ph\]'\)/, 'ui.js replaces the empty demo bar');
+  assert.match(readFileSync(ex('demo-kit/demo.css'), 'utf8'), /\[data-chrome="header"\]:not\(:has\(\+ \*\)\) :is\(\.rh-nav,\.rh-top-act\)\{visibility:hidden\}/, 'a half-arrived header does not show its buttons');
 });
 
 // The built site (2026-12-14, speed + Blueprint): built once into a temp folder and read as served
@@ -215,4 +216,12 @@ test('Solana price impact: the API sends a fraction, the page shows the real per
   assert.equal(solanaImpactBps({}), null);
   const core = readFileSync(ex('demo-kit/core.js'), 'utf8'); assert.match(core, /impactBps: solanaImpactBps\(q\)/); assert.doesNotMatch(core, /priceImpactPct\) \* 100\b/);
   assert.match(readFileSync(ex('demo-kit/ui.js'), 'utf8'), /q\.impactBps >= HIGH_IMPACT_BPS/);
+});
+test('a check on live data counts its Solana quotes and stops at the cap', () => {
+  assert.ok(isSolanaQuote('https://api.routerhouse.xyz/v1/quote?chain=solana&tokenIn=a')); assert.ok(isSolanaQuote('https://api.routerhouse.xyz/v1/order?chainId=solana'));
+  assert.ok(!isSolanaQuote('https://api.routerhouse.xyz/v1/quote?chainId=8453')); assert.ok(!isSolanaQuote('https://api.routerhouse.xyz/v1/chains/solana/venues'));
+  let said = ''; const l = liveCount(2, (w) => { said = w; });
+  l.seen('https://routerhouse.xyz/v1/quote?chain=solana'); l.seen('https://api.routerhouse.xyz/v1/chains'); l.seen('https://api.routerhouse.xyz/v1/quote?chain=solana');
+  assert.equal(said, ''); assert.deepEqual(l.c, { calls: 2, solana: 1 });
+  l.seen('https://api.routerhouse.xyz/v1/quote?chain=solana'); assert.match(said, /Solana quotes: 2 \(cap 2\): stopped/);
 });

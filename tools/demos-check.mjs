@@ -10,6 +10,7 @@ import { readFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
+import http from 'node:http';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2); const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
@@ -18,6 +19,7 @@ let chromium;
 for (const p of [process.env.PLAYWRIGHT_PATH, root, process.env.USERPROFILE, process.env.HOME].filter(Boolean)) { try { ({ chromium } = createRequire(pathToFileURL(join(p, 'x.js')))('playwright-core')); break; } catch { /* next */ } }
 if (!chromium) { console.error('playwright-core not found (npm i -D playwright-core, or set PLAYWRIGHT_PATH)'); process.exit(2); }
 import { api, marks } from './demo-api-fixtures.mjs';
+import { liveCount } from './demos-gate.mjs';
 // A wallet that announces itself (EIP-6963), shares one address and declines every signature.
 const STUB = `(() => { const p = { request: async ({ method }) => { if (method === 'eth_requestAccounts' || method === 'eth_accounts') return ['0x00000000000000000000000000000000000000aa']; if (method === 'eth_chainId') return '0x2105'; if (method === 'wallet_switchEthereumChain') return null; throw Object.assign(new Error('User rejected the request'), { code: 4001 }); }, on() {} };
   const announce = () => window.dispatchEvent(new CustomEvent('eip6963:announceProvider', { detail: Object.freeze({ info: { uuid: '1', name: 'Test Wallet', icon: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E', rdns: 'test.wallet' }, provider: p }) }));
@@ -30,6 +32,7 @@ const STUB = `(() => { const p = { request: async ({ method }) => { if (method =
   try { window.dispatchEvent(new CustomEvent('wallet-standard:register-wallet', { detail: reg })); } catch {}
   window.__cls = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) { window.__cls += e.value; (window.__clsSrc ??= []).push(e.value.toFixed(3) + ' t' + Math.round(e.startTime) + ' ' + e.sources.map((x) => (x.node?.id ? '#' + x.node.id : (x.node?.nodeName ?? '?').toLowerCase() + (typeof x.node?.className === 'string' && x.node.className ? '.' + x.node.className.split(' ')[0] : '')) + ' y' + Math.round(x.previousRect.y) + '>' + Math.round(x.currentRect.y)).join(', ')); } }).observe({ type: 'layout-shift', buffered: true }); } catch {} })();`;
 
+const counted = liveCount();
 const built = await fetch(BASE + '/build.json').then((r) => r.json());
 const fails = []; const fail = (where, what) => { fails.push(`${where}: ${what}`); console.log(`FAIL ${where}: ${what}`); };
 const sheetOpen = (page) => page.locator('dialog.sheet[open]').first();
@@ -98,6 +101,7 @@ for (const mode of MODES) for (const width of WIDTHS) for (const theme of mode =
   await ctx.route('**/__events', (r) => r.abort()); // the preview server's live reload must not reload a page under test
   if (mode !== 'live') await ctx.route('https://api.routerhouse.xyz/**', (r) => api(r, mode));
   if (mode === 'live') ctx.on('request', (q) => apiCall(q.url()));
+  if (mode === 'live') ctx.on('request', (q) => counted.seen(q.url()));
   if (mode !== 'live') await ctx.route('https://routerhouse.xyz/**', (r) => marks(r)); // chain + venue marks from the repo; hosted builds: not part of this check
   for (const route of routes) {
     const w = `/${route}${route ? '/' : ''} ${width} ${theme} ${mode}`;
@@ -106,10 +110,13 @@ for (const mode of MODES) for (const width of WIDTHS) for (const theme of mode =
     const page = await ctx.newPage(); const errs = [];
     page.on('console', (m) => { if (m.type() === 'error' && !(mode !== 'live' && /ERR_CONNECTION_REFUSED/.test(m.text())) && !(mode === 'live' && /status of (409|429|503) /.test(m.text())) && !(mode === 'busy' && /status of 429 /.test(m.text()))) errs.push(m.text().slice(0, 200)); }); // live: the empty test wallet gets 409 INSUFFICIENT_BALANCE, a burst of checks can get 429 or 503 BUSY (the API's capacity guard, Retry-After); the pages answer all three in plain words
     page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(BASE)) errs.push(`${r.status()} ${r.url().slice(BASE.length)}`); });
+    // the first coin is asked for once: a second round cancels the first and costs a visitor seconds (2026-12-27, /token-box/ over 3 s)
+    const coin = []; if (mode !== 'live') page.on('request', (q) => { const u = new URL(q.url()); if (/^\/v1\/launchpad\/tokens\/[^/]+\/[^/]+$/.test(u.pathname)) coin.push(u.pathname); });
     page.on('pageerror', (e) => errs.push('pageerror ' + String(e).slice(0, 200)));
     try {
       await page.goto(route === 'swap-solana' ? `${BASE}/swap/?chain=solana&theme=${theme}` : `${BASE}/${route}${route ? '/' : ''}?theme=${theme}`, { waitUntil: 'load' });
       await page.waitForTimeout(mode === 'down' ? 2500 : 1500);
+      if (route === 'token-box' && mode === 'fixtures' && coin.length !== 1) fail(w, `the first coin was asked for ${coin.length} times, not once`);
       if (mode === 'down') {
         if (!(await page.locator('.apidown:not([hidden])').count())) fail(w, 'API down but no "not reachable" banner');
         // a figure may show only as the recorded quote, labelled Recorded, and nothing can be signed from it
@@ -179,6 +186,32 @@ if (!LIVE && (!ONLY || ONLY.split(',').includes('swap'))) for (const fam of ['ev
   }
   await ctx.close();
 }
+// the page's HTML arriving in two parts, cut inside the header (a slow connection, a busy phone): the parts already painted stay where
+// they are when the rest comes in. By chance this moved "Open app" by 245 px in one run of three; here it is forced every time.
+if (!LIVE && (!ONLY || ONLY.split(',').includes('vite'))) {
+  const CUTS = ['Open app</a>', '<div class="rh-mi rh-lang"', 'data-rh-theme']; let slow = null;
+  const srv = http.createServer(async (q, s) => {
+    const u = new URL(q.url, 'http://x'); const up = await fetch(BASE + u.pathname, { headers: { accept: q.headers.accept ?? '*/*' } }); const b = Buffer.from(await up.arrayBuffer()); const type = up.headers.get('content-type') ?? '';
+    s.writeHead(up.status, { 'content-type': type }); const i = type.includes('html') && slow ? b.indexOf(slow) : -1;
+    if (i < 0) return s.end(b);
+    s.write(b.subarray(0, i)); setTimeout(() => s.end(b.subarray(i)), 900);
+  });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  for (const width of [390, 768, 1440]) for (const cut of CUTS) {
+    slow = cut; const w = `/vite/ ${width} header in two parts, cut at ${cut}`;
+    if (!(await (await fetch(`${BASE}/vite/`)).text()).includes(cut)) { fail(w, 'the header no longer has this text: update CUTS'); continue; }
+    const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+    await ctx.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
+    await ctx.addInitScript(() => { window.__head = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput && e.sources.some((x) => x.node?.closest?.('[data-chrome="header"]') ?? x.node?.parentElement?.closest('[data-chrome="header"]'))) window.__head.push(e.value); }).observe({ type: 'layout-shift', buffered: true }); });
+    const page = await ctx.newPage(); await page.goto(`http://127.0.0.1:${srv.address().port}/vite/?theme=light`, { waitUntil: 'load' }); await page.waitForTimeout(500);
+    const m = await page.evaluate(() => ({ moved: window.__head.reduce((a, b) => a + b, 0), shown: getComputedStyle(document.querySelector('header .rh-top-act')).visibility }));
+    if (m.moved > 0.001) fail(w, `the header moved by ${m.moved.toFixed(4)} when its second part arrived`);
+    if (m.shown !== 'visible') fail(w, 'the header buttons stay hidden after the page has loaded');
+    await ctx.close();
+  }
+  srv.close();
+}
 await browser.close();
 console.log(fails.length ? `DEMOS CHECK: FAIL (${fails.length})` : `DEMOS CHECK: PASS (${routes.length} routes, ${WIDTHS.join(' + ')} px, dark + light, API ${LIVE ? 'live' : MODES.join(' + ').replace('fixtures', 'recorded answers').replace('down', 'unreachable')})`);
+if (LIVE) console.log(counted.say());
 process.exit(fails.length ? 1 : 0);
