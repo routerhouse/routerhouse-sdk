@@ -3,7 +3,7 @@
  * Plugin Name:       RouterHouse Swap
  * Plugin URI:        https://docs.routerhouse.xyz/wordpress/
  * Description:       A token swap box for your site, by RouterHouse by Gully Core. Add the "RouterHouse Swap" block, the [routerhouse_swap] shortcode, or a Buy button for your coin with [routerhouse_buy]. The visitor's own wallet signs every swap; this plugin holds no keys.
- * Version:           0.2.0
+ * Version:           0.2.1
  * Requires at least: 6.1
  * Requires PHP:      7.4
  * Author:            Gully Labs
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const ROUTERHOUSE_SWAP_VERSION = '0.2.0';
+const ROUTERHOUSE_SWAP_VERSION = '0.2.1';
 // The widget this plugin ships (assets/routerhouse-widget.js) is byte-identical to the hosted, version-pinned file:
 const ROUTERHOUSE_SWAP_HOSTED_URL = 'https://routerhouse.xyz/sdk/0.4.5/routerhouse-widget.js';
 const ROUTERHOUSE_SWAP_INTEGRITY  = 'sha384-vLyuV51oMNnKF9WQzfjKE9YbbpvP95rHU6db80SfPGl60Ps3dF/cd/Geja6I/LVe';
@@ -32,17 +32,21 @@ function routerhouse_swap_chains() {
 	);
 }
 
-/** Clean attributes for the <routerhouse-swap> element. Unknown values fall back to the defaults. */
+/**
+ * Clean attributes for the <routerhouse-swap> element. A chain or token left out gets the default; one that is set but not
+ * known is handed on as it is, so the box says it is not available. It never becomes another chain or token.
+ */
 function routerhouse_swap_clean( $atts ) {
 	$atts  = is_array( $atts ) ? $atts : array();
-	$chain = isset( $atts['chain'] ) ? (int) $atts['chain'] : 8453;
-	if ( ! array_key_exists( $chain, routerhouse_swap_chains() ) ) {
-		$chain = 8453;
-	}
-	$token = function ( $v, $fallback ) {
+	$word  = function ( $v ) {
+		$v = substr( preg_replace( '/[^0-9A-Za-z.\-]/', '', (string) $v ), 0, 64 );
+		return '' === $v ? 'unknown' : $v;
+	};
+	$chain = isset( $atts['chain'] ) && '' !== trim( (string) $atts['chain'] ) ? $word( $atts['chain'] ) : '8453';
+	$chain = ctype_digit( $chain ) ? (int) $chain : $chain;
+	$token = function ( $v, $fallback ) use ( $word ) {
 		$v = is_string( $v ) ? trim( $v ) : '';
-		// a symbol (ETH, USDC) or a token address
-		return preg_match( '/^(0x[0-9a-fA-F]{40}|[A-Za-z0-9.]{1,12})$/', $v ) ? $v : $fallback;
+		return '' === $v ? $fallback : $word( $v );
 	};
 	$out = array(
 		'chain' => (string) $chain,

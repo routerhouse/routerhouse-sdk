@@ -2,6 +2,7 @@
 // (../token-icons.ts), a Thin chip for liquidity under $500, and the /v1/quote safety flags for the quoted tokens.
 // Fires `routerhouse:token-select` with { chainId, token }. Never signs, never fetches token data on its own.
 import { tokensFor, type Safety } from '@routerhouse/sdk';
+import { chainAttr, notAvailable, warnUnknown } from '../chain-attr.js';
 import { Base, el, emit, logo, paint } from './dom.js';
 import { matchToken, tokenFlags, type KitToken } from './logic.js';
 import { tokenIconUrl } from '../token-icons.js';
@@ -32,7 +33,8 @@ export class RouterHouseTokenPickerElement extends Base {
   get safety(): Safety | null { return this._safety; }
   set safety(v: Safety | null) { this._safety = v ?? null; this.renderList(); }
 
-  get chainId(): number { return Number(this.getAttribute('chain') ?? 8453) || 8453; }
+  /** The chain of the `chain` attribute, or 0 when it is not one. Never another chain. */
+  get chainId(): number { return chainAttr(this); }
 
   connectedCallback() { this.render(); }
   attributeChangedCallback(name: string) {
@@ -55,6 +57,10 @@ export class RouterHouseTokenPickerElement extends Base {
     const sel = (this.getAttribute('selected') ?? '').toLowerCase();
     const rows = this.tokens.filter((t) => matchToken(t, this.q));
     list.replaceChildren();
+    if (!this.tokens.length && !this._tokens) {
+      warnUnknown('routerhouse-token-picker', 'chain', this.getAttribute('chain'));
+      list.append(el('div', { class: 'empty', role: 'status' }, notAvailable('chain'))); return;
+    }
     if (!rows.length) { list.append(el('div', { class: 'empty', role: 'status' }, 'No token matches. Paste the full token address.')); return; }
     for (const t of rows) {
       const flags = tokenFlags(t, this._safety);

@@ -4,7 +4,7 @@ Tags: swap, crypto, dex, web3, token
 Requires at least: 6.1
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -32,6 +32,9 @@ By default the script is served from this plugin. Under Settings > Reading you c
 Trading crypto assets carries risk. Token prices can fall to zero.
 
 == Changelog ==
+
+= 0.2.1 =
+* Safety fix: a chain or token the box does not know is no longer replaced by Base, ETH or USDC; the box says it is not available. Widget 0.4.6.
 
 = 0.2.0 =
 * lock, facts and share attributes; the [routerhouse_buy] shortcode; widget 0.2.0.

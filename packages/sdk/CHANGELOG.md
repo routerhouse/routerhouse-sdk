@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/sdk
 
+## 0.4.6
+
+- Version in step with the other RouterHouse packages (0.4.6). No API change.
+
 ## 0.4.5
 
 - `referral` on `order()` and `executeOrder()`: your wallet (0x, or base58 on Solana) gets the referral share, 10 % of RouterHouse's own router fee. Sent on the order only: the quote, the fee and the transaction are the same without it. A value that is not a wallet of that chain is an error.

@@ -1,6 +1,7 @@
 // <routerhouse-token chain="base" token="0x..">: a live chart and our swap box in one tag. It never signs: the swap box is
 // <routerhouse-swap>, which sends every transaction to the visitor's own wallet. Only chain + token are required.
 // DOM calls and textContent only (no innerHTML with network data); styles are a constructed stylesheet (strict-CSP friendly).
+import { warnUnknown } from '../chain-attr.js';
 import { RouterHouse, RouterHouseError } from '@routerhouse/sdk';
 import { defineRouterHouseSwap } from '../element.js';
 import { routerHouseChainMark, routerHouseVenueMark } from '../marks.js';
@@ -74,6 +75,7 @@ export class RouterHouseTokenElement extends Base {
     this.range = this.getAttribute('range') ?? (this.layout !== 'terminal' && this.getBoundingClientRect().width < 480 ? '12h' : '24h');
     this.client = new RouterHouse({ apiKey: this.getAttribute('api-key') ?? undefined, baseUrl: this.getAttribute('base-url') ?? undefined });
     this.ac = new AbortController();
+    if (this.chainKey === null) warnUnknown('routerhouse-token', 'chain', this.getAttribute('chain'));
     this.state = 'loading';
     this.paint();
     void this.load();

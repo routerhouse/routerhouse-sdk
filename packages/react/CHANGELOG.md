@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/react
 
+## 0.4.6
+
+- The wrappers use the swap box of 0.4.6: an unknown chain or token shows no swap form instead of Base.
+
 ## 0.4.5
 
 - Version in step with the other RouterHouse packages (0.4.5). No API change.

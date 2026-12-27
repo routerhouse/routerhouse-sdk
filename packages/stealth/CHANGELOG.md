@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/stealth
 
+## 0.4.6-experimental.0
+
+- Version in step with the other RouterHouse packages (0.4.6). No API change.
+
 ## 0.4.5-experimental.0
 
 - Version in step with the other RouterHouse packages (0.4.5). No API change.

@@ -4,9 +4,12 @@ One script tag, one element. The widget never signs: the visitor picks a wallet 
 first, or `window.ethereum`) and confirms each step there.
 
 ```html
-<script src="https://unpkg.com/@routerhouse/widget@0.1.0/dist/routerhouse-widget.js"></script>
+<script src="https://unpkg.com/@routerhouse/widget@0.4.6/dist/routerhouse-widget.js"></script>
 <routerhouse-swap chain="8453" sell="ETH" buy="USDC" theme="dark"></routerhouse-swap>
 ```
+
+Solana is not available in the swap box or the Buy button before 0.5.0. Use 0.4.6 or later: older versions show Base when
+`chain` is `solana` or misspelt.
 
 React:
 
