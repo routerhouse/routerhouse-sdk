@@ -10,3 +10,4 @@ body { margin: 0; background: var(--rh-bg, #0F0E0B); color: var(--rh-ink, #FEF4E
 .wc-form select, .wc-form input { height: 44px; border-radius: 8px; border: 1px solid var(--rh-line, #332F25); background: var(--rh-surface-2, #211E17); color: var(--rh-ink, #FEF4E3); padding: 0 12px; font: inherit; font-size: 14px; }
 .wc-code { background: var(--rh-surface, #181611); border: 1px solid var(--rh-line, #332F25); border-radius: 12px; padding: 16px; overflow-x: auto; font: 13px/20px var(--rh-mono, ui-monospace, monospace); }
 .wc-copy { height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--rh-accent, #FD7716); color: var(--rh-on-accent, #0F0E0B); font-weight: 600; cursor: pointer; }
+[hidden] { display: none !important; }
