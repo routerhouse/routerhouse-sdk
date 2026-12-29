@@ -32,12 +32,14 @@ test('install lines name only packages npm serves, and no "soon" for a published
   assert.deepEqual(scan(undefined, md, (f) => String(t[f])), []);
 });
 
-test('"Live today and soon" in the root README is the feature manifest (one row per feature, its own state)', async () => {
+test('"Live today" in the root README is the feature manifest (one row per live feature, nothing that is not live)', async () => {
   const { readFileSync } = await import('node:fs');
   const snap = JSON.parse(readFileSync(join(root, '.stack/snapshot.json'), 'utf8'));
   const md = tree(new Set())['README.md'];
   const rows = [...md.matchAll(/^\| (\*\*Live\*\*|Soon) \| (.+) \|$/gm)].map((m) => [m[1] === 'Soon' ? 'soon' : 'live', m[2].replace(/\\\|/g, '|')]);
-  const want = snap.routerhouse.features.map((f) => [f.state === 'live' ? 'live' : 'soon', f.title]);
+  const { FEATURE_WORDS } = await import('./examples-repo.mjs');
+  const want = snap.routerhouse.features.filter((f) => f.state === 'live').map((f) => ['live', FEATURE_WORDS[f.id]]);
+  assert.ok(want.every(([, t]) => t), 'every live feature has public words');
   assert.deepEqual([...rows].sort(), [...want].sort());
   assert.ok(want.length > 10);
 });

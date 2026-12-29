@@ -56,7 +56,7 @@ See the [changelog](CHANGELOG.md).
 
 ```sh
 npm create routerhouse@latest my-app
-cd my-app
+cd my-app && npm install
 BUY=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 npm run quote   # USDC on Base
 ```
 
@@ -66,7 +66,7 @@ compared (`CHAIN`, `SELL`, `AMOUNT` in the smallest unit; see `.env.example`).
 ## Templates
 
 ```sh
-npm create routerhouse@latest my-app                          # Node script that quotes a swap (no dependencies)
+npm create routerhouse@latest my-app                          # Node script that quotes a swap with @routerhouse/sdk
 npm create routerhouse@latest my-app -- --template web        # a page with the <routerhouse-swap> widget
 npm create routerhouse@latest my-app -- --template backend    # Node server: quote, order for your user's wallet, webhooks
 npm create routerhouse@latest my-app -- --template nextjs     # Next.js page: widget + server quote route + webhook route
