@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/widget
 
+## Unreleased
+
+- The swap box and the token box show the RouterHouse mark with "Routed by RouterHouse", a plain link to routerhouse.xyz. No tracking.
+
 ## 0.4.6
 
 - Version follows `@routerhouse/sdk` 0.4.6. No other change.

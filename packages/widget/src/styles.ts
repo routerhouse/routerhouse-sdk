@@ -61,7 +61,8 @@ input, button { font: inherit; color: inherit; }
 .venues .v.on { background: var(--rh-surface-2); }
 .venues .v span:nth-child(2), .venues .v span:nth-child(3) { font-family: var(--rh-mono); }
 .muted { color: var(--rh-muted); }
-.note { font-size: 12px; line-height: 16px; color: var(--rh-muted); }
+.note { font-size: 12px; line-height: 16px; color: var(--rh-muted); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.rhby { position: relative; display: inline-flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--rh-ink-2); text-decoration: none; } .rhby:hover span { text-decoration: underline; } .rhby img { box-sizing: border-box; width: 20px; height: 20px; padding: 2px; border-radius: 4px; background: #0F0E0B; flex: none; } .rhby::after { content: ""; position: absolute; inset: -12px -6px; }
 .err { font-size: 13px; color: var(--rh-down); min-height: 0; }
 .ok { font-size: 13px; color: var(--rh-up); }
 /* the status line keeps its one line, empty or not: "Finding a route…" coming and going must not move the card (2026-12-13) */

@@ -7,4 +7,6 @@ declare module 'react-native' {
   export const Pressable: ComponentType<any>;
   export const Modal: ComponentType<any>;
   export const ActivityIndicator: ComponentType<any>;
+  export const Image: ComponentType<any>;
+  export const Linking: { openURL(url: string): Promise<unknown> };
 }

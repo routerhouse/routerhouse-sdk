@@ -7,6 +7,7 @@ import {
 } from '@routerhouse/sdk';
 import { CSS } from './styles.js';
 import { phoneWallets } from './phone.js';
+import { routedBy } from './routed-by.js';
 import { routerHouseChainMark } from './marks.js';
 import { readFacts, type CoinFacts } from './facts.js';
 import { loadFactsUi } from './facts-load.js';
@@ -280,7 +281,7 @@ export class RouterHouseSwapElement extends Base {
       flip,
       el('div', { class: 'side' }, el('label', {}, 'You get (about)'), el('div', { class: 'row' }, out, tokSel('buy', buy))),
       facts, feeRow, venues, wallets, go, msg,
-      el('div', { class: 'note' }, 'Routed by RouterHouse. Your own wallet signs every step.'),
+      el('div', { class: 'note' }, routedBy(), el('span', {}, 'Your own wallet signs every step.')),
       el('a', { class: 'docs', href: 'https://docs.routerhouse.xyz/', target: '_blank', rel: 'noopener noreferrer' }, icon('book', 16), el('span', {}, 'RouterHouse docs'), icon('out', 14)),
       sheetBox);
     // A constructed stylesheet works under a strict Content-Security-Policy (no 'unsafe-inline' for styles); a <style>
