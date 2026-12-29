@@ -52,7 +52,7 @@ export function art() {
  * "Live" only when the API, the app or the service answers it.
  */
 export const LIVE = [
-  ['Live', 'Chains', 'Base, BNB Chain, Robinhood Chain, Kinetiq Elysium, Solana and Anubis (`GET /v1/chains`)'],
+  ['Live', 'Chains', 'Base, BNB Chain, Robinhood Chain, Solana and Anubis (`GET /v1/chains`); swaps on Kinetiq Elysium are paused, quotes only'],
   ['Live', 'Venue comparison', 'Every quote lists the venues it compared, ranked on `netOutAmount`: what you receive after that route\'s network fee'],
   ['Live', 'Price and token checks', 'Every quote says if a fair price was found and what the token checks saw, before anyone signs'],
   ['Live', 'Unsigned orders', 'Simulated first; your user signs in their own wallet. `batch=true` returns approvals and the swap as one batch'],

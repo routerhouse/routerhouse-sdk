@@ -44,8 +44,7 @@
 
 # RouterHouse SDK
 
-Developer kit for **RouterHouse by Gully Core**: one swap API for Base, BNB Chain, Robinhood Chain, Kinetiq Elysium, Solana
-and Anubis. Free to integrate. Every quote lists the venues it compared. RouterHouse never signs: transactions go to your
+Developer kit for **RouterHouse by Gully Core**: one swap API for Base, BNB Chain, Robinhood Chain, Solana and Anubis. Free to integrate. Every quote lists the venues it compared. RouterHouse never signs: transactions go to your
 user's own wallet.
 
 <!-- rh:art (shared: tools/readmes.mjs) -->
@@ -76,7 +75,7 @@ user's own wallet.
 
 | | Feature | What |
 |---|---|---|
-| **Live** | Chains | Base, BNB Chain, Robinhood Chain, Kinetiq Elysium, Solana and Anubis (`GET /v1/chains`) |
+| **Live** | Chains | Base, BNB Chain, Robinhood Chain, Solana and Anubis (`GET /v1/chains`); swaps on Kinetiq Elysium are paused, quotes only |
 | **Live** | Venue comparison | Every quote lists the venues it compared, ranked on `netOutAmount`: what you receive after that route's network fee |
 | **Live** | Price and token checks | Every quote says if a fair price was found and what the token checks saw, before anyone signs |
 | **Live** | Unsigned orders | Simulated first; your user signs in their own wallet. `batch=true` returns approvals and the swap as one batch |
@@ -162,7 +161,7 @@ Plain facts:
   when the order sells all of it, and the answer's `closeAccount` says whether it did, or why not.
 - Built but **not open yet** (each call ends in `NOT_OPEN_YET`): signed limit orders and DCA, cross-chain orders, the
   integrator fee on Kinetiq Elysium and Anubis, stealth addresses (experimental). See [packages/sdk](packages/sdk#not-open-yet).
-- Kinetiq Elysium routes through Gully Core pools and five outside venues (Uniswap v3, Ramses CL, BOXA V3, ElysPump V3,
+- Swaps on Kinetiq Elysium are paused, only quotes are on. They route through Gully Core pools and five outside venues (Uniswap v3, Ramses CL, BOXA V3, ElysPump V3,
   Uniswap v2); Anubis through Gully Core pools only. Solana quotes and orders use mints (`chainId=solana`) and route
   through DEEP and the Solana venues listed by `GET /v1/chains/solana/venues`; Orca is not offered there.
 
