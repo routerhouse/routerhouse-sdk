@@ -256,6 +256,12 @@ test('a Solana order goes to the wallet only while it can still be signed', asyn
   // the height cannot be read: not signed, the API's own error
   s = setup({ height: () => json({ error: { code: 'UPSTREAM_UNAVAILABLE', message: 'x' } }, 503) }); await assert.rejects(s.run(), (e) => e.code === 'UPSTREAM_UNAVAILABLE'); assert.equal(s.c.opened, 0);
   s = setup({ height: () => json({}) }); await assert.rejects(s.run(), expired); assert.equal(s.c.opened, 0);
+  // too few blocks left to sign, send and land
+  s = setup({ height: () => json({ blockHeight: 991 }) }); await assert.rejects(s.run(), expired); assert.equal(s.c.opened, 0);
+  s = setup({ height: () => json({ blockHeight: 990 }) }); await s.run(); assert.equal(s.c.opened, 1);
+  // the API does not know the seconds (null): the block height still decides
+  s = setup({ order: { signWithinSeconds: null }, height: () => json({ blockHeight: 1001 }) }); await assert.rejects(s.run(), expired); assert.equal(s.c.opened, 0);
+  s = setup({ order: { signWithinSeconds: null } }); await s.run(); assert.deepEqual(s.c, { asked: 1, opened: 1, orders: 1 });
   // an API that does not say the seconds yet: as before
   s = setup({ order: { signWithinSeconds: undefined } }); await s.run(); assert.deepEqual(s.c, { asked: 0, opened: 1, orders: 1 });
   // stopped while the order was shown
