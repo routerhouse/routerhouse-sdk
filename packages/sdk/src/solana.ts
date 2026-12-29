@@ -61,7 +61,7 @@ export function feePayerOf(tx: Uint8Array): string | null {
 
 function fromBase64(s: string): Uint8Array {
   const bin = (globalThis as { atob?: (x: string) => string }).atob;
-  if (bin) { const x = bin(s); const out = new Uint8Array(x.length); for (let i = 0; i < x.length; i++) out[i] = x.charCodeAt(i); return out; }
+  if (bin) return Uint8Array.from(bin(s), (c) => c.charCodeAt(0));
   const B = (globalThis as { Buffer?: { from(x: string, enc: string): Uint8Array } }).Buffer;
   if (B) return new Uint8Array(B.from(s, 'base64'));
   throw routerHouseError('No base64 decoder in this runtime', 'INTERNAL', 0);
