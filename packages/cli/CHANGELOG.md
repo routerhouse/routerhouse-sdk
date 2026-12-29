@@ -2,7 +2,9 @@
 
 ## 0.4.6
 
-- Version follows `@routerhouse/sdk` 0.4.6. No other change.
+- Version follows `@routerhouse/sdk` 0.4.6.
+- `routerhouse chains` says `orders paused, quotes on` or `quotes only` where a chain takes no orders.
+- README and help text name `@gullycore/cli` (it was `@gullylabs/core-cli`).
 
 ## 0.4.5
 

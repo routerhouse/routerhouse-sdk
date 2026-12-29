@@ -83,3 +83,18 @@ test('launchpad token, trades and candles read the launchpad data API (Solana to
   assert.ok(seen.some((x) => x.includes('/v1/launchpad/tokens/solana/MiNt/trades?limit=5')));
   assert.ok(seen.some((x) => x.includes('/v1/launchpad/tokens/8453/0xAbC/candles?interval=15m')));
 });
+
+test('chains says where orders are closed', async () => {
+  const list = [
+    { name: 'Base', chainId: 8453, family: 'evm', nativeToken: 'ETH', status: 'live', venues: 6, routerFeeBps: 15, ordersOpen: true, ordersPaused: null },
+    { name: 'Kinetiq Elysium', chainId: 99901, family: 'evm', nativeToken: 'HYPE', status: 'live', venues: 7, routerFeeBps: 15, ordersOpen: false, ordersPaused: { code: 'ROUTER_PAUSED', text: 'paused' } },
+    { name: 'Ethereum', chainId: 1, family: 'evm', nativeToken: 'ETH', status: 'live', venues: 5, routerFeeBps: 15, ordersOpen: false, ordersPaused: null },
+  ];
+  const l = [];
+  const rh = new RouterHouse({ fetch: async () => new Response(JSON.stringify({ chains: list }), { status: 200, headers: { 'content-type': 'application/json' } }) });
+  assert.equal(await run(['chains'], (x) => l.push(x), rh), 0);
+  const line = (n) => l.find((x) => x.startsWith(n));
+  assert.doesNotMatch(line('Base'), /orders|quotes/);
+  assert.match(line('Kinetiq Elysium'), /orders paused, quotes on$/);
+  assert.match(line('Ethereum'), /quotes only$/);
+});

@@ -76,14 +76,14 @@ npm install -g routerhouse      # or npx routerhouse ...
 npx routerhouse                 # mark, commands, docs link
 npx routerhouse doctor
 npx routerhouse chains
-npx routerhouse venues --chain elysium
+npx routerhouse venues --chain base
 npx routerhouse quote --chain base --in ETH --out USDC --amount 0.01
 npx routerhouse order --chain base --in USDC --out ETH --amount 5 --taker 0xYOUR_WALLET --dry-run   # your user's wallet address
 npx routerhouse status --chain base --tx 0x...
 npx routerhouse stocks list --chain robinhood          # tokenised stocks; whether stock orders are open
 npx routerhouse stocks quote --chain robinhood --token NVDA --usd 100
 npx routerhouse launchpad token --chain base --token 0x...   # a token's price, market cap, liquidity, volume (USD)
-npx routerhouse init --chain elysium
+npx routerhouse init --chain base
 npx routerhouse keys set < key.txt   # Railhaus key from stdin, never printed
 ```
 
@@ -91,7 +91,7 @@ npx routerhouse keys set < key.txt   # Railhaus key from stdin, never printed
 Chains come from the API (`routerhouse chains`); `--chain` takes a short name (`base`, `bnb`, `robinhood`, `elysium`,
 `anubis`, ...), a full name or an id, so a new chain works without a CLI update. `quote` prints the fair-price verdict and the safety checks under the venue comparison. `--json` on every command (plain, no colour, no hints). Key: `--api-key`, `ROUTERHOUSE_API_KEY`, `RAILHAUS_KEY` or the
 settings file. The CLI never signs, sends or holds a private key: `order` needs `--dry-run` and prints the unsigned
-transaction. To sign from a terminal, use `gullycore router swap` (@gullylabs/core-cli). Outside venues pass through the
+transaction. To sign from a terminal, use `gullycore router swap` (@gullycore/cli). Outside venues pass through the
 fill router contract (https://docs.routerhouse.xyz/fees/). Exit codes: 0 ok, 1 error, 2 usage, 75 try again later.
 
 

@@ -31,7 +31,7 @@ Without a key a small per-IP limit applies.
 
 The CLI only reads and never holds a private key. `order` needs `--dry-run` and prints the unsigned transaction (and
 any approval transactions first) for your wallet to sign. To sign from a terminal use `gullycore router swap` from
-`@gullylabs/core-cli`. `routerhouse venue check` opens with the venue registry (until then it says so, exit 75).
+`@gullycore/cli`. `routerhouse venue check` opens with the venue registry (until then it says so, exit 75).
 
 Colour only in a terminal; `--json`, `--no-color`, `NO_COLOR` or a pipe give plain output. Human output ends with a
 one-line `next:` hint. Exit codes: 0 ok, 1 error, 2 usage, 75 try again later (or not open yet).

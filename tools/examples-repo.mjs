@@ -143,20 +143,40 @@ export function readme(e, live) {
   ].join('\n');
 }
 
-/** Live and soon, from the RouterHouse feature manifest in .stack/snapshot.json (generated from the live API, gully-ops
- *  stack/routerhouse): never a hand-kept list. */
+/** Public words for the live features. The public snapshot names a feature by id and state only (gully-ops, 2026-12-28). */
+export const FEATURE_WORDS = {
+  solana: 'Solana quotes and orders (`chainId=solana`)',
+  'venue-compare': 'Every quote lists the venues the router compared',
+  'net-out-ranking': "Routes ranked on what is left after the route's network fee (`netOutAmount`)",
+  'fair-price-safety': 'Every quote and order says whether a fair-price reference exists and what the token checks found',
+  'fair-price-source': 'Every fair-price answer names its reference',
+  'market-closed': 'A stock token whose market is closed answers `MARKET_CLOSED` with the next open',
+  'batch-order': '`batch=true` answers approvals and swap as one wallet batch',
+  'private-mode': 'Private mode (`private=1` or `X-RouterHouse-Private`)',
+  webhooks: 'Signed order webhooks (EVM chains)',
+  'stocks-quote-only': "Tokenised stocks: every quote is checked against the stock's reference price",
+  'orca-off': 'Orca Whirlpools is not routed on Solana',
+  'order-stream': 'WebSocket order stream (`wss://api.routerhouse.xyz/v1/stream`, EVM chains)',
+  'exact-out': 'Exact output (`amountOut`) on EVM chains',
+  recipients: 'Pay up to 50 recipients from the output in one wallet batch (EVM chains)',
+  'hosted-mcp': 'Hosted MCP server for AI agents (https://mcp.routerhouse.xyz/mcp), unsigned orders only',
+};
+
+/** What is live, from the RouterHouse feature manifest in .stack/snapshot.json (generated from the live API, gully-ops
+ *  stack/routerhouse). A live feature without public words stops the build. */
 export function liveSoon(snap = JSON.parse(readFileSync(join(root, '.stack/snapshot.json'), 'utf8'))) {
-  const f = snap.routerhouse?.features ?? [];
+  const f = (snap.routerhouse?.features ?? []).filter((x) => x.state === 'live');
+  const none = f.filter((x) => !FEATURE_WORDS[x.id]);
+  if (none.length) throw new Error(`FEATURE_WORDS has no words for: ${none.map((x) => x.id).join(', ')}`);
   const cell = (t) => String(t).replace(/\|/g, '\\|');
   return [
-    '## Live today and soon',
+    '## Live today',
     '',
     'From the RouterHouse feature manifest, which is generated from the live API ([`GET /v1/chains`](https://api.routerhouse.xyz/v1/chains), [OpenAPI](https://api.routerhouse.xyz/openapi.json)) at each release.',
     '',
     '| | Feature |',
     '|---|---|',
-    ...f.filter((x) => x.state === 'live').map((x) => `| **Live** | ${cell(x.title)} |`),
-    ...f.filter((x) => x.state !== 'live').map((x) => `| Soon | ${cell(x.title)} |`),
+    ...f.map((x) => `| **Live** | ${cell(FEATURE_WORDS[x.id])} |`),
     '',
   ];
 }
