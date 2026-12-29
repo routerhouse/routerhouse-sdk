@@ -1,3 +1,4 @@
+import { headerCuts } from './header-cuts.mjs';
 import { createHash } from 'node:crypto';
 // The live demos (demo.routerhouse.xyz): what must stay true of the example folders it is built from.
 import test from 'node:test';
@@ -195,6 +196,13 @@ test('fonts: subset files, swap with metric-matched fallbacks, the page head wai
   assert.match(readFileSync(ex('demo-kit/demo.css'), 'utf8'), /html:not\(\.rh-fonts\) \.pghead\{visibility:hidden/);
 });
 
+test('demos-check finds where to cut the header in the header itself, whatever its menu; a header it cannot read is an error', () => {
+  const c = headerCuts(CHROME.header), body = CHROME.header; assert.ok(c.length >= 7); assert.equal(new Set(c.map((x) => x.at)).size, c.length, 'no place twice');
+  for (const x of c.filter((y) => !y.name.startsWith('inside'))) assert.equal(body[x.at], '<', x.name);
+  assert.ok(body.slice(0, c.find((x) => x.name.startsWith('after button 1')).at).trimEnd().endsWith('</a>'), 'Open app has arrived, the next button has not');
+  const page = headerCuts(`<!doctype html><body><p>before</p>${body}<main></main>`); assert.deepEqual(page, c, 'the same places in a whole page');
+  for (const bad of ['<p>no header</p>', body.replace('rh-top-act', 'x'), body.replace('id="rh-sheet"', '')]) assert.throws(() => headerCuts(bad));
+});
 test('the header and footer are the ones of every RouterHouse site: the generated files, unchanged, and no second copy in ui.js', () => {
   const dir = ex('demo-kit/chrome'); const sums = readFileSync(join(dir, 'SHA256SUMS'), 'utf8').trim().split('\n').map((l) => l.split('  '));
   assert.ok(sums.length >= 10);
