@@ -115,7 +115,7 @@ export async function executeSolanaOrder(client: RouterHouse, wallet: StandardSo
   const order = await client.order({ ...params, chainId: 'solana', taker: account.address } as SolanaOrderParams, opts.signal);
   const gone = timer();
   assertNoIssues(order);
-  if (!order.transaction) throw routerHouseError('RouterHouse built no transaction for this order', 'NO_ROUTE', 0);
+  if (!order.transaction) throw routerHouseError('RouterHouse built no transaction', 'NO_ROUTE', 0);
   const bytes = fromBase64(order.transaction);
   // The transaction must be paid and signed by the account the order was asked for, never by another one.
   if (feePayerOf(bytes) !== account.address) throw routerHouseError('The transaction is paid by another account', 'UNSAFE_ORDER', 0);
