@@ -665,26 +665,28 @@ type LaunchpadTrades struct {
 	HistoryFrom   *string                      `json:"historyFrom,omitempty"`
 	NewestTradeAt *string                      `json:"newestTradeAt,omitempty"`
 	Behind        bool                         `json:"behind,omitempty"`
+	Gaps          []map[string]json.RawMessage `json:"gaps,omitempty"`
 	Notes         []string                     `json:"notes,omitempty"`
 }
 
 // LaunchpadCandles is the LaunchpadCandles schema of the RouterHouse Order API.
 type LaunchpadCandles struct {
-	Pending       bool                `json:"pending,omitempty"`
-	PriceRule     int64               `json:"priceRule,omitempty"`
-	PriceThin     bool                `json:"priceThin,omitempty"`
-	Complete      bool                `json:"complete,omitempty"`
-	IncompleteWhy string              `json:"incompleteWhy,omitempty"`
-	ChainID       json.RawMessage     `json:"chainId,omitempty"`
-	Address       string              `json:"address,omitempty"`
-	Interval      string              `json:"interval,omitempty"`
-	PriceIn       string              `json:"priceIn,omitempty"`
-	Candles       [][]json.RawMessage `json:"candles,omitempty"`
-	Source        string              `json:"source,omitempty"`
-	HistoryFrom   *string             `json:"historyFrom,omitempty"`
-	NewestTradeAt *string             `json:"newestTradeAt,omitempty"`
-	Behind        bool                `json:"behind,omitempty"`
-	Notes         []string            `json:"notes,omitempty"`
+	Pending       bool                         `json:"pending,omitempty"`
+	PriceRule     int64                        `json:"priceRule,omitempty"`
+	PriceThin     bool                         `json:"priceThin,omitempty"`
+	Complete      bool                         `json:"complete,omitempty"`
+	IncompleteWhy string                       `json:"incompleteWhy,omitempty"`
+	ChainID       json.RawMessage              `json:"chainId,omitempty"`
+	Address       string                       `json:"address,omitempty"`
+	Interval      string                       `json:"interval,omitempty"`
+	PriceIn       string                       `json:"priceIn,omitempty"`
+	Candles       [][]json.RawMessage          `json:"candles,omitempty"`
+	Source        string                       `json:"source,omitempty"`
+	HistoryFrom   *string                      `json:"historyFrom,omitempty"`
+	NewestTradeAt *string                      `json:"newestTradeAt,omitempty"`
+	Behind        bool                         `json:"behind,omitempty"`
+	Gaps          []map[string]json.RawMessage `json:"gaps,omitempty"`
+	Notes         []string                     `json:"notes,omitempty"`
 }
 
 // SolanaTokenFacts is the SolanaTokenFacts schema of the RouterHouse Order API.
@@ -1488,7 +1490,7 @@ func (p LaunchpadTokenParams) values() url.Values {
 	return q
 }
 
-// GetLaunchpadToken: Launchpad kit: token page data. What a token page shows, from one call: name, symbol, logo, USD price, market cap, liquidity (thin = under $500), 24 h volume and trade count from the trades read, 24 h change, the market the trades come from, launchpad curve state, and coverage (historyFrom says where the trade data starts). links.page is the public token page (app.routerhouse.xyz/token/<chain>/<address>/, indexable, its share card is .../card.png, a 1200 x 630 PNG); tradesRead counts the trades read so far. Trades are read from the chain on the first ask for a token and extended while it keeps being asked for; holders are not read yet (null). A value that cannot be read is null. The answer waits for every part, up to its time limit. With partial=1 it comes within about 1.5 seconds: with pending = true a part is still being read (parts names it) or the markets are still being looked for (coverage.state = reading); ask again after a second or two. coverage.state is read, reading, curve-not-read (the token sits on a launchpad curve that is not read: coverage.launchpad names it) or no-market; unless it is read or reading, coverage carries requestId, requestUrl and checkUrl to ask for the launchpad to be added. Launchpad data reads have a fair-use limit per key or address and per browser origin (429 LAUNCHPAD_FAIR_USE with Retry-After); first reads of new tokens count more. priceRule: 2 = prices from trades follow this rule: only trades of $1 or more in pools holding at least $500 set a price (launch curves always count, because their price is a formula; a pool whose depth cannot be read, such as Uniswap v4, counts only while no pool known to be deep trades; a coin with only thin pools is priced from its deepest one). priceThin: true = no trading curve and no pool known to hold $500 stands behind the price. Volume counts every trade with a dollar value. The field is left out while the stored prices of a coin are not checked yet.
+// GetLaunchpadToken: Launchpad kit: token page data. What a token page shows, from one call: name, symbol, logo, USD price, market cap, liquidity (thin = under $500), 24 h volume and trade count from the trades read, 24 h change, the market the trades come from, launchpad curve state, and coverage (historyFrom says where the trade data starts). links.page is the public token page (app.routerhouse.xyz/token/<chain>/<address>/, indexable, its share card is .../card.png, a 1200 x 630 PNG); tradesRead counts the trades read so far. Trades are read from the chain on the first ask for a token and extended while it keeps being asked for; holders are not read yet (null). A value that cannot be read is null. The answer waits for every part, up to its time limit. With partial=1 it comes within about 1.5 seconds: with pending = true a part is still being read (parts names it) or the markets are still being looked for (coverage.state = reading); ask again after a second or two. coverage.state is read, reading, curve-not-read (the token sits on a launchpad curve that is not read: coverage.launchpad names it) or no-market; unless it is read or reading, coverage carries requestId, requestUrl and checkUrl to ask for the launchpad to be added. Launchpad data reads have a fair-use limit per key or address and per browser origin (429 LAUNCHPAD_FAIR_USE with Retry-After); first reads of new tokens count more. priceRule: 2 = prices from trades follow this rule: only trades of $1 or more in pools holding at least $500 set a price (launch curves always count, because their price is a formula; a pool whose depth cannot be read, such as Uniswap v4, counts only while no pool known to be deep trades; a coin with only thin pools is priced from its deepest one; a trade more than 10 times away from the pool's own price after it sets no price, and then its priceUsd is null). priceThin: true = no trading curve and no pool known to hold $500 stands behind the price. Volume counts every trade with a dollar value. The field is left out while the stored prices of a coin are not checked yet.
 func (c *Client) GetLaunchpadToken(ctx context.Context, chain string, address string, p LaunchpadTokenParams) (*LaunchpadToken, error) {
 	var out LaunchpadToken
 	if err := c.do(ctx, http.MethodGet, "/v1/launchpad/tokens/"+url.PathEscape(chain)+"/"+url.PathEscape(address), p.values(), nil, &out); err != nil {

@@ -2,7 +2,7 @@
 
 ## 0.4.6
 
-- Version follows `@routerhouse/sdk` 0.4.6. No other change.
+- Version follows `@routerhouse/sdk` 0.4.6. The README says where orders are open.
 
 ## 0.4.5
 

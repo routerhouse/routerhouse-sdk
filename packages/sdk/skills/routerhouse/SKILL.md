@@ -1,6 +1,6 @@
 ---
 name: routerhouse
-description: Quote swaps, compare venues and build UNSIGNED swap orders with RouterHouse by Gully Core (api.routerhouse.xyz) on Base, BNB Chain, Robinhood Chain, Kinetiq Elysium, Anubis and Solana. Use when the user wants a swap quote, a venue comparison, a ready-to-sign swap transaction for their own wallet, the status of a sent swap, order webhooks, or to embed the RouterHouse swap widget in a page.
+description: Quote swaps, compare venues and build UNSIGNED swap orders with RouterHouse by Gully Core (api.routerhouse.xyz) on Base, BNB Chain, Robinhood Chain and Solana, plus quotes on Kinetiq Elysium and Ethereum. Use when the user wants a swap quote, a venue comparison, a ready-to-sign swap transaction for their own wallet, the status of a sent swap, order webhooks, or to embed the RouterHouse swap widget in a page.
 license: MIT
 compatibility: Needs network access to https://api.routerhouse.xyz. The helper script needs Node 18 or newer.
 metadata:
@@ -38,7 +38,8 @@ never sign.
 ## Chains
 
 Read the live list first: `GET https://api.routerhouse.xyz/v1/chains`. Today it answers Base `8453`, BNB Chain
-`56`, Robinhood Chain `4663`, Kinetiq Elysium `99901`, Anubis `6714` and Solana (`chainId=solana`). Router fee:
+`56`, Robinhood Chain `4663`, Kinetiq Elysium `99901` (swaps paused, quotes only), Anubis `6714` (connected, no pool to swap in yet), Ethereum `1` (quotes only for now) and Solana
+(`chainId=solana`). `ordersOpen` on each chain says whether orders are open; a pair without a pool answers `NO_ROUTE`. Router fee:
 0.15 % on fills at outside venues, 0 on Gully Core pools (`routerFeeBps` in the answer is the source of truth).
 
 ## Endpoints (all GET, CORS open, no key needed to try)
@@ -51,7 +52,7 @@ Read the live list first: `GET https://api.routerhouse.xyz/v1/chains`. Today it 
 | `/v1/order?...&taker=0x...` | the same quote plus the unsigned transaction |
 | `/v1/status/{tx}?chainId=` | `pending`, `success`, `reverted` or `not_found` |
 | `/v1/stocks?chainId=`, `/v1/stocks/quote` | tokenised stocks: list (with `tradable`) and quote |
-| `/v1/tokens/search?chainId=&q=` | find a token by name, symbol or address |
+| `/v1/tokens/search?chainId=&q=` | find a listed token by name or symbol, or any token by address (new coins are not always found by name) |
 | `/v1/safety/{chainId}/{token}` | automatic checks of one token (never a statement that it is safe) |
 | `/v1/prices?chainId=&tokens=` | prices from RouterHouse's references |
 | `/openapi.json` | OpenAPI 3.1, the full contract |
@@ -100,7 +101,7 @@ webhooks from a server or the dashboard at https://app.routerhouse.xyz/dashboard
 @routerhouse/widget`, then `import '@routerhouse/widget'`), or load the published file:
 
 ```html
-<script src="https://unpkg.com/@routerhouse/widget@0.2.0/dist/routerhouse-widget.js" defer></script>
+<script src="https://unpkg.com/@routerhouse/widget@0.4.5/dist/routerhouse-widget.js" defer></script>
 <routerhouse-swap chain="8453" theme="dark"></routerhouse-swap>
 ```
 
@@ -113,7 +114,7 @@ wallet signs. Details: https://docs.routerhouse.xyz/widget/
 - MCP server (hosted, nothing to install): `https://mcp.routerhouse.xyz/mcp`, e.g.
   `claude mcp add --transport http routerhouse https://mcp.routerhouse.xyz/mcp`. Tools: `chains`, `venues`, `quote`,
   `explain_route`, `build_order` (unsigned orders only), `order_status`, `parse_order`.
-- SDK and CLI on npm (version 0.2.0): `npm install @routerhouse/sdk`, `npx routerhouse quote ...`,
+- SDK and CLI on npm: `npm install @routerhouse/sdk`, `npx routerhouse quote ...`,
   `npx @routerhouse/mcp` (stdio MCP server), `npm create routerhouse@latest my-app`. Source:
   https://github.com/routerhouse/routerhouse-sdk.
 - Docs: https://docs.routerhouse.xyz/ · API reference: https://docs.routerhouse.xyz/api-reference/ ·

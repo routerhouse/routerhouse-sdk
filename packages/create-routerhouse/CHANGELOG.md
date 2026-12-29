@@ -2,7 +2,8 @@
 
 ## 0.4.6
 
-- Version follows `@routerhouse/sdk` 0.4.6. No other change.
+- Version follows `@routerhouse/sdk` 0.4.6.
+- README: the quickstart names `npm install`; the first template uses @routerhouse/sdk.
 
 ## 0.4.5
 

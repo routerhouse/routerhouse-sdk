@@ -12,6 +12,8 @@
 - openapi.json and the Go and Python clients regenerated from the live API.
 - `tokenFacts(chainId, address, signal, true)` sends the API's `?partial=1` (EVM chains): the answer comes within about a second with the parts read so far, `pending` is true and `parts.<name>.state` says `not-read-yet` for a part still on its way.
 - Types for what the API now sends: `parts`, `pending`, `fullyDiluted`, `totalSupply`, `supplyWithoutBurned`, `supplyBlock` and a typed `marketCap` on coin facts; `priceRule`, `priceThin`, `behind`, `newestTradeAt`, `complete` on the launchpad reads; `VenueList.orderPrograms`.
+- New fields on Solana launchpad reads: `gaps` on trades and candles (times whose trades are not all read yet), and a typed `liquidity` on the token answer with `pools`, `poolsRead` and `readAt`.
+- README and description: swaps on Kinetiq Elysium are paused, so it is not in the list of chains to swap on. Only quotes are on there. Ethereum is quotes only. Anubis is connected and has no pool yet, so it is off the list too.
 
 ## 0.4.5
 

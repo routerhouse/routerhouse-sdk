@@ -647,7 +647,8 @@ export interface LaunchpadToken {
   supplyWithoutBurned?: number | null;
   /** The block (Solana: slot) both supplies were read at. */
   supplyBlock?: number | null;
-  liquidity?: Record<string, unknown> | null;
+  /** null = no pool balance is read yet, never 0. */
+  liquidity?: LaunchpadLiquidity | null;
   /** usd is the whole volume, or null (never 0) while the last 24 hours are not fully known; atLeastUsd is shown with the words "at least". */
   volume24h?: Record<string, unknown> | null;
   /** What change24hPct compares: trades of the last 24 hours, or prices RouterHouse sampled 20 to 30 hours ago and now. */
@@ -661,6 +662,27 @@ export interface LaunchpadToken {
   links?: Record<string, unknown>;
   updatedAt?: string;
   notes?: string[];
+}
+
+/** The liquidity of a token answer. */
+export interface LaunchpadLiquidity {
+  usd?: number;
+  /** true = under $500. */
+  thin?: boolean;
+  text?: string | null;
+  /** Solana, for a coin with pools outside DEEP: how many pools are in the sum. */
+  pools?: number;
+  /** How many markets are read for the coin. */
+  poolsRead?: number;
+  /** The oldest of those reads (ISO time). */
+  readAt?: string;
+  [k: string]: unknown;
+}
+
+/** A time in which the trades of at least one pool are not read yet (ISO times). */
+export interface LaunchpadGap {
+  from?: string;
+  to?: string;
 }
 
 /** One trade of a token (GET /v1/launchpad/tokens/{chain}/{address}/trades). */
@@ -707,6 +729,8 @@ export interface LaunchpadTrades {
   source?: string;
   market?: Record<string, unknown> | null;
   historyFrom?: string | null;
+  /** Solana only: times whose trades are not all read yet, oldest first. Empty = no gap in this answer. */
+  gaps?: LaunchpadGap[];
   notes?: string[];
 }
 
@@ -818,6 +842,8 @@ export interface LaunchpadCandles {
   candles?: Array<Array<number | null>>;
   source?: 'trades' | 'samples' | 'none';
   historyFrom?: string | null;
+  /** Solana only: times whose trades are not all read yet, oldest first. Empty = no gap in this answer. */
+  gaps?: LaunchpadGap[];
   notes?: string[];
 }
 
