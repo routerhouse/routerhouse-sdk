@@ -49,6 +49,9 @@ The RouterHouse MCP server: swap quotes with the venue comparison, venues, trans
 for AI agents, on Base, BNB Chain, Robinhood Chain, Kinetiq Elysium, Anubis and Solana. It runs on your own computer.
 It never signs, never sends and never takes a private key: every transaction it builds is for the user's own wallet.
 
+Quotes work on every chain. Orders are open where `GET /v1/chains` says `ordersOpen`. Orders on Kinetiq Elysium are
+closed for now (`ordersPaused`; an order there answers `ROUTER_PAUSED`), and Ethereum is quotes only.
+
 <!-- rh:whats-new -->
 **New in 0.2.0** (the first release on npm): released together with @routerhouse/sdk 0.2.0. Runs on your own
 computer (`routerhouse mcp`), and hosted at `https://mcp.routerhouse.xyz/mcp`. See the [changelog](CHANGELOG.md).

@@ -48,6 +48,9 @@
 One swap API for Base, BNB Chain, Robinhood Chain, Kinetiq Elysium, Anubis and Solana: get a quote with every venue
 compared, then an order for your user's own wallet to sign.
 
+Quotes work on every chain. Orders are open where `GET /v1/chains` says `ordersOpen`. Orders on Kinetiq Elysium are
+closed for now (`ordersPaused`; an order there answers `ROUTER_PAUSED`), and Ethereum is quotes only.
+
 <!-- rh:whats-new -->
 **New in 0.2.0** (the first release on npm): a client method for every live API path, wallet adapters
 (`@routerhouse/sdk/viem`, `/ethers`, `/solana`, `/extra`), typed error classes, retries that follow `Retry-After`,

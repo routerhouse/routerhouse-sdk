@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // routerhouse (alias rh): the RouterHouse command line. Reads only: it never signs or sends and never holds a private
 // key. `order --dry-run` prints the transaction for you to sign in your wallet (to sign from a terminal, use
-// `gullycore router swap` from @gullylabs/core-cli).
+// `gullycore router swap` from @gullycore/cli).
 import { readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { RouterHouse, RouterHouseError, SignedOrders, type Quote, resolveSolanaToken, SOLANA_TOKENS, resolveToken, tokensFor, chainName, parseUnits, formatUnits, bps, FALLBACK_CHAINS, DEFAULT_BASE_URL, type Address, type Hex, type ChainIdentity, type LaunchpadChain, type LaunchpadInterval } from '@routerhouse/sdk';
@@ -12,7 +12,7 @@ export const VERSION: string = (() => {
   try { return JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version as string; } catch { return '0.0.0'; }
 })();
 
-/** The venue-kind words, as `gullycore router venues` writes them (@gullylabs/core-cli, commands/router.ts). */
+/** The venue-kind words, as `gullycore router venues` writes them (@gullycore/cli, commands/router.ts). */
 export const KIND_WORDS: Readonly<Record<string, string>> = {
   'gullycore-cl': 'Gully Core pools (price range)',
   'gullycore-bin': 'Gully Core pools (bins)',
@@ -214,7 +214,7 @@ export async function run(argv: string[], outOrEnv?: ((s: string) => void) | Run
       chainsMemo = evmOnly(c);
       if (json) return out(JSON.stringify(c, null, 2)), 0;
       head();
-      for (const x of c) out(`${x.name.padEnd(16)} ${String(x.chainId).padEnd(6)} ${String(x.status ?? '-').padEnd(11)} venues ${String(x.venues ?? '-').padEnd(3)} router fee ${bps(x.routerFeeBps)} (0 on Gully Core pools)`);
+      for (const x of c) out(`${x.name.padEnd(16)} ${String(x.chainId).padEnd(6)} ${String(x.status ?? '-').padEnd(11)} venues ${String(x.venues ?? '-').padEnd(3)} router fee ${bps(x.routerFeeBps)} (0 on Gully Core pools)${x.ordersPaused ? '  orders paused, quotes on' : x.ordersOpen === false ? '  quotes only' : ''}`);
       out(muted(st, 'Fees and the fill router: https://docs.routerhouse.xyz/fees/'));
       next('routerhouse venues --chain <name>');
       return 0;
