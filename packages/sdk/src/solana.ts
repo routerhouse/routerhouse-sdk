@@ -91,7 +91,7 @@ async function assertAlive(client: RouterHouse, { signWithinSeconds: s, lastVali
   const alive = () => gone() < s * 1000;
   // not read, or no number: not alive
   if (!alive() || (last != null && !((await (client as unknown as { get(path: string, signal?: AbortSignal): Promise<{ blockHeight: number }> }).get('/v1/chains/solana/height', signal)).blockHeight < last)) || !alive())
-    throw routerHouseError('The time to sign this order is over. Ask for a new one.', 'ORDER_EXPIRED', 0, { lastValidBlockHeight: last });
+    throw routerHouseError('This order is over. Ask for a new one.', 'ORDER_EXPIRED', 0, { lastValidBlockHeight: last });
 }
 
 /**
