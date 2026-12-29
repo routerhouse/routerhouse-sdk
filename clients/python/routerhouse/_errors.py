@@ -28,7 +28,7 @@ class RateLimitedError(RouterHouseError):
 
 
 class BusyError(RouterHouseError):
-    """503 BUSY: RouterHouse is at capacity for a moment."""
+    """503 BUSY: ask again after `retry_after` seconds. It never means "no route"."""
 
 
 class AuthError(RouterHouseError):
@@ -88,13 +88,13 @@ ERROR_CLASSES: Dict[str, Type[RouterHouseError]] = {
                                     "TOO_MANY_WALLETS", "TOO_MANY_ENDPOINTS", "DUPLICATE_ENDPOINT", "ALERTS_OFF", "FOLLOWS_OFF", "STREAM_OFF", "XCHAIN_OVER_LIMIT",
                                     "XCHAIN_HYPE_ONLY", "XCHAIN_ASSET_NOT_ACCEPTED", "XCHAIN_AMOUNT_TOO_SMALL", "XCHAIN_LEG_REFUSED",
                                     "RECIPIENTS_EXCEED_MIN_OUT", "NOT_SUPPORTED")},
-    **{c: NoRouteError for c in ("NO_ROUTE", "EXACT_OUT_NOT_REACHED", "VENUE_NOT_AVAILABLE", "VENUE_FILTER_NOT_BUILDABLE", "NO_STOCKS", "NO_PRICE")},
+    **{c: NoRouteError for c in ("NO_ROUTE", "ROUTE_NOT_FOUND", "EXACT_OUT_NOT_REACHED", "VENUE_NOT_AVAILABLE", "VENUE_FILTER_NOT_BUILDABLE", "NO_STOCKS", "NO_PRICE")},
     **{c: PriceRefusedError for c in ("FAIR_PRICE_REFUSED", "PRICE_IMPACT_TOO_HIGH", "XCHAIN_PRICE_STALE", "XCHAIN_PRICE_UNAVAILABLE")},
     **{c: StockClosedError for c in ("STOCK_TRADING_CLOSED", "MARKET_CLOSED", "STOCK_EXCLUDED", "STOCK_CHECK_UNAVAILABLE")},
     "INSUFFICIENT_BALANCE": InsufficientBalanceError,
     "INSUFFICIENT_GAS": InsufficientGasError,
     **{c: NotFoundError for c in ("NOT_FOUND", "TOKEN_NOT_FOUND", "UNSUPPORTED_CHAIN")},
-    **{c: UpstreamError for c in ("UPSTREAM_UNAVAILABLE", "VENUE_UNAVAILABLE", "UPSTREAM_ERROR", "RPC_UNAVAILABLE", "KEYCHECK_DOWN", "STATE_UNREADABLE", "ROUTER_PAUSED", "SIMULATION_FAILED",
+    **{c: UpstreamError for c in ("UPSTREAM_UNAVAILABLE", "SOLANA_UNAVAILABLE", "SOLANA_TOO_FAST", "NO_ROUTE_NOW", "VENUE_UNAVAILABLE", "UPSTREAM_ERROR", "RPC_UNAVAILABLE", "KEYCHECK_DOWN", "STATE_UNREADABLE", "ROUTER_PAUSED", "SIMULATION_FAILED",
                                   "XCHAIN_FEE_UNKNOWN", "INTERNAL")},
     **{c: NetworkError for c in ("NETWORK", "TIMEOUT")},
     **{c: NotOpenYetError for c in ("NOT_OPEN_YET", "NOT_SUPPORTED_YET", "XCHAIN_NOT_DEPLOYED")},

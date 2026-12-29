@@ -1,5 +1,10 @@
 # Changelog: @routerhouse/sdk
 
+## Next
+
+- `ROUTE_NOT_FOUND` (Solana) is a `NoRouteError`; `SOLANA_UNAVAILABLE`, `SOLANA_TOO_FAST` and `NO_ROUTE_NOW` are `UpstreamError` and retryable. They used to be plain `RouterHouseError`.
+- `BUSY` now also comes for Solana when a search could not be finished. It carries `retryAfter`; `NoRouteError` is only raised when the search finished.
+
 ## 0.4.6
 
 - `quoteStream()` in its own entry `@routerhouse/sdk/quote-stream`: live quotes over `GET /v1/quote/stream`. The main bundle does not grow. `quoteQuery()` builds the same request for your own client.
