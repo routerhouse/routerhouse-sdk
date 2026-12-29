@@ -196,7 +196,12 @@ export interface SolanaQuote {
 export interface SolanaOrder extends SolanaQuote {
   /** Base64 versioned transaction for the taker to sign. RouterHouse never signs. */
   transaction: string | null;
+  /** The last block that can hold this transaction. */
   lastValidBlockHeight?: number | null;
+  /** Sign and send before this time (ISO). null = not known. */
+  expiresAt?: string | null;
+  /** The same as whole seconds from when the answer left: use it for a countdown, a wrong clock on the device does not matter. */
+  signWithinSeconds?: number | null;
   /** Only when closeInputAccount was asked for: whether the input token account is closed, the deposit returned, or why not. */
   closeAccount?: SolanaCloseAccount;
   /** Only when the route opens new token accounts for a hop: which, and the SOL deposit put into them (see notes). */

@@ -1,5 +1,10 @@
 # Changelog: @routerhouse/sdk
 
+## Next
+
+- A Solana order can be signed for about 28 seconds. `executeSolanaOrder()` now checks that just before the wallet opens, by the time and by the block height, and rejects with `ORDER_EXPIRED` instead of handing over an order that can no longer land. It never asks for a new order on its own: show the new amounts first.
+- `onStep` may return a promise; the wallet opens when it resolves. Types: `SolanaOrder.signWithinSeconds`, `SolanaOrder.expiresAt`.
+
 ## 0.4.6
 
 - `quoteStream()` in its own entry `@routerhouse/sdk/quote-stream`: live quotes over `GET /v1/quote/stream`. The main bundle does not grow. `quoteQuery()` builds the same request for your own client.
