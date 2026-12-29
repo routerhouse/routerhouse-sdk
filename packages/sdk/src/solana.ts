@@ -79,20 +79,19 @@ export interface ExecuteSolanaOptions {
   options?: { skipPreflight?: boolean; maxRetries?: number };
 }
 
-/** ms since `t0`, by the clock that moved more: one can stop while a phone sleeps, the other can be set back. */
-const clocks = (): [number, number] => [Date.now(), (globalThis as { performance?: { now(): number } }).performance?.now() ?? 0];
-const since = (t0: [number, number]): number => { const t = clocks(); return Math.max(t[0] - t0[0], t[1] - t0[1]); };
+/** ms gone by, by the clock that moved more: one can stop while a phone sleeps, the other can be set back. */
+const timer = () => {
+  const p = globalThis.performance, d = Date.now(), t = p.now();
+  return () => Math.max(Date.now() - d, p.now() - t);
+};
 
 /** Throws ORDER_EXPIRED when the order's time is over or the chain is past its last block. An API without the seconds: no check. */
-async function assertAlive(client: RouterHouse, order: SolanaOrder, answered: [number, number], signal?: AbortSignal): Promise<void> {
-  const s = order.signWithinSeconds; const last = order.lastValidBlockHeight;
-  if (typeof s !== 'number') return;
-  const over = () => routerHouseError('The time to sign this order is over. Ask for a new one.', 'ORDER_EXPIRED', 0, { lastValidBlockHeight: last ?? null });
-  if (since(answered) >= s * 1000) throw over();
-  if (typeof last === 'number') {
-    const h = await (client as unknown as { get(path: string, signal?: AbortSignal): Promise<{ blockHeight?: unknown }> }).get('/v1/chains/solana/height', signal);
-    if (typeof h?.blockHeight !== 'number' || h.blockHeight >= last || since(answered) >= s * 1000) throw over();
-  }
+async function assertAlive(client: RouterHouse, { signWithinSeconds: s, lastValidBlockHeight: last }: SolanaOrder, gone: () => number, signal?: AbortSignal): Promise<void> {
+  if (s == null) return;
+  const alive = () => gone() < s * 1000;
+  // not read, or no number: not alive
+  if (!alive() || (last != null && !((await (client as unknown as { get(path: string, signal?: AbortSignal): Promise<{ blockHeight: number }> }).get('/v1/chains/solana/height', signal)).blockHeight < last)) || !alive())
+    throw routerHouseError('The time to sign this order is over. Ask for a new one.', 'ORDER_EXPIRED', 0, { lastValidBlockHeight: last });
 }
 
 /**
@@ -113,14 +112,14 @@ export async function executeSolanaOrder(client: RouterHouse, wallet: StandardSo
   if (account.chains && account.chains.length && !account.chains.includes(SOLANA_MAINNET)) throw routerHouseError('The wallet account is not on Solana mainnet', 'UNSAFE_ORDER', 0);
 
   const order = await client.order({ ...params, chainId: 'solana', taker: account.address } as SolanaOrderParams, opts.signal);
-  const answered = clocks();
+  const gone = timer();
   assertNoIssues(order);
   if (!order.transaction) throw routerHouseError('RouterHouse built no transaction for this order', 'NO_ROUTE', 0);
   const bytes = fromBase64(order.transaction);
   // The transaction must be paid and signed by the account the order was asked for, never by another one.
   if (feePayerOf(bytes) !== account.address) throw routerHouseError('The transaction is paid by another account', 'UNSAFE_ORDER', 0);
   await opts.onStep?.({ kind: 'swap', order });
-  await assertAlive(client, order, answered, opts.signal);
+  await assertAlive(client, order, gone, opts.signal);
   if (opts.signal?.aborted) throw opts.signal.reason ?? new Error('aborted');
   const [res] = await feature.signAndSendTransaction({ account, transaction: bytes, chain: SOLANA_MAINNET, ...(opts.options ? { options: opts.options } : {}) });
   if (!res?.signature) throw routerHouseError('The wallet returned no signature', 'SIMULATION_FAILED', 0);
