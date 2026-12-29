@@ -2,9 +2,9 @@
   "$comment": "Written by tools/sync-skill.mjs. Do not edit skills/routerhouse/ by hand.",
   "repo": "gully-labs/gully-agent-skills",
   "path": "packs/routerhouse/skills/routerhouse/",
-  "commit": "3228915398361b7c63915509b2246c2f83314f55",
+  "commit": "8fed7f516c3126ad49971d637790eeb0f2939ee5",
   "files": {
-    "SKILL.md": "5c1704c495594494794453990ecf10afe9eaf8d0a7953f9005a31fb3012040c6",
+    "SKILL.md": "204e88f14ea72b28847158de31845fdd18f61feb9a38b59e29f11ae2a323b5dc",
     "scripts/quote.mjs": "e4373bbce77252cec05911c29b44f26919538faf5e7d97e76cea8a4f5bccdcbf"
   }
 }

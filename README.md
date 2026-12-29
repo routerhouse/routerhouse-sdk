@@ -44,7 +44,7 @@
 
 # RouterHouse SDK
 
-Developer kit for **RouterHouse by Gully Core**: one swap API for Base, BNB Chain, Robinhood Chain, Solana and Anubis. Free to integrate. Every quote lists the venues it compared. RouterHouse never signs: transactions go to your
+Developer kit for **RouterHouse by Gully Core**: one swap API for Base, BNB Chain, Robinhood Chain and Solana. Free to integrate. Every quote lists the venues it compared. RouterHouse never signs: transactions go to your
 user's own wallet.
 
 <!-- rh:art (shared: tools/readmes.mjs) -->
@@ -75,7 +75,7 @@ user's own wallet.
 
 | | Feature | What |
 |---|---|---|
-| **Live** | Chains | Base, BNB Chain, Robinhood Chain, Solana and Anubis (`GET /v1/chains`); swaps on Kinetiq Elysium are paused, quotes only |
+| **Live** | Chains | Base, BNB Chain, Robinhood Chain and Solana (`GET /v1/chains`); Anubis is connected and waits for its first pool; swaps on Kinetiq Elysium are paused, quotes only |
 | **Live** | Venue comparison | Every quote lists the venues it compared, ranked on `netOutAmount`: what you receive after that route's network fee |
 | **Live** | Price and token checks | Every quote says if a fair price was found and what the token checks saw, before anyone signs |
 | **Live** | Unsigned orders | Simulated first; your user signs in their own wallet. `batch=true` returns approvals and the swap as one batch |

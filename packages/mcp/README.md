@@ -46,7 +46,7 @@
 # @routerhouse/mcp
 
 The RouterHouse MCP server: swap quotes with the venue comparison, venues, transaction status and **unsigned** orders
-for AI agents, on Base, BNB Chain, Robinhood Chain, Anubis and Solana. It runs on your own computer.
+for AI agents, on Base, BNB Chain, Robinhood Chain and Solana. It runs on your own computer.
 It never signs, never sends and never takes a private key: every transaction it builds is for the user's own wallet.
 
 Orders are open where `GET /v1/chains` says `ordersOpen`. Swaps on Kinetiq Elysium are paused (`ordersPaused`; an order

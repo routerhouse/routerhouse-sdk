@@ -45,7 +45,7 @@
 
 # @routerhouse/sdk
 
-One swap API for Base, BNB Chain, Robinhood Chain, Anubis and Solana: get a quote with every venue
+One swap API for Base, BNB Chain, Robinhood Chain and Solana: get a quote with every venue
 compared, then an order for your user's own wallet to sign.
 
 Orders are open where `GET /v1/chains` says `ordersOpen`. Swaps on Kinetiq Elysium are paused (`ordersPaused`; an order

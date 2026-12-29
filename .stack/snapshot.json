@@ -1,7 +1,7 @@
 {
  "view": "public",
  "schema": 1,
- "registrySha256": "69f8191a40e5c703dec1ea5656155fcb1d9b6e1c988d4fd3a265399a68bed2d0",
+ "registrySha256": "8bb631515901916e1b9bcf1efea7515bab7d380aa2af349002d4c7715b92562c",
  "stackCheck": {
   "sha256": "4c65021a5466a0a03e30bf17425abbe9df2eb8959b6c76c9ff5a1d4601a1560c"
  },
@@ -112,20 +112,7 @@
     "server": "gully-labs",
     "section": "server",
     "line": "The company behind these projects.",
-    "invite": "https://discord.gg/nN5ZBJpZVm",
-    "serverId": "1581067186774999282"
-   },
-   "safes": {
-    "8453": "0xCf59D67205ccCb93ac15F9B15074b15E64a2952B"
-   },
-   "safesNote": "safes = the Gully Labs Marketing Safe (ambassador payouts). masterSafe = the GullyLabs Master Safe, the single owner of every product Safe; never paid directly.",
-   "masterSafe": {
-    "1": "0xeeCCcDeCf535d68C85C9db20277060799B432697",
-    "56": "0xeeCCcDeCf535d68C85C9db20277060799B432697",
-    "4663": "0xeeCCcDeCf535d68C85C9db20277060799B432697",
-    "8453": "0xeeCCcDeCf535d68C85C9db20277060799B432697",
-    "42161": "0xeeCCcDeCf535d68C85C9db20277060799B432697",
-    "99901": "0x2b0e12cdE56C1d94aC828A4cf2d02129dC957693"
+    "invite": "https://discord.gg/nN5ZBJpZVm"
    },
    "domains": {
     "site": "https://gullylabs.xyz",
@@ -146,16 +133,22 @@
     "legacy": []
    },
    "status": "live",
-   "statusNote": "The parent company site and hub, gullylabs.xyz",
    "statusSince": "2026-12-20",
    "name": "Gully Labs",
    "socials": {
-    "x": "https://x.com/Gully_Labs"
+    "x": "https://x.com/Gully_Labs",
+    "telegram": "https://t.me/GullyLabsNews",
+    "telegramGroup": "https://t.me/GullyLabsChat",
+    "discord": "https://discord.gg/nN5ZBJpZVm"
    },
    "telegramChannels": [
     {
      "handle": "@GullyLabsNews",
      "picture": "AQADaw1rG_wHgEcB"
+    },
+    {
+     "handle": "@GullyLabsChat",
+     "picture": "AQAERGsbIYuQRQE"
     }
    ],
    "bots": [
@@ -250,7 +243,6 @@
     "legacy": []
    },
    "status": "live",
-   "statusNote": "DEX core and launchpad on its mainnets",
    "statusSince": "2026-12-20",
    "agentSkill": {
     "name": "gully-core",
@@ -427,7 +419,6 @@
   {
    "id": "gully-core-solana",
    "status": "soon",
-   "statusNote": "The Solana programs are not live yet",
    "statusSince": "2026-12-20",
    "name": "Gully Core on Solana",
    "repos": [],
@@ -448,7 +439,6 @@
   {
    "id": "gully-chain",
    "status": "retired",
-   "statusNote": "Testnet 485590 retired 2026-12-17; Morion replaces it",
    "statusSince": "2026-12-20",
    "agentSkill": {
     "name": "gully-chain",
@@ -580,12 +570,6 @@
     "about": "One link for what you make: a handle, a picture, a bio and your links. Profiles are open and free. Posts, music and coins open later.",
     "invite": null
    },
-   "safes": {
-    "56": "0x925Bf070EDD5e1d15C21e702CCE358bd2e76E692",
-    "4663": "0x925Bf070EDD5e1d15C21e702CCE358bd2e76E692",
-    "8453": "0x925Bf070EDD5e1d15C21e702CCE358bd2e76E692",
-    "99901": "0xC4C5d91bc2BE4968cE679686E2DBB8a7BA988669"
-   },
    "domains": {
     "site": "https://kre8.fun",
     "docs": "https://docs.kre8.fun",
@@ -598,8 +582,7 @@
      "org": "kre8fun",
      "repos": [
       "gully-labs/sdk"
-     ],
-     "movePending": "the kre8 embed package is built in the shared gully-labs/sdk repo: an exception until the code moves to the kre8fun org"
+     ]
     },
     "npmScopes": [
      "@kre8fun"
@@ -611,7 +594,6 @@
     "legacy": []
    },
    "status": "launching",
-   "statusNote": "Day one: token launches and profiles; everything else Coming soon",
    "statusSince": "2026-12-20",
    "agentSkill": {
     "name": "kre8",
@@ -711,20 +693,11 @@
   {
    "id": "gully-id",
    "discord": {
-    "server": null,
+    "server": "gully-labs",
     "section": "channel",
-    "on": false,
     "line": "Sign in with a passkey.",
     "about": "One passkey for sign-in and wallet. You see what an app asks for before you approve it.",
     "invite": null
-   },
-   "safes": {
-    "1": "0x52857F4eaf091310874BcB83C545260f190199c7",
-    "56": "0x5e907bC602FFCD15d29817ddd823853dF9136a2b",
-    "4663": "0x5e907bC602FFCD15d29817ddd823853dF9136a2b",
-    "8453": "0x5e907bC602FFCD15d29817ddd823853dF9136a2b",
-    "42161": "0x5e907bC602FFCD15d29817ddd823853dF9136a2b",
-    "99901": "0x445D7FcfA300Eb8625517A439970781A0aB87312"
    },
    "domains": {
     "site": "https://oriden.xyz",
@@ -767,7 +740,6 @@
     ]
    },
    "status": "live",
-   "statusNote": "Live as Oriden on oriden.xyz since 2026-12-19; sign-in stays on gullyid.xyz",
    "statusSince": "2026-12-20",
    "agentSkill": {
     "name": "oriden",
@@ -798,7 +770,7 @@
      "menu": "commands",
      "does": "Continue with Telegram sign-in, security and wallet alerts, Oriden News posts",
      "docs": "https://docs.oriden.xyz/telegram-bot",
-     "pending": "created by the owner 2026-12-20; answers once its BotFather token is on the Oriden admin Integrations page"
+     "pending": true
     }
    ],
    "socials": {
@@ -809,7 +781,7 @@
     {
      "handle": "@oridenhq",
      "picture": null,
-     "pending": "owner item 2026-12-20: picture not set and our bots are not admins in this channel"
+     "pending": true
     }
    ],
    "npm": [
@@ -932,14 +904,6 @@
     "about": "Checkout, payment links and pay-per-call APIs. The money goes to your own wallet in stablecoins. No monthly fee and no setup fee. Card payments are not on yet.",
     "invite": null
    },
-   "safes": {
-    "1": "0x075435a23Fb5E2b8156466054318355d6E7438a0",
-    "56": "0x2e04bd37B424e1D797e01c1E51052cBD9237f017",
-    "4663": "0x2e04bd37B424e1D797e01c1E51052cBD9237f017",
-    "8453": "0x2e04bd37B424e1D797e01c1E51052cBD9237f017",
-    "42161": "0x2e04bd37B424e1D797e01c1E51052cBD9237f017",
-    "99901": "0xaB6aebEA4FCBd2FA916a4b574375549E27470FF7"
-   },
    "domains": {
     "site": "https://tendrahq.xyz",
     "docs": "https://docs.tendrahq.xyz",
@@ -975,7 +939,6 @@
     ]
    },
    "status": "live",
-   "statusNote": "Live as Tendra on tendrahq.xyz; API on tendrahq.xyz/api (gullypay.xyz/api keeps answering); new checkouts are on tendrahq.xyz/checkout and payment links on tendrahq.xyz/pay since 2026-12-23; earlier links keep working",
    "statusSince": "2026-12-20",
    "agentSkill": {
     "name": "gully-pay",
@@ -1089,14 +1052,6 @@
     "about": "One key for Ethereum, Base, BNB Chain, Arbitrum One, Robinhood Chain, Anubis and Kinetiq Elysium. Start free, no card. You can send a test call without a key.",
     "invite": null
    },
-   "safes": {
-    "1": "0x31cc59CCE6D45B6CE9Ec839687A97594B6B1f7fF",
-    "56": "0x3aad8B8932Cd9b62C1A1bD021fc110CBB8c3081f",
-    "4663": "0x3aad8B8932Cd9b62C1A1bD021fc110CBB8c3081f",
-    "8453": "0x3aad8B8932Cd9b62C1A1bD021fc110CBB8c3081f",
-    "42161": "0x3aad8B8932Cd9b62C1A1bD021fc110CBB8c3081f",
-    "99901": "0x35d18716F685288c91CBD0D98a4933bD758014d9"
-   },
    "domains": {
     "site": "https://railhaus.xyz",
     "docs": "https://docs.railhaus.xyz",
@@ -1130,7 +1085,6 @@
     ]
    },
    "status": "live",
-   "statusNote": "Live as Railhaus on railhaus.xyz; rpc.gullyrpc.xyz keeps answering",
    "statusSince": "2026-12-20",
    "name": "Railhaus",
    "npm": [
@@ -1168,7 +1122,7 @@
     "live": "2026-12-18",
     "domain": "railhaus.xyz",
     "switch": "RAILHAUS_BRAND",
-    "status": "live since 2026-12-18 on railhaus.xyz (RAILHAUS_BRAND on); the old website pages redirect there (owner 2026-12-18); RPC, API, status.json and the API reference stay on gullyrpc.xyz"
+    "status": "live since 2026-12-18 on railhaus.xyz (RAILHAUS_BRAND on); the old website pages redirect there; RPC, API, status.json and the API reference stay on gullyrpc.xyz"
    },
    "repos": [],
    "hosts": [
@@ -1238,13 +1192,6 @@
      "url": "https://api.railhaus.xyz/healthz"
     }
    ],
-   "keptPaths": [
-    {
-     "url": "https://gullyrpc.xyz/docs/api/",
-     "why": "The JSON-RPC API reference (Swagger, Try it out) is served only on gullyrpc.xyz; no Railhaus host serves it yet. Next: build it in the Railhaus kit on docs.railhaus.xyz and link there.",
-     "review": "2027-01-20"
-    }
-   ],
    "chains": {
     "1": "beta",
     "56": "beta",
@@ -1267,11 +1214,6 @@
     "about": "Add a spot to your site, channel or app and choose which ads may run. Creators are paid in USDC on Base. Banner ads are not on sale yet, so a new banner spot earns nothing today.",
     "invite": null
    },
-   "safes": {
-    "4663": "0xf516199f864a424302574924a4606Dc045CF2089",
-    "8453": "0xf516199f864a424302574924a4606Dc045CF2089",
-    "42161": "0xf516199f864a424302574924a4606Dc045CF2089"
-   },
    "domains": {
     "site": "https://swoopads.xyz",
     "docs": "https://docs.swoopads.xyz",
@@ -1284,8 +1226,7 @@
      "org": "swoopads",
      "repos": [
       "gully-labs/sdk"
-     ],
-     "movePending": "@swoopads/sdk is built in the shared gully-labs/sdk repo (stays in gully-labs per ORG-MOVE-PLAN)"
+     ]
     },
     "npmScopes": [
      "@swoopads"
@@ -1296,7 +1237,6 @@
     "legacy": []
    },
    "status": "live",
-   "statusNote": "Real money on Base USDC",
    "statusSince": "2026-12-20",
    "agentSkill": {
     "name": "swoop",
@@ -1394,7 +1334,6 @@
     ]
    },
    "status": "live",
-   "statusNote": "Live as Morion Safe on safe.morionhq.xyz; gullymultisig.xyz keeps working",
    "statusSince": "2026-12-20",
    "name": "Morion Safe",
    "socials": {
@@ -1435,14 +1374,6 @@
     "about": "Paste a transaction, a wallet or a token and get plain words back. See what you have now and what you will have after. Free to try, no sign-in.",
     "invite": null
    },
-   "safes": {
-    "1": "0x5F5EdD8f007FA84Fbf7ca10eA6be1ad2aB614df2",
-    "56": "0x19a7c0CFa14B528E07d9b58BF67920c8656af7a1",
-    "4663": "0x19a7c0CFa14B528E07d9b58BF67920c8656af7a1",
-    "8453": "0x19a7c0CFa14B528E07d9b58BF67920c8656af7a1",
-    "42161": "0x19a7c0CFa14B528E07d9b58BF67920c8656af7a1",
-    "99901": "0x084c8C22B09F438002a186Db83D4F17a776eFD94"
-   },
    "domains": {
     "site": "https://askzayden.xyz",
     "docs": "https://docs.askzayden.xyz",
@@ -1472,7 +1403,6 @@
     ]
    },
    "status": "live",
-   "statusNote": "Zayden answers on askzayden.xyz and @zaydenaibot; the paid API is not open yet",
    "statusSince": "2026-12-20",
    "agentSkill": {
     "name": "gully-ai",
@@ -1666,7 +1596,6 @@
     "legacy": []
    },
    "status": "live",
-   "statusNote": "Scanner pages on gullysecurity.xyz",
    "statusSince": "2026-12-20",
    "name": "Gully Security",
    "npm": [
@@ -1711,14 +1640,12 @@
     "legacy": []
    },
    "status": "retired",
-   "statusNote": "Retired 2026-12-20: now part of Zayden (Holder Map on askzayden.xyz/x/holders)",
    "statusSince": "2026-12-20",
    "name": "HolderMaps",
    "retired": {
     "date": "2026-12-20",
     "replacedBy": "gully-ai",
-    "redirect": "https://askzayden.xyz/x/holders",
-    "note": "Owner 2026-12-20: 'B. Fold HolderMaps into Zayden.' Every HolderMaps page (holdermaps.xyz/*, gullylabs.xyz/holders*) answers 301 to the matching Zayden page (website HOLDERMAPS_RETIRED=1: /<chain>/<token> -> askzayden.xyz/x/<chain>/<token>/holders, bsc -> bnb). The data API /api/holders/* keeps answering with Deprecation and Sunset 2027-03-20 headers and a Link to api.askzayden.xyz/v1/holders; embed, widget.js and badges keep answering. The domain stays registered."
+    "redirect": "https://askzayden.xyz/x/holders"
    },
    "repos": [
     "website"
@@ -1736,14 +1663,12 @@
   {
    "id": "gully-studio",
    "status": "retired",
-   "statusNote": "Retired 2026-12-18; ICEKUT replaces it",
    "statusSince": "2026-12-20",
    "name": "Gully Studio",
    "retired": {
     "date": "2026-12-18",
     "replacedBy": "icekut",
-    "redirect": "https://icekut.xyz/",
-    "note": "Owner 2026-12-18: retired and torn down, replaced by ICEKUT. gullystudio.xyz, www., dev., docs. and admin. answer 301 https://icekut.xyz/ from every path (deploy-gullystudio-teardown.sh); the domain stays registered. Gully Poker (poker.gullystudio.xyz) was retired 2026-12-24 and answers the same 301."
+    "redirect": "https://icekut.xyz/"
    },
    "repos": [],
    "hosts": [
@@ -1791,7 +1716,6 @@
     "invite": null
    },
    "status": "soon",
-   "statusNote": "Coming soon page on icekut.xyz",
    "statusSince": "2026-12-20",
    "name": "ICEKUT",
    "repos": [],
@@ -1829,7 +1753,6 @@
   {
    "id": "gully-devtools",
    "status": "soon",
-   "statusNote": "No public status feed: MCP server, CLI and extension are not read here",
    "statusSince": "2026-12-20",
    "name": "Gully developer tools (MCP server, CLI, extension)",
    "repos": [
@@ -1842,7 +1765,6 @@
   {
    "id": "gully-bots",
    "status": "live",
-   "statusNote": "Telegram bots running",
    "statusSince": "2026-12-20",
    "name": "Gully bots",
    "repos": [],
@@ -1860,13 +1782,6 @@
     "about": "Swap, add liquidity, lock tokens, bridge and launch a coin in one app. You see the numbers before you sign.",
     "invite": null
    },
-   "safes": {
-    "56": "0x715a6176946aDbD22c1B2021d321Fb3767ca3432",
-    "4663": "0x715a6176946aDbD22c1B2021d321Fb3767ca3432",
-    "8453": "0x715a6176946aDbD22c1B2021d321Fb3767ca3432",
-    "99901": "0x715a6176946aDbD22c1B2021d321Fb3767ca3432"
-   },
-   "safesNote": "PeddleSwap's own treasury Safe (2 of 3, its own signers, not under the Master Safe); fee recipient read on chain 2026-12-22. Anubis and Arc are not listed: see design/peddle-sync-2026-12-21.",
    "domains": {
     "site": "https://peddleswap.xyz",
     "docs": "https://docs.peddleswap.xyz",
@@ -1892,7 +1807,6 @@
     "legacy": []
    },
    "status": "live",
-   "statusNote": "DEX live on Robinhood Chain, Base, BNB Chain, Anubis and Elysium",
    "statusSince": "2026-12-20",
    "name": "PeddleSwap",
    "socials": {
@@ -1966,7 +1880,6 @@
     "legacy": []
    },
    "status": "live",
-   "statusNote": "Launchpad for memecoins paired to tokenised stocks",
    "statusSince": "2026-12-20",
    "name": "Peddles",
    "socials": {
@@ -2031,14 +1944,6 @@
     "about": "Several signed readings become one price on chain. Live on Kinetiq Elysium, in beta. If the signers disagree or a price is old, the feed stops answering.",
     "invite": null
    },
-   "safes": {
-    "1": "0x1Ad9F118A5501C947c9288A29a0C8a0f3cD6Dd3c",
-    "56": "0xCF232839E3af86c6b78F6B622C88DA8EE17DBd37",
-    "4663": "0xCF232839E3af86c6b78F6B622C88DA8EE17DBd37",
-    "8453": "0xCF232839E3af86c6b78F6B622C88DA8EE17DBd37",
-    "42161": "0xCF232839E3af86c6b78F6B622C88DA8EE17DBd37",
-    "99901": "0xe254210e3b64815A484278881648E8dc0D8Ada14"
-   },
    "domains": {
     "site": "https://cairnfeeds.xyz",
     "docs": "https://docs.cairnfeeds.xyz",
@@ -2051,8 +1956,7 @@
      "org": "cairnfeeds",
      "repos": [
       "gully-labs/gully-ops"
-     ],
-     "movePending": "Cairn code lives in the shared gully-ops repo (ORG-MOVE-PLAN: nothing to move yet)"
+     ]
     },
     "npmScopes": [
      "@cairnfeeds"
@@ -2061,7 +1965,6 @@
     "legacy": []
    },
    "status": "live",
-   "statusNote": "Price feeds on Kinetiq Elysium",
    "statusSince": "2026-12-20",
    "agentSkill": {
     "name": "cairn",
@@ -2153,13 +2056,12 @@
     "legacy": []
    },
    "status": "live",
-   "statusNote": "Router v2 on BNB, Robinhood, Base and Elysium; cross-chain 0 of 12 routes open",
    "statusSince": "2026-12-20",
    "socials": {
     "x": "https://x.com/RouterHouse",
     "telegram": "https://t.me/Router_House",
     "bot": "https://t.me/routerhousebot",
-    "telegramGroup": "https://t.me/RouterHouseChat",
+    "telegramGroup": "https://t.me/GullyLabsChat",
     "discord": "https://discord.gg/nN5ZBJpZVm",
     "github": "https://github.com/routerhouse",
     "blog": "https://blog.routerhouse.xyz/",
@@ -2181,10 +2083,6 @@
     {
      "handle": "@Router_House",
      "picture": "AQAD7gxrG0yw4UQB"
-    },
-    {
-     "handle": "@RouterHouseChat",
-     "picture": "AQAD-w1rG4Od-UQB"
     }
    ],
    "pages": {
@@ -2284,56 +2182,56 @@
     {
      "package": "@routerhouse/sdk",
      "path": "packages/sdk",
-     "published": "0.4.4",
-     "next": "0.4.5",
+     "published": "0.4.5",
+     "next": "0.4.6",
      "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
      "repo": "routerhouse-sdk"
     },
     {
      "package": "@routerhouse/mcp",
      "path": "packages/mcp",
-     "published": "0.4.4",
-     "next": "0.4.5",
+     "published": "0.4.5",
+     "next": "0.4.6",
      "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
      "repo": "routerhouse-sdk"
     },
     {
      "package": "@routerhouse/react",
      "path": "packages/react",
-     "published": "0.4.4",
-     "next": "0.4.5",
+     "published": "0.4.5",
+     "next": "0.4.6",
      "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
      "repo": "routerhouse-sdk"
     },
     {
      "package": "@routerhouse/widget",
      "path": "packages/widget",
-     "published": "0.4.4",
-     "next": "0.4.5",
+     "published": "0.4.5",
+     "next": "0.4.6",
      "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
      "repo": "routerhouse-sdk"
     },
     {
      "package": "@routerhouse/react-native",
      "path": "packages/react-native",
-     "published": "0.4.4",
-     "next": "0.4.5",
+     "published": "0.4.5",
+     "next": "0.4.6",
      "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
      "repo": "routerhouse-sdk"
     },
     {
      "package": "routerhouse",
      "path": "packages/cli",
-     "published": "0.4.4",
-     "next": "0.4.5",
+     "published": "0.4.5",
+     "next": "0.4.6",
      "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
      "repo": "routerhouse-sdk"
     },
     {
      "package": "create-routerhouse",
      "path": "packages/create-routerhouse",
-     "published": "0.4.4",
-     "next": "0.4.5",
+     "published": "0.4.5",
+     "next": "0.4.6",
      "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
      "repo": "routerhouse-sdk"
     },
@@ -2351,7 +2249,6 @@
   {
    "id": "gully-portal",
    "status": "retired",
-   "statusNote": "Gully Chain Portal, retired with Gully Chain 2026-12-17",
    "statusSince": "2026-12-20",
    "name": "Gully Chain Portal",
    "repos": [],
@@ -2378,13 +2275,13 @@
    "id": "morion",
    "discord": {
     "server": "gully-labs",
-    "section": "more",
-    "line": "Our own chain. The test network is open, the main network is not.",
-    "about": "A test network for creator payments, with a fresh address for each payment. Get test ETH once a day. Test funds have no value. The main network is not live.",
+    "section": "channel",
+    "line": "Our own chain. Not open yet.",
+    "about": "Our own chain. The website and the docs are open to read. The chain and its app are not live yet.",
+    "leaveOut": [
+     "app"
+    ],
     "invite": null
-   },
-   "safes": {
-    "8453": "0x6aE35C0c30fD1Bf756dcA381195C3A915a157BE0"
    },
    "domains": {
     "site": "https://morionhq.xyz",
@@ -2405,7 +2302,6 @@
     "legacy": []
    },
    "status": "launching",
-   "statusNote": "Testnet 7878787 live since 2026-12-19; mainnet not live",
    "statusSince": "2026-12-20",
    "name": "Morion",
    "socials": {
@@ -2458,7 +2354,10 @@
  ],
  "socials": {
   "gully-labs": {
-   "x": "https://x.com/Gully_Labs"
+   "x": "https://x.com/Gully_Labs",
+   "telegram": "https://t.me/GullyLabsNews",
+   "telegramGroup": "https://t.me/GullyLabsChat",
+   "discord": "https://discord.gg/nN5ZBJpZVm"
   },
   "gully-core": {
    "x": "https://x.com/gullycore",
@@ -2512,7 +2411,7 @@
    "x": "https://x.com/RouterHouse",
    "telegram": "https://t.me/Router_House",
    "bot": "https://t.me/routerhousebot",
-   "telegramGroup": "https://t.me/RouterHouseChat",
+   "telegramGroup": "https://t.me/GullyLabsChat",
    "discord": "https://discord.gg/nN5ZBJpZVm",
    "github": "https://github.com/routerhouse",
    "blog": "https://blog.routerhouse.xyz/",
@@ -2607,7 +2506,7 @@
     "menu": "commands",
     "does": "Continue with Telegram sign-in, security and wallet alerts, Oriden News posts",
     "docs": "https://docs.oriden.xyz/telegram-bot",
-    "pending": "created by the owner 2026-12-20; answers once its BotFather token is on the Oriden admin Integrations page"
+    "pending": true
    }
   ],
   "swoop": [
@@ -2651,7 +2550,8 @@
  },
  "telegramChannels": {
   "gully-labs": [
-   "GullyLabsNews"
+   "GullyLabsNews",
+   "GullyLabsChat"
   ],
   "gully-core": [
    "GullyCore"
@@ -2680,8 +2580,7 @@
    "peddlesnews"
   ],
   "routerhouse": [
-   "Router_House",
-   "RouterHouseChat"
+   "Router_House"
   ],
   "morion": [
    "morionhq"
@@ -2938,56 +2837,56 @@
    {
     "package": "@routerhouse/sdk",
     "path": "packages/sdk",
-    "published": "0.4.4",
-    "next": "0.4.5",
+    "published": "0.4.5",
+    "next": "0.4.6",
     "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
     "repo": "routerhouse-sdk"
    },
    {
     "package": "@routerhouse/mcp",
     "path": "packages/mcp",
-    "published": "0.4.4",
-    "next": "0.4.5",
+    "published": "0.4.5",
+    "next": "0.4.6",
     "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
     "repo": "routerhouse-sdk"
    },
    {
     "package": "@routerhouse/react",
     "path": "packages/react",
-    "published": "0.4.4",
-    "next": "0.4.5",
+    "published": "0.4.5",
+    "next": "0.4.6",
     "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
     "repo": "routerhouse-sdk"
    },
    {
     "package": "@routerhouse/widget",
     "path": "packages/widget",
-    "published": "0.4.4",
-    "next": "0.4.5",
+    "published": "0.4.5",
+    "next": "0.4.6",
     "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
     "repo": "routerhouse-sdk"
    },
    {
     "package": "@routerhouse/react-native",
     "path": "packages/react-native",
-    "published": "0.4.4",
-    "next": "0.4.5",
+    "published": "0.4.5",
+    "next": "0.4.6",
     "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
     "repo": "routerhouse-sdk"
    },
    {
     "package": "routerhouse",
     "path": "packages/cli",
-    "published": "0.4.4",
-    "next": "0.4.5",
+    "published": "0.4.5",
+    "next": "0.4.6",
     "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
     "repo": "routerhouse-sdk"
    },
    {
     "package": "create-routerhouse",
     "path": "packages/create-routerhouse",
-    "published": "0.4.4",
-    "next": "0.4.5",
+    "published": "0.4.5",
+    "next": "0.4.6",
     "publicSource": "https://github.com/routerhouse/routerhouse-sdk",
     "repo": "routerhouse-sdk"
    },
@@ -3054,126 +2953,125 @@
     "demos": "devnet"
    },
    "launchTypes": {
-    "evm": [
-     "standard",
-     "kit-v2",
-     "hook-pool",
-     "stock-market"
-    ],
-    "solana": [
-     "custom",
-     "fair-launch",
-     "anti-sniper",
-     "stealth",
-     "no-tax",
-     "standard",
-     "hosted-launchpad"
-    ]
+    "evm": {
+     "0": "standard",
+     "1": "kit-v2",
+     "2": "hook-pool",
+     "3": "stock-market"
+    },
+    "solana": {
+     "0": "custom",
+     "1": "fair-launch",
+     "2": "anti-sniper",
+     "3": "stealth",
+     "4": "no-tax",
+     "5": "standard",
+     "6": "hosted-launchpad"
+    }
    },
-   "parity": [
-    {
+   "parity": {
+    "0": {
      "id": "pools",
      "evm": "live",
      "solana": "devnet"
     },
-    {
+    "1": {
      "id": "cl",
      "evm": "live",
      "solana": "soon"
     },
-    {
+    "2": {
      "id": "launch",
      "evm": "live",
      "solana": "devnet"
     },
-    {
+    "3": {
      "id": "launchTypes",
      "evm": "live",
      "solana": "devnet"
     },
-    {
+    "4": {
      "id": "antiSnipe",
      "evm": "live",
      "solana": "devnet"
     },
-    {
+    "5": {
      "id": "creatorTax",
      "evm": "live",
      "solana": "devnet"
     },
-    {
+    "6": {
      "id": "launchFee",
      "evm": "live",
      "solana": "devnet"
     },
-    {
+    "7": {
      "id": "launchpads",
      "evm": "live",
      "solana": "devnet"
     },
-    {
+    "8": {
      "id": "locks",
      "evm": "live",
      "solana": "devnet"
     },
-    {
+    "9": {
      "id": "airdrops",
      "evm": "live",
      "solana": "devnet"
     },
-    {
+    "10": {
      "id": "splits",
      "evm": "live",
      "solana": "devnet"
     },
-    {
+    "11": {
      "id": "vaults",
-     "evm": "live",
+     "evm": "soon",
      "solana": "soon"
     },
-    {
+    "12": {
      "id": "orders",
      "evm": "live",
      "solana": "soon"
     },
-    {
+    "13": {
      "id": "router",
      "evm": "live",
      "solana": "devnet"
     },
-    {
+    "14": {
      "id": "hooks",
      "evm": "live",
      "solana": "soon"
     },
-    {
+    "15": {
      "id": "stocks",
      "evm": "soon",
      "solana": "soon"
     },
-    {
+    "16": {
      "id": "multisig",
      "evm": "live",
      "solana": "devnet"
     },
-    {
+    "17": {
      "id": "names",
      "evm": "soon",
      "solana": "soon"
     },
-    {
+    "18": {
      "id": "demos",
      "evm": "soon",
      "solana": "devnet"
     }
-   ]
+   }
   },
   "gully-id": {
    "evm": {
     "wallet": "live",
     "swap": "live",
     "bridge": "live",
-    "quick-pay": "off",
     "sign-in-solana": "live",
     "verified-connections": "live",
     "one-tap": "soon",
@@ -3210,14 +3108,11 @@
     "listen": "testnet",
     "live": "testnet",
     "names": "testnet",
-    "swoop-spots": "off",
     "mirrors": "testnet",
     "mirrors-arbitrum-sepolia": "testnet",
     "mirrors-base-sepolia": "soon",
     "mirrors-bsc-testnet": "soon",
     "mirrors-robinhood-testnet": "soon",
-    "mirrors-auto": "off",
-    "mirror-pools": "off",
     "multichain-launch": "soon"
    },
    "solana": {
@@ -3231,8 +3126,6 @@
     "referrals": "live",
     "marketing": "live",
     "network": "beta",
-    "token-promo": "off",
-    "verify": "off",
     "copilot": "beta"
    }
   },
@@ -3274,12 +3167,7 @@
     "hyperlane-mirrors": "soon",
     "xchain-buy": "soon",
     "copy-trading": "soon",
-    "agent-skills": "soon",
-    "sentry-sale": "off",
-    "kre-token": "off",
-    "rwa-rails": "off",
-    "builder-fee-share": "off",
-    "shielded-pool": "off"
+    "agent-skills": "soon"
    }
   }
  },
@@ -3970,8 +3858,7 @@
    "integrity": "sha384-qIIDRDvZnrcPwwKmSNizaX3UrJT377lcIOpsxcN9Ens8yslrNXAWw63xrlLJDUmz",
    "chains": {
     "1": {
-     "status": "soon",
-     "note": "connect only; pay and swap after Tendra Safe"
+     "status": "soon"
     }
    },
    "consumers": []
@@ -4904,7 +4791,7 @@
    },
    {
     "re": "Gully (Swift|Sage|Canvas|Echo)(?![a-z])",
-    "why": "unapproved model names (owner 2026-11-24)"
+    "why": "unapproved model names"
    }
   ],
   "retiredText": {
@@ -4930,7 +4817,7 @@
   "cairnfeeds.xyz": "# Cairn\n\n> Cairn by Gully Labs: signed price feeds for chains and coins without one. Several signers, one price, and it fails\n> closed when it is not sure.\n\nLive on Kinetiq Elysium (chain 99901) as a beta: HYPE/USD, ETH/USD, BTC/USD, USDC/USD and perp-implied stock feeds. Beta, signers run by Gully Labs. Reading a feed on chain is free; custom and chain-sponsored feeds are paid, and the pricing page says when their sale is paused. Paid on-demand updates are not open: no feed takes a fee today.\n\n## Use it\n- Every feed with its latest round: `GET https://cairnfeeds.xyz/api/v1/feeds`\n- One feed: `GET https://cairnfeeds.xyz/api/v1/feeds/{slug}`\n- Round history of a feed: `GET https://cairnfeeds.xyz/api/v1/feeds/{slug}/rounds`\n- On chain (Kinetiq Elysium, chain 99901): `latestRoundData() on the feed address, the AggregatorV3 interface`\n\n## Product\n- [Cairn](https://cairnfeeds.xyz/)\n- [Feeds app](https://app.cairnfeeds.xyz/): a page per feed with rounds, signers and freshness\n- [Pricing](https://cairnfeeds.xyz/pricing/)\n\n## Developers\n- [Docs](https://docs.cairnfeeds.xyz/)\n- [Price feeds on Kinetiq Elysium](https://docs.cairnfeeds.xyz/elysium-price-feeds/): addresses and how to read them with viem, Solidity or one HTTP call\n- [Show Cairn prices in your app](https://docs.cairnfeeds.xyz/show-prices/): the read API limit, the label for perp-implied stocks, the market-closed state and the badge to copy\n- [API reference](https://docs.cairnfeeds.xyz/api-reference/)\n- [HTTP API](https://cairnfeeds.xyz/api/v1/feeds): read-only JSON: feeds, latest round, history, status\n- [OpenAPI](https://cairnfeeds.xyz/api/openapi.yaml)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
   "docs.cairnfeeds.xyz": "# Cairn docs\n\n> How to read a Cairn price feed, check its freshness and understand how rounds are signed. Cairn is live on Kinetiq\n> Elysium (chain 99901) as a beta, with signers run by Gully Labs.\n\n## Use it\n- Every feed with its latest round: `GET https://cairnfeeds.xyz/api/v1/feeds`\n- One feed: `GET https://cairnfeeds.xyz/api/v1/feeds/{slug}`\n- Round history of a feed: `GET https://cairnfeeds.xyz/api/v1/feeds/{slug}/rounds`\n- On chain (Kinetiq Elysium, chain 99901): `latestRoundData() on the feed address, the AggregatorV3 interface`\n- TypeScript SDK for viem (@cairnfeeds/sdk): `npm install @cairnfeeds/sdk viem`\n- Web components: price, chart, feed status, badge (@cairnfeeds/widgets): `npm install @cairnfeeds/widgets`\n- Solidity reader library and mock feed (@cairnfeeds/contracts): `npm install @cairnfeeds/contracts`\n\n## Docs\n- [Cairn docs](https://docs.cairnfeeds.xyz/)\n- [Price feeds on Kinetiq Elysium](https://docs.cairnfeeds.xyz/elysium-price-feeds/): every feed address, viem and Solidity examples\n- [Show Cairn prices in your app](https://docs.cairnfeeds.xyz/show-prices/): the read API limit, the label for perp-implied stocks, the market-closed state and the badge to copy\n- [API reference](https://docs.cairnfeeds.xyz/api-reference/)\n- [OpenAPI](https://cairnfeeds.xyz/api/openapi.yaml)\n\n## Product\n- [Cairn](https://cairnfeeds.xyz/)\n- [Feeds app](https://app.cairnfeeds.xyz/)\n- [Pricing](https://cairnfeeds.xyz/pricing/): reading feeds is free\n\n## AI agents\n- [For AI agents](https://docs.cairnfeeds.xyz/ai-agents/): agent skill, CLI and MCP lines for Cairn\n- [Agent skill: cairn](https://docs.cairnfeeds.xyz/skills/cairn/SKILL.md): Read Cairn price feeds (crypto and perp-implied stock feeds on Kinetiq Elysium) on chain or over the Cairn HTTP API, with correct staleness handling.\n- [Agent skills index](https://docs.cairnfeeds.xyz/.well-known/agent-skills/index.json): install with `npx skills add docs.cairnfeeds.xyz`\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
   "docs.morionhq.xyz": "# Morion docs\n\n> What Morion is, how to add the network, the faucet, the bridge, private receiving, post-quantum accounts and the\n> honest limits.\n\n## Docs\n- [Morion docs](https://docs.morionhq.xyz/)\n- [Add the network](https://docs.morionhq.xyz/add-network/)\n- [Faucet](https://docs.morionhq.xyz/faucet/)\n- [Bridge](https://docs.morionhq.xyz/bridge/)\n- [Private receiving](https://docs.morionhq.xyz/private-receiving/)\n- [No public mempool](https://docs.morionhq.xyz/no-public-mempool/)\n- [Post-quantum accounts](https://docs.morionhq.xyz/post-quantum-accounts/)\n- [What is coming](https://docs.morionhq.xyz/coming/)\n- [Honest limits](https://docs.morionhq.xyz/limits/)\n\n## Official accounts\n- [Morion on Telegram](https://t.me/morionhq)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
-  "docs.routerhouse.xyz": "# RouterHouse docs\n\n> How to use the RouterHouse Order API: quote a swap with every venue compared, build the order, let the user's own\n> wallet sign it, and follow its status. One API for Base, BNB Chain, Robinhood Chain, Kinetiq Elysium, Anubis and\n> Solana; Ethereum answers quotes, and its swaps open after the first proof swaps there.\n\nEvery docs page is also served as Markdown: add .md to its address (https://docs.routerhouse.xyz/quote/ -> https://docs.routerhouse.xyz/quote.md; the home page -> /index.md). Each HTML page links its Markdown copy with <link rel=\"alternate\" type=\"text/markdown\">.\n\nFull text of the docs in one file: https://docs.routerhouse.xyz/llms-full.txt\n\n## Use it\n- Chains and venues: `GET https://api.routerhouse.xyz/v1/chains`\n- Quote with every venue compared: `GET https://api.routerhouse.xyz/v1/quote?chainId=&inputToken=&outputToken=&amount=`\n- Build the order to sign: `GET https://api.routerhouse.xyz/v1/order?chainId=&inputToken=&outputToken=&amount=`\n- Order status: `GET https://api.routerhouse.xyz/v1/status/{tx}?chainId=`\n- Search the docs (keyword search, no model; cite the URLs it returns): `GET https://api.routerhouse.xyz/v1/docs/search?q=`\n- MCP server for AI agents, hosted (chains, venues, quote, explain_route, build_order: unsigned orders only, order_status, parse_order; never signs): `https://mcp.routerhouse.xyz/mcp`\n\n## Docs\n- [Quickstart](https://docs.routerhouse.xyz/)\n- [Integrate in 5 minutes](https://docs.routerhouse.xyz/integrate/)\n- [Get a quote](https://docs.routerhouse.xyz/quote/)\n- [Build the order](https://docs.routerhouse.xyz/order/)\n- [Webhooks](https://docs.routerhouse.xyz/webhooks/)\n- [Chains and venues](https://docs.routerhouse.xyz/chains/)\n- [Fees](https://docs.routerhouse.xyz/fees/)\n- [Earn a fee](https://docs.routerhouse.xyz/earn/)\n- [Rate limits and keys](https://docs.routerhouse.xyz/limits/)\n- [Pay per call (no key)](https://docs.routerhouse.xyz/pay-per-call/)\n- [Errors](https://docs.routerhouse.xyz/errors/)\n- [Going live checklist](https://docs.routerhouse.xyz/going-live/)\n- [SDKs and CLI](https://docs.routerhouse.xyz/sdks/)\n- [Widget](https://docs.routerhouse.xyz/widget/)\n- [Install anywhere](https://docs.routerhouse.xyz/install/)\n- [Starters](https://docs.routerhouse.xyz/starters/)\n- [Integration kits](https://docs.routerhouse.xyz/kits/)\n- [WordPress plugin](https://docs.routerhouse.xyz/wordpress/)\n- [Postman and Bruno collections](https://docs.routerhouse.xyz/collections/)\n- [Hosted builds](https://docs.routerhouse.xyz/hosted-builds/)\n- [Migrating from Odos](https://docs.routerhouse.xyz/migrating-from-odos/)\n- [API reference](https://docs.routerhouse.xyz/api-reference/)\n- [OpenAPI](https://api.routerhouse.xyz/openapi.json)\n\n## Product\n- [RouterHouse](https://routerhouse.xyz/)\n- [App](https://app.routerhouse.xyz/)\n- [Status](https://status.routerhouse.xyz/)\n\n## AI agents\n- [For AI agents](https://docs.routerhouse.xyz/ai-agents/): agent skill, CLI and MCP lines for RouterHouse\n- [Agent skill: routerhouse](https://docs.routerhouse.xyz/skills/routerhouse/SKILL.md): Quote swaps, compare venues and build UNSIGNED swap orders with RouterHouse by Gully Core (api.routerhouse.xyz) on Base, BNB Chain, Robinhood Chain, Kinetiq Elysium, Anubis and Solana.\n- [Agent skills index](https://docs.routerhouse.xyz/.well-known/agent-skills/index.json): install with `npx skills add docs.routerhouse.xyz`\n- [AGENTS.md (SDK repository)](https://github.com/routerhouse/routerhouse-sdk/blob/main/AGENTS.md): rules for agents using the RouterHouse SDKs, CLI and MCP server: unsigned orders only, the user's wallet signs\n\n## Official accounts\n- [RouterHouse on X](https://x.com/RouterHouse)\n- [RouterHouse on Telegram](https://t.me/Router_House)\n- [RouterHouse on telegramGroup](https://t.me/RouterHouseChat)\n- [RouterHouse on Discord](https://discord.gg/nN5ZBJpZVm)\n- [RouterHouse on GitHub](https://github.com/routerhouse)\n- [RouterHouse on blog](https://blog.routerhouse.xyz/)\n- [RouterHouse on Medium](https://medium.com/@routerhouse)\n- [RouterHouse on devto](https://dev.to/routerhouse)\n- [RouterHouse on hashnode](https://hashnode.com/@routerhouse)\n- [RouterHouse on substack](https://routerhouse.substack.com)\n- [RouterHouse on YouTube](https://www.youtube.com/@Router_House)\n- [RouterHouse on TikTok](https://www.tiktok.com/@routerhouse3)\n- [RouterHouse on Instagram](https://www.instagram.com/routerhouseapp)\n- [RouterHouse on Facebook](https://www.facebook.com/routerhouseapp)\n- [RouterHouse on bluesky](https://bsky.app/profile/routerhouse.bsky.social)\n- [RouterHouse on mastodon](https://mastodon.social/@routerhouse)\n- [RouterHouse on tumblr](https://www.tumblr.com/routerhouse)\n- [RouterHouse on linktree](https://linktr.ee/routerhouse)\n- [RouterHouse status page](https://status.routerhouse.xyz)\n- [@routerhousebot](https://t.me/routerhousebot): read-only quotes (route, venues compared, router fee, the least you get), chains, status, opt-in account alerts and the @Router_House channel posts; never signs or holds funds\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
+  "docs.routerhouse.xyz": "# RouterHouse docs\n\n> How to use the RouterHouse Order API: quote a swap with every venue compared, build the order, let the user's own\n> wallet sign it, and follow its status. One API for Base, BNB Chain, Robinhood Chain, Kinetiq Elysium, Anubis, Solana\n> and Ethereum; GET /v1/chains says on which of them orders are open now (ordersOpen).\n\nEvery docs page is also served as Markdown: add .md to its address (https://docs.routerhouse.xyz/quote/ -> https://docs.routerhouse.xyz/quote.md; the home page -> /index.md). Each HTML page links its Markdown copy with <link rel=\"alternate\" type=\"text/markdown\">.\n\nFull text of the docs in one file: https://docs.routerhouse.xyz/llms-full.txt\n\n## Use it\n- Chains and venues: `GET https://api.routerhouse.xyz/v1/chains`\n- Quote with every venue compared: `GET https://api.routerhouse.xyz/v1/quote?chainId=&inputToken=&outputToken=&amount=`\n- Build the order to sign: `GET https://api.routerhouse.xyz/v1/order?chainId=&inputToken=&outputToken=&amount=`\n- Order status: `GET https://api.routerhouse.xyz/v1/status/{tx}?chainId=`\n- Search the docs (keyword search, no model; cite the URLs it returns): `GET https://api.routerhouse.xyz/v1/docs/search?q=`\n- MCP server for AI agents, hosted (chains, venues, quote, explain_route, build_order: unsigned orders only, order_status, parse_order; never signs): `https://mcp.routerhouse.xyz/mcp`\n\n## Docs\n- [Quickstart](https://docs.routerhouse.xyz/)\n- [Integrate in 5 minutes](https://docs.routerhouse.xyz/integrate/)\n- [Get a quote](https://docs.routerhouse.xyz/quote/)\n- [Build the order](https://docs.routerhouse.xyz/order/)\n- [Webhooks](https://docs.routerhouse.xyz/webhooks/)\n- [Chains and venues](https://docs.routerhouse.xyz/chains/)\n- [Fees](https://docs.routerhouse.xyz/fees/)\n- [Earn a fee](https://docs.routerhouse.xyz/earn/)\n- [Rate limits and keys](https://docs.routerhouse.xyz/limits/)\n- [Pay per call (no key)](https://docs.routerhouse.xyz/pay-per-call/)\n- [Errors](https://docs.routerhouse.xyz/errors/)\n- [Going live checklist](https://docs.routerhouse.xyz/going-live/)\n- [SDKs and CLI](https://docs.routerhouse.xyz/sdks/)\n- [Widget](https://docs.routerhouse.xyz/widget/)\n- [Install anywhere](https://docs.routerhouse.xyz/install/)\n- [Starters](https://docs.routerhouse.xyz/starters/)\n- [Integration kits](https://docs.routerhouse.xyz/kits/)\n- [WordPress plugin](https://docs.routerhouse.xyz/wordpress/)\n- [Postman and Bruno collections](https://docs.routerhouse.xyz/collections/)\n- [Hosted builds](https://docs.routerhouse.xyz/hosted-builds/)\n- [Migrating from Odos](https://docs.routerhouse.xyz/migrating-from-odos/)\n- [API reference](https://docs.routerhouse.xyz/api-reference/)\n- [OpenAPI](https://api.routerhouse.xyz/openapi.json)\n\n## Product\n- [RouterHouse](https://routerhouse.xyz/)\n- [App](https://app.routerhouse.xyz/)\n- [Status](https://status.routerhouse.xyz/)\n\n## AI agents\n- [For AI agents](https://docs.routerhouse.xyz/ai-agents/): agent skill, CLI and MCP lines for RouterHouse\n- [Agent skill: routerhouse](https://docs.routerhouse.xyz/skills/routerhouse/SKILL.md): Quote swaps, compare venues and build UNSIGNED swap orders with RouterHouse by Gully Core (api.routerhouse.xyz) on Base, BNB Chain, Robinhood Chain, Kinetiq Elysium, Anubis and Solana.\n- [Agent skills index](https://docs.routerhouse.xyz/.well-known/agent-skills/index.json): install with `npx skills add docs.routerhouse.xyz`\n- [AGENTS.md (SDK repository)](https://github.com/routerhouse/routerhouse-sdk/blob/main/AGENTS.md): rules for agents using the RouterHouse SDKs, CLI and MCP server: unsigned orders only, the user's wallet signs\n\n## Official accounts\n- [RouterHouse on X](https://x.com/RouterHouse)\n- [RouterHouse on Telegram](https://t.me/Router_House)\n- [RouterHouse on telegramGroup](https://t.me/GullyLabsChat)\n- [RouterHouse on Discord](https://discord.gg/nN5ZBJpZVm)\n- [RouterHouse on GitHub](https://github.com/routerhouse)\n- [RouterHouse on blog](https://blog.routerhouse.xyz/)\n- [RouterHouse on Medium](https://medium.com/@routerhouse)\n- [RouterHouse on devto](https://dev.to/routerhouse)\n- [RouterHouse on hashnode](https://hashnode.com/@routerhouse)\n- [RouterHouse on substack](https://routerhouse.substack.com)\n- [RouterHouse on YouTube](https://www.youtube.com/@Router_House)\n- [RouterHouse on TikTok](https://www.tiktok.com/@routerhouse3)\n- [RouterHouse on Instagram](https://www.instagram.com/routerhouseapp)\n- [RouterHouse on Facebook](https://www.facebook.com/routerhouseapp)\n- [RouterHouse on bluesky](https://bsky.app/profile/routerhouse.bsky.social)\n- [RouterHouse on mastodon](https://mastodon.social/@routerhouse)\n- [RouterHouse on tumblr](https://www.tumblr.com/routerhouse)\n- [RouterHouse on linktree](https://linktr.ee/routerhouse)\n- [RouterHouse status page](https://status.routerhouse.xyz)\n- [@routerhousebot](https://t.me/routerhousebot): read-only quotes (route, venues compared, router fee, the least you get), chains, status, opt-in account alerts and the @Router_House channel posts; never signs or holds funds\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
   "docs.swoopads.xyz": "# Swoop Ads docs\n\n> Documentation for Swoop Ads: how creators earn, how sponsors reach people, how to install the tag and use the API.\n\n## Use it\n- SDK on npm (banner, text and native units, a React component; docs at https://docs.swoopads.xyz/sdk/): `npm i @swoopads/sdk`\n- Ad tag (one script line; pinned build and SRI hash on the Install the tag page): `https://swoopads.xyz/t.js`\n- Swoop Check widget: `https://swoopads.xyz/c.js`\n\n## Start\n- [Docs](https://docs.swoopads.xyz/)\n- [For creators](https://docs.swoopads.xyz/start/creators/)\n- [For sponsors](https://docs.swoopads.xyz/start/sponsors/)\n- [Create your first campaign](https://docs.swoopads.xyz/tutorials/create-your-first-campaign/)\n\n## Developers\n- [Install the tag](https://docs.swoopads.xyz/tag/)\n- [SDK](https://docs.swoopads.xyz/sdk/)\n- [Mobile](https://docs.swoopads.xyz/mobile/)\n- [Swoop Check](https://docs.swoopads.xyz/check/)\n- [Plugins](https://docs.swoopads.xyz/plugins/)\n- [API](https://docs.swoopads.xyz/api/)\n- [OpenAPI](https://docs.swoopads.xyz/openapi.json)\n\n## AI agents\n- [For AI agents](https://docs.swoopads.xyz/ai-agents/): agent skill, CLI and MCP lines for Swoop\n- [Agent skill: swoop](https://docs.swoopads.xyz/skills/swoop/SKILL.md): Add Swoop Ads to a website with the sponsor unit tag, the free Swoop Check human check for forms, and the server-side verify call.\n- [Agent skills index](https://docs.swoopads.xyz/.well-known/agent-skills/index.json): install with `npx skills add docs.swoopads.xyz`\n\n## Official accounts\n- [@SwoopAdsBot](https://t.me/SwoopAdsBot): prices, spots, your numbers and opt-in alerts by role; group setup for offers\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
   "gullychain.xyz": "# Gully Chain\n\n> Gully Chain and its test network 485590 have been retired. News: https://x.com/Gully_Labs. Contact:\n> team@gullylabs.xyz.\n\n## Gully Chain\n- [Gully Chain (retired)](https://gullychain.xyz/)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
   "gullycore.xyz": "# Gully Core\n\n> Gully Core is the launchpad and DEX core for any chain. Launch tokens, run a launchpad, DEX or stock market. Outside\n> builders pay Gully a flat 0.30% of every trade and nothing else.\n\nLive on Anubis, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium; Solana is coming. Built on PancakeSwap Infinity's audited core.\n\n## Use it\n- Install the SDK: `npm install @gullycore/sdk`\n- Run the CLI: `npx @gullycore/cli --help`\n- Start an app from the template: `npx @gullycore/create-app my-app`\n- Chains, contracts and fees as JSON: `GET https://gullycore.xyz/manifest.json`\n- Swap quote (chainId 8453, 56, 4663, 99901 or 6714): `GET https://app.gullycore.xyz/v1/chains/{chainId}/quote?tokenIn=&tokenOut=&amount=`\n- MCP server for AI agents (read-only tools, needs Node 20+): `npx -y github:gully-labs/gully-mcp`\n\n## Product\n- [Gully Core](https://gullycore.xyz/)\n- [App](https://app.gullycore.xyz/)\n- [Manifest](https://gullycore.xyz/manifest.json): chains, contracts and fees in one JSON file\n\n## Developers\n- [Docs](https://docs.gullycore.xyz/): full docs index at https://docs.gullycore.xyz/llms.txt\n- [API reference](https://docs.gullycore.xyz/api/)\n- [SDK](https://docs.gullycore.xyz/sdk/)\n- [CLI](https://docs.gullycore.xyz/cli/)\n- [OpenAPI](https://docs.gullycore.xyz/api/gully-core.json)\n\n## Official accounts\n- [Gully Core on X](https://x.com/gullycore)\n- [Gully Core on Telegram](https://t.me/GullyCore)\n- [Gully Core on GitHub](https://github.com/gully-core/gully-core-sdk)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
@@ -4940,7 +4827,7 @@
   "gullyrpc.xyz": "# Railhaus\n\n> Railhaus is JSON-RPC and node infrastructure by Gully Labs: one API key for Kinetiq Elysium, Anubis, Robinhood,\n> Arbitrum, BNB Chain, Base and Ethereum. Failover between upstreams, live usage per key, a free tier with open sign-up\n> and USD plans through Tendra.\n\nEndpoints are on rpc.railhaus.xyz. Keys made before the rename work there too.\n\n## Use it\n- RPC with your key: `POST https://rpc.railhaus.xyz/{project}/evm/{chainId}`\n\n## Product\n- [Railhaus](https://railhaus.xyz/)\n- [Pricing](https://railhaus.xyz/pricing/)\n- [Status](https://railhaus.xyz/status/)\n- [Dashboard](https://app.railhaus.xyz/): sign up, keys and usage\n\n## Developers\n- [Docs](https://railhaus.xyz/docs/)\n\n## Official accounts\n- [Railhaus on Telegram](https://t.me/railhaus)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
   "kre8.fun": "# kre8\n\n> kre8 is where creators post films, music and Shorts, get tipped, launch a coin and keep the money. Profiles are open\n> at app.kre8.fun. Coins open on Base, BNB Smart Chain and Robinhood Chain (soon); Kinetiq Elysium follows.\n\n## Use it\n- Embed kre8 content in your site: `npm install @gullylabs/kre8-embed`\n\n## kre8\n- [kre8](https://kre8.fun/)\n- [Docs](https://docs.kre8.fun/)\n- [Terms](https://kre8.fun/terms)\n- [Content policy](https://kre8.fun/content-policy)\n\n## Official accounts\n- [kre8 on X](https://x.com/Kre8DotFun)\n- [kre8 on Instagram](https://www.instagram.com/kre8fun)\n- [kre8 on Facebook](https://www.facebook.com/kre8fun/)\n- [kre8 on Telegram](https://t.me/kre8news)\n- [kre8 on YouTube](https://www.youtube.com/@Kre8fun)\n- [kre8 on Medium](https://medium.com/@kre8)\n- [@kre8_bot](https://t.me/kre8_bot): the one kre8 bot: alerts, launches, rewards, sign in; in groups buy alerts (/setup) and the holder gate (/gate)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
   "morionhq.xyz": "# Morion\n\n> Morion is a new testnet chain from Gully Labs. Chain id 7878787. The testnet is live; mainnet is not.\n\n## Morion\n- [Morion](https://morionhq.xyz/)\n- [Testnet for developers](https://morionhq.xyz/testnet/)\n- [Docs](https://docs.morionhq.xyz/)\n- [What is coming](https://docs.morionhq.xyz/coming/)\n- [Honest limits](https://docs.morionhq.xyz/limits/)\n\n## Official accounts\n- [Morion on Telegram](https://t.me/morionhq)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
-  "routerhouse.xyz": "# RouterHouse by Gully Core\n\n> RouterHouse by Gully Core is a swap aggregator and router API. It compares venues on each chain, splits an order where\n> a split gives more, and hands back one order for the user's own wallet to sign. Live on Base, BNB Chain, Robinhood\n> Chain, Kinetiq Elysium, Anubis and Solana; Ethereum answers quotes, and its swaps open after the first proof swaps\n> there. Cross-chain bridging runs through Relay, a watched venue, with a 0.21% RouterHouse fee. Integration is free.\n> Router fee: 0% on Gully Core pools, 0.15% on fills at other venues.\n\n## Use it\n- Chains and venues: `GET https://api.routerhouse.xyz/v1/chains`\n- Quote with every venue compared: `GET https://api.routerhouse.xyz/v1/quote?chainId=&inputToken=&outputToken=&amount=`\n- Build the order to sign: `GET https://api.routerhouse.xyz/v1/order?chainId=&inputToken=&outputToken=&amount=`\n- Order status: `GET https://api.routerhouse.xyz/v1/status/{tx}?chainId=`\n- MCP server for AI agents, hosted (chains, venues, quote, explain_route, build_order: unsigned orders only, order_status, parse_order; never signs): `https://mcp.routerhouse.xyz/mcp`\n\n## Product\n- [RouterHouse](https://routerhouse.xyz/): what it is, where it routes, fees\n- [App](https://app.routerhouse.xyz/): swap and see every venue compared\n- [Stocks](https://app.routerhouse.xyz/stocks/): tokenised stocks on Robinhood, BNB and Base, each order checked against the stock's reference price\n\n## Developers\n- [Docs](https://docs.routerhouse.xyz/): quote and build a swap in two calls\n- [API reference](https://docs.routerhouse.xyz/api-reference/)\n- [OpenAPI](https://api.routerhouse.xyz/openapi.json)\n- [SDKs](https://docs.routerhouse.xyz/sdks/)\n- [SDK and swap widget source](https://github.com/routerhouse/routerhouse-sdk): MIT\n- [Status](https://status.routerhouse.xyz/)\n\n## Official accounts\n- [RouterHouse on X](https://x.com/RouterHouse)\n- [RouterHouse on Telegram](https://t.me/Router_House)\n- [RouterHouse on telegramGroup](https://t.me/RouterHouseChat)\n- [RouterHouse on Discord](https://discord.gg/nN5ZBJpZVm)\n- [RouterHouse on GitHub](https://github.com/routerhouse)\n- [RouterHouse on blog](https://blog.routerhouse.xyz/)\n- [RouterHouse on Medium](https://medium.com/@routerhouse)\n- [RouterHouse on devto](https://dev.to/routerhouse)\n- [RouterHouse on hashnode](https://hashnode.com/@routerhouse)\n- [RouterHouse on substack](https://routerhouse.substack.com)\n- [RouterHouse on YouTube](https://www.youtube.com/@Router_House)\n- [RouterHouse on TikTok](https://www.tiktok.com/@routerhouse3)\n- [RouterHouse on Instagram](https://www.instagram.com/routerhouseapp)\n- [RouterHouse on Facebook](https://www.facebook.com/routerhouseapp)\n- [RouterHouse on bluesky](https://bsky.app/profile/routerhouse.bsky.social)\n- [RouterHouse on mastodon](https://mastodon.social/@routerhouse)\n- [RouterHouse on tumblr](https://www.tumblr.com/routerhouse)\n- [RouterHouse on linktree](https://linktr.ee/routerhouse)\n- [RouterHouse status page](https://status.routerhouse.xyz)\n- [@routerhousebot](https://t.me/routerhousebot): read-only quotes (route, venues compared, router fee, the least you get), chains, status, opt-in account alerts and the @Router_House channel posts; never signs or holds funds\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
+  "routerhouse.xyz": "# RouterHouse by Gully Core\n\n> RouterHouse by Gully Core is a swap aggregator and router API. It compares venues on each chain, splits an order where\n> a split gives more, and hands back one order for the user's own wallet to sign. Chains: Base, BNB Chain, Robinhood\n> Chain, Kinetiq Elysium, Anubis, Solana and Ethereum; GET /v1/chains says on which of them orders are open now\n> (ordersOpen). Cross-chain bridging runs through Relay, a watched venue, with a 0.21% RouterHouse fee. Integration is\n> free. Router fee: 0% on Gully Core pools, 0.15% on fills at other venues.\n\n## Use it\n- Chains and venues: `GET https://api.routerhouse.xyz/v1/chains`\n- Quote with every venue compared: `GET https://api.routerhouse.xyz/v1/quote?chainId=&inputToken=&outputToken=&amount=`\n- Build the order to sign: `GET https://api.routerhouse.xyz/v1/order?chainId=&inputToken=&outputToken=&amount=`\n- Order status: `GET https://api.routerhouse.xyz/v1/status/{tx}?chainId=`\n- MCP server for AI agents, hosted (chains, venues, quote, explain_route, build_order: unsigned orders only, order_status, parse_order; never signs): `https://mcp.routerhouse.xyz/mcp`\n\n## Product\n- [RouterHouse](https://routerhouse.xyz/): what it is, where it routes, fees\n- [App](https://app.routerhouse.xyz/): swap and see every venue compared\n- [Stocks](https://app.routerhouse.xyz/stocks/): tokenised stocks on Robinhood, BNB and Base, each order checked against the stock's reference price\n\n## Developers\n- [Docs](https://docs.routerhouse.xyz/): quote and build a swap in two calls\n- [API reference](https://docs.routerhouse.xyz/api-reference/)\n- [OpenAPI](https://api.routerhouse.xyz/openapi.json)\n- [SDKs](https://docs.routerhouse.xyz/sdks/)\n- [SDK and swap widget source](https://github.com/routerhouse/routerhouse-sdk): MIT\n- [Status](https://status.routerhouse.xyz/)\n\n## Official accounts\n- [RouterHouse on X](https://x.com/RouterHouse)\n- [RouterHouse on Telegram](https://t.me/Router_House)\n- [RouterHouse on telegramGroup](https://t.me/GullyLabsChat)\n- [RouterHouse on Discord](https://discord.gg/nN5ZBJpZVm)\n- [RouterHouse on GitHub](https://github.com/routerhouse)\n- [RouterHouse on blog](https://blog.routerhouse.xyz/)\n- [RouterHouse on Medium](https://medium.com/@routerhouse)\n- [RouterHouse on devto](https://dev.to/routerhouse)\n- [RouterHouse on hashnode](https://hashnode.com/@routerhouse)\n- [RouterHouse on substack](https://routerhouse.substack.com)\n- [RouterHouse on YouTube](https://www.youtube.com/@Router_House)\n- [RouterHouse on TikTok](https://www.tiktok.com/@routerhouse3)\n- [RouterHouse on Instagram](https://www.instagram.com/routerhouseapp)\n- [RouterHouse on Facebook](https://www.facebook.com/routerhouseapp)\n- [RouterHouse on bluesky](https://bsky.app/profile/routerhouse.bsky.social)\n- [RouterHouse on mastodon](https://mastodon.social/@routerhouse)\n- [RouterHouse on tumblr](https://www.tumblr.com/routerhouse)\n- [RouterHouse on linktree](https://linktr.ee/routerhouse)\n- [RouterHouse status page](https://status.routerhouse.xyz)\n- [@routerhousebot](https://t.me/routerhousebot): read-only quotes (route, venues compared, router fee, the least you get), chains, status, opt-in account alerts and the @Router_House channel posts; never signs or holds funds\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
   "swoopads.xyz": "# Swoop Ads\n\n> Swoop Ads connects sponsors with creators: ad spots, video ads, Swoop Check and a Telegram bot. Ad campaigns are paid\n> in USD; offers and sponsored gas are coming soon.\n\n## Use it\n- SDK on npm (banner, text and native units, a React component; docs at https://docs.swoopads.xyz/sdk/): `npm i @swoopads/sdk`\n- Ad tag (one script line; pinned build and SRI hash on the Install the tag page): `https://swoopads.xyz/t.js`\n- Swoop Check widget: `https://swoopads.xyz/c.js`\n\n## Product\n- [Swoop Ads](https://swoopads.xyz/)\n- [Market](https://swoopads.xyz/market/)\n- [Creators](https://swoopads.xyz/creators/)\n- [Spots](https://swoopads.xyz/spots/): every ad spot with a live demo\n- [Pricing](https://swoopads.xyz/pricing/)\n- [Swoop Check](https://swoopads.xyz/check/): a free human check instead of a captcha\n- [App](https://app.swoopads.xyz/)\n\n## Developers\n- [Docs](https://docs.swoopads.xyz/)\n- [Install the tag](https://docs.swoopads.xyz/tag/)\n- [API](https://docs.swoopads.xyz/api/)\n- [Mobile SDKs](https://github.com/swoopads/swoop-mobile): Android, iOS, React Native, Unity; MIT\n- [OpenAPI](https://docs.swoopads.xyz/openapi.json)\n\n## Official accounts\n- [@SwoopAdsBot](https://t.me/SwoopAdsBot): prices, spots, your numbers and opt-in alerts by role; group setup for offers\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n"
  },
  "morionTestnet": {
@@ -5044,7 +4931,7 @@
   "api": {
    "title": "RouterHouse Order API",
    "version": "1.0.0",
-   "openapiSha256": "efe4a356348c5605c2eeaaf405ba610e5420abecd6ad1c71ce559ab472ac5a0f",
+   "openapiSha256": "0b1d44a08353b17da90d7495668003c1a0afb8926f676593309ea8b68dff0f8d",
    "operations": [
     {
      "op": "DELETE /v1/alerts/{id}",
@@ -5570,9 +5457,9 @@
     "nativeToken": "HYPE",
     "routerFeeBps": 15,
     "gullyCorePoolFeeBps": 0,
-    "fillRouter": "0xCAdD4bCB372a721f71244908c0a1DB9F490C5263",
+    "fillRouter": "0x7577aEcB9862a7a6022Dcf1D3a3623ED91EdD9c6",
     "integratorFees": {
-     "open": true,
+     "open": false,
      "maxBps": 100
     },
     "outsideVenues": 6,
@@ -5876,18 +5763,7 @@
   },
   "features": [
    {
-    "id": "evm-chains",
-    "title": "Routing on Base, BNB Chain, Robinhood Chain and Kinetiq Elysium; Anubis is connected and waits for its first pool",
-    "state": "live"
-   },
-   {
-    "id": "elysium-venues",
-    "title": "Kinetiq Elysium routes through outside venues as well as Gully Core pools",
-    "state": "live"
-   },
-   {
     "id": "solana",
-    "title": "Solana quotes and orders (chainId=solana)",
     "state": "live",
     "surfaces": {
      "skill": "chainId=solana",
@@ -5903,13 +5779,7 @@
     }
    },
    {
-    "id": "deep-markets",
-    "title": "DEEP pools and open curves on Solana, read live (with token logos); DEEP Curve: buys routed, sells not yet",
-    "state": "live"
-   },
-   {
     "id": "venue-compare",
-    "title": "Every quote lists the venues the router compared",
     "state": "live",
     "surfaces": {
      "skill": "venues",
@@ -5921,7 +5791,6 @@
    },
    {
     "id": "net-out-ranking",
-    "title": "Routes ranked on netOutAmount (out after the route's network fee); every quote says so in ranking.text",
     "state": "live",
     "surfaces": {
      "skill": "netOutAmount|after (?:the )?network fee",
@@ -5935,7 +5804,6 @@
    },
    {
     "id": "fair-price-safety",
-    "title": "Every quote and order says whether a fair-price reference exists and what the token checks found; no reference = the quote says so",
     "state": "live",
     "surfaces": {
      "skill": "fairPrice",
@@ -5946,7 +5814,6 @@
    },
    {
     "id": "fair-price-source",
-    "title": "Every fair-price answer names its reference: Fair price by Cairn with the feed, the round and its age when Cairn was the reference; any other source under its own name",
     "state": "live",
     "surfaces": {
      "bot": "Fair price by",
@@ -5955,7 +5822,6 @@
    },
    {
     "id": "market-closed",
-    "title": "A stock token whose Cairn price feed is market-closed answers tradable false with MARKET_CLOSED and the next open, not a fair-price refusal",
     "state": "live",
     "surfaces": {
      "bot": "Market closed",
@@ -5963,28 +5829,7 @@
     }
    },
    {
-    "id": "token-search",
-    "title": "Find a listed token by name or symbol, or any token by its full address, on the chains RouterHouse serves; new pools are still being indexed, so a new coin is not always found by name",
-    "state": "live"
-   },
-   {
-    "id": "order-funds-check",
-    "title": "Orders check the taker's balance and network fee first: issues.balance / issues.gas and no transaction when short",
-    "state": "live"
-   },
-   {
-    "id": "solana-checks",
-    "title": "Solana quotes compare the venues we route (Orca is not routed) and carry the fair-price check where an independent price exists, the token checks that run on Solana and a measured price impact",
-    "state": "live"
-   },
-   {
-    "id": "solana-token-facts",
-    "title": "Facts of a Solana token (decimals, supply, authorities, Token-2022 fee, name and logo, price, checks)",
-    "state": "live"
-   },
-   {
     "id": "batch-order",
-    "title": "batch=true answers approvals and swap as one wallet batch",
     "state": "live",
     "surfaces": {
      "skill": "batch=true|batch",
@@ -5993,7 +5838,6 @@
    },
    {
     "id": "private-mode",
-    "title": "Private mode (private=1 or X-RouterHouse-Private)",
     "state": "live",
     "surfaces": {
      "sdk-types": "private"
@@ -6001,7 +5845,6 @@
    },
    {
     "id": "webhooks",
-    "title": "Signed order webhooks (order.filled, order.failed, order.expired) (EVM chains)",
     "state": "live",
     "surfaces": {
      "skill": "webhook",
@@ -6014,7 +5857,6 @@
    },
    {
     "id": "stocks-quote-only",
-    "title": "RouterHouse Stocks: tokenised-stock orders on Robinhood, BNB and Base checked against the stock's reference; Sunrise stocks on Solana ordered only with a fresh same-ticker Cairn price",
     "state": "live",
     "surfaces": {
      "skill": "/v1/stocks",
@@ -6025,25 +5867,13 @@
    },
    {
     "id": "orca-off",
-    "title": "Orca Whirlpools is not routed on Solana (counsel)",
     "state": "live",
     "surfaces": {
      "skill": "Orca[^\\n]{0,60}not"
     }
    },
    {
-    "id": "venue-listing",
-    "title": "Venue listing: free Standard review, paid Express and profiles",
-    "state": "live"
-   },
-   {
-    "id": "x402",
-    "title": "Pay per call without a key (x402: $0.00085 a quote, $0.0085 an order, $0.000085 a read, USDC)",
-    "state": "soon"
-   },
-   {
     "id": "order-stream",
-    "title": "WebSocket order stream (wss://api.routerhouse.xyz/v1/stream): order.submitted, order.filled, order.failed, order.expired, quote.expired (EVM chains)",
     "state": "live",
     "surfaces": {
      "docs-openapi": "/v1/stream"
@@ -6051,7 +5881,6 @@
    },
    {
     "id": "exact-out",
-    "title": "Exact output (amountOut) on EVM chains: the input is solved, the transaction enforces at least amountOut",
     "state": "live",
     "surfaces": {
      "docs-openapi": "amountOut"
@@ -6059,170 +5888,18 @@
    },
    {
     "id": "recipients",
-    "title": "Pay up to 50 recipients from the output in one wallet batch (EVM)",
     "state": "live",
     "surfaces": {
      "docs-openapi": "recipients"
     }
    },
    {
-    "id": "alerts-portfolio-follow",
-    "title": "Price alerts, portfolio + trade history, token checks and follow a wallet in the API and the app Alerts page; message delivery through the bot is soon",
-    "state": "live"
-   },
-   {
-    "id": "docs-search",
-    "title": "Docs search for AI agents and tools (GET /v1/docs/search, BM25, no model)",
-    "state": "live"
-   },
-   {
-    "id": "launchpad-data",
-    "title": "Launchpad kit data: token page, trades feed and USD candles per token, read from chain (no indexer on the launchpad's side)",
-    "state": "live"
-   },
-   {
-    "id": "token-box",
-    "title": "Token box: <routerhouse-token>, a live chart and swap box for one token in one tag, with a demo and docs",
-    "state": "live"
-   },
-   {
-    "id": "launchpad-adapters",
-    "title": "Add your launchpad: check if a launchpad or token is read (GET /v1/launchpad/check), ask for it (POST /v1/launchpad/requests); Pump.fun, four.meme, Clanker and Zora coins read, Virtuals blocked with the reason",
-    "state": "live"
-   },
-   {
-    "id": "limit-orders-dca",
-    "title": "Signed limit orders and DCA (0.085 %)",
-    "state": "soon"
-   },
-   {
-    "id": "ethereum-quotes",
-    "title": "Ethereum (chain 1): quotes live; swaps Soon",
-    "state": "live"
-   },
-   {
-    "id": "bridge",
-    "title": "Bridge between Ethereum, Base, BNB Chain, Robinhood Chain, Arbitrum and Kinetiq Elysium through RouterHouse (Relay as a watched venue, 0.21 % RouterHouse fee)",
-    "state": "live"
-   },
-   {
-    "id": "cross-chain",
-    "title": "Cross-chain orders filled by a solver (0.21 %)",
-    "state": "soon"
-   },
-   {
-    "id": "referral-link",
-    "title": "Referral links: ref=<0x address> on a swap link or on /v1/order gives that address 10 % of RouterHouse's own router fee on the swap, booked per chain and paid with the developer payouts; the user pays nothing extra",
-    "state": "live"
-   },
-   {
-    "id": "solana-order-programs",
-    "title": "The closed list of programs a Solana order may call (GET /v1/chains/solana/venues, orderPrograms)",
-    "state": "soon"
-   },
-   {
-    "id": "key-router-fee",
-    "title": "A lower RouterHouse router fee for one API key on Solana, between two dates",
-    "state": "off"
-   },
-   {
-    "id": "integrator-fee",
-    "title": "Integrator fee on routed fills, on the chains where it is open (GET /v1/chains, integratorFees.open)",
-    "state": "live"
-   },
-   {
-    "id": "api-plans-checkout",
-    "title": "Buy a Developer, Business or Scale plan and add funds for pay as you go ($5.10 per million calls) in the dashboard",
-    "state": "live"
-   },
-   {
-    "id": "plans-checkout",
-    "title": "Buy a RouterHouse plan or listing in the app",
-    "state": "soon"
-   },
-   {
-    "id": "quote-stream",
-    "title": "Quote streams (GET /v1/quote/stream, Server-Sent Events: one router quote per new block)",
-    "state": "live"
-   },
-   {
-    "id": "telegram-miniapp",
-    "title": "RouterHouse in Telegram: the Mini App at app.routerhouse.xyz/tg/ (Swap, Stocks, Portfolio, Alerts, More), opened from @routerhousebot",
-    "state": "live"
-   },
-   {
-    "id": "telegram-swap",
-    "title": "Swap from @routerhousebot, confirmed in your own wallet (app.routerhouse.xyz/tg/confirm/)",
-    "state": "live"
-   },
-   {
     "id": "hosted-mcp",
-    "title": "Hosted MCP server for AI agents (https://mcp.routerhouse.xyz/mcp, Streamable HTTP): chains, venues, quote, explain_route, build_order (unsigned orders only), order_status, parse_order",
     "state": "live",
     "surfaces": {
      "skill": "mcp\\.routerhouse\\.xyz",
      "llms": "mcp\\.routerhouse\\.xyz"
     }
-   },
-   {
-    "id": "blog",
-    "title": "RouterHouse blog (https://blog.routerhouse.xyz): product news, guides, changelog",
-    "state": "live"
-   },
-   {
-    "id": "terminal",
-    "title": "Terminal: one trading screen in the app with a price chart from chain trades, an order ticket with a live quote (swap; limit and DCA say Soon), the trades feed, a wallet's positions, new launches (Soon until the API serves them) and wallets to watch",
-    "state": "live"
-   },
-   {
-    "id": "launch-tab",
-    "title": "Launch tab: launch a token on Gully Core from the RouterHouse app; the launch fee and who it pays are read from each chain's launch contract, the fee on each chain is charted in dollars, and new launches list with Terminal and Swap links (launching inside RouterHouse: Soon)",
-    "state": "live"
-   },
-   {
-    "id": "contracts",
-    "title": "Contracts page: every RouterHouse contract per chain with copy, explorer link, owner Safe, deploy date, status and a live Sourcify check (routerhouse.xyz/contracts/, docs /contracts.json)",
-    "state": "live"
-   },
-   {
-    "id": "rewards",
-    "title": "Rewards for integrators and traders",
-    "state": "soon"
-   },
-   {
-    "id": "discord",
-    "title": "RouterHouse on Discord: server set-up from the admin console, slash commands (/quote with a Swap in app button and a price chart from real candles, /alert price alerts posted in #alerts, /support tickets for linked accounts with replies by direct message, /chains, /venues, /status, /docs, /link with the Verified and Builder roles, /founding), a batched #routes feed of real swaps, the news mirror in #routerhouse-news, status notices in #routerhouse-status, #api-help and #showcase forums with tags, #routerhouse-changelog from GitHub releases, Founding integrator private channels, weekly office hours (off until the owner sets the time), a pinned header card with an animated banner and link buttons in 13 key channels",
-    "state": "live"
-   },
-   {
-    "id": "telegram-group",
-    "title": "RouterHouse community group on Telegram (t.me/RouterHouseChat): set-up from the admin console (topics Start here, Announcements, General, API help, Showcase, Quotes & routes, Support; pinned cards made with the shared card design, edited in place), a join check for every new member (the bot sends a one-tap page on app.routerhouse.xyz/tg/join/, Telegram's signed data checked; doubtful requests wait for the owner), 24 h text-only for new members, spam and look-alike names removed, /report, /chains, /venues, /support and /help in the group",
-    "state": "live"
-   },
-   {
-    "id": "autopost",
-    "title": "Automatic posts: 3 a day at 9 AM, 1 PM and 5 PM Pacific, the same post on X, the Telegram channel and Discord with its own animated picture from live figures (admin Marketing: today, drafts, schedule, channels, history, spend, auto mode; first 3 days as drafts), plus Bluesky, Mastodon, Facebook, Instagram, YouTube Shorts, TikTok and Tumblr (animated clips), a daily routing report on the blog, cross-posts to DEV and Hashnode with the canonical link",
-    "state": "soon"
-   },
-   {
-    "id": "blog-two-a-day",
-    "title": "Blog, two posts a day: 12 AM PT a post on one RouterHouse service (swap API, Token box, widgets, integrator fees, venues, Explorer, bots, privacy, plans; one a day in turn) with a live quote and a link to its docs page, 12 PM PT the daily routing report; each with its own cover from live data, no facts or cover repeated within 30 days, no live data = no post, first 3 days as drafts, a pause switch; each published post feeds that day's 9 AM / 5 PM post on X, Telegram and Discord",
-    "state": "soon"
-   },
-   {
-    "id": "payouts",
-    "title": "Developer payouts: Founding rebates and referral shares paid automatically every day at 9 AM PT from a payout wallet ($10 minimum, a smaller balance rolls over, no cap), Claim now on the Business and Scale plans, a dashboard panel with what is owed, the next payout and the paid history with explorer links, and an admin Payouts page with the kill switch, the payout float and held payouts",
-    "state": "soon"
-   },
-   {
-    "id": "ask-zayden",
-    "title": "Ask Zayden: questions answered from the RouterHouse docs, on every docs page and in the app",
-    "state": "live"
-   },
-   {
-    "id": "platform-fees",
-    "title": "Platform fee statistics: the router fee income read from the chain, by day and by chain, on the admin Revenue page",
-    "state": "live"
    }
   ],
   "stale": [
@@ -6258,59 +5935,17 @@
     "check": "rh-features",
     "item": "solana",
     "until": "2027-01-15",
-    "reason": "the swap widget connects EVM wallets (EIP-6963) only; Solana needs a Wallet Standard connector in the widget (SDK, CLI, starters and clients already do Solana)"
+    "reason": "registry exception"
    },
    {
     "repo": "routerhouse-sdk",
     "check": "rh-features",
     "item": "net-out-ranking",
     "until": "2027-01-15",
-    "reason": "the swap widget shows outAmount and the venue list; it should say the route is picked after the network fee (ranking.text)"
-   },
-   {
-    "repo": "gully-ops",
-    "check": "rh-chains",
-    "item": "Anubis",
-    "until": "2027-03-01",
-    "reason": "status.routerhouse.xyz: Anubis has no Gully Core pool yet, so a quote check would only answer NO_ROUTE; the Chain list check reads it. Add a quote check with its first pool (the page data is recaptured then)"
-   },
-   {
-    "repo": "gully-mcp",
-    "check": "rh-features",
-    "item": "solana",
-    "until": "2026-12-31",
-    "reason": "gully-mcp router tools read the Gully Core router per EVM chain; Solana through api.routerhouse.xyz is a tool change (issue opened by the sync lane)"
-   },
-   {
-    "repo": "gully-mcp",
-    "check": "rh-features",
-    "item": "net-out-ranking",
-    "until": "2026-12-31",
-    "reason": "same: the tools read the Gully Core router answer, which has no ranking block"
-   },
-   {
-    "repo": "gully-mcp",
-    "check": "rh-features",
-    "item": "fair-price-safety",
-    "until": "2026-12-31",
-    "reason": "same: fairPrice/safety are api.routerhouse.xyz fields"
-   },
-   {
-    "repo": "gully-mcp",
-    "check": "rh-chains",
-    "item": "Anubis",
-    "until": "2026-12-31",
-    "reason": "same: the tools list 8453/56/4663/99901 (+ the testnet); Anubis comes with the move to api.routerhouse.xyz"
-   },
-   {
-    "repo": "gully-mcp",
-    "check": "rh-chains",
-    "item": "Solana",
-    "until": "2026-12-31",
-    "reason": "same as solana"
+    "reason": "registry exception"
    }
   ],
-  "contentSha256": "5d0622792c56162c179a18b30f9bcc1ba7fc4e1b46e4b1bf5791352e92fea04b"
+  "contentSha256": "ca485360173a89ae7c5f699dc3712bd40bc42935e224538ef56772956effcac6"
  },
  "routerhouseContracts": [
   {
