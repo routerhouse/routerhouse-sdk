@@ -192,7 +192,7 @@ if (!LIVE && (!ONLY || ONLY.split(',').includes('swap'))) for (const fam of ['ev
 if (!LIVE && (!ONLY || ONLY.split(',').includes('vite'))) {
   // the places come from the header itself (header-cuts.mjs). `steady` off = the rule that holds a half-arrived header back is taken out:
   // the header must then be seen to move, or this check would pass on a header that jumps
-  const STEADY = /:not\(:has\(\+ \*\)\)([^{}]*)\{visibility:hidden\}/g; let cut = null, steady = true, taken = 0;
+  const STEADY = /:not\(:has\(\+\s*\*\)\)[^{}]*\{\s*visibility:\s*hidden;?\s*\}/g; let cut = null, steady = true, taken = 0;
   const srv = http.createServer(async (q, s) => {
     const u = new URL(q.url, 'http://x'); const up = await fetch(BASE + u.pathname, { headers: { accept: q.headers.accept ?? '*/*' } }); let b = Buffer.from(await up.arrayBuffer()); const type = up.headers.get('content-type') ?? '';
     if (!steady && /html|css/.test(type)) b = Buffer.from(b.toString('utf8').replace(STEADY, () => { taken += 1; return '{}'; }));
