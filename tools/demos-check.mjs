@@ -10,6 +10,7 @@ import { readFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
+import { headerCuts } from './header-cuts.mjs';
 import http from 'node:http';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -189,25 +190,35 @@ if (!LIVE && (!ONLY || ONLY.split(',').includes('swap'))) for (const fam of ['ev
 // the page's HTML arriving in two parts, cut inside the header (a slow connection, a busy phone): the parts already painted stay where
 // they are when the rest comes in. By chance this moved "Open app" by 245 px in one run of three; here it is forced every time.
 if (!LIVE && (!ONLY || ONLY.split(',').includes('vite'))) {
-  const CUTS = ['Open app</a>', '<div class="rh-mi rh-lang"', 'data-rh-theme']; let slow = null;
+  // the places come from the header itself (header-cuts.mjs). `steady` off = the rule that holds a half-arrived header back is taken out:
+  // the header must then be seen to move, or this check would pass on a header that jumps
+  const STEADY = /:not\(:has\(\+\s*\*\)\)[^{}]*\{\s*visibility:\s*hidden;?\s*\}/g; let cut = null, steady = true, taken = 0;
   const srv = http.createServer(async (q, s) => {
-    const u = new URL(q.url, 'http://x'); const up = await fetch(BASE + u.pathname, { headers: { accept: q.headers.accept ?? '*/*' } }); const b = Buffer.from(await up.arrayBuffer()); const type = up.headers.get('content-type') ?? '';
-    s.writeHead(up.status, { 'content-type': type }); const i = type.includes('html') && slow ? b.indexOf(slow) : -1;
-    if (i < 0) return s.end(b);
-    s.write(b.subarray(0, i)); setTimeout(() => s.end(b.subarray(i)), 900);
+    const u = new URL(q.url, 'http://x'); const up = await fetch(BASE + u.pathname, { headers: { accept: q.headers.accept ?? '*/*' } }); let b = Buffer.from(await up.arrayBuffer()); const type = up.headers.get('content-type') ?? '';
+    if (!steady && /html|css/.test(type)) b = Buffer.from(b.toString('utf8').replace(STEADY, () => { taken += 1; return '{}'; }));
+    s.writeHead(up.status, { 'content-type': type }); if (!type.includes('html') || !cut) return s.end(b);
+    const t = b.toString('utf8'), at = t.lastIndexOf('<', t.indexOf('data-chrome="header"')) + cut.at;
+    s.write(t.slice(0, at)); setTimeout(() => s.end(t.slice(at)), 900);
   });
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
-  for (const width of [390, 768, 1440]) for (const cut of CUTS) {
-    slow = cut; const w = `/vite/ ${width} header in two parts, cut at ${cut}`;
-    if (!(await (await fetch(`${BASE}/vite/`)).text()).includes(cut)) { fail(w, 'the header no longer has this text: update CUTS'); continue; }
+  const arrive = async (width) => {
     const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
     await ctx.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
     await ctx.addInitScript(() => { window.__head = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput && e.sources.some((x) => x.node?.closest?.('[data-chrome="header"]') ?? x.node?.parentElement?.closest('[data-chrome="header"]'))) window.__head.push(e.value); }).observe({ type: 'layout-shift', buffered: true }); });
     const page = await ctx.newPage(); await page.goto(`http://127.0.0.1:${srv.address().port}/vite/?theme=light`, { waitUntil: 'load' }); await page.waitForTimeout(500);
     const m = await page.evaluate(() => ({ moved: window.__head.reduce((a, b) => a + b, 0), shown: getComputedStyle(document.querySelector('header .rh-top-act')).visibility }));
+    await ctx.close(); return m;
+  };
+  let cuts = []; try { cuts = headerCuts(await (await fetch(`${BASE}/vite/`)).text()); } catch (e) { fail('/vite/ header in two parts', e.message); }
+  for (const width of [390, 768, 1440]) for (cut of cuts) {
+    const w = `/vite/ ${width} header in two parts, cut ${cut.name}`; const m = await arrive(width);
     if (m.moved > 0.001) fail(w, `the header moved by ${m.moved.toFixed(4)} when its second part arrived`);
     if (m.shown !== 'visible') fail(w, 'the header buttons stay hidden after the page has loaded');
-    await ctx.close();
+  }
+  if (cuts.length) {
+    steady = false; let seen = 0; for (cut of cuts.filter((c) => c.name.startsWith('after button'))) seen = Math.max(seen, (await arrive(1440)).moved);
+    if (!taken || seen <= 0.001) fail('/vite/ header in two parts, the check itself', taken ? 'a header that jumps was not seen to move' : 'the rule that holds a half-arrived header back was not found, so the check could not be tried on a header that jumps');
+    else console.log(`header in two parts: ${cuts.length} places at 3 widths; without the rule it is seen to move by ${seen.toFixed(4)}`);
   }
   srv.close();
 }
