@@ -4,7 +4,7 @@ One script tag, one element. The widget never signs: the visitor picks a wallet 
 first, or `window.ethereum`) and confirms each step there.
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.5/dist/routerhouse-widget.js" integrity="sha384-vLyuV51oMNnKF9WQzfjKE9YbbpvP95rHU6db80SfPGl60Ps3dF/cd/Geja6I/LVe" crossorigin="anonymous" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.6/dist/routerhouse-widget.js" integrity="sha384-X7RkHVmBXAQELEBRwpYpAgmZmYJJZsiD37JlVQIEb8mBwdyWD4aerwlEQPD3dIKE" crossorigin="anonymous" defer></script>
 <routerhouse-swap chain="8453" sell="ETH" buy="USDC" theme="dark"></routerhouse-swap>
 ```
 
