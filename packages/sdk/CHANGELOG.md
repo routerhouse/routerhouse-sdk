@@ -1,6 +1,8 @@
 # Changelog: @routerhouse/sdk
 
-## 0.4.6
+## 0.4.7
+
+The first version after 0.4.5 on npm: 0.4.6 was only hosted on routerhouse.xyz, so this release also brings everything under 0.4.6.
 
 - A Solana order can be signed for about 28 seconds. `executeSolanaOrder()` now checks that just before the wallet opens, by the time and by the block height, and rejects with `ORDER_EXPIRED` instead of handing over an order that can no longer land. It never asks for a new order on its own: show the new amounts first.
 - `onStep` may return a promise; the wallet opens when it resolves. Types: `SolanaOrder.signWithinSeconds`, `SolanaOrder.expiresAt`.
@@ -11,6 +13,9 @@
 - `TokenMarket` on a search hit (`TokenSearchHit.market`): `canSell` is `boolean | null`. For a DEEP Curve coin, null means its own sell check has no result from the last day: treat it as "may not work" and show `warning`. `sellCheck { state, at }` carries the check.
 - `LiquidityCheck`: `StockListItem.liquidityCheck`, `TokenSearchHit.liquidityCheck`, `StockList.liquidityChecked`. `state: 'no-liquidity'` means a $10 quote found no route or moved the price past the limit: show "No liquidity" and do not offer the token to buy.
 - `Chain.liquidityCheck` and `Chain.liquidityText`: when the state is `'no-liquidity'`, no $10 pair routed on that chain at the last check. Show the sentence and do not present the chain as one to swap on. `status` and `ordersOpen` are unchanged.
+
+## 0.4.6
+
 - `quoteStream()` in its own entry `@routerhouse/sdk/quote-stream`: live quotes over `GET /v1/quote/stream`. The main bundle does not grow. `quoteQuery()` builds the same request for your own client.
 - Two API error codes with their own classes: `ROUTER_PAUSED` and `STREAM_OFF`. Types: `Chain.ordersPaused`, `StockListItem.perpImplied`.
 - openapi.json and the Go and Python clients regenerated from the live API.

@@ -5,16 +5,16 @@ you can pin it with a hash. `routerhouse.xyz/sdk/` hosts builds too; `manifest.j
 
 | File | What | Hash (sha384) |
 |---|---|---|
-| `https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.6/dist/routerhouse-widget.js` | `<routerhouse-swap>` swap box, classic script | `sha384-X7RkHVmBXAQELEBRwpYpAgmZmYJJZsiD37JlVQIEb8mBwdyWD4aerwlEQPD3dIKE` |
-| `https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.6/dist/routerhouse-kit.js` | Kit parts (token picker, route viewer, order status), classic script | `sha384-IQ7FtcAVu6rhclUaIp8LJEv0+V0Y32nJ32aVK1Hn8aO64FQfA167beKXpM/T1C0v` |
-| `https://cdn.jsdelivr.net/npm/@routerhouse/sdk@0.4.6/dist/index.js` | The SDK as an ES module | loads a second file, so pin the version |
+| `https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.7/dist/routerhouse-widget.js` | `<routerhouse-swap>` swap box, classic script | `sha384-X7RkHVmBXAQELEBRwpYpAgmZmYJJZsiD37JlVQIEb8mBwdyWD4aerwlEQPD3dIKE` |
+| `https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.7/dist/routerhouse-kit.js` | Kit parts (token picker, route viewer, order status), classic script | `sha384-IQ7FtcAVu6rhclUaIp8LJEv0+V0Y32nJ32aVK1Hn8aO64FQfA167beKXpM/T1C0v` |
+| `https://cdn.jsdelivr.net/npm/@routerhouse/sdk@0.4.7/dist/index.js` | The SDK as an ES module | loads a second file, so pin the version |
 | `https://routerhouse.xyz/sdk/manifest.json` | The builds on routerhouse.xyz, with size and hash | changes with releases |
 | `https://routerhouse.xyz/w.js` | The newest widget hosted on routerhouse.xyz | changes with releases |
 
 ## Swap box in one line
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.6/dist/routerhouse-widget.js"
+<script src="https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.7/dist/routerhouse-widget.js"
         integrity="sha384-X7RkHVmBXAQELEBRwpYpAgmZmYJJZsiD37JlVQIEb8mBwdyWD4aerwlEQPD3dIKE"
         crossorigin="anonymous" defer></script>
 <routerhouse-swap chain="8453" sell="ETH" buy="USDC"></routerhouse-swap>
@@ -24,7 +24,7 @@ you can pin it with a hash. `routerhouse.xyz/sdk/` hosts builds too; `manifest.j
 
 ```html
 <script type="module">
-  import { RouterHouse } from 'https://cdn.jsdelivr.net/npm/@routerhouse/sdk@0.4.6/dist/index.js';
+  import { RouterHouse } from 'https://cdn.jsdelivr.net/npm/@routerhouse/sdk@0.4.7/dist/index.js';
   const rh = new RouterHouse();
   const q = await rh.quote({ chainId: 8453, inputToken: '0x0000000000000000000000000000000000000000',
     outputToken: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', amount: '1000000000000000' });

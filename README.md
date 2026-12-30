@@ -132,7 +132,7 @@ No install needed: load the widget from jsDelivr, which serves our npm package. 
 the hash. More files: [docs/distribution/hosted-builds.md](docs/distribution/hosted-builds.md).
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.6/dist/routerhouse-widget.js"
+<script src="https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.7/dist/routerhouse-widget.js"
         integrity="sha384-X7RkHVmBXAQELEBRwpYpAgmZmYJJZsiD37JlVQIEb8mBwdyWD4aerwlEQPD3dIKE"
         crossorigin="anonymous" defer></script>
 <routerhouse-swap chain="8453" sell="ETH" buy="USDC"></routerhouse-swap>
