@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/react-native
 
+## Unreleased
+
+- The swap sheet shows the RouterHouse mark with "Routed by RouterHouse"; a tap opens routerhouse.xyz.
+
 ## 0.4.6
 
 - Version follows `@routerhouse/sdk` 0.4.6. No other change.

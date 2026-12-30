@@ -4,6 +4,7 @@
 import { RouterHouse, RouterHouseError } from '@routerhouse/sdk';
 import { defineRouterHouseSwap } from '../element.js';
 import { routerHouseChainMark, routerHouseVenueMark } from '../marks.js';
+import { routedBy } from '../routed-by.js';
 import { TOKEN_CSS } from './css.js';
 import { h, icon, info, ICONS, type Kid } from './dom.js';
 import { unreadText, historyNote, noTradesText, toCandles, bump, isSparse, marketState, pressure, milestones, usd, price, shortAddr, groupMarkers, rangeSeconds, linkPage, CHAIN_ID, change24hFromCandles, feeLedger, fmtUnits, type Candle, type Trade, type Safety } from './logic.js';
@@ -177,7 +178,7 @@ export class RouterHouseTokenElement extends Base {
   private stateBox(title: string, text: string, retry?: () => void): HTMLElement {
     return h('div', { class: 'state', role: 'status', 'data-feature': 'errors empty-anim' }, icon(ICONS.ghost, 64), h('strong', {}, title), h('span', { class: 'small' }, text), retry ? h('button', { class: 'btn', type: 'button', onclick: retry }, 'Try again') : null);
   }
-  private by(): HTMLElement { return h('div', { class: 'by', 'data-feature': 'attribution' }, 'Routed by ', h('a', { href: 'https://routerhouse.xyz/', target: '_blank', rel: 'noopener noreferrer' }, 'RouterHouse'), h('div', { class: 'sp' }), 'Chart: ', this.layout === 'terminal' ? h('a', { href: 'https://github.com/klinecharts/KLineChart', target: '_blank', rel: 'noopener noreferrer' }, 'KLineChart') : h('a', { href: 'https://www.tradingview.com/lightweight-charts/', target: '_blank', rel: 'noopener noreferrer' }, 'Lightweight Charts')); }
+  private by(): HTMLElement { return h('div', { class: 'by', 'data-feature': 'attribution' }, routedBy(), h('div', { class: 'sp' }), 'Chart: ', this.layout === 'terminal' ? h('a', { href: 'https://github.com/klinecharts/KLineChart', target: '_blank', rel: 'noopener noreferrer' }, 'KLineChart') : h('a', { href: 'https://www.tradingview.com/lightweight-charts/', target: '_blank', rel: 'noopener noreferrer' }, 'Lightweight Charts')); }
   private header(inline?: HTMLElement): HTMLElement {
     const t = this.tokenA!; const ch = t.change24hPct ?? (historyNote(t.coverage) ? null : change24hFromCandles(this.candles)); const p = t.price?.usd ?? null;
     const logo = t.logo && this.getAttribute('logos') !== 'off' && /^https:\/\//.test(t.logo) ? h('img', { class: 'logo', src: t.logo, alt: '', referrerpolicy: 'no-referrer' }) : h('div', { class: 'logo kit' });

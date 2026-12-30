@@ -1,9 +1,10 @@
 // A native swap sheet (Modal + View + TextInput), never a web view. It never signs: pass a `sender` that hands each
 // transaction to the user's wallet (WalletConnect, a wallet SDK, the Gully Wallet), and the wallet asks the user.
 import { useEffect, useMemo, useState } from 'react';
-import { Modal, Pressable, Text, TextInput, View, ActivityIndicator } from 'react-native';
+import { Image, Linking, Modal, Pressable, Text, TextInput, View, ActivityIndicator } from 'react-native';
 import { RouterHouse, executeOrder, isEvmChain, tokensFor, chainName, FALLBACK_CHAINS, type ChainIdentity, type Address, type Quote, type TokenInfo, type TransactionSender, type Hex } from '@routerhouse/sdk';
 import { amountRaw, factsOf, THEMES } from './model.js';
+import { ROUTERHOUSE_HOME, ROUTERHOUSE_MARK } from './mark.js';
 
 export interface SwapSheetProps {
   visible: boolean;
@@ -87,7 +88,12 @@ export function SwapSheet(p: SwapSheetProps) {
             {busy ? <ActivityIndicator color={t.onAccent} /> : <Text style={{ color: t.onAccent, fontWeight: '600' }}>{!p.sender || !p.taker ? 'Connect a wallet' : !quote ? 'Enter an amount' : f && !f.tradable ? 'Not tradable' : 'Swap'}</Text>}
           </Pressable>
           {msg ? <Text style={{ color: t.ink2, fontSize: 13 }}>{msg}</Text> : null}
-          <Text style={{ color: t.muted, fontSize: 12 }}>Routed by RouterHouse by Gully Core. Your wallet signs every step.</Text>
+          <Text style={{ color: t.muted, fontSize: 12 }}>Your wallet signs every step.</Text>
+          <Pressable accessibilityRole="link" accessibilityLabel="Routed by RouterHouse. Opens routerhouse.xyz" onPress={() => { Linking.openURL(ROUTERHOUSE_HOME).catch(() => {}); }}
+            style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Image source={{ uri: ROUTERHOUSE_MARK }} style={{ width: 20, height: 20, borderRadius: 4 }} />
+            <Text style={{ color: t.ink2, fontSize: 12 }}>Routed by RouterHouse</Text>
+          </Pressable>
         </View>
       </View>
     </Modal>

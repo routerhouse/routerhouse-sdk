@@ -67,7 +67,8 @@ details.fold > .in { padding: 0 12px 12px; display: grid; gap: 8px; } details.sw
 .state { display: grid; gap: 8px; justify-items: center; padding: 24px 12px; text-align: center; color: var(--rh-muted); } .state strong { color: var(--rh-ink); } .state svg { color: var(--rh-line-2); animation: blink 2s ease-in-out infinite alternate; } @keyframes blink { from { opacity: .35; } }
 .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--rh-radius); background: var(--rh-accent); color: var(--rh-on-accent); font-weight: 600; cursor: pointer; text-decoration: none; }
 .toasts { position: absolute; right: 12px; top: 12px; display: grid; gap: 6px; z-index: 5; } .toast { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border: 1px solid var(--rh-line-2); border-radius: var(--rh-radius); background: var(--rh-surface-2); box-shadow: 0 8px 24px rgba(0,0,0,.4); animation: tin .3s cubic-bezier(.2,.7,.2,1); } .toast.m { border-color: var(--rh-accent); } .toast img { width: 16px; height: 16px; border-radius: 50%; } @keyframes tin { from { transform: translateY(-8px); opacity: 0; } }
-.by { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--rh-muted); } .by a { color: var(--rh-ink-2); }
+.rhby { position: relative; display: inline-flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--rh-ink-2); text-decoration: none; } .rhby:hover span { text-decoration: underline; } .rhby img { box-sizing: border-box; width: 20px; height: 20px; padding: 2px; border-radius: 4px; background: #0F0E0B; flex: none; } .rhby::after { content: ""; position: absolute; inset: -12px -6px; }
+.by { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--rh-muted); } .by a:not(.rhby) { color: var(--rh-ink-2); }
 .terminal { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr) 360px; align-items: start; } .terminal > .main, .terminal > .dock { display: grid; gap: 12px; min-width: 0; }
 @container (max-width: 760px) { .terminal { grid-template-columns: minmax(0, 1fr); } }
 .skeleton { height: 240px; border-radius: var(--rh-radius); background: var(--rh-surface-2); animation: blink 1.2s ease-in-out infinite alternate; }
@@ -125,7 +126,7 @@ details.fees-d > summary::after { content: ""; width: 6px; height: 6px; border-r
   details.swapd { position: sticky; bottom: 0; }
 }
 @container (max-width: 520px) { .head { flex-wrap: wrap; row-gap: 4px; } .head > div:first-of-type + div { flex: 1 1 140px; } .head .sp { display: none; } .head > div:last-child { margin-left: auto; } }
-.by a { position: relative; } .by a::after { content: ""; position: absolute; inset: -14px -6px; }
+.by a:not(.rhby) { position: relative; } .by a:not(.rhby)::after { content: ""; position: absolute; inset: -14px -6px; }
 .tabs button, .ibtn { min-height: 44px; }
 button.inf { position: relative; } button.inf::after { content: ""; position: absolute; inset: -15px; }
 /* no shift while the box loads (terminal): the pro chart's 620 px and the swap box with its quote details (checks + venues) have their room before they arrive */
