@@ -1,6 +1,6 @@
 # Quickstart: swap widget
 
-One script tag, one element. The widget never signs: the visitor picks a wallet (EIP-6963 wallets, the Gully Wallet
+One script tag, one element. The widget never signs: the visitor picks a wallet (EIP-6963 wallets, the Oriden Wallet
 first, or `window.ethereum`) and confirms each step there.
 
 ```html
@@ -31,4 +31,4 @@ Events: `routerhouse:quote`, `routerhouse:sent` (`detail.hash`), `routerhouse:er
 snippet). The sites lane hosts it at `docs.routerhouse.xyz/widget/`.
 
 Your page's Content-Security-Policy needs `connect-src https://api.routerhouse.xyz` (and `script-src` for wherever you
-load the script from). On a site Gully has not reviewed, the Gully Wallet signs only a RouterHouse swap to the user's own account plus its exact approval; see `../gully-wallet.md` (taker = recipient = the wallet account, approvals before the swap, Permit2 expiry at most 1 day).
+load the script from). On a site Oriden has not reviewed, the Oriden Wallet signs only a RouterHouse swap to the user's own account plus its exact approval; see `../gully-wallet.md` (taker = recipient = the wallet account, approvals before the swap, Permit2 expiry at most 1 day).

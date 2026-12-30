@@ -1,5 +1,5 @@
 // A native swap sheet (Modal + View + TextInput), never a web view. It never signs: pass a `sender` that hands each
-// transaction to the user's wallet (WalletConnect, a wallet SDK, the Gully Wallet), and the wallet asks the user.
+// transaction to the user's wallet (WalletConnect, a wallet SDK, the Oriden Wallet), and the wallet asks the user.
 import { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, Text, TextInput, View, ActivityIndicator } from 'react-native';
 import { RouterHouse, executeOrder, isEvmChain, tokensFor, chainName, FALLBACK_CHAINS, type ChainIdentity, type Address, type Quote, type TokenInfo, type TransactionSender, type Hex } from '@routerhouse/sdk';
