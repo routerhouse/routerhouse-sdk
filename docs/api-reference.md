@@ -18,11 +18,11 @@ Every error is `{ "error": { "code": "...", "message": "...", "details": { } } }
 |---|---|---|
 | 400 | `BAD_REQUEST` | A parameter is missing or malformed |
 | 401 | `INVALID_KEY` | The key is unknown, revoked or expired |
-| 404 | `UNSUPPORTED_CHAIN`, `NO_ROUTE`, `NOT_FOUND` | Chain not served, no route for the pair and amount, unknown path |
+| 404 | `UNSUPPORTED_CHAIN`, `NO_ROUTE` (Solana: `ROUTE_NOT_FOUND`), `NOT_FOUND` | Chain not served, the search finished and found no route for the pair and amount, unknown path |
 | 409 | `APPROVAL_REQUIRED` (only from the Core router; `/v1/order` turns it into `approvals[]`), `INSUFFICIENT_BALANCE` | The taker cannot do this yet |
 | 422 | `NOT_SUPPORTED_YET`, `VENUE_FILTER_NOT_BUILDABLE`, `SIMULATION_FAILED` | Integrator fee asked; a filtered route cannot be built yet; the transaction would fail |
 | 429 | `RATE_LIMITED` | Over your limit; wait `Retry-After` seconds |
-| 503 | `BUSY`, `UPSTREAM_UNAVAILABLE`, `STATE_UNREADABLE`, `KEYCHECK_DOWN`, `RPC_UNAVAILABLE` | Retry shortly |
+| 503 | `BUSY`, `UPSTREAM_UNAVAILABLE`, `STATE_UNREADABLE`, `KEYCHECK_DOWN`, `RPC_UNAVAILABLE`, `SOLANA_UNAVAILABLE` | Not answered now: wait `Retry-After` seconds and ask again. Never means "no route" |
 
 ## GET /v1/chains
 

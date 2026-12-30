@@ -4,6 +4,8 @@
 
 - A Solana order can be signed for about 28 seconds. `executeSolanaOrder()` now checks that just before the wallet opens, by the time and by the block height, and rejects with `ORDER_EXPIRED` instead of handing over an order that can no longer land. It never asks for a new order on its own: show the new amounts first.
 - `onStep` may return a promise; the wallet opens when it resolves. Types: `SolanaOrder.signWithinSeconds`, `SolanaOrder.expiresAt`.
+- `ROUTE_NOT_FOUND` (Solana) is a `NoRouteError`; `SOLANA_UNAVAILABLE`, `SOLANA_TOO_FAST` and `NO_ROUTE_NOW` are `UpstreamError` and retryable. They used to be plain `RouterHouseError`.
+- `BUSY` now also comes for Solana when a search could not be finished. It carries `retryAfter`; `NoRouteError` is only raised when the search finished.
 
 ## 0.4.6
 
