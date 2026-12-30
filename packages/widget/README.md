@@ -66,7 +66,7 @@ Or with npm: `npm install @routerhouse/widget`, then `import '@routerhouse/widge
 
 ## What you get
 
-- A swap box for any page. Before anything is signed it shows the fair-price verdict and the safety checks; a route the API marks not tradable (fair price refused, or a tokenised stock) keeps the Swap button off and says why. It never signs: it lists the visitor's wallets (EIP-6963, the Gully Wallet first; or `window.ethereum`) and every transaction is confirmed in that wallet.
+- A swap box for any page. Before anything is signed it shows the fair-price verdict and the safety checks; a route the API marks not tradable (fair price refused, or a tokenised stock) keeps the Swap button off and says why. It never signs: it lists the visitor's wallets (EIP-6963, the Oriden Wallet first; or `window.ethereum`) and every transaction is confirmed in that wallet.
 - Chains from the API (`/v1/chains`); tokens by symbol or any address.
 - `<routerhouse-buy>` and `lock="buy"` for a coin's own Buy button, themes (`@routerhouse/widget/theme`), Kit parts
   (`@routerhouse/widget/kit`).
@@ -103,7 +103,7 @@ React: `import { RouterHouseSwap } from '@routerhouse/widget/react'`.
 `RouterHouseBuy` from `@routerhouse/widget/react`. A hosted page for chat apps and Telegram:
 `https://app.routerhouse.xyz/embed/swap/?chain=8453&buy=0x…&lock=buy`. The visual builder: `https://app.routerhouse.xyz/widget/`.
 
-On a site Gully has not reviewed, the Gully Wallet signs only a RouterHouse swap to the visitor's own account plus its
+On a site Oriden has not reviewed, the Oriden Wallet signs only a RouterHouse swap to the visitor's own account plus its
 exact approval (taker = recipient, approvals before the swap, Permit2 expiry at most 1 hour); the widget sends orders that
 way. It renders on the server without errors (`@routerhouse/widget/react` in Next.js) and defines the element in the browser.
 CSP: `connect-src https://api.routerhouse.xyz`.

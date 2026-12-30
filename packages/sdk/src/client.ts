@@ -506,7 +506,7 @@ export interface TransactionSender {
   sendCalls?(calls: WalletCall[], ctx: { chainId: number; account: Address }): Promise<Hex[] | null>;
 }
 
-/** Any EIP-1193 provider (window.ethereum, the Gully Wallet, WalletConnect). */
+/** Any EIP-1193 provider (window.ethereum, the Oriden Wallet, WalletConnect). */
 export type Eip1193 = { request(a: { method: string; params?: unknown[] }): Promise<unknown> };
 
 const UNSUPPORTED = new Set([4200, -32601, -32602]);
@@ -516,7 +516,7 @@ function unsupported(e: unknown): boolean {
   return (code !== undefined && UNSUPPORTED.has(code)) || /not (supported|implemented)|unsupported method|does not exist/i.test(msg);
 }
 
-/** Wrap any EIP-1193 provider (window.ethereum, the Gully Wallet, WalletConnect) as a TransactionSender. */
+/** Wrap any EIP-1193 provider (window.ethereum, the Oriden Wallet, WalletConnect) as a TransactionSender. */
 export function eip1193Sender(provider: Eip1193, { callsTimeoutMs = 180000, pollMs = 1500 } = {}): TransactionSender {
   const ensureChain = async (chainId: number) => {
     const current = Number(await provider.request({ method: 'eth_chainId' }));
@@ -570,11 +570,11 @@ export interface ExecuteHooks {
 }
 
 export interface ExecuteOptions extends ExecuteHooks {
-  /** Let the output go to an address other than the taker. Off by default (the Gully Wallet rule: taker = recipient). */
+  /** Let the output go to an address other than the taker. Off by default (the Oriden Wallet rule: taker = recipient). */
   allowOtherRecipient?: boolean;
   /** Most price protection accepted, in bps of a fresh quote's output (default 500 = the minimum may be at most 5 % under). */
   maxMinOutGapBps?: number;
-  /** Longest Permit2 allowance written, seconds (default 3600 = 1 hour: an approval ends with the swap, never a standing one). Longer proposals are shortened before signing. The Gully Wallet refuses more than 1 day. */
+  /** Longest Permit2 allowance written, seconds (default 3600 = 1 hour: an approval ends with the swap, never a standing one). Longer proposals are shortened before signing. The Oriden Wallet refuses more than 1 day. */
   maxPermit2Seconds?: number;
   /** Clock, seconds (tests). */
   now?: () => number;
@@ -591,7 +591,7 @@ const pad = (v: bigint) => v.toString(16).padStart(64, '0');
 /**
  * Checks one approval step against the order and returns the call to sign. ERC-20 approvals must be for exactly the
  * input amount to the stated spender; Permit2 approvals must be for exactly the input amount, and their expiry is cut
- * to at most `maxSeconds` from now (default 1 hour; the Gully Wallet refuses more than 1 day).
+ * to at most `maxSeconds` from now (default 1 hour; the Oriden Wallet refuses more than 1 day).
  */
 export function checkApproval(a: ApprovalStep, order: Pick<Order, 'inAmount' | 'inputToken'>, nowSec: number, maxSeconds = 3600): WalletCall {
   const data = a.transaction.data.toLowerCase() as Hex;
@@ -620,7 +620,7 @@ export function checkApproval(a: ApprovalStep, order: Pick<Order, 'inAmount' | '
 }
 
 /**
- * Runs an order end to end in the user's own wallet, following the Gully Wallet rules: the output goes to the taker,
+ * Runs an order end to end in the user's own wallet, following the Oriden Wallet rules: the output goes to the taker,
  * approvals are for the exact input amount (Permit2 allowances live at most 1 hour), approvals are sent as one batch
  * (wallet_sendCalls) where the wallet supports it and one by one otherwise, and the swap is sent only when its minimum
  * is within 5 % of a fresh quote. The wallet signs every step; RouterHouse never holds a key.

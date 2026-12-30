@@ -1,8 +1,8 @@
-# Swapping with the Gully Wallet
+# Swapping with the Oriden Wallet
 
-Most sites are not reviewed by Gully. On those sites the Gully Wallet signs only a RouterHouse swap that it can read
+Most sites are not reviewed by Oriden. On those sites the Oriden Wallet signs only a RouterHouse swap that it can read
 exactly, plus the approval that swap needs. It asks for the user's passkey every time. The site's origin is shown in the
-approval window, with "this site is not reviewed by Gully".
+approval window, with "this site is not reviewed by Oriden".
 
 The swap networks are switched on per chain. Base is open now. A network that is not open answers 4902 (unsupported chain).
 
