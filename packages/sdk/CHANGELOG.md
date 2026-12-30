@@ -1,8 +1,28 @@
 # Changelog: @routerhouse/sdk
 
+## 0.4.7
+
+The first version after 0.4.5 on npm: 0.4.6 was only hosted on routerhouse.xyz, so this release also brings everything under 0.4.6.
+
+- A Solana order can be signed for about 28 seconds. `executeSolanaOrder()` now checks that just before the wallet opens, by the time and by the block height, and rejects with `ORDER_EXPIRED` instead of handing over an order that can no longer land. It never asks for a new order on its own: show the new amounts first.
+- `onStep` may return a promise; the wallet opens when it resolves. Types: `SolanaOrder.signWithinSeconds`, `SolanaOrder.expiresAt`.
+- `ROUTE_NOT_FOUND` (Solana) is a `NoRouteError`; `SOLANA_UNAVAILABLE`, `SOLANA_TOO_FAST` and `NO_ROUTE_NOW` are `UpstreamError` and retryable. They used to be plain `RouterHouseError`.
+- `BUSY` now also comes for Solana when a search could not be finished. It carries `retryAfter`; `NoRouteError` is only raised when the search finished.
+- Types for what the API adds to Solana quotes, token search, the stock list and the chain list. The new fields are optional. One type is narrower for your code: `gullyFee` is now `SolanaRouterFee`, so a variable typed `SolanaFee` that takes `quote.gullyFee` needs the new type (its `mode` can be `'hopMint'`).
+- `SolanaRouterFee` (the type of `gullyFee` on a Solana quote and order): `mode` can be `'hopMint'` (the fee is taken in a coin the route passes through, `mint` names it), and `recipient.owner` is the RouterHouse fee vault when the fee is charged. `platformFee` keeps `SolanaFee`.
+- `TokenMarket` on a search hit (`TokenSearchHit.market`): `canSell` is `boolean | null`. For a DEEP Curve coin, null means its own sell check has no result from the last day: treat it as "may not work" and show `warning`. `sellCheck { state, at }` carries the check.
+- `LiquidityCheck`: `StockListItem.liquidityCheck`, `TokenSearchHit.liquidityCheck`, `StockList.liquidityChecked`. `state: 'no-liquidity'` means a $10 quote found no route or moved the price past the limit: show "No liquidity" and do not offer the token to buy.
+- `Chain.liquidityCheck` and `Chain.liquidityText`: when the state is `'no-liquidity'`, no $10 pair routed on that chain at the last check. Show the sentence and do not present the chain as one to swap on. `status` and `ordersOpen` are unchanged.
+
 ## 0.4.6
 
 - `quoteStream()` in its own entry `@routerhouse/sdk/quote-stream`: live quotes over `GET /v1/quote/stream`. The main bundle does not grow. `quoteQuery()` builds the same request for your own client.
+- Two API error codes with their own classes: `ROUTER_PAUSED` and `STREAM_OFF`. Types: `Chain.ordersPaused`, `StockListItem.perpImplied`.
+- openapi.json and the Go and Python clients regenerated from the live API.
+- `tokenFacts(chainId, address, signal, true)` sends the API's `?partial=1` (EVM chains): the answer comes within about a second with the parts read so far, `pending` is true and `parts.<name>.state` says `not-read-yet` for a part still on its way.
+- Types for what the API now sends: `parts`, `pending`, `fullyDiluted`, `totalSupply`, `supplyWithoutBurned`, `supplyBlock` and a typed `marketCap` on coin facts; `priceRule`, `priceThin`, `behind`, `newestTradeAt`, `complete` on the launchpad reads; `VenueList.orderPrograms`.
+- New fields on Solana launchpad reads: `gaps` on trades and candles (times whose trades are not all read yet), and a typed `liquidity` on the token answer with `pools`, `poolsRead` and `readAt`.
+- README and description: swaps on Kinetiq Elysium are paused, so it is not in the list of chains to swap on. Only quotes are on there. Ethereum is quotes only. Anubis is connected and has no pool yet, so it is off the list too.- `quoteStream()` in its own entry `@routerhouse/sdk/quote-stream`: live quotes over `GET /v1/quote/stream`. The main bundle does not grow. `quoteQuery()` builds the same request for your own client.
 - Two API error codes with their own classes: `ROUTER_PAUSED` and `STREAM_OFF`. Types: `Chain.ordersPaused`, `StockListItem.perpImplied`.
 - openapi.json and the Go and Python clients regenerated from the live API.
 - `tokenFacts(chainId, address, signal, true)` sends the API's `?partial=1` (EVM chains): the answer comes within about a second with the parts read so far, `pending` is true and `parts.<name>.state` says `not-read-yet` for a part still on its way.

@@ -350,9 +350,9 @@ export class RouterHouseSwapElement extends Base {
         this.emit('quote', q);
       } catch (e) {
         if (ac.signal.aborted) return;
-        const noRoute = e instanceof RouterHouseError && e.code === 'NO_ROUTE';
+        const noRoute = e instanceof RouterHouseError && /^(NO_ROUTE|ROUTE_NOT_FOUND)$/.test(e.code);
         const curveNote = noRoute && this.facts?.curve && !this.facts.curve.onCurve && this.facts.curve.routing === 'not-listed'
-          ? ' If this coin is still on a launchpad curve, RouterHouse routes it once that launchpad is listed.' : '';
+          ? ' Its launchpad is not listed yet.' : '';
         this.say(noRoute ? 'No route for this pair and amount.' + curveNote : (e as Error).message, 'err');
       }
     }, 400);

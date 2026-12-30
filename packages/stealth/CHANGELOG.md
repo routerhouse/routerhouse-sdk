@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/stealth
 
+## 0.4.7-experimental.0
+
+- Version follows `@routerhouse/sdk` 0.4.7. No other change.
+
 ## 0.4.6-experimental.0
 
 - Version follows `@routerhouse/sdk` 0.4.6. No other change.

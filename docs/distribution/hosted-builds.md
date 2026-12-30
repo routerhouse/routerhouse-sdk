@@ -1,22 +1,21 @@
 # Hosted builds (no npm)
 
-Every release of the SDK and the widget is also served from `routerhouse.xyz` as plain files. A versioned path never
-changes, so you can pin it with a hash.
+Every npm release of the SDK and the widget is also served by jsDelivr as plain files. A versioned path never changes, so
+you can pin it with a hash. `routerhouse.xyz/sdk/` hosts builds too; `manifest.json` there lists the versions it has.
 
 | File | What | Hash (sha384) |
 |---|---|---|
-| `https://routerhouse.xyz/sdk/0.4.6/routerhouse-widget.js` | `<routerhouse-swap>` swap box, classic script | `sha384-X0ey7WTXaBsMvQ1lNypWS7g9HibXDPaUa4VjG9pxfRWy3a2uA+sLP9iHpziG8tgV` |
-| `https://routerhouse.xyz/sdk/0.4.6/routerhouse-kit.js` | Kit parts (token picker, route viewer, order status), classic script | `sha384-b6wX0qJnEkpaq2zZYS1oKEpHWoKmgoyfRo00zKkBEG+lqE4zcV3/hxG1z0g2UQHd` |
-| `https://routerhouse.xyz/sdk/0.4.6/routerhouse-sdk.mjs` | The SDK as one ES module | `sha384-jgwLKlF5QgZECU56Z+gBsEHSUdqUu+JR3pg+TZe5/o5w3gZ4W78W8mFXih1SSQYT` |
-| `https://routerhouse.xyz/sdk/0.4.6/routerhouse-sdk.js` | The SDK as a classic script (`window.RouterHouseSDK`) | `sha384-qQ1xL9XTsksL2H6BKI7X7pkEfzUnkaOXYRCXtw/ZK/BUUcMZ5lOfFXVK6pZXWGV/` |
-| `https://routerhouse.xyz/sdk/manifest.json` | Every file, size and hash; which version is the latest | changes with releases |
-| `https://routerhouse.xyz/w.js` | The latest widget | changes with releases |
+| `https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.7/dist/routerhouse-widget.js` | `<routerhouse-swap>` swap box, classic script | `sha384-YlJw6OlOfeZaC64m0AIFG/ECvLf9gSqCVUaFMWIHch8gnOLkDOe+qLYT50WOyYAU` |
+| `https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.7/dist/routerhouse-kit.js` | Kit parts (token picker, route viewer, order status), classic script | `sha384-xRF7bllHgYneAxiNpq0XhiuGrzwzPQcZ0zyWyId96VlryZHzrCzINhIvfErdXqS5` |
+| `https://cdn.jsdelivr.net/npm/@routerhouse/sdk@0.4.7/dist/index.js` | The SDK as an ES module | loads a second file, so pin the version |
+| `https://routerhouse.xyz/sdk/manifest.json` | The builds on routerhouse.xyz, with size and hash | changes with releases |
+| `https://routerhouse.xyz/w.js` | The newest widget hosted on routerhouse.xyz | changes with releases |
 
 ## Swap box in one line
 
 ```html
-<script src="https://routerhouse.xyz/sdk/0.4.6/routerhouse-widget.js"
-        integrity="sha384-X0ey7WTXaBsMvQ1lNypWS7g9HibXDPaUa4VjG9pxfRWy3a2uA+sLP9iHpziG8tgV"
+<script src="https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.7/dist/routerhouse-widget.js"
+        integrity="sha384-YlJw6OlOfeZaC64m0AIFG/ECvLf9gSqCVUaFMWIHch8gnOLkDOe+qLYT50WOyYAU"
         crossorigin="anonymous" defer></script>
 <routerhouse-swap chain="8453" sell="ETH" buy="USDC"></routerhouse-swap>
 ```
@@ -25,7 +24,7 @@ changes, so you can pin it with a hash.
 
 ```html
 <script type="module">
-  import { RouterHouse } from 'https://routerhouse.xyz/sdk/0.4.6/routerhouse-sdk.mjs';
+  import { RouterHouse } from 'https://cdn.jsdelivr.net/npm/@routerhouse/sdk@0.4.7/dist/index.js';
   const rh = new RouterHouse();
   const q = await rh.quote({ chainId: 8453, inputToken: '0x0000000000000000000000000000000000000000',
     outputToken: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', amount: '1000000000000000' });
@@ -39,7 +38,7 @@ changes, so you can pin it with a hash.
 - `w.js` moves with releases and has no fixed hash. Use it only if you accept that.
 - Files are served with `Access-Control-Allow-Origin: *` and `Cross-Origin-Resource-Policy: cross-origin`, cached for a
   year (`immutable`). `manifest.json` and `w.js` are cached for a few minutes.
-- If your site sends a Content-Security-Policy, allow `script-src https://routerhouse.xyz` and
+- If your site sends a Content-Security-Policy, allow `script-src https://cdn.jsdelivr.net` and
   `connect-src https://api.routerhouse.xyz`.
 - The widget and the SDK never sign. The visitor's own wallet signs every transaction. Never put an API key in a page.
 - You can also copy the files to your own server: the hashes in `manifest.json` let you check them.

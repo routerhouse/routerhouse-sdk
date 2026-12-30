@@ -22,10 +22,10 @@ export function apiReference() {
     '## Keys and limits', '', 'Send a Railhaus key as `X-API-Key: <key>` or `Authorization: Bearer <key>` (create one at https://app.railhaus.xyz/dashboard/keys). The key\'s plan sets the limit, the same plan as on Railhaus. Without a key: 2 requests a second per IP. Every answer carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Tier`; a 429 carries `Retry-After`.', '',
     '## Errors', '', 'Every error is `{ "error": { "code": "...", "message": "...", "details": { } } }`.', '',
     '| HTTP | code | meaning |', '|---|---|---|',
-    '| 400 | `BAD_REQUEST` | A parameter is missing or malformed |', '| 401 | `INVALID_KEY` | The key is unknown, revoked or expired |', '| 404 | `UNSUPPORTED_CHAIN`, `NO_ROUTE`, `NOT_FOUND` | Chain not served, no route for the pair and amount, unknown path |',
+    '| 400 | `BAD_REQUEST` | A parameter is missing or malformed |', '| 401 | `INVALID_KEY` | The key is unknown, revoked or expired |', '| 404 | `UNSUPPORTED_CHAIN`, `NO_ROUTE` (Solana: `ROUTE_NOT_FOUND`), `NOT_FOUND` | Chain not served, the search finished and found no route for the pair and amount, unknown path |',
     '| 409 | `APPROVAL_REQUIRED` (only from the Core router; `/v1/order` turns it into `approvals[]`), `INSUFFICIENT_BALANCE` | The taker cannot do this yet |',
     '| 422 | `NOT_SUPPORTED_YET`, `VENUE_FILTER_NOT_BUILDABLE`, `SIMULATION_FAILED` | Integrator fee asked; a filtered route cannot be built yet; the transaction would fail |',
-    '| 429 | `RATE_LIMITED` | Over your limit; wait `Retry-After` seconds |', '| 503 | `BUSY`, `UPSTREAM_UNAVAILABLE`, `STATE_UNREADABLE`, `KEYCHECK_DOWN`, `RPC_UNAVAILABLE` | Retry shortly |', ''];
+    '| 429 | `RATE_LIMITED` | Over your limit; wait `Retry-After` seconds |', '| 503 | `BUSY`, `UPSTREAM_UNAVAILABLE`, `STATE_UNREADABLE`, `KEYCHECK_DOWN`, `RPC_UNAVAILABLE`, `SOLANA_UNAVAILABLE` | Not answered now: wait `Retry-After` seconds and ask again. Never means "no route" |', ''];
   for (const [path, item] of Object.entries(spec.paths)) {
     for (const [method, op] of Object.entries(item)) {
       L.push(`## ${method.toUpperCase()} ${path}`, '', `**${op.summary}.**${op.description ? ' ' + op.description : ''}`, '');

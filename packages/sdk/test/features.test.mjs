@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   RouterHouse, RouterHouseError, RateLimitedError, BusyError, NoRouteError, PriceRefusedError, NotOpenYetError, NetworkError, InsufficientBalanceError,
-  InsufficientGasError, ERROR_CLASSES, routerHouseError, isRouterHouseError, verifyWebhook, orderIssues, executeOrder, NATIVE,
+  InsufficientGasError, UpstreamError, ERROR_CLASSES, routerHouseError, isRouterHouseError, verifyWebhook, orderIssues, executeOrder, NATIVE,
 } from '../dist/index.js';
 import { viemSender, executeOrderWithViem } from '../dist/viem.js';
 import { ethersSender } from '../dist/ethers.js';
@@ -27,6 +27,9 @@ test('every API error is an instance of its kind class and still a RouterHouseEr
   }
   const unknown = routerHouseError('x', 'BRAND_NEW_CODE', 400);
   assert.equal(unknown.constructor, RouterHouseError, 'a code the SDK does not know gets the base class');
+  // Solana: no route only when the search finished; the rest is worth asking again
+  assert.equal(ERROR_CLASSES.ROUTE_NOT_FOUND, NoRouteError);
+  for (const c of ['SOLANA_UNAVAILABLE', 'SOLANA_TOO_FAST', 'NO_ROUTE_NOW']) assert.ok(routerHouseError('x', c, 503, undefined, 2) instanceof UpstreamError && routerHouseError('x', c, 503).retryable, c);
   assert.equal(ERROR_CLASSES.TIMEOUT, NetworkError);
   assert.equal(isRouterHouseError({ isRouterHouseError: true, code: 'X' }), true, 'works across bundles');
 });
@@ -234,6 +237,38 @@ test('Solana Wallet Standard: the order built for the wallet account goes to the
   assert.equal(got, undefined);
   const issueApi = new RouterHouse({ fetch: async () => json({ transaction: null, issues: { gas: { token: 'SOL', have: '0', need: '5000' } } }) });
   await assert.rejects(executeSolanaOrder(issueApi, wallet, { inputMint: 'A', outputMint: 'B', amount: '1' }), InsufficientGasError);
+});
+
+test('a Solana order goes to the wallet only while it can still be signed', async (t) => {
+  const payer = new Uint8Array(32).fill(8); const me = base58(payer);
+  const tx = Buffer.concat([Buffer.from([1]), Buffer.alloc(64), Buffer.from([0x80, 1, 0, 0, 1]), Buffer.from(payer), Buffer.alloc(32), Buffer.from([0, 0])]).toString('base64');
+  const setup = ({ order = {}, height = () => json({ blockHeight: 900 }) } = {}) => {
+    const c = { asked: 0, opened: 0, orders: 0 };
+    const rh = new RouterHouse({ retries: 0, fetch: async (u) => { if (new URL(u).pathname === '/v1/chains/solana/height') { c.asked++; return height(); } c.orders++; return json({ chain: 'solana', inAmount: '1', outAmount: '1', transaction: tx, lastValidBlockHeight: 1000, signWithinSeconds: 28, ...order }); } });
+    const wallet = { name: 'T', accounts: [{ address: me }], features: { 'solana:signAndSendTransaction': { signAndSendTransaction: async () => { c.opened++; return [{ signature: new Uint8Array([1]) }]; } } } };
+    return { c, run: (opts) => executeSolanaOrder(rh, wallet, { inputMint: 'A', outputMint: 'B', amount: '1' }, opts) };
+  };
+  const expired = (e) => e.code === 'ORDER_EXPIRED' && e.details.lastValidBlockHeight === 1000;
+  let s = setup(); await s.run(); assert.deepEqual(s.c, { asked: 1, opened: 1, orders: 1 });
+  // the app shows the order and waits for the person: that wait counts, also when the device slept (only the wall clock moved)
+  let skip = 0; const wall = Date.now.bind(Date); t.mock.method(Date, 'now', () => wall() + skip);
+  s = setup(); await assert.rejects(s.run({ onStep: async () => { await new Promise((r) => setTimeout(r, 20)); skip += 29_000; } }), expired);
+  assert.deepEqual(s.c, { asked: 0, opened: 0, orders: 1 }, 'no wallet, and never a new order on its own');
+  // the chain is past it
+  s = setup({ height: () => json({ blockHeight: 1001 }) }); await assert.rejects(s.run(), expired); assert.equal(s.c.opened, 0);
+  // the height cannot be read: not signed, the API's own error
+  s = setup({ height: () => json({ error: { code: 'UPSTREAM_UNAVAILABLE', message: 'x' } }, 503) }); await assert.rejects(s.run(), (e) => e.code === 'UPSTREAM_UNAVAILABLE'); assert.equal(s.c.opened, 0);
+  s = setup({ height: () => json({}) }); await assert.rejects(s.run(), expired); assert.equal(s.c.opened, 0);
+  // too few blocks left to sign, send and land
+  s = setup({ height: () => json({ blockHeight: 991 }) }); await assert.rejects(s.run(), expired); assert.equal(s.c.opened, 0);
+  s = setup({ height: () => json({ blockHeight: 990 }) }); await s.run(); assert.equal(s.c.opened, 1);
+  // the API does not know the seconds (null): the block height still decides
+  s = setup({ order: { signWithinSeconds: null }, height: () => json({ blockHeight: 1001 }) }); await assert.rejects(s.run(), expired); assert.equal(s.c.opened, 0);
+  s = setup({ order: { signWithinSeconds: null } }); await s.run(); assert.deepEqual(s.c, { asked: 1, opened: 1, orders: 1 });
+  // an API that does not say the seconds yet: as before
+  s = setup({ order: { signWithinSeconds: undefined } }); await s.run(); assert.deepEqual(s.c, { asked: 0, opened: 1, orders: 1 });
+  // stopped while the order was shown
+  const ac = new AbortController(); s = setup(); await assert.rejects(s.run({ signal: ac.signal, onStep: async () => { ac.abort(); } })); assert.equal(s.c.opened, 0);
 });
 
 // ----------------------------------------------------------------------------------- live: turns on with the API
