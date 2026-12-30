@@ -5,8 +5,8 @@ you can pin it with a hash. `routerhouse.xyz/sdk/` hosts builds too; `manifest.j
 
 | File | What | Hash (sha384) |
 |---|---|---|
-| `https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.7/dist/routerhouse-widget.js` | `<routerhouse-swap>` swap box, classic script | `sha384-X7RkHVmBXAQELEBRwpYpAgmZmYJJZsiD37JlVQIEb8mBwdyWD4aerwlEQPD3dIKE` |
-| `https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.7/dist/routerhouse-kit.js` | Kit parts (token picker, route viewer, order status), classic script | `sha384-IQ7FtcAVu6rhclUaIp8LJEv0+V0Y32nJ32aVK1Hn8aO64FQfA167beKXpM/T1C0v` |
+| `https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.7/dist/routerhouse-widget.js` | `<routerhouse-swap>` swap box, classic script | `sha384-YlJw6OlOfeZaC64m0AIFG/ECvLf9gSqCVUaFMWIHch8gnOLkDOe+qLYT50WOyYAU` |
+| `https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.7/dist/routerhouse-kit.js` | Kit parts (token picker, route viewer, order status), classic script | `sha384-xRF7bllHgYneAxiNpq0XhiuGrzwzPQcZ0zyWyId96VlryZHzrCzINhIvfErdXqS5` |
 | `https://cdn.jsdelivr.net/npm/@routerhouse/sdk@0.4.7/dist/index.js` | The SDK as an ES module | loads a second file, so pin the version |
 | `https://routerhouse.xyz/sdk/manifest.json` | The builds on routerhouse.xyz, with size and hash | changes with releases |
 | `https://routerhouse.xyz/w.js` | The newest widget hosted on routerhouse.xyz | changes with releases |
@@ -15,7 +15,7 @@ you can pin it with a hash. `routerhouse.xyz/sdk/` hosts builds too; `manifest.j
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.7/dist/routerhouse-widget.js"
-        integrity="sha384-X7RkHVmBXAQELEBRwpYpAgmZmYJJZsiD37JlVQIEb8mBwdyWD4aerwlEQPD3dIKE"
+        integrity="sha384-YlJw6OlOfeZaC64m0AIFG/ECvLf9gSqCVUaFMWIHch8gnOLkDOe+qLYT50WOyYAU"
         crossorigin="anonymous" defer></script>
 <routerhouse-swap chain="8453" sell="ETH" buy="USDC"></routerhouse-swap>
 ```

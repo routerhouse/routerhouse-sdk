@@ -133,7 +133,7 @@ the hash. More files: [docs/distribution/hosted-builds.md](docs/distribution/hos
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.7/dist/routerhouse-widget.js"
-        integrity="sha384-X7RkHVmBXAQELEBRwpYpAgmZmYJJZsiD37JlVQIEb8mBwdyWD4aerwlEQPD3dIKE"
+        integrity="sha384-YlJw6OlOfeZaC64m0AIFG/ECvLf9gSqCVUaFMWIHch8gnOLkDOe+qLYT50WOyYAU"
         crossorigin="anonymous" defer></script>
 <routerhouse-swap chain="8453" sell="ETH" buy="USDC"></routerhouse-swap>
 ```

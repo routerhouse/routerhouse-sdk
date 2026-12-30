@@ -84,7 +84,7 @@ React: `import { RouterHouseSwap } from '@routerhouse/widget/react'`.
 ### A coin's own swap box or Buy button (0.2.0)
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.7/dist/routerhouse-widget.js" integrity="sha384-X7RkHVmBXAQELEBRwpYpAgmZmYJJZsiD37JlVQIEb8mBwdyWD4aerwlEQPD3dIKE" crossorigin="anonymous" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.7/dist/routerhouse-widget.js" integrity="sha384-YlJw6OlOfeZaC64m0AIFG/ECvLf9gSqCVUaFMWIHch8gnOLkDOe+qLYT50WOyYAU" crossorigin="anonymous" defer></script>
 <!-- the coin is fixed: visitors pick what they pay with, never what they buy -->
 <routerhouse-swap chain="8453" buy="0xYourToken" lock="buy" theme="dark"></routerhouse-swap>
 <!-- or a compact button that opens the same box in a sheet, the pair fixed -->

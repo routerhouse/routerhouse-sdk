@@ -64,7 +64,7 @@ function fromBase64(s: string): Uint8Array {
   if (bin) return Uint8Array.from(bin(s), (c) => c.charCodeAt(0));
   const B = (globalThis as { Buffer?: { from(x: string, enc: string): Uint8Array } }).Buffer;
   if (B) return new Uint8Array(B.from(s, 'base64'));
-  throw routerHouseError('No base64 decoder in this runtime', 'INTERNAL', 0);
+  throw routerHouseError('No base64 decoder', 'INTERNAL', 0);
 }
 
 export interface ExecuteSolanaOptions {
@@ -105,11 +105,11 @@ async function assertAlive(client: RouterHouse, { signWithinSeconds: s, lastVali
  */
 export async function executeSolanaOrder(client: RouterHouse, wallet: StandardSolanaWallet, params: Omit<SolanaOrderParams, 'chainId' | 'taker'> & { taker?: string }, opts: ExecuteSolanaOptions = {}): Promise<{ order: SolanaOrder; signature: string }> {
   const feature = wallet.features['solana:signAndSendTransaction'];
-  if (!feature) throw routerHouseError(`${wallet.name ?? 'This wallet'} cannot sign and send Solana transactions (no solana:signAndSendTransaction)`, 'BAD_REQUEST', 0);
+  if (!feature) throw routerHouseError(`${wallet.name ?? 'This wallet'} cannot send Solana transactions`, 'BAD_REQUEST', 0);
   let accounts = wallet.accounts;
   if (!accounts.length && opts.connect !== false && wallet.features['standard:connect']) accounts = (await wallet.features['standard:connect'].connect()).accounts;
   const account = params.taker ? accounts.find((a) => a.address === params.taker) : accounts[0];
-  if (!account) throw routerHouseError(params.taker ? 'The wallet does not hold the taker account' : 'The wallet has no account connected', 'UNSAFE_ORDER', 0);
+  if (!account) throw routerHouseError(params.taker ? 'The wallet does not hold the taker' : 'No wallet account connected', 'UNSAFE_ORDER', 0);
   if (account.chains && account.chains.length && !account.chains.includes(SOLANA_MAINNET)) throw routerHouseError('The wallet account is not on Solana mainnet', 'UNSAFE_ORDER', 0);
 
   const order = await client.order({ ...params, chainId: 'solana', taker: account.address } as SolanaOrderParams, opts.signal);

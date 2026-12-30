@@ -116,7 +116,7 @@ export const NOT_OPEN_YET = {
   signedOrders: 'Signed limit orders and DCA are not open yet.',
   crossChain: 'Cross-chain orders are not open yet.',
   evmIntegratorFee: 'Integrator fees are not open on this chain yet.',
-  stealth: 'Stealth addresses are experimental and off.',
+  stealth: 'Stealth addresses are off.',
 } as const;
 export type NotOpenYetFeature = keyof typeof NOT_OPEN_YET;
 
