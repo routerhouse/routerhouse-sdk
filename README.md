@@ -44,7 +44,8 @@
 
 # RouterHouse SDK
 
-Developer kit for **RouterHouse by Gully Core**: one swap API for Base, BNB Chain, Robinhood Chain and Solana. Free to integrate. Every quote lists the venues it compared. RouterHouse never signs: transactions go to your
+Developer kit for **RouterHouse by Gully Core**: one swap API for Base, BNB Chain, Robinhood Chain, Kinetiq Elysium, Solana
+and Anubis. Free to integrate. Every quote lists the venues it compared. RouterHouse never signs: transactions go to your
 user's own wallet.
 
 <!-- rh:art (shared: tools/readmes.mjs) -->
@@ -75,7 +76,7 @@ user's own wallet.
 
 | | Feature | What |
 |---|---|---|
-| **Live** | Chains | Base, BNB Chain, Robinhood Chain and Solana (`GET /v1/chains`); Anubis is connected and waits for its first pool; swaps on Kinetiq Elysium are paused, quotes only |
+| **Live** | Chains | Base, BNB Chain, Robinhood Chain, Kinetiq Elysium, Solana and Anubis (`GET /v1/chains`) |
 | **Live** | Venue comparison | Every quote lists the venues it compared, ranked on `netOutAmount`: what you receive after that route's network fee |
 | **Live** | Price and token checks | Every quote says if a fair price was found and what the token checks saw, before anyone signs |
 | **Live** | Unsigned orders | Simulated first; your user signs in their own wallet. `batch=true` returns approvals and the swap as one batch |
@@ -91,7 +92,7 @@ user's own wallet.
 | **Live** | Telegram bot | [@routerhousebot](https://t.me/routerhousebot): quotes, chains and live status |
 | **Live** | Founding integrators | The first 25 apps: 30 days of router fees paid back as a rebate and a 20 % referral share for the first year (both booked from day one, paid when payouts open) |
 | **Soon** | Ethereum and Arbitrum | Swaps open after the RouterHouse router is switched on there |
-| **Soon** | Gasless Solana sells | Switched off for now: a Solana swap needs SOL for the network fee |
+| **Soon** | Gasless Solana sells | Running in the RouterHouse Solana service today. An option for it on api.routerhouse.xyz comes next |
 | **Soon** | Integrator fee on Kinetiq Elysium and Anubis | Opens with the RouterHouse router v2 on those chains (the SDK answers `NOT_OPEN_YET` there meanwhile) |
 | **Soon** | Cross-chain orders | Built, not open |
 | **Soon** | Signed limit orders and DCA | Built, not open |
@@ -127,13 +128,12 @@ const q = await rh.quote({ chainId: 8453, inputToken: NATIVE, outputToken: '0x83
 console.log(q.outAmount, q.venues.map((v) => v.name));
 ```
 
-No npm needed: the widget and the SDK are also hosted, version-pinned, with hashes (`https://routerhouse.xyz/sdk/manifest.json`,
-[docs/distribution/hosted-builds.md](docs/distribution/hosted-builds.md)). Live today: the 0.1.0 files and
-`https://routerhouse.xyz/w.js`, which follows the latest hosted widget. The 0.2.0 paths below go live with the 0.2.0 release:
+No install needed: load the widget from jsDelivr, which serves our npm package. The version is fixed and the browser checks
+the hash. More files: [docs/distribution/hosted-builds.md](docs/distribution/hosted-builds.md).
 
 ```html
-<script src="https://routerhouse.xyz/sdk/0.4.6/routerhouse-widget.js"
-        integrity="sha384-X0ey7WTXaBsMvQ1lNypWS7g9HibXDPaUa4VjG9pxfRWy3a2uA+sLP9iHpziG8tgV"
+<script src="https://cdn.jsdelivr.net/npm/@routerhouse/widget@0.4.5/dist/routerhouse-widget.js"
+        integrity="sha384-vLyuV51oMNnKF9WQzfjKE9YbbpvP95rHU6db80SfPGl60Ps3dF/cd/Geja6I/LVe"
         crossorigin="anonymous" defer></script>
 <routerhouse-swap chain="8453" sell="ETH" buy="USDC"></routerhouse-swap>
 ```
@@ -161,7 +161,7 @@ Plain facts:
   when the order sells all of it, and the answer's `closeAccount` says whether it did, or why not.
 - Built but **not open yet** (each call ends in `NOT_OPEN_YET`): signed limit orders and DCA, cross-chain orders, the
   integrator fee on Kinetiq Elysium and Anubis, stealth addresses (experimental). See [packages/sdk](packages/sdk#not-open-yet).
-- Swaps on Kinetiq Elysium are paused, only quotes are on. They route through Gully Core pools and five outside venues (Uniswap v3, Ramses CL, BOXA V3, ElysPump V3,
+- Kinetiq Elysium routes through Gully Core pools and five outside venues (Uniswap v3, Ramses CL, BOXA V3, ElysPump V3,
   Uniswap v2); Anubis through Gully Core pools only. Solana quotes and orders use mints (`chainId=solana`) and route
   through DEEP and the Solana venues listed by `GET /v1/chains/solana/venues`; Orca is not offered there.
 
