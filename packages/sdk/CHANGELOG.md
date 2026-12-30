@@ -1,5 +1,14 @@
 # Changelog: @routerhouse/sdk
 
+## Next (types only, for 0.4.7; not published)
+
+Types for what the API sends once RouterHouse API releases gully-ops #2665, #2673 and #2675. Additive, nothing to change in your code.
+
+- `SolanaRouterFee` (the type of `gullyFee` on a Solana quote and order): `mode` can be `'hopMint'` (the fee is taken in a coin the route passes through, `mint` names it), and `recipient.owner` is the RouterHouse fee vault when the fee is charged. `platformFee` keeps `SolanaFee`.
+- `TokenMarket` on a search hit (`TokenSearchHit.market`): `canSell` is `boolean | null`. For a DEEP Curve coin, null means its own sell check has no result from the last day: treat it as "may not work" and show `warning`. `sellCheck { state, at }` carries the check.
+- `LiquidityCheck`: `StockListItem.liquidityCheck`, `TokenSearchHit.liquidityCheck`, `StockList.liquidityChecked`. `state: 'no-liquidity'` means a $10 quote found no route or moved the price past the limit: show "No liquidity" and do not offer the token to buy.
+- `Chain.status` can be `'no-liquidity'` (with `statusText` and `liquidityCheck`): the chain answers, but no $10 pair routes there. Do not show it as live.
+
 ## 0.4.6
 
 - `quoteStream()` in its own entry `@routerhouse/sdk/quote-stream`: live quotes over `GET /v1/quote/stream`. The main bundle does not grow. `quoteQuery()` builds the same request for your own client.
