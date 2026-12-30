@@ -85,12 +85,12 @@ const timer = () => {
   return () => Math.max(Date.now() - d, p.now() - t);
 };
 
-/** Throws ORDER_EXPIRED when the order's time is over or the chain is past its last block. An API without the seconds: no check. */
+/** Throws ORDER_EXPIRED when the order's time is over or fewer than 10 blocks (about 2 s) are left. An API without the seconds: no check. */
 async function assertAlive(client: RouterHouse, { signWithinSeconds: s, lastValidBlockHeight: last }: SolanaOrder, gone: () => number, signal?: AbortSignal): Promise<void> {
-  if (s == null) return;
-  const alive = () => gone() < s * 1000;
+  if (s === undefined) return;
+  const alive = () => s === null || gone() < s * 1000;
   // not read, or no number: not alive
-  if (!alive() || (last != null && !((await (client as unknown as { get(path: string, signal?: AbortSignal): Promise<{ blockHeight: number }> }).get('/v1/chains/solana/height', signal)).blockHeight < last)) || !alive())
+  if (!alive() || (last != null && !((await (client as unknown as { get(path: string, signal?: AbortSignal): Promise<{ blockHeight: number }> }).get('/v1/chains/solana/height', signal)).blockHeight <= last - 10)) || !alive())
     throw routerHouseError('This order is over. Ask for a new one.', 'ORDER_EXPIRED', 0, { lastValidBlockHeight: last });
 }
 
@@ -99,7 +99,8 @@ async function assertAlive(client: RouterHouse, { signWithinSeconds: s, lastVali
  * wallet to sign and send on Solana mainnet. Resolves with the order and the transaction signature (base58).
  *
  * Rejects with code ORDER_EXPIRED, without opening the wallet, when the order can no longer be signed. Call it again and
- * show the new amounts. When the wallet itself fails without a clear "no", the swap may still have been sent: do not order
+ * show the new amounts. When the block height cannot be read, it rejects with the API's own error and does not open the
+ * wallet either. When the wallet itself fails without a clear "no", the swap may still have been sent: do not order
  * again before the chain is past `order.lastValidBlockHeight`.
  */
 export async function executeSolanaOrder(client: RouterHouse, wallet: StandardSolanaWallet, params: Omit<SolanaOrderParams, 'chainId' | 'taker'> & { taker?: string }, opts: ExecuteSolanaOptions = {}): Promise<{ order: SolanaOrder; signature: string }> {
@@ -114,7 +115,7 @@ export async function executeSolanaOrder(client: RouterHouse, wallet: StandardSo
   const order = await client.order({ ...params, chainId: 'solana', taker: account.address } as SolanaOrderParams, opts.signal);
   const gone = timer();
   assertNoIssues(order);
-  if (!order.transaction) throw routerHouseError('RouterHouse built no transaction for this order', 'NO_ROUTE', 0);
+  if (!order.transaction) throw routerHouseError('RouterHouse built no transaction', 'NO_ROUTE', 0);
   const bytes = fromBase64(order.transaction);
   // The transaction must be paid and signed by the account the order was asked for, never by another one.
   if (feePayerOf(bytes) !== account.address) throw routerHouseError('The transaction is paid by another account', 'UNSAFE_ORDER', 0);
