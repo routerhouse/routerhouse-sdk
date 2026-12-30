@@ -981,11 +981,10 @@ export interface Chain {
   name: string;
   family: string;
   nativeToken: string;
-  /** 'no-liquidity': the chain answers, but the last $10 quote check found no pair that routes there. Not live: show statusText. */
-  status: 'live' | 'unavailable' | 'no-liquidity';
-  /** Only with status 'no-liquidity': the sentence to show (the pair and the time of the check). */
-  statusText?: string;
-  /** The chain's own $10 quote check; null when the last run did not cover it. */
+  status: 'live' | 'unavailable';
+  /** Only while liquidityCheck.state is 'no-liquidity': the sentence to show next to the chain (the pair and the time of the check). */
+  liquidityText?: string;
+  /** The chain's own $10 quote check; null when the last run did not cover it. 'no-liquidity': do not present the chain as one to swap on. status and ordersOpen do not change with it. */
   liquidityCheck?: LiquidityCheck | null;
   venues: number | null;
   outsideVenues: number | null;
