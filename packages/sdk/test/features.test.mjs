@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   RouterHouse, RouterHouseError, RateLimitedError, BusyError, NoRouteError, PriceRefusedError, NotOpenYetError, NetworkError, InsufficientBalanceError,
-  InsufficientGasError, ERROR_CLASSES, routerHouseError, isRouterHouseError, verifyWebhook, orderIssues, executeOrder, NATIVE,
+  InsufficientGasError, UpstreamError, ERROR_CLASSES, routerHouseError, isRouterHouseError, verifyWebhook, orderIssues, executeOrder, NATIVE,
 } from '../dist/index.js';
 import { viemSender, executeOrderWithViem } from '../dist/viem.js';
 import { ethersSender } from '../dist/ethers.js';
@@ -27,6 +27,9 @@ test('every API error is an instance of its kind class and still a RouterHouseEr
   }
   const unknown = routerHouseError('x', 'BRAND_NEW_CODE', 400);
   assert.equal(unknown.constructor, RouterHouseError, 'a code the SDK does not know gets the base class');
+  // Solana: no route only when the search finished; the rest is worth asking again
+  assert.equal(ERROR_CLASSES.ROUTE_NOT_FOUND, NoRouteError);
+  for (const c of ['SOLANA_UNAVAILABLE', 'SOLANA_TOO_FAST', 'NO_ROUTE_NOW']) assert.ok(routerHouseError('x', c, 503, undefined, 2) instanceof UpstreamError && routerHouseError('x', c, 503).retryable, c);
   assert.equal(ERROR_CLASSES.TIMEOUT, NetworkError);
   assert.equal(isRouterHouseError({ isRouterHouseError: true, code: 'X' }), true, 'works across bundles');
 });
