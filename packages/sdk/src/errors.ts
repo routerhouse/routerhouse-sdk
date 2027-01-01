@@ -94,7 +94,7 @@ export const ERROR_CLASSES: Readonly<Record<string, ErrorClass>> = {
 
 /** Builds the error for a code: an instance of its class in ERROR_CLASSES (RouterHouseError when the code is new). */
 export function routerHouseError(message: string, code: RouterHouseErrorCode, status: number, details?: Record<string, unknown>, retryAfter?: number): RouterHouseError {
-  const C = (Object.prototype.hasOwnProperty.call(ERROR_CLASSES, code) ? ERROR_CLASSES[code] : undefined) ?? RouterHouseError;
+  const C = ({}.hasOwnProperty.call(ERROR_CLASSES, code) ? ERROR_CLASSES[code] : undefined) ?? RouterHouseError;
   return new C(message, code, status, details, retryAfter);
 }
 

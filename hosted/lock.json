@@ -131,13 +131,13 @@
     "sdk/0.4.7/chunk-FG6KSCDB.js.LEGAL.txt": "sha384-WQ/exFcuwwc7WLL/dBZsuSBRMqGjpzYVPXxO3zc3E8alIwK/VxVYc+qrtPyKm7M8",
     "sdk/0.4.7/chunk-L6ZG3TTX.js": "sha384-/3kUIXT0wcOkn7aGPOL6BQeEq+MAyxcwwPba3WAmyY/MzwX6yPSbgFZWshZaHS0P",
     "sdk/0.4.7/chunk-WOT6VMZA.js": "sha384-Vymqy8tEwXQXLpQMucQfX6bMq9vtMjMaih3Q8p7CSnukcGgCrZy1DQPDYnppj1fe",
-    "sdk/0.4.7/routerhouse-kit.js": "sha384-Qv5bV13htp8+ZORR6pKH5h6WriXtS3v8xO/kAg4C/+eMdoxZyYTT5bPZDSczZxWP",
-    "sdk/0.4.7/routerhouse-sdk.js": "sha384-om+IyAmytS6AqCn9CeU16RXYOTP+bLn54uHdJG1QalN9UwTLm+o8g8a7xKPv/6UI",
-    "sdk/0.4.7/routerhouse-sdk.mjs": "sha384-jJKr5h/+cVZkiwutpypA7ISlJ+ncAdwA9ge+mEDisdkfM1Sb1DbUpAVRWTuvs2oP",
-    "sdk/0.4.7/routerhouse-token-solana.js": "sha384-eSy6ISOhqtX0oRlhBNVh8djAos8I1WPCJJp9KgwKcNB9fGzOjAhUHrLOd/PpQp9Y",
-    "sdk/0.4.7/routerhouse-token.js": "sha384-u4YSWBQxXptv6yZ4IA+WuYh2djIDnUyHu9bwT8ewqUYOYk40bj/4Gfg+WBkQ4SRG",
+    "sdk/0.4.7/routerhouse-kit.js": "sha384-A5hN7GXdO3ntdD99gUbV2u5Vdvp611wOyE/n7l9y5YEPHn39Oz6ze7HYQPTr2YUP",
+    "sdk/0.4.7/routerhouse-sdk.js": "sha384-tXDLZgDxpa0baJXTuwopkmU7xi2ppQHIeAoUuif4x+E/C42uz9SvZXFMyjp7/JWi",
+    "sdk/0.4.7/routerhouse-sdk.mjs": "sha384-oAwqnEEIU8J2kRi4/vLRdapLJyiE/1wi9v5K7DXdGMHj/EjX5THoeBUtD/sWLf1q",
+    "sdk/0.4.7/routerhouse-token-solana.js": "sha384-ftnIizJ+Yq5918ztBaxUrK1bq10Cfu6GFZy1MQccfzXcViWXV/EbZCePkOXSBXCA",
+    "sdk/0.4.7/routerhouse-token.js": "sha384-JFiXokhxPcbM/PAdifm/tbmuDqzATFq4zUfq1nnbx4aDu5LSKEbLHyhRAHqBgz2s",
     "sdk/0.4.7/routerhouse-widget-marks.js": "sha384-j5a6JZAJ5szI9ty1ge5HLwh8MfVnfMf0Qj7eXIA1/DiCU7ZQa/6oWmIeMMRp0hmX",
-    "sdk/0.4.7/routerhouse-widget-solana.js": "sha384-+7uyNLqY44uczngEckr+YNtZLXqwQUPbMSueP1NhqGow/d34AXemDmEjwjYQzgIU",
-    "sdk/0.4.7/routerhouse-widget.js": "sha384-OTwoMPYtsZNaasYaPEPLrEQkY5IGDBOMAF84cbf8C/FKBTFvSr0jo6RpJR3N01sa"
+    "sdk/0.4.7/routerhouse-widget-solana.js": "sha384-6LaXCpoEGNFOBZXnfIJ1E9k450LZZbi3jIBvES6neWMHuIa7+CZ3JBkwQtmdwnV1",
+    "sdk/0.4.7/routerhouse-widget.js": "sha384-Jhfm3j+XfaMxtWRx6lmJkyysjWV/J3IvvvYpGaitoOiebEXIjqJos2rXfgIS/fqQ"
   }
 }

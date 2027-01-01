@@ -132,7 +132,7 @@ export function xchainBody(p: XchainOrderParams): Record<string, string | number
 
 // ---- checks before anything is signed -----------------------------------------------------------------------------------
 /** GullyOrderSettler.open((uint32,bytes32,bytes)) and ERC-20 approve(address,uint256). */
-export const XCHAIN_SELECTORS = Object.freeze({ open: '0xe917a962', approve: '0x095ea7b3' });
+export const XCHAIN_SELECTORS = /* @__PURE__ */ Object.freeze({ open: '0xe917a962', approve: '0x095ea7b3' });
 /** keccak256 of the GullyOrderData type string: the settler's orderDataType. */
 export const GULLY_ORDER_DATA_TYPEHASH = '0xc1375e426624cf80d0f49f7aeeffb9f66d5720f05c71ef9c751012921838184e';
 const ZERO = '0x0000000000000000000000000000000000000000';

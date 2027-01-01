@@ -22,10 +22,10 @@ const TABLES: Record<string, Record<number, string>> = {
 
 /** One swap instruction: where the wallet, its input account and its output account sit. -1 = the wallet's own SOL. */
 interface Layout { venue: string; user: number; in: number; out: number }
-const CP = { user: 0, in: 4, out: 5 };
+// written out, not spread: a bundler keeps a spread even on a page that never uses this check
 const LAYOUTS: Record<string, Record<string, Layout>> = {
-  CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C: { '8fbe5adac41e33de': { venue: 'Raydium CPMM', ...CP } },
-  HCrCy6bzHhZ1b6bXwQAucEFkKXyzYMh3hgAR8UPrYSEP: { '8fbe5adac41e33de': { venue: 'DeepSwap', ...CP } },
+  CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C: { '8fbe5adac41e33de': { venue: 'Raydium CPMM', user: 0, in: 4, out: 5 } },
+  HCrCy6bzHhZ1b6bXwQAucEFkKXyzYMh3hgAR8UPrYSEP: { '8fbe5adac41e33de': { venue: 'DeepSwap', user: 0, in: 4, out: 5 } },
   CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK: { '2b04ed0b1ac91e62': { venue: 'Raydium CLMM', user: 0, in: 3, out: 4 } },
   '675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8': { '10': { venue: 'Raydium AMM', user: 7, in: 5, out: 6 } },
   LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo: { '414b3f4ceb5b5b88': { venue: 'Meteora DLMM', user: 10, in: 4, out: 5 } },
@@ -36,7 +36,7 @@ const LAYOUTS: Record<string, Record<string, Layout>> = {
   },
 };
 /** The venues this check can read. Send them as `dexes`, so the router never answers a route the check has to refuse. */
-export const SOLANA_CHECKED_VENUES: readonly string[] = [...new Set(Object.values(LAYOUTS).flatMap((l) => Object.values(l).map((x) => x.venue)))];
+export const SOLANA_CHECKED_VENUES: readonly string[] = /* @__PURE__ */ (() => [...new Set(Object.values(LAYOUTS).flatMap((l) => Object.values(l).map((x) => x.venue)))])();
 
 /** The most a priority fee may be (lamports): the API's own default cap. */
 export const MAX_PRIORITY_LAMPORTS = 5_000_000n;
@@ -180,16 +180,16 @@ function key(s: string): Uint8Array {
 /** A Solana address: base58 of exactly 32 bytes. */
 export const isSolanaAddress = (s: unknown): s is string => { try { return typeof s === 'string' && base58(key(s)) === s; } catch { return false; } };
 
-const P = 2n ** 255n - 19n;
+const P = /* @__PURE__ */ (() => 2n ** 255n - 19n)(); // marked pure: a page that does not use this check does not load it
 const pow = (b: bigint, e: bigint) => { let r = 1n; for (b %= P; e > 0n; e >>= 1n) { if (e & 1n) r = (r * b) % P; b = (b * b) % P; } return r; };
-const D = ((P - 121665n) * pow(121666n, P - 2n)) % P;
+const D = /* @__PURE__ */ (() => ((P - 121665n) * pow(121666n, P - 2n)) % P)();
 /** Is this a point of the ed25519 curve? A program's own address never is. */
 function onCurve(k: Uint8Array): boolean {
   const y = num(k, 0, 32) & ((1n << 255n) - 1n); if (y >= P) return false;
   const y2 = (y * y) % P; const x2 = (((y2 - 1n + P) % P) * pow(D * y2 + 1n, P - 2n)) % P;
   return x2 === 0n ? !(k[31] & 128) : pow(x2, (P - 1n) / 2n) === 1n;
 }
-const cache = new Map<string, string>();
+const cache = /* @__PURE__ */ new Map<string, string>();
 /** The associated token account of a wallet for one mint. Needs WebCrypto (every HTTPS page and Node 18+). */
 export async function tokenAccountOf(wallet: string, mint: string, program: string = TOKEN): Promise<string> {
   const id = `${wallet}:${mint}:${program}`; const hit = cache.get(id); if (hit) return hit;
