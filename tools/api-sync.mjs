@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkSpec } from './api-safe.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = process.env.ROUTERHOUSE_BASE_URL || 'https://api.routerhouse.xyz';
@@ -19,7 +20,7 @@ const sortKeys = (o) => (Array.isArray(o) ? o.map(sortKeys) : o && typeof o === 
 export function assertSpec(spec) {
   const n = Object.keys(spec?.paths ?? {}).length;
   if (!/^3\./.test(spec?.openapi ?? '') || !spec.info?.version || n < 10) throw new Error(`the API did not answer with its OpenAPI document (${n} paths)`);
-  return spec;
+  return checkSpec(spec);
 }
 /** The API part of .stack/snapshot.json, as .stack/stack-check.mjs reads it. */
 export function apiFacts(was, spec) {
