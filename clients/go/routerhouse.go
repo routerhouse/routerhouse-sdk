@@ -196,6 +196,8 @@ type Status struct {
 	ChainID              int64           `json:"chainId,omitempty"`
 	Tx                   string          `json:"tx,omitempty"`
 	Status               string          `json:"status,omitempty"`
+	Received             *string         `json:"received,omitempty"`
+	FinalizedBlockHeight *int64          `json:"finalizedBlockHeight,omitempty"`
 	BlockNumber          *int64          `json:"blockNumber,omitempty"`
 	Confirmations        int64           `json:"confirmations,omitempty"`
 	From                 *string         `json:"from,omitempty"`
@@ -368,6 +370,7 @@ type SolanaQuote struct {
 	RoutePlan            []map[string]json.RawMessage `json:"routePlan,omitempty"`
 	GullyFee             map[string]json.RawMessage   `json:"gullyFee,omitempty"`
 	PlatformFee          map[string]json.RawMessage   `json:"platformFee,omitempty"`
+	LaunchCoins          []map[string]json.RawMessage `json:"launchCoins,omitempty"`
 	RequestID            *string                      `json:"requestId,omitempty"`
 	Notes                []string                     `json:"notes,omitempty"`
 }
@@ -376,9 +379,13 @@ type SolanaQuote struct {
 type SolanaOrder struct {
 	SolanaQuote
 	Transaction          *Transaction               `json:"transaction,omitempty"`
+	Simulation           map[string]json.RawMessage `json:"simulation,omitempty"`
 	LastValidBlockHeight *int64                     `json:"lastValidBlockHeight,omitempty"`
+	ExpiresAt            *string                    `json:"expiresAt,omitempty"`
+	SignWithinSeconds    *int64                     `json:"signWithinSeconds,omitempty"`
 	CloseAccount         map[string]json.RawMessage `json:"closeAccount,omitempty"`
 	HopAccounts          map[string]json.RawMessage `json:"hopAccounts,omitempty"`
+	VenueAccounts        map[string]json.RawMessage `json:"venueAccounts,omitempty"`
 	Code                 string                     `json:"code,omitempty"`
 	Issues               map[string]json.RawMessage `json:"issues,omitempty"`
 	Funds                map[string]json.RawMessage `json:"funds,omitempty"`
@@ -494,6 +501,8 @@ type Portfolio struct {
 	UnpricedTokens int64                        `json:"unpricedTokens,omitempty"`
 	Chains         []map[string]json.RawMessage `json:"chains,omitempty"`
 	ChainsNotRead  []json.RawMessage            `json:"chainsNotRead,omitempty"`
+	Partial        bool                         `json:"partial,omitempty"`
+	NotRead        []map[string]json.RawMessage `json:"notRead,omitempty"`
 	Fills          []map[string]json.RawMessage `json:"fills,omitempty"`
 	FillsAvailable bool                         `json:"fillsAvailable,omitempty"`
 	Notes          []string                     `json:"notes,omitempty"`
@@ -638,6 +647,7 @@ type LaunchpadToken struct {
 	SupplyWithoutBurned json.RawMessage            `json:"supplyWithoutBurned,omitempty"`
 	SupplyBlock         *int64                     `json:"supplyBlock,omitempty"`
 	Liquidity           map[string]json.RawMessage `json:"liquidity,omitempty"`
+	LiquidityAllPools   map[string]json.RawMessage `json:"liquidityAllPools,omitempty"`
 	Volume24h           map[string]json.RawMessage `json:"volume24h,omitempty"`
 	Change24hBasis      *string                    `json:"change24hBasis,omitempty"`
 	Change24hPct        json.RawMessage            `json:"change24hPct,omitempty"`
@@ -940,6 +950,15 @@ func (c *Client) GetVenues(ctx context.Context, chainId string) (*VenueList, err
 	return &out, nil
 }
 
+// GetSolanaHeight: The block height Solana is at now. Confirmed height and slot, at most a second old. Compare it with the lastValidBlockHeight of an order just before signing: at or past it, the order is dead. When it cannot be read the answer is 503, never an old number; then ask for a new order instead of signing.
+func (c *Client) GetSolanaHeight(ctx context.Context) (*json.RawMessage, error) {
+	var out json.RawMessage
+	if err := c.do(ctx, http.MethodGet, "/v1/chains/solana/height", nil, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // GetDeepMarkets: DEEP pools and open curves on Solana, read live. Every DeepSwap pool and every open DEEP Curve, read from Solana mainnet (cached up to two minutes). One row per token: an open curve (progress, quote raised, quote at completion), else its DeepSwap pools added up. USD = price in SOL x SOL/USD (solUsdSource names it). Rows with no tokens sold go to noTradesYet. Test launches (a name or symbol like TEST, TST, PROBE, Smoke Test, Deep Live, or a listed test mint) are left out; hidden says how many. A field that could not be read is null.
 func (c *Client) GetDeepMarkets(ctx context.Context) (*json.RawMessage, error) {
 	var out json.RawMessage
@@ -1180,6 +1199,8 @@ type OrderParams struct {
 	Taker string
 	// Who receives the output (default: the taker).
 	Recipient string
+	// Solana: true = the built transaction is run on the newest state without sending it. simulation says passed (with outAmount, what the taker would receive), failed (with the reason; transaction is then null) or not-run (no answer). EVM orders are always simulated.
+	Simulate string
 	// Before building, RouterHouse reads the taker's balance of the token sold and of the native coin (SOL on Solana). When it is short, the answer has issues.balance / issues.gas with the numbers, code INSUFFICIENT_BALANCE and transaction: null. checkFunds=false skips the check (e.g. a smart account whose gas is sponsored).
 	CheckFunds string
 	// Solana only. Sell all and reclaim the deposit: when the order sells the WHOLE balance of the taker's input token account, that account is closed in the same transaction and its rent deposit returns to the taker as SOL. Free: no fee on the deposit. auto = add the close only when it is safe and fits, never change the route; true = prefer the close (a simpler route may be picked so it fits). The order is never refused because of it: when the close is left out, closeAccount.reason says why (for example not_full_balance). Token and Token-2022. Alias: closeEmptyAccounts.
@@ -1244,6 +1265,9 @@ func (p OrderParams) values() url.Values {
 	}
 	if p.Recipient != "" {
 		q.Set("recipient", p.Recipient)
+	}
+	if p.Simulate != "" {
+		q.Set("simulate", p.Simulate)
 	}
 	if p.CheckFunds != "" {
 		q.Set("checkFunds", p.CheckFunds)
@@ -1592,6 +1616,12 @@ func (c *Client) GetPublicFigure(ctx context.Context, figure string, p PublicFig
 type StatusParams struct {
 	// Required for an EVM hash (Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714, Ethereum 1); not needed for a Solana signature.
 	ChainID string
+	// Solana, with outputMint: the wallet that swapped. A landed swap then carries received.
+	Taker string
+	// Solana, with taker: the coin bought.
+	OutputMint string
+	// Solana: the lastValidBlockHeight of the order. The answer then also says expired: a final block is past that height and the signature is still unknown, so this swap can no longer land and a new one is safe. Until then not_found means it can still land: do not send a second order.
+	LastValidBlockHeight string
 	// With your key: the order this transaction belongs to. When the transaction is the order's own swap, the order closes now (filled or failed) and its webhooks fire; the answer then carries order.
 	OrderID string
 }
@@ -1601,13 +1631,22 @@ func (p StatusParams) values() url.Values {
 	if p.ChainID != "" {
 		q.Set("chainId", p.ChainID)
 	}
+	if p.Taker != "" {
+		q.Set("taker", p.Taker)
+	}
+	if p.OutputMint != "" {
+		q.Set("outputMint", p.OutputMint)
+	}
+	if p.LastValidBlockHeight != "" {
+		q.Set("lastValidBlockHeight", p.LastValidBlockHeight)
+	}
 	if p.OrderID != "" {
 		q.Set("orderId", p.OrderID)
 	}
 	return q
 }
 
-// GetStatus: Status of a sent transaction. EVM: the transaction hash (0x) and chainId. Solana: the transaction signature (base58, 64 to 90 characters; chainId=solana is optional): success, failed (with the program error), pending or not_found, with the slot and confirmation status, read on RouterHouse's own Solana RPC so the browser never calls a public node.
+// GetStatus: Status of a sent transaction. EVM: the transaction hash (0x) and chainId. Solana: the transaction signature (base58, 64 to 90 characters; chainId=solana is optional): success, failed (with the program error), pending or not_found (with lastValidBlockHeight also expired), with the slot and confirmation status, read on RouterHouse's own Solana RPC so the browser never calls a public node.
 func (c *Client) GetStatus(ctx context.Context, tx string, p StatusParams) (*Status, error) {
 	var out Status
 	if err := c.do(ctx, http.MethodGet, "/v1/status/"+url.PathEscape(tx), p.values(), nil, &out); err != nil {

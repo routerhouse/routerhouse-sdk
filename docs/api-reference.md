@@ -18,11 +18,11 @@ Every error is `{ "error": { "code": "...", "message": "...", "details": { } } }
 |---|---|---|
 | 400 | `BAD_REQUEST` | A parameter is missing or malformed |
 | 401 | `INVALID_KEY` | The key is unknown, revoked or expired |
-| 404 | `UNSUPPORTED_CHAIN`, `NO_ROUTE`, `NOT_FOUND` | Chain not served, no route for the pair and amount, unknown path |
+| 404 | `UNSUPPORTED_CHAIN`, `NO_ROUTE` (Solana: `ROUTE_NOT_FOUND`), `NOT_FOUND` | Chain not served, the search finished and found no route for the pair and amount, unknown path |
 | 409 | `APPROVAL_REQUIRED` (only from the Core router; `/v1/order` turns it into `approvals[]`), `INSUFFICIENT_BALANCE` | The taker cannot do this yet |
 | 422 | `NOT_SUPPORTED_YET`, `VENUE_FILTER_NOT_BUILDABLE`, `SIMULATION_FAILED` | Integrator fee asked; a filtered route cannot be built yet; the transaction would fail |
 | 429 | `RATE_LIMITED` | Over your limit; wait `Retry-After` seconds |
-| 503 | `BUSY`, `UPSTREAM_UNAVAILABLE`, `STATE_UNREADABLE`, `KEYCHECK_DOWN`, `RPC_UNAVAILABLE` | Retry shortly |
+| 503 | `BUSY`, `UPSTREAM_UNAVAILABLE`, `STATE_UNREADABLE`, `KEYCHECK_DOWN`, `RPC_UNAVAILABLE`, `SOLANA_UNAVAILABLE` | Not answered now: wait `Retry-After` seconds and ask again. Never means "no route" |
 
 ## GET /v1/chains
 
@@ -46,6 +46,14 @@ Answer: [`VenueList`](#venuelist).
 
 ```sh
 curl -s "https://api.routerhouse.xyz/v1/chains/8453/venues"
+```
+
+## GET /v1/chains/solana/height
+
+**The block height Solana is at now.** Confirmed height and slot, at most a second old. Compare it with the lastValidBlockHeight of an order just before signing: at or past it, the order is dead. When it cannot be read the answer is 503, never an old number; then ask for a new order instead of signing.
+
+```sh
+curl -s "https://api.routerhouse.xyz/v1/chains/solana/height"
 ```
 
 ## GET /v1/chains/solana/venues/deep/markets
@@ -143,6 +151,7 @@ curl -s "https://api.routerhouse.xyz/v1/quote?chainId=8453&inputToken=0x00000000
 | `private` | query | `1`, `true`, `on` |  | Private mode (same as the X-RouterHouse-Private: 1 header): the call is counted with no chain and no dollar figure and the answer is never cached. No request in any mode stores an IP address or user agent. |
 | `taker` | query | string or string | yes | The wallet that signs and sends. On Solana: the base58 wallet (alias userPublicKey). The transaction is simulated from it. Aliases: userPublicKey, sender. |
 | `recipient` | query | string |  | Who receives the output (default: the taker). |
+| `simulate` | query | boolean |  | Solana: true = the built transaction is run on the newest state without sending it. simulation says passed (with outAmount, what the taker would receive), failed (with the reason; transaction is then null) or not-run (no answer). EVM orders are always simulated. |
 | `checkFunds` | query | boolean |  | Before building, RouterHouse reads the taker's balance of the token sold and of the native coin (SOL on Solana). When it is short, the answer has issues.balance / issues.gas with the numbers, code INSUFFICIENT_BALANCE and transaction: null. checkFunds=false skips the check (e.g. a smart account whose gas is sponsored). |
 | `closeInputAccount` | query | `true`, `false`, `auto` |  | Solana only. Sell all and reclaim the deposit: when the order sells the WHOLE balance of the taker's input token account, that account is closed in the same transaction and its rent deposit returns to the taker as SOL. Free: no fee on the deposit. auto = add the close only when it is safe and fits, never change the route; true = prefer the close (a simpler route may be picked so it fits). The order is never refused because of it: when the close is left out, closeAccount.reason says why (for example not_full_balance). Token and Token-2022. Alias: closeEmptyAccounts. |
 | `recipients` | query | string |  | EVM chains: pay up to 50 recipients from the output in the same wallet batch. A JSON array (URL-encoded) of {"address":"0x…","bps":2500} (a share of the order's minimum out) or {"address":"0x…","amount":"1000000"} (output token base units). The swap pays the TAKER first; then one plain transfer per recipient from the taker's own account; all calls come back as batch.calls (atomic, EIP-5792 wallet_sendCalls) and are simulated together from the taker before the answer. RouterHouse never holds the output. Payouts above the minimum out: 422 RECIPIENTS_EXCEED_MIN_OUT. Not with recipient. Solana: 422 NOT_SUPPORTED. |
@@ -303,7 +312,7 @@ curl -s "https://api.routerhouse.xyz/v1/launchpad/requests"
 
 ## GET /v1/launchpad/tokens/{chain}/{address}
 
-**Launchpad kit: token page data.** What a token page shows, from one call: name, symbol, logo, USD price, market cap, liquidity (thin = under $500), 24 h volume and trade count from the trades read, 24 h change, the market the trades come from, launchpad curve state, and coverage (historyFrom says where the trade data starts). links.page is the public token page (app.routerhouse.xyz/token/<chain>/<address>/, indexable, its share card is .../card.png, a 1200 x 630 PNG); tradesRead counts the trades read so far. Trades are read from the chain on the first ask for a token and extended while it keeps being asked for; holders are not read yet (null). A value that cannot be read is null. The answer waits for every part, up to its time limit. With partial=1 it comes within about 1.5 seconds: with pending = true a part is still being read (parts names it) or the markets are still being looked for (coverage.state = reading); ask again after a second or two. coverage.state is read, reading, curve-not-read (the token sits on a launchpad curve that is not read: coverage.launchpad names it) or no-market; unless it is read or reading, coverage carries requestId, requestUrl and checkUrl to ask for the launchpad to be added. Launchpad data reads have a fair-use limit per key or address and per browser origin (429 LAUNCHPAD_FAIR_USE with Retry-After); first reads of new tokens count more. priceRule: 2 = prices from trades follow this rule: only trades of $1 or more in pools holding at least $500 set a price (launch curves always count, because their price is a formula; a pool whose depth cannot be read, such as Uniswap v4, counts only while no pool known to be deep trades; a coin with only thin pools is priced from its deepest one). priceThin: true = no trading curve and no pool known to hold $500 stands behind the price. Volume counts every trade with a dollar value. The field is left out while the stored prices of a coin are not checked yet.
+**Launchpad kit: token page data.** What a token page shows, from one call: name, symbol, logo, USD price, market cap, liquidity (thin = under $500), 24 h volume and trade count from the trades read, 24 h change, the market the trades come from, launchpad curve state, and coverage (historyFrom says where the trade data starts). links.page is the public token page (app.routerhouse.xyz/token/<chain>/<address>/, indexable, its share card is .../card.png, a 1200 x 630 PNG); tradesRead counts the trades read so far. Trades are read from the chain on the first ask for a token and extended while it keeps being asked for; holders are not read yet (null). A value that cannot be read is null. The answer waits for every part, up to its time limit. With partial=1 it comes within about 1.5 seconds: with pending = true a part is still being read (parts names it) or the markets are still being looked for (coverage.state = reading); ask again after a second or two. coverage.state is read, reading, curve-not-read (the token sits on a launchpad curve that is not read: coverage.launchpad names it) or no-market; unless it is read or reading, coverage carries requestId, requestUrl and checkUrl to ask for the launchpad to be added. Launchpad data reads have a fair-use limit per key or address and per browser origin (429 LAUNCHPAD_FAIR_USE with Retry-After); first reads of new tokens count more. priceRule: 2 = prices from trades follow this rule: only trades of $1 or more in pools holding at least $500 set a price (launch curves always count, because their price is a formula; a pool whose depth cannot be read, such as Uniswap v4, counts only while no pool known to be deep trades; a coin with only thin pools is priced from its deepest one; a trade more than 10 times away from the pool's own price after it sets no price, and then its priceUsd is null). priceThin: true = no trading curve and no pool known to hold $500 stands behind the price. Volume counts every trade with a dollar value. The field is left out while the stored prices of a coin are not checked yet.
 
 | parameter | in | type | required | description |
 |---|---|---|---|---|
@@ -368,12 +377,15 @@ curl -s "https://api.routerhouse.xyz/v1/public/{figure}"
 
 ## GET /v1/status/{tx}
 
-**Status of a sent transaction.** EVM: the transaction hash (0x) and chainId. Solana: the transaction signature (base58, 64 to 90 characters; chainId=solana is optional): success, failed (with the program error), pending or not_found, with the slot and confirmation status, read on RouterHouse's own Solana RPC so the browser never calls a public node.
+**Status of a sent transaction.** EVM: the transaction hash (0x) and chainId. Solana: the transaction signature (base58, 64 to 90 characters; chainId=solana is optional): success, failed (with the program error), pending or not_found (with lastValidBlockHeight also expired), with the slot and confirmation status, read on RouterHouse's own Solana RPC so the browser never calls a public node.
 
 | parameter | in | type | required | description |
 |---|---|---|---|---|
 | `tx` | path | string or string | yes |  |
 | `chainId` | query | `8453`, `56`, `4663`, `99901`, `6714`, `1` or `solana` |  | Required for an EVM hash (Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714, Ethereum 1); not needed for a Solana signature. |
+| `taker` | query | string |  | Solana, with outputMint: the wallet that swapped. A landed swap then carries received. |
+| `outputMint` | query | string |  | Solana, with taker: the coin bought. |
+| `lastValidBlockHeight` | query | integer |  | Solana: the lastValidBlockHeight of the order. The answer then also says expired: a final block is past that height and the signature is still unknown, so this swap can no longer land and a new one is safe. Until then not_found means it can still land: do not send a second order. |
 | `orderId` | query | string |  | With your key: the order this transaction belongs to. When the transaction is the order's own swap, the order closes now (filled or failed) and its webhooks fire; the answer then carries order. |
 
 Answer: [`Status`](#status).
@@ -945,7 +957,9 @@ Everything in `Quote`, plus the fields below.
 |---|---|---|
 | `chainId` | integer |  |
 | `tx` | string |  |
-| `status` | `pending`, `success`, `reverted`, `not_found` |  |
+| `status` | `pending`, `success`, `reverted`, `failed`, `expired`, `not_found` | failed and expired: Solana only |
+| `received` | string or null | Solana, with taker and outputMint, once the swap landed: what that wallet received, in base units; null = could not be read yet |
+| `finalizedBlockHeight` | integer or null | Solana, with lastValidBlockHeight, while the signature is unknown: the newest final block height; null = it could not be read |
 | `blockNumber` | integer or null |  |
 | `confirmations` | integer |  |
 | `from` | string or null |  |
@@ -1129,6 +1143,7 @@ Everything in `Quote`, plus the fields below.
 | `routePlan` | object[] |  |
 | `gullyFee` | object or null |  |
 | `platformFee` | object or null |  |
+| `launchCoins` | object[] | Only when a side of the trade is a coin still on a launch curve. Show risk next to the Buy and Sell buttons, and hide the side that is false. |
 | `requestId` | string or null |  |
 | `notes` | string[] |  |
 
@@ -1139,9 +1154,13 @@ Everything in `SolanaQuote`, plus the fields below.
 | field | type | notes |
 |---|---|---|
 | `transaction` | string or null | Base64 versioned transaction for the taker to sign (RouterHouse never signs) |
-| `lastValidBlockHeight` | integer or null |  |
+| `simulation` | object | Only with simulate=true |
+| `lastValidBlockHeight` | integer or null | The last block that can hold this transaction. Send it to GET /v1/status/{signature} to be told "expired". |
+| `expiresAt` | string or null | Sign and send before this time: counted from the block height, about 28 seconds for a fresh order. An order with under 15 seconds left is not handed out: the answer is 503 BUSY, ask again. null = not known. |
+| `signWithinSeconds` | integer or null | The same as whole seconds, counted when the answer left. Use it for a countdown, so a wrong clock on the device does not matter. After it, ask for a new order and show its new least amount before signing. |
 | `closeAccount` | object | Only when closeInputAccount was asked for. applied: the transaction ends with a CloseAccount of the taker's input token account (destination and authority = the taker). rentReclaimLamports: the deposit that returns to the taker (0 when not applied). feeLamports is always 0. |
 | `hopAccounts` | object | Only when the route opens new token accounts of the taker for a hop (a connector token the taker holds no account for). Each new account takes a refundable SOL deposit, paid in this transaction; the taker gets it back by closing the account once it is empty (it may keep a few units left over from the swap). The router prefers a direct route when that returns at least as much after the deposit, and refuses the order (error reason HOP_DEPOSIT_TOO_HIGH) when the deposit outweighs the order. |
+| `venueAccounts` | object | Only when the order opens an account for the taker at a venue: some venues keep one account per wallet and open it at the wallet's first trade there. The taker pays its deposit once, in this transaction (less than 0.002 SOL at PumpSwap). It is the venue's cost, not a RouterHouse fee, and it is not in outAmount. The matching note starts with venue_accounts. The order is refused (error reason VENUE_DEPOSIT_TOO_HIGH) when the deposit is worth more than the order. |
 | `code` | string | Only when the taker is short |
 | `issues` | object | Only when the taker is short. balance = the token sold (on Solana, SOL when SOL is sold); gas = the native coin for the network fee (on Solana also the deposit of each token account the transaction opens). transaction is then null. |
 | `funds` | object | Whether the taker's funds were checked before building |
@@ -1265,6 +1284,8 @@ Everything in `SolanaQuote`, plus the fields below.
 | `unpricedTokens` | integer |  |
 | `chains` | object[] |  |
 | `chainsNotRead` | [] |  |
+| `partial` | boolean | true = something this wallet holds or may hold was not read or has no price (see notRead); totalUsd counts only what was read and priced. Never show such a total as the whole wallet |
+| `notRead` | object[] | What was not read or not priced, one entry each. Empty = each coin looked for was read and priced |
 | `fills` | object[] |  |
 | `fillsAvailable` | boolean |  |
 | `notes` | string[] |  |
@@ -1384,7 +1405,7 @@ Everything in `SolanaQuote`, plus the fields below.
 | field | type | notes |
 |---|---|---|
 | `rereading` | boolean | true = the history of this token is being read again from the chain: older trades and candles are missing until it is done. Absent otherwise. Also on the trades and candles answers |
-| `trades` | `live`, `behind`, `none` | behind = the newest trades are not read yet: newestTradeAt says how far they are, and volume24h has no figures |
+| `trades` | `live`, `behind`, `none` | behind = the newest trades are not read yet: newestTradeAt says how far they are. On Solana volume24h keeps its last figures, up to volume24h.readTo, for the first 30 minutes; after that it has none |
 | `candles` | `live`, `behind`, `samples`, `none` |  |
 | `newestTradeAt` | string or null | Time of the newest trade read |
 | `holders` | string |  |
@@ -1418,8 +1439,9 @@ Everything in `SolanaQuote`, plus the fields below.
 | `totalSupply` | number or null | The total supply in whole coins, burned coins included. |
 | `supplyWithoutBurned` | number or null | totalSupply minus the coins held by the burn addresses, read at the same block. null = the burn addresses could not be read. |
 | `supplyBlock` | integer or null | The block (Solana: slot) both supplies were read at. |
-| `liquidity` | object or null |  |
-| `volume24h` | object or null | usd is the whole volume or null (never 0) while the last 24 hours are not fully known, or when trades in the window have no dollar value (unpricedTrades = how many, unpricedSince = the time of the first of them, pricedUsd = the sum of the others). atLeastUsd = the sum of what is known, present only when some trades are left out and at least 95 % of the trades read have a dollar value: always show it with the words at least. readSince = trades from this time on are read, older ones are still coming. tooBusy = the token trades too often for every trade to be read, so there is no volume; complete says whether every trade was read and valued; newestTradeAt = time of the newest trade read; readTo (Solana) = the time up to which every trade was looked for; behindMin = minutes behind, when behind |
+| `liquidity` | object or null | ONE pool, named: the pool the trade uses when it was read, else the deepest pool read (basis). usd = twice what the pool holds of the coin it is traded against (on a launchpad curve: what the curve holds). thin = under $500 there, or in the pool most trades go through. For safety limits; compare two reads only when pool is the same. null = no pool was read in the last hour, never 0 |
+| `liquidityAllPools` | object or null | All pools of the coin that were read, added up: the figure to show, not a safety limit. partial = true: some pools are not in it, so it is "at least" this much. pools = how many are in the sum, poolsListed = how many are known, readAt = the oldest of the reads |
+| `volume24h` | object or null | usd is the whole volume or null (never 0) while the last 24 hours are not fully known, or when trades in the window have no dollar value (unpricedTrades = how many, unpricedSince = the time of the first of them, pricedUsd = the sum of the others). atLeastUsd = the sum of what is known, present only when some trades are left out and at least 95 % of the trades read have a dollar value: always show it with the words at least. readSince = trades from this time on are read, older ones are still coming. tooBusy = the token trades too often for every trade to be read, so there is no volume; complete says whether every trade was read and valued; newestTradeAt = time of the newest trade read; readTo (Solana) = the time up to which every trade was looked for; behindMin = minutes behind, when behind. Solana, up to 30 minutes behind: usd and trades stay as they were at readTo, complete is false and the coverage says behind |
 | `change24hBasis` | `trades`, `quote-samples`, `null` | What change24hPct compares: trades of the last 24 hours, or prices RouterHouse sampled 20 to 30 hours ago and now |
 | `change24hPct` | number or null |  |
 | `market` | object or null |  |
@@ -1447,6 +1469,7 @@ Everything in `SolanaQuote`, plus the fields below.
 | `historyFrom` | string or null |  |
 | `newestTradeAt` | string or null | Time of the newest trade read |
 | `behind` | boolean | true = the newest trades of this token are not read yet |
+| `gaps` | object[] | Solana only. Times in which the trades of at least one pool of this token are not read yet, oldest first: between two stretches that are read (older trades are filled in pass by pass, newest first), or since a pool was last read up to the chain. What is shown inside a gap comes from the trades that are read and can miss trades; no candle is made up. Empty = no gap in the window of this answer |
 | `notes` | string[] |  |
 
 ### LaunchpadCandles
@@ -1467,6 +1490,7 @@ Everything in `SolanaQuote`, plus the fields below.
 | `historyFrom` | string or null |  |
 | `newestTradeAt` | string or null | Time of the newest trade read |
 | `behind` | boolean | true = the newest trades of this token are not read yet |
+| `gaps` | object[] | Solana only. Times in which the trades of at least one pool of this token are not read yet, oldest first: between two stretches that are read (older trades are filled in pass by pass, newest first), or since a pool was last read up to the chain. What is shown inside a gap comes from the trades that are read and can miss trades; no candle is made up. Empty = no gap in the window of this answer |
 | `notes` | string[] |  |
 
 ### SolanaTokenFacts

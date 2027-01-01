@@ -13,15 +13,31 @@ const snake = (s) => s.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
 const pascal = (s) => s.replace(/(^|[_-])([a-z])/g, (_m, _a, c) => c.toUpperCase()).replace(/^[a-z]/, (c) => c.toUpperCase());
 const refName = (r) => r.split('/').pop();
 
-function ops() {
+function ops(from = spec) {
   const out = [];
-  for (const [path, item] of Object.entries(spec.paths)) {
+  for (const [path, item] of Object.entries(from.paths)) {
     for (const [method, op] of Object.entries(item)) {
       const params = (op.parameters ?? []).map((p) => ({ ...p }));
       const ok = op.responses?.['200']?.content?.['application/json']?.schema?.$ref;
       out.push({ path, method: method.toUpperCase(), id: op.operationId, summary: op.summary ?? '', description: op.description ?? '', params, result: ok ? refName(ok) : null, body: !!op.requestBody, bodyRequired: !!op.requestBody?.required });
     }
   }
+  return out;
+}
+
+// The order of the Python arguments is a promise: a partner may pass them by position. clients/python/argument-order.json
+// holds the order each method was first published with; a parameter the API adds goes LAST, wherever the spec lists it
+// (2027-01-01: taker landed before order_id in get_status, so a positional order id would have been sent as the taker).
+export const ORDER_FILE = 'clients/python/argument-order.json';
+const savedOrder = () => JSON.parse(readFileSync(join(root, ORDER_FILE), 'utf8')).methods;
+/** args = [{ name, required }] in spec order, known = the published order (or undefined for a new method). */
+export function stableOrder(method, args, known) {
+  const specOrder = [...args.filter((a) => a.required), ...args.filter((a) => !a.required)];
+  if (!known) return specOrder;
+  const gone = known.filter((n) => !args.some((a) => a.name === n));
+  if (gone.length) throw new Error(`${method}: ${gone.join(', ')} left the spec. This breaks callers: decide by hand, then change ${ORDER_FILE}`);
+  const out = [...known.map((n) => args.find((a) => a.name === n)), ...specOrder.filter((a) => !known.includes(a.name))];
+  if (out.some((a, i) => a.required && i > 0 && !out[i - 1].required)) throw new Error(`${method}: a parameter became required. This breaks callers: decide by hand, then change ${ORDER_FILE}`);
   return out;
 }
 
@@ -39,7 +55,7 @@ function pyType(s) {
   return nullable ? `Optional[${base}]` : base;
 }
 
-function python() {
+function python(spec, known, order) {
   const L = [`"""RouterHouse Order API client for Python (standard library only). ${HEADER}`, '', spec.info.description, '"""', 'from __future__ import annotations', '',
     'import json', 'import random', 'import time', 'import urllib.error', 'import urllib.parse', 'import urllib.request', 'from typing import Any, Callable, Dict, List, Optional, TypedDict, Union', '',
     'from ._errors import (  # noqa: F401  (hand-written: error classes, order issues)', '    ERROR_CLASSES, NOT_OPEN_YET, AuthError, BadRequestError, BusyError, InsufficientBalanceError, InsufficientGasError, NetworkError, NoRouteError,',
@@ -95,14 +111,16 @@ function python() {
     '            if e.status == 404 or e.code in ("NOT_FOUND", "NOT_OPEN", "NOT_OPEN_YET", "NOT_SUPPORTED_YET"):',
     '                raise NotOpenYetError(NOT_OPEN_YET["token_search"] + " The API answered: %s (%s)" % (e.code, e), "NOT_OPEN_YET", e.status, {"feature": "tokenSearch", "apiCode": e.code}) from None',
     '            raise', '');
-  for (const o of ops()) {
+  for (const o of ops(spec)) {
     const path = o.params.filter((p) => p.in === 'path');
     const query = o.params.filter((p) => p.in === 'query');
-    const req = query.filter((p) => p.required); const opt = query.filter((p) => !p.required);
-    const args = ['self', ...path.map((p) => `${snake(p.name)}: ${pyType(p.schema)}`), ...req.filter((p) => !path.find((x) => x.name === p.name)).map((p) => `${snake(p.name)}: ${p.name === 'amount' ? 'Union[int, str]' : pyType(p.schema)}`),
-      ...(o.body && o.bodyRequired ? ['body: Dict[str, Any]'] : []),
-      ...opt.map((p) => `${snake(p.name)}: Optional[${p.name === 'venues' || p.name === 'excludeVenues' ? 'List[str]' : pyType(p.schema)}] = None`),
-      ...(o.body && !o.bodyRequired ? ['body: Optional[Dict[str, Any]] = None'] : [])];
+    const own = [...path.map((p) => ({ name: snake(p.name), required: true, type: pyType(p.schema) })),
+      ...query.filter((p) => !path.find((x) => x.name === p.name)).map((p) => ({ name: snake(p.name), required: !!p.required,
+        type: p.name === 'venues' || p.name === 'excludeVenues' ? 'List[str]' : p.name === 'amount' && p.required ? 'Union[int, str]' : pyType(p.schema) })),
+      ...(o.body ? [{ name: 'body', required: o.bodyRequired, type: 'Dict[str, Any]' }] : [])];
+    const sorted = stableOrder(snake(o.id), own, known[snake(o.id)]);
+    order[snake(o.id)] = sorted.map((a) => a.name);
+    const args = ['self', ...sorted.map((a) => (a.required ? `${a.name}: ${a.type}` : `${a.name}: Optional[${a.type}] = None`))];
     const ret = o.result ?? 'Any';
     L.push(`    def ${snake(o.id)}(${args.join(', ')}) -> ${o.result ? `"${ret}"` : 'Any'}:`);
     L.push(`        """${o.summary}.${o.description ? ' ' + o.description : ''}"""`);
@@ -191,8 +209,17 @@ function go() {
   return L.join('\n');
 }
 
+/** The Python client of any spec, for the tests: { source, order }. */
+export function pythonClient(from = spec, known = savedOrder()) {
+  const order = {};
+  return { source: python(from, known, order), order };
+}
+
 export function generate() {
-  return { 'clients/python/routerhouse/__init__.py': python(), 'clients/go/routerhouse.go': go() };
+  const py = pythonClient();
+  const note = 'The order of the arguments of each Python method, as first published. tools/gen-clients.mjs adds new ones at the end and never moves one. Do not edit by hand.';
+  return { 'clients/python/routerhouse/__init__.py': py.source, 'clients/go/routerhouse.go': go(),
+    [ORDER_FILE]: '{\n  "note": ' + JSON.stringify(note) + ',\n  "methods": {\n' + Object.entries(py.order).map(([m, a]) => `    ${JSON.stringify(m)}: ${JSON.stringify(a)}`).join(',\n') + '\n  }\n}\n' };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

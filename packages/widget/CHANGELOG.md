@@ -1,5 +1,10 @@
 # Changelog: @routerhouse/widget
 
+## 0.4.7
+
+- Swap box: when the search on Solana finished and found nothing (`ROUTE_NOT_FOUND`), it says "No route for this pair and amount", as on the other chains. For a coin still on a launchpad curve it adds "Its launchpad is not listed yet."
+- Version follows `@routerhouse/sdk` 0.4.7. 0.4.6 was only hosted on routerhouse.xyz, not published on npm.
+
 ## 0.4.6
 
 - Version follows `@routerhouse/sdk` 0.4.6. No other change.

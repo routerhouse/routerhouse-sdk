@@ -1,0 +1,4 @@
+{
+  "note": "The newest version routerhouse.xyz/sdk/ serves. Examples, starters and docs pin this one. node tools/hosted-pins.mjs --follow moves it after a sites release.",
+  "version": "0.4.6"
+}

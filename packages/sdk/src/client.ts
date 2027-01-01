@@ -56,6 +56,7 @@ function solanaQuery(p: SolanaQuoteParams & Partial<SolanaOrderParams>): string 
   q.set('chainId', 'solana');
   put(q, p, 'inputMint', 'outputMint', 'amount', 'slippageBps', 'dexes', 'excludeDexes', 'platformFeeBps', 'feeAccount', 'platformFeeMode', 'taker');
   if (p.taker && p.closeInputAccount) q.set('closeInputAccount', String(p.closeInputAccount));
+  put(q, p.taker ? p : {}, 'simulate');
   if (p.private) q.set('private', '1');
   return q.toString();
 }
@@ -343,7 +344,7 @@ export class RouterHouse {
     delete: (id: string, signal?: AbortSignal): Promise<{ deleted: boolean }> => this.get(`/v1/follows/${encodeURIComponent(id)}`, signal, 'DELETE'),
   };
 
-  /** Status of a sent transaction: an EVM hash with its chainId, or a Solana signature with 'solana'. With your orderId (and API key) the answer also carries the order's state. */
+  /** Status of a sent transaction: an EVM hash with its chainId, or a Solana signature with 'solana'. With your orderId (and API key) the answer also carries the order's state. solanaStatus() in @routerhouse/sdk/solana also tells when a swap can no longer land. */
   status(tx: Hex | string, chainId: number | 'solana', signal?: AbortSignal, orderId?: string): Promise<TxStatus> {
     const o = orderId ? `&orderId=${encodeURIComponent(orderId)}` : '';
     return this.get(`/v1/status/${encodeURIComponent(tx)}?chainId=${encodeURIComponent(String(chainId))}${o}`, signal);

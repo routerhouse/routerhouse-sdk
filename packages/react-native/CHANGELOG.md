@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/react-native
 
+## 0.4.7
+
+- Version follows `@routerhouse/sdk` 0.4.7. 0.4.6 was not published on npm: its changes below are part of this version.
+
 ## 0.4.6
 
 - Version follows `@routerhouse/sdk` 0.4.6. No other change.

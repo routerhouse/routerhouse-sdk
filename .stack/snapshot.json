@@ -4931,7 +4931,7 @@
   "api": {
    "title": "RouterHouse Order API",
    "version": "1.0.0",
-   "openapiSha256": "0b1d44a08353b17da90d7495668003c1a0afb8926f676593309ea8b68dff0f8d",
+   "openapiSha256": "7a4f3d786b14679bced61ba3d5291eda6f00f077c7db8195f696986e8c0a9e11",
    "operations": [
     {
      "op": "DELETE /v1/alerts/{id}",
@@ -4976,6 +4976,10 @@
     {
      "op": "GET /v1/chains/{chainId}/venues",
      "operationId": "getVenues"
+    },
+    {
+     "op": "GET /v1/chains/solana/height",
+     "operationId": "getSolanaHeight"
     },
     {
      "op": "GET /v1/chains/solana/venues/deep/markets",
@@ -5249,6 +5253,7 @@
     "recipient",
     "recipients",
     "ref",
+    "simulate",
     "slippageBps",
     "swapMode",
     "taker",
@@ -5670,6 +5675,18 @@
       "status": "off"
      },
      {
+      "id": "PUMP_CURVE",
+      "name": "Pump.fun curve",
+      "routed": false,
+      "status": "testing"
+     },
+     {
+      "id": "PUMPSWAP",
+      "name": "PumpSwap",
+      "routed": false,
+      "status": "testing"
+     },
+     {
       "id": "RAYDIUM_AMM_V4",
       "name": "Raydium AMM v4",
       "routed": true,
@@ -5945,7 +5962,7 @@
     "reason": "registry exception"
    }
   ],
-  "contentSha256": "ca485360173a89ae7c5f699dc3712bd40bc42935e224538ef56772956effcac6"
+  "contentSha256": "cdd1283da2a718dfbe5ea70d0c42d79284134c3b7c28770f87c8724272f45165"
  },
  "routerhouseContracts": [
   {

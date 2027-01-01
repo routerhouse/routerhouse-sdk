@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { hostedFiles, manifest, lockProblems, sri, LOCK, ORIGIN } from './build-hosted.mjs';
-import { repin } from './hosted-pins.mjs';
+import { repin, lockedFiles, servedProblems } from './hosted-pins.mjs';
 
 const files = await hostedFiles();
 const tool = (n) => fileURLToPath(new URL(n, import.meta.url));
@@ -62,6 +62,16 @@ test('pins: repin rewrites a version and its hash; examples, the WordPress plugi
   const now = repin(old, files);
   assert.ok(now.includes(w.path) && now.includes(sri(w.bytes)) && !now.includes('0.0.9'));
   if (process.platform === 'linux') execFileSync(process.execPath, [tool('./hosted-pins.mjs'), '--check'], { stdio: 'pipe' });
+});
+
+test('pins name a version that is served: a file that is missing or other than the lock is a problem, a newer version is told', () => {
+  const locked = lockedFiles('0.4.5');
+  const live = (v, drop) => ({ latest: { sdk: v }, files: locked.filter((_f, i) => i !== drop).map((f) => ({ path: '/' + f.path, integrity: f.integrity })) });
+  assert.deepEqual(servedProblems('0.4.5', locked, live('0.4.5')), { bad: [], newer: null });
+  assert.equal(servedProblems('0.4.5', locked, live('0.4.10')).newer, '0.4.10');
+  assert.equal(servedProblems('0.4.5', locked, live('0.4.5', 0)).bad.length, 1);
+  assert.throws(() => lockedFiles('0.0.9'), /no file of 0\.0\.9/);
+  assert.throws(() => servedProblems('0.4.5', locked, null), /lists no file/);
 });
 
 test('collections equal the OpenAPI spec (tools/gen-collections.mjs --check)', () => {

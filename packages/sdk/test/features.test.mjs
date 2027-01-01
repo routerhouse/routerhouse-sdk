@@ -7,11 +7,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   RouterHouse, RouterHouseError, RateLimitedError, BusyError, NoRouteError, PriceRefusedError, NotOpenYetError, NetworkError, InsufficientBalanceError,
-  InsufficientGasError, ERROR_CLASSES, routerHouseError, isRouterHouseError, verifyWebhook, orderIssues, executeOrder, NATIVE,
+  InsufficientGasError, UpstreamError, ERROR_CLASSES, routerHouseError, isRouterHouseError, verifyWebhook, orderIssues, executeOrder, NATIVE,
 } from '../dist/index.js';
 import { viemSender, executeOrderWithViem } from '../dist/viem.js';
 import { ethersSender } from '../dist/ethers.js';
-import { executeSolanaOrder, base58, feePayerOf } from '../dist/solana.js';
+import { solanaHeight, solanaStatus, executeSolanaOrder, base58, feePayerOf } from '../dist/solana.js';
 
 const USDC = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
 const TAKER = '0x1111111111111111111111111111111111111111';
@@ -27,6 +27,9 @@ test('every API error is an instance of its kind class and still a RouterHouseEr
   }
   const unknown = routerHouseError('x', 'BRAND_NEW_CODE', 400);
   assert.equal(unknown.constructor, RouterHouseError, 'a code the SDK does not know gets the base class');
+  // Solana: no route only when the search finished; the rest is worth asking again
+  assert.equal(ERROR_CLASSES.ROUTE_NOT_FOUND, NoRouteError);
+  for (const c of ['SOLANA_UNAVAILABLE', 'SOLANA_TOO_FAST', 'NO_ROUTE_NOW']) assert.ok(routerHouseError('x', c, 503, undefined, 2) instanceof UpstreamError && routerHouseError('x', c, 503).retryable, c);
   assert.equal(ERROR_CLASSES.TIMEOUT, NetworkError);
   assert.equal(isRouterHouseError({ isRouterHouseError: true, code: 'X' }), true, 'works across bundles');
 });
@@ -234,6 +237,21 @@ test('Solana Wallet Standard: the order built for the wallet account goes to the
   assert.equal(got, undefined);
   const issueApi = new RouterHouse({ fetch: async () => json({ transaction: null, issues: { gas: { token: 'SOL', have: '0', need: '5000' } } }) });
   await assert.rejects(executeSolanaOrder(issueApi, wallet, { inputMint: 'A', outputMint: 'B', amount: '1' }), InsufficientGasError);
+});
+
+test('Solana: simulate on the order only, the height, and a status that says expired or what was received', async () => {
+  const seen = [];
+  const rh = new RouterHouse({ retries: 0, fetch: async (u) => { seen.push(new URL(u)); return json({ chainId: 'solana', blockHeight: 900, slot: 1000, status: 'expired' }); } });
+  const p = { chainId: 'solana', inputMint: 'A', outputMint: 'B', amount: '1' };
+  await rh.order({ ...p, taker: 'T', simulate: true }); assert.equal(seen.at(-1).searchParams.get('simulate'), 'true');
+  await rh.order({ ...p, taker: 'T' }); assert.equal(seen.at(-1).searchParams.has('simulate'), false);
+  await rh.quote({ ...p, simulate: true }); assert.equal(seen.at(-1).searchParams.has('simulate'), false, 'a quote has nothing to run');
+  assert.equal((await solanaHeight(rh)).blockHeight, 900); assert.equal(seen.at(-1).pathname, '/v1/chains/solana/height');
+  assert.equal((await solanaStatus(rh, 'sig', { taker: 'T', outputMint: 'B', lastValidBlockHeight: 1000, orderId: 'ord_1' })).status, 'expired');
+  assert.equal(seen.at(-1).pathname + seen.at(-1).search, '/v1/status/sig?chainId=solana&taker=T&outputMint=B&lastValidBlockHeight=1000&orderId=ord_1');
+  await solanaStatus(rh, 'sig', { lastValidBlockHeight: null }); assert.equal(seen.at(-1).search, '?chainId=solana');
+  const down = new RouterHouse({ retries: 0, fetch: async () => json({ error: { code: 'SOLANA_UNAVAILABLE', message: 'x' } }, 503) });
+  await assert.rejects(solanaHeight(down), (e) => e instanceof UpstreamError && e.code === 'SOLANA_UNAVAILABLE');
 });
 
 // ----------------------------------------------------------------------------------- live: turns on with the API

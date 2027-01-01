@@ -103,6 +103,34 @@
           }
         },
         {
+          "name": "The block height Solana is at now",
+          "request": {
+            "method": "GET",
+            "description": "Confirmed height and slot, at most a second old. Compare it with the lastValidBlockHeight of an order just before signing: at or past it, the order is dead. When it cannot be read the answer is 503, never an old number; then ask for a new order instead of signing.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/chains/solana/height",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "chains",
+                "solana",
+                "height"
+              ]
+            }
+          }
+        },
+        {
           "name": "DEEP pools and open curves on Solana, read live",
           "request": {
             "method": "GET",
@@ -522,6 +550,12 @@
                   "key": "recipient",
                   "value": "",
                   "description": "Who receives the output (default: the taker).",
+                  "disabled": true
+                },
+                {
+                  "key": "simulate",
+                  "value": "false",
+                  "description": "Solana: true = the built transaction is run on the newest state without sending it. simulation says passed (with outAmount, what the taker would receive), failed (with the reason; transaction is then null) or not-run (no answer). EVM orders are always simulated.",
                   "disabled": true
                 },
                 {
@@ -1217,7 +1251,7 @@
           "name": "Status of a sent transaction",
           "request": {
             "method": "GET",
-            "description": "EVM: the transaction hash (0x) and chainId. Solana: the transaction signature (base58, 64 to 90 characters; chainId=solana is optional): success, failed (with the program error), pending or not_found, with the slot and confirmation status, read on RouterHouse's own Solana RPC so the browser never calls a public node.",
+            "description": "EVM: the transaction hash (0x) and chainId. Solana: the transaction signature (base58, 64 to 90 characters; chainId=solana is optional): success, failed (with the program error), pending or not_found (with lastValidBlockHeight also expired), with the slot and confirmation status, read on RouterHouse's own Solana RPC so the browser never calls a public node.",
             "header": [
               {
                 "key": "Accept",
@@ -1242,6 +1276,24 @@
                   "key": "chainId",
                   "value": "8453",
                   "description": "Required for an EVM hash (Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714, Ethereum 1); not needed for a Solana signature.",
+                  "disabled": true
+                },
+                {
+                  "key": "taker",
+                  "value": "{{taker}}",
+                  "description": "Solana, with outputMint: the wallet that swapped. A landed swap then carries received.",
+                  "disabled": true
+                },
+                {
+                  "key": "outputMint",
+                  "value": "",
+                  "description": "Solana, with taker: the coin bought.",
+                  "disabled": true
+                },
+                {
+                  "key": "lastValidBlockHeight",
+                  "value": "",
+                  "description": "Solana: the lastValidBlockHeight of the order. The answer then also says expired: a final block is past that height and the signature is still unknown, so this swap can no longer land and a new one is safe. Until then not_found means it can still land: do not send a second order.",
                   "disabled": true
                 },
                 {

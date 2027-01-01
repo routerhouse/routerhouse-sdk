@@ -1,5 +1,22 @@
 # Changelog: @routerhouse/sdk
 
+## 0.4.7
+
+The first version after 0.4.5 on npm: 0.4.6 was only hosted on routerhouse.xyz, so this release also brings everything under 0.4.6.
+
+- `@routerhouse/sdk/solana`: `solanaHeight()` reads the block height Solana is at now (compare it with an order's `lastValidBlockHeight` before signing), and `solanaStatus()` tells when a sent swap can no longer land (`expired`) and what the wallet received.
+- `SolanaOrderParams.simulate`: the order is run on the newest state without sending it; `SolanaOrder.simulation` has the result.
+- `ROUTE_NOT_FOUND` (Solana) is a `NoRouteError`; `SOLANA_UNAVAILABLE`, `SOLANA_TOO_FAST` and `NO_ROUTE_NOW` are `UpstreamError` and retryable. They used to be plain `RouterHouseError`.
+- `BUSY` now also comes for Solana when a search could not be finished. It carries `retryAfter`; `NoRouteError` is only raised when the search finished.
+- Solana quotes and orders, types: `launchCoins` (a coin still on a launch curve, with the risk words to show), `simulation`, `venueAccounts`, `expiresAt`, `signWithinSeconds`. `TxStatus.status` can be `'expired'`; `received` and `finalizedBlockHeight`.
+- `SolanaRouterFee` is the type of `gullyFee` on a Solana quote and order: `mode` can be `'hopMint'` (the fee is taken in a coin the route passes through, `mint` names it), and `recipient.owner` is the RouterHouse fee vault when the fee is charged. A variable typed `SolanaFee` that takes `quote.gullyFee` needs the new type. `platformFee` keeps `SolanaFee`.
+- `Portfolio.partial` and `Portfolio.notRead`: when `partial` is true, `totalUsd` is not the whole wallet. Say so.
+- Token data: `liquidity` is one named pool (`pool`, `venue`, `basis`), for safety limits; `liquidityAllPools` is the sum to show. `price` is typed, with `old` and `at` when it is the price of an old trade.
+- `TokenMarket` on a search hit (`TokenSearchHit.market`): `canSell` is `boolean | null`. For a DEEP Curve coin, null means its own sell check has no result from the last day: treat it as "may not work" and show `warning`. `sellCheck { state, at }` carries the check.
+- `LiquidityCheck`: `StockListItem.liquidityCheck`, `TokenSearchHit.liquidityCheck`, `StockList.liquidityChecked`. `state: 'no-liquidity'` means a $10 quote found no route or moved the price past the limit: show "No liquidity" and do not offer the token to buy.
+- `Chain.liquidityCheck` and `Chain.liquidityText`: when the state is `'no-liquidity'`, no $10 pair routed on that chain at the last check. Show the sentence and do not present the chain as one to swap on. `status` and `ordersOpen` are unchanged.
+- openapi.json and the Go and Python clients regenerated from the live API. Python arguments keep their place from now on: new ones go last. In `get_order`, `batch` is again before `ref`, as it was before 0.4.6.
+
 ## 0.4.6
 
 - `quoteStream()` in its own entry `@routerhouse/sdk/quote-stream`: live quotes over `GET /v1/quote/stream`. The main bundle does not grow. `quoteQuery()` builds the same request for your own client.

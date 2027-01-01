@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { generate } from './gen-clients.mjs';
+import { generate, pythonClient, stableOrder, spec } from './gen-clients.mjs';
 
 test('generated Python and Go clients are current with openapi/openapi.json', () => {
   for (const [p, s] of Object.entries(generate())) assert.equal(readFileSync(new URL('../' + p, import.meta.url), 'utf8'), s, `${p} is stale: run npm run gen:clients`);
@@ -54,4 +54,19 @@ test('generated clients: every operation uses its own HTTP method, sends its JSO
     if (M !== 'GET') assert.ok(pbody.includes(`"${M}"`), `Python ${snake} does not send ${M}`);
     if (op.requestBody) assert.ok(pbody.includes(', body)'), `Python ${snake} does not send its body`);
   }
+});
+
+test('Python arguments keep their published place: what the API adds goes last (a positional order id is never sent as the taker)', () => {
+  const sig = (src, m) => [...src.match(new RegExp(`^    def ${m}\\(self(.*)\\) ->`, 'm'))[1].matchAll(/, (\w+): /g)].map((x) => x[1]);
+  const now = pythonClient();
+  assert.deepEqual(sig(now.source, 'get_status').slice(0, 3), ['tx', 'chain_id', 'order_id']);
+  assert.deepEqual(sig(now.source, 'get_order').slice(-3), ['batch', 'ref', 'simulate']);
+  // the API puts a new parameter first: every call written today still means the same
+  const next = structuredClone(spec);
+  for (const o of Object.values(next.paths)) for (const op of Object.values(o)) op.parameters = [{ name: 'brandNew', in: 'query', required: false, schema: { type: 'string' }, description: 'x' }, ...(op.parameters ?? [])];
+  const then = pythonClient(next, now.order);
+  for (const [m, was] of Object.entries(now.order)) assert.deepEqual(sig(then.source, m), [...was, 'brand_new'], m);
+  // what cannot be added without breaking a caller stops the generator
+  assert.throws(() => stableOrder('m', [{ name: 'a', required: false }, { name: 'b', required: true }], ['a']), /became required/);
+  assert.throws(() => stableOrder('m', [{ name: 'a', required: false }], ['a', 'b']), /b left the spec/);
 });

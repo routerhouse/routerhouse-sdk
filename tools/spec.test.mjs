@@ -7,8 +7,8 @@ import { readFileSync } from 'node:fs';
 
 const spec = JSON.parse(readFileSync(new URL('../openapi/openapi.json', import.meta.url), 'utf8'));
 const types = readFileSync(new URL('../packages/sdk/src/types.ts', import.meta.url), 'utf8');
-// The client surface: the RouterHouse class (client.ts) and what is kept out of the core bundle (@routerhouse/sdk/extra, @routerhouse/sdk/quote-stream).
-const client = readFileSync(new URL('../packages/sdk/src/client.ts', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../packages/sdk/src/extra.ts', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../packages/sdk/src/quote-stream.ts', import.meta.url), 'utf8');
+// The client surface: the RouterHouse class (client.ts) and what is kept out of the core bundle (@routerhouse/sdk/extra, @routerhouse/sdk/quote-stream, @routerhouse/sdk/solana).
+const client = readFileSync(new URL('../packages/sdk/src/client.ts', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../packages/sdk/src/extra.ts', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../packages/sdk/src/quote-stream.ts', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../packages/sdk/src/solana.ts', import.meta.url), 'utf8');
 const errors = readFileSync(new URL('../packages/sdk/src/errors.ts', import.meta.url), 'utf8');
 const xchainTs = readFileSync(new URL('../packages/sdk/src/xchain.ts', import.meta.url), 'utf8');
 
@@ -66,7 +66,7 @@ test('every response field in the spec is typed in the SDK', () => {
 // Every operation (path + method) of the spec -> the code in client.ts that calls it. A new path or method in the
 // spec fails here until the SDK has a client method for it.
 const OPS = {
-  getChains: 'chains(', getVenues: 'venues(', getQuote: '/v1/quote?', getQuoteStream: 'quoteStream(', getOrder: '/v1/order?', getStocks: 'stocks(', getStockQuote: 'stockQuote(', getStockPerpImplied: 'stockPerpImplied(',
+  getChains: 'chains(', getSolanaHeight: 'solanaHeight(', getVenues: 'venues(', getQuote: '/v1/quote?', getQuoteStream: 'quoteStream(', getOrder: '/v1/order?', getStocks: 'stocks(', getStockQuote: 'stockQuote(', getStockPerpImplied: 'stockPerpImplied(',
   getTokenFacts: 'tokenFacts(', getPublicFigure: 'publicFigure(', getStatus: 'status(', getPrices: 'prices(', getPortfolio: 'portfolio(',
   getTokenChecks: 'tokenChecks(', listAlerts: "this.get('/v1/alerts', signal)", createAlert: "this.get('/v1/alerts', signal, 'POST'",
   getAlert: "get: (id: string, signal?: AbortSignal): Promise<PriceAlert", updateAlert: "/v1/alerts/${encodeURIComponent(id)}`, signal, 'PATCH'",
@@ -159,7 +159,7 @@ test('every query parameter in the spec is sent by the SDK', () => {
   const readParams = ['/v1/prices', '/v1/portfolio/{address}', '/v1/wallets/{address}/swaps', '/v1/leaderboard'].flatMap((p) => spec.paths[p].get.parameters ?? []);
   for (const par of readParams.filter((x) => x.in === 'query')) assert.ok(all.has(par.name), `?${par.name} is not sent by the SDK`);
   const docsParams = [...spec.paths['/v1/docs/search'].get.parameters, ...spec.paths['/v1/tokens/search'].get.parameters, ...Object.entries(spec.paths).filter(([k]) => k.startsWith('/v1/launchpad/')).flatMap(([, o]) => Object.values(o).flatMap((x) => x.parameters ?? [])), ...Object.entries(spec.paths).filter(([k]) => k.startsWith('/v1/bridge') || k === '/v1/tokens/new').flatMap(([, o]) => o.get.parameters ?? [])];
-  for (const s of sent) assert.ok([...webhookParams, ...readParams, ...docsParams, ...spec.paths['/v1/order'].get.parameters, ...spec.paths['/v1/stocks/quote'].get.parameters].some((x) => x.name === s), `client.ts sends ?${s}, which the spec does not list`);
+  for (const s of sent) assert.ok([...webhookParams, ...readParams, ...docsParams, ...spec.paths['/v1/order'].get.parameters, ...spec.paths['/v1/stocks/quote'].get.parameters, ...spec.paths['/v1/status/{tx}'].get.parameters].some((x) => x.name === s), `client.ts sends ?${s}, which the spec does not list`);
 });
 
 test('the API key header matches the spec', () => {

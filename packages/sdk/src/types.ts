@@ -119,6 +119,38 @@ export interface SolanaOrderParams extends SolanaQuoteParams {
   closeInputAccount?: boolean | 'auto';
   /** Your Solana wallet (base58) for the referral share; same terms as OrderParams.referral. A 0x address earns nothing on Solana. */
   referral?: string;
+  /** true: the built transaction is run on the newest state without sending it; see SolanaOrder.simulation. EVM orders are always simulated. */
+  simulate?: boolean;
+}
+
+/** A side of a Solana trade that is still on a launch curve: show `risk` next to the buttons and hide the side that is false. */
+export interface SolanaLaunchCoin {
+  mint: string;
+  /** The curve it trades on, for example "DEEP Curve". */
+  venue?: string;
+  canBuy?: boolean;
+  canSell?: boolean;
+  /** The words to show people. */
+  risk?: string;
+}
+
+/** The test run of a Solana order (only with simulate: true). When it failed, `transaction` is null. */
+export interface SolanaSimulation {
+  status: 'passed' | 'failed' | 'not-run';
+  /** What the taker would receive, in base units; null = could not be read. */
+  outAmount?: string | null;
+  /** Lamports put into a new token account of the taker for the coin bought; "0" = none is opened, null = not read. */
+  depositLamports?: string | null;
+  reason?: string | null;
+  text?: string;
+}
+
+/** Accounts a Solana order opens for the taker at a venue. The taker pays the deposit once; it is not in outAmount. */
+export interface SolanaVenueAccounts {
+  venues: string[];
+  accounts: string[];
+  /** null = it could not be read. */
+  depositLamports: string | null;
 }
 
 /** Why an input token account was not closed (SolanaOrder.closeAccount.reason). */
@@ -166,6 +198,49 @@ export interface SolanaFee {
   paidAs: 'lamports' | 'token';
 }
 
+/**
+ * The router fee of a Solana quote or order. mode 'hopMint': the fee is taken in a coin the route passes through (`mint` names it).
+ * recipient, only when status is 'charged': the RouterHouse fee vault that receives the fee.
+ */
+export interface SolanaRouterFee extends Omit<SolanaFee, 'mode'> {
+  mode: 'inputMint' | 'outputMint' | 'hopMint';
+  recipient?: { owner: string; note?: string; [k: string]: unknown };
+}
+
+/**
+ * A scheduled $10 quote check from real quotes, refreshed four times a day. ok: a route answers within limitBps of price impact.
+ * no-liquidity: no route for $10, or the impact is over limitBps: show "No liquidity", do not offer the token as tradable.
+ * not-checked: no judged result in the last day (neither ok nor dry).
+ */
+export interface LiquidityCheck {
+  state: 'ok' | 'no-liquidity' | 'not-checked';
+  /** ISO time of the last judged result. */
+  at: string | null;
+  quoteUsd: number | null;
+  impactBps?: number | null;
+  limitBps?: number | null;
+  /** On a chain row: the pair that was quoted. */
+  pair?: { sellSymbol: string | null; buySymbol: string | null } | null;
+}
+
+/**
+ * How a search hit trades. canSell has three states for a coin on a bonding curve with its own sell check (DEEP Curve):
+ * true = the last check, within a day, passed; false = it failed, or selling is not routed; null = not checked in the last day.
+ * Treat null as "may not work" and show `warning`.
+ */
+export interface TokenMarket {
+  type: 'pool' | 'curve' | 'launch' | (string & {});
+  onCurve: boolean;
+  venue: string | null;
+  launchpad: { id: string; name: string; mark: string | null; site: string | null } | null;
+  canBuy: boolean;
+  canSell: boolean | null;
+  /** Only for a curve coin with its own sell check: a real sell order simulated on mainnet, twice a day. */
+  sellCheck?: { state: 'passed' | 'failed' | 'not-checked'; at: string | null };
+  /** Plain words to show whenever canBuy or canSell is not true. */
+  warning: string | null;
+}
+
 export interface SolanaQuote {
   chain: SolanaChainId;
   inputMint: string;
@@ -187,8 +262,10 @@ export interface SolanaQuote {
   safety?: Safety;
   routePlan: Array<{ venue?: string; marketKey?: string; inAmount?: string; outAmount?: string; swapInfo?: { label?: string; ammKey?: string; [k: string]: unknown }; [k: string]: unknown }>;
   /** The router fee (0.15 % on legs outside Gully Core pools). */
-  gullyFee: SolanaFee | null;
+  gullyFee: SolanaRouterFee | null;
   platformFee: SolanaFee | null;
+  /** Only when a side of the trade is a coin still on a launch curve. */
+  launchCoins?: SolanaLaunchCoin[];
   requestId?: string | null;
   notes: string[];
 }
@@ -196,7 +273,16 @@ export interface SolanaQuote {
 export interface SolanaOrder extends SolanaQuote {
   /** Base64 versioned transaction for the taker to sign. RouterHouse never signs. */
   transaction: string | null;
+  /** Only with simulate: true. */
+  simulation?: SolanaSimulation;
+  /** Only when the order opens an account for the taker at a venue. */
+  venueAccounts?: SolanaVenueAccounts;
+  /** The last block that can hold this transaction. Compare it with solanaHeight() (@routerhouse/sdk/solana) just before signing. */
   lastValidBlockHeight?: number | null;
+  /** Sign and send before this time (ISO). null = not known. */
+  expiresAt?: string | null;
+  /** The same as whole seconds from when the answer left: use it for a countdown, a wrong clock on the device does not matter. */
+  signWithinSeconds?: number | null;
   /** Only when closeInputAccount was asked for: whether the input token account is closed, the deposit returned, or why not. */
   closeAccount?: SolanaCloseAccount;
   /** Only when the route opens new token accounts for a hop: which, and the SOL deposit put into them (see notes). */
@@ -399,6 +485,8 @@ export interface StockListItem {
   reference?: Record<string, unknown> | null;
   status?: string;
   tradable?: boolean;
+  /** The $10 quote check of this stock token; null when the last run did not cover it. */
+  liquidityCheck?: LiquidityCheck | null;
 }
 
 /** Tokenised stocks on a chain. `tradable` says whether stock orders are open there right now; orders go through order(). */
@@ -408,6 +496,8 @@ export interface StockList {
   tradableReason: string | null;
   /** Plain-words risk line for tokenised stocks; show it next to any stock trade. */
   risk?: string;
+  /** The last run of the liquidity check: its quote size, its price-impact limit and when it ran. */
+  liquidityChecked?: { quoteUsd: number | null; limitBps: number | null; checkedAt: string | null } | null;
   stocks: StockListItem[];
   notes: string[];
 }
@@ -557,6 +647,10 @@ export interface TokenSearchHit {
   thin?: boolean | null;
   /** Whether pool depth was read for this hit. */
   depthRead?: boolean;
+  /** How it trades: pool, curve or launch, and whether RouterHouse can buy and sell it. */
+  market?: TokenMarket | null;
+  /** The $10 quote check, for a listed stock token; null for a token the check does not cover. */
+  liquidityCheck?: LiquidityCheck | null;
   [k: string]: unknown;
 }
 
@@ -632,7 +726,7 @@ export interface LaunchpadToken {
   name?: string | null;
   decimals?: number | null;
   logo?: string | null;
-  price?: Record<string, unknown> | null;
+  price?: LaunchpadPrice | null;
   /** null when the price or the burned coins could not be read; notes says which. */
   marketCap?: MarketCap | null;
   fullyDiluted?: FullyDiluted | null;
@@ -642,8 +736,10 @@ export interface LaunchpadToken {
   supplyWithoutBurned?: number | null;
   /** The block (Solana: slot) both supplies were read at. */
   supplyBlock?: number | null;
-  /** null = no pool balance is read yet, never 0. */
+  /** One pool, for safety limits. null = no pool was read in the last hour, never 0. */
   liquidity?: LaunchpadLiquidity | null;
+  /** All pools that were read, added up: the figure to show, not a safety limit. */
+  liquidityAllPools?: LaunchpadLiquidityAllPools | null;
   /** usd is the whole volume, or null (never 0) while the last 24 hours are not fully known; atLeastUsd is shown with the words "at least". */
   volume24h?: Record<string, unknown> | null;
   /** What change24hPct compares: trades of the last 24 hours, or prices RouterHouse sampled 20 to 30 hours ago and now. */
@@ -659,19 +755,43 @@ export interface LaunchpadToken {
   notes?: string[];
 }
 
-/** The liquidity of a token answer. */
-export interface LaunchpadLiquidity {
+/** The price of a token answer. */
+export interface LaunchpadPrice {
   usd?: number;
-  /** true = under $500. */
+  source?: string;
+  text?: string;
+  /** The time of the trade, when the price is the last trade. */
+  at?: string | null;
+  /** true = the newest trades are not read yet: this is the price of an old trade (`at`), not the price now. */
+  old?: boolean;
+  [k: string]: unknown;
+}
+
+/** One named pool of a token answer: the pool the trade uses when it was read, else the deepest pool read. Compare two reads only when `pool` is the same. */
+export interface LaunchpadLiquidity {
+  /** Twice what the pool holds of the coin it is traded against (on a curve: what the curve holds). */
+  usd?: number;
+  /** true = under $500 there, or in the pool most trades go through. */
   thin?: boolean;
   text?: string | null;
-  /** Solana, for a coin with pools outside DEEP: how many pools are in the sum. */
-  pools?: number;
-  /** How many markets are read for the coin. */
-  poolsRead?: number;
-  /** The oldest of those reads (ISO time). */
-  readAt?: string;
+  pool?: string | null;
+  venue?: string | null;
+  basis?: 'trade-pool' | 'deepest-pool' | 'curve';
   [k: string]: unknown;
+}
+
+/** Every pool of a token that was read, added up. */
+export interface LaunchpadLiquidityAllPools {
+  usd?: number;
+  /** true = some pools are not in it: show it with the words "at least". */
+  partial?: boolean;
+  /** How many pools are in the sum. */
+  pools?: number;
+  /** How many pools are known. */
+  poolsListed?: number;
+  /** The oldest of the reads (ISO time). */
+  readAt?: string;
+  text?: string;
 }
 
 /** A time in which the trades of at least one pool are not read yet (ISO times). */
@@ -931,6 +1051,10 @@ export interface Chain {
   family: string;
   nativeToken: string;
   status: 'live' | 'unavailable';
+  /** Only while liquidityCheck.state is 'no-liquidity': the sentence to show next to the chain (the pair and the time of the check). */
+  liquidityText?: string;
+  /** The chain's own $10 quote check; null when the last run did not cover it. 'no-liquidity': do not present the chain as one to swap on. status and ordersOpen do not change with it. */
+  liquidityCheck?: LiquidityCheck | null;
   venues: number | null;
   outsideVenues: number | null;
   /** Venues set aside because a buy or a sell failed the venue-roundtrip check. Not counted in venues. */
@@ -996,7 +1120,12 @@ export interface TxStatus {
   /** An EVM hash, or a Solana signature. */
   tx: Hex | string;
   /** 'failed' is Solana (see error); 'reverted' is EVM. */
-  status: 'pending' | 'success' | 'reverted' | 'failed' | 'not_found';
+  /** 'expired' is Solana, with lastValidBlockHeight: the swap can no longer land, so a new order is safe. 'not_found' can still land. */
+  status: 'pending' | 'success' | 'reverted' | 'failed' | 'expired' | 'not_found';
+  /** Solana, with taker and outputMint, once the swap landed: what that wallet received, in base units; null = could not be read yet. */
+  received?: string | null;
+  /** Solana, with lastValidBlockHeight, while the signature is unknown: the newest final block height; null = could not be read. */
+  finalizedBlockHeight?: number | null;
   blockNumber: number | null;
   confirmations: number;
   from: Address | null;
@@ -1141,6 +1270,17 @@ export interface Price {
   liquidityUsd: number | null;
 }
 
+export interface PortfolioNotRead {
+  chainId?: number | string;
+  chain?: string;
+  /** null = not one coin but the whole chain, its coin list, or a group of coins. */
+  token?: string | null;
+  symbol?: string | null;
+  /** 'price' = the coin is held and listed, but has no price now. */
+  reason?: 'balance' | 'decimals' | 'price' | 'too-many' | 'coin-list' | 'chain';
+  text?: string;
+}
+
 export interface Portfolio {
   address: string;
   family: 'evm' | 'solana';
@@ -1148,6 +1288,10 @@ export interface Portfolio {
   unpricedTokens: number;
   chains: Array<Record<string, unknown>>;
   chainsNotRead: unknown[];
+  /** true = something the wallet holds or may hold was not read or has no price: never show totalUsd as the whole wallet. */
+  partial?: boolean;
+  /** What was not read or not priced. Empty = every coin looked for was read and priced. */
+  notRead?: PortfolioNotRead[];
   fills: Array<Record<string, unknown>>;
   fillsAvailable: boolean;
   notes: string[];
