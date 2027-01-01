@@ -1,0 +1,30 @@
+# Every 6 hours: does this repo still match the live API? It regenerates everything that is made from the API
+# (node tools/api-sync.mjs) and the pins of the hosted files. When that changes a file, it pushes a branch named after the
+# change, opens a pull request and starts CI on it. CI then names what a person still has to write (a client method, a type).
+# The job is red while main is behind. The alert is an issue: at once when no pull request could be opened, otherwise when
+# the oldest sync pull request has been open for 24 hours. The issue is closed when main matches again.
+# Uses the workflow token only, no secret. Pull requests need "Allow GitHub Actions to create and approve pull requests" in
+# the repo settings; while that is off, the issue carries the link that opens the pull request by hand.
+name: api sync
+on:
+  schedule: [{ cron: '41 */6 * * *' }]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: write
+concurrency: { group: api-sync, cancel-in-progress: false }
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --ignore-scripts --no-audit --no-fund && npm run build
+      - name: regenerate, and open a pull request when something changed
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: bash tools/api-sync.sh
