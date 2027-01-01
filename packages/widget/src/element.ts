@@ -350,7 +350,7 @@ export class RouterHouseSwapElement extends Base {
         this.emit('quote', q);
       } catch (e) {
         if (ac.signal.aborted) return;
-        const noRoute = e instanceof RouterHouseError && /^(NO_ROUTE|ROUTE_NOT_FOUND)$/.test(e.code);
+        const noRoute = e instanceof RouterHouseError && e.code === 'NO_ROUTE';
         const curveNote = this.facts?.curve && !this.facts.curve.onCurve && this.facts.curve.routing === 'not-listed'
           ? ' Its launchpad is not listed yet.' : '';
         this.say(noRoute ? 'No route for this pair and amount.' + curveNote : (e as Error).message, 'err');
