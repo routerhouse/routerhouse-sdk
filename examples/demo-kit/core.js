@@ -7,6 +7,7 @@
 //   - the fair-price verdict, the pre-sign checks and the fees are shown before anything is signed.
 import { RouterHouse, DEFAULT_TOKENS, SOLANA_TOKENS, isRouterHouseError } from './sdk.js';
 import { solanaImpactBps } from './impact.js';
+import { saidNo } from './send.js';
 
 export const KIT = new URL('.', import.meta.url).href;
 // reads are retried on 429 / 503 / network errors (the SDK honours Retry-After): a busy moment on the keyless per-IP limit
@@ -34,6 +35,7 @@ export const CHAINS = [
 /** The chains the live /v1/chains answer lists as live, in the API's order, each with its official mark. Nothing else is offered. */
 export const servedChains = (list) => (list ?? []).filter((c) => c.status === 'live').map((c) => chainOf(c.chainId)).filter(Boolean);
 export const chainOf = (id) => CHAINS.find((c) => String(c.id) === String(id) || c.key === String(id).toLowerCase()) ?? null;
+export const accountUrl = (chain, address) => (chain.explorer ? `${chain.explorer}/${chain.family === 'solana' ? 'account' : 'address'}/${address}` : '');
 export const txUrl = (chain, hash) => (chain.explorer ? `${chain.explorer}/tx/${hash}` : '');
 
 const TOKEN_MARK = { ETH: 'eth.svg', WETH: 'eth.svg', USDC: 'usdc.svg', USDT: 'usdt.svg', USDG: 'usdg.png', BNB: 'bnb.svg', WBNB: 'bnb.svg', SOL: 'sol.svg', DEEP: 'deep.png' };
@@ -150,7 +152,7 @@ export function toDemoError(e) {
     const offline = e.code === 'NETWORK' || e.code === 'TIMEOUT' || e.status >= 502;
     return new DemoError(PLAIN[e.code] ?? e.message, e.code, offline);
   }
-  if (e?.code === 4001 || /reject|denied|cancel/i.test(String(e?.message))) return new DemoError('You closed the wallet without signing. Nothing was sent.', 'USER_REJECTED');
+  if (saidNo(e)) return new DemoError('You closed the wallet without signing. Nothing was sent.', 'USER_REJECTED');
   return new DemoError(String(e?.message ?? e).slice(0, 200), 'ERROR');
 }
 

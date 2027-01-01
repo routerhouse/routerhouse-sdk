@@ -48,11 +48,11 @@ export function base58(bytes: Uint8Array): string {
  */
 export function feePayerOf(tx: Uint8Array): string | null {
   let i = 0;
-  const shortvec = (): number => { let v = 0; for (let s = 0; s <= 14; s += 7) { const b = tx[i++]; if (b === undefined) return -1; v |= (b & 0x7f) << s; if (!(b & 0x80)) return v; } return -1; };
+  // past the end a byte reads as 0; the length check below then answers null
+  const shortvec = (): number => { let v = 0; for (let s = 0; s <= 14; s += 7) { const b = tx[i++]; v |= (b & 0x7f) << s; if (!(b & 0x80)) return v; } return -1; };
   const sigs = shortvec();
   if (sigs < 1) return null;
   i += 64 * sigs;
-  if (i >= tx.length) return null;
   if (tx[i] & 0x80) i++; // versioned message prefix
   i += 3; // header
   if (shortvec() < 1 || i + 32 > tx.length) return null;
@@ -94,10 +94,11 @@ export function solanaStatus(client: RouterHouse, signature: string, opts: { tak
 export interface ExecuteSolanaOptions {
   signal?: AbortSignal;
   /**
-   * Called before the wallet prompt, with the order RouterHouse built. Return a promise to show the order first; the wallet
-   * opens when it resolves. A Solana order can be signed for `order.signWithinSeconds` only (about 28).
+   * Called before the wallet prompt, with the order RouterHouse built. Return a promise to show the order first: the wallet
+   * opens when it resolves, and stays closed when it rejects. Any other return value is ignored. A Solana order can be signed
+   * for `order.signWithinSeconds` only (about 28).
    */
-  onStep?(step: { kind: 'swap'; order: SolanaOrder }): void | Promise<void>;
+  onStep?(step: { kind: 'swap'; order: SolanaOrder }): unknown;
   /** Ask the wallet to connect when it lists no account (default true). */
   connect?: boolean;
   options?: { skipPreflight?: boolean; maxRetries?: number };
@@ -105,14 +106,17 @@ export interface ExecuteSolanaOptions {
 
 /** ms gone by, by the clock that moved more: one can stop while a phone sleeps, the other can be set back. */
 const timer = () => {
-  const p = globalThis.performance, d = Date.now(), t = p.now();
+  const p = globalThis.performance ?? Date, d = Date.now(), t = p.now();
   return () => Math.max(Date.now() - d, p.now() - t);
 };
 
-/** Throws ORDER_EXPIRED when the order's time is over or fewer than 10 blocks (about 2 s) are left. An API without the seconds: no check. */
+/**
+ * Throws ORDER_EXPIRED when the order's time is over or fewer than 10 blocks (about 2 s) are left. Each limit the order carries
+ * is checked, whether or not the other is there. An order with neither is refused (UNSAFE_ORDER): nobody can say if it still lands.
+ */
 async function assertAlive(client: RouterHouse, { signWithinSeconds: s, lastValidBlockHeight: last }: SolanaOrder, gone: () => number, signal?: AbortSignal): Promise<void> {
-  if (s === undefined) return;
-  const alive = () => s === null || gone() < s * 1000;
+  if (s == null && last == null) throw routerHouseError('This order has no end time', 'UNSAFE_ORDER', 0);
+  const alive = () => s == null || gone() < s * 1000;
   // not read, or no number: not alive
   if (!alive() || (last != null && !((await solanaHeight(client, signal)).blockHeight <= last - 10)) || !alive())
     throw routerHouseError('This order is over. Ask for a new one', 'ORDER_EXPIRED', 0, { lastValidBlockHeight: last });
@@ -123,7 +127,7 @@ async function assertAlive(client: RouterHouse, { signWithinSeconds: s, lastVali
  * wallet to sign and send on Solana mainnet. Resolves with the order and the transaction signature (base58).
  *
  * Rejects with code ORDER_EXPIRED, without opening the wallet, when the order can no longer be signed. Call it again and
- * show the new amounts. When the block height cannot be read, it rejects with the API's own error and does not open the
+ * show the new amounts. An order that says neither how long nor up to which block it is good rejects with UNSAFE_ORDER. When the block height cannot be read, it rejects with the API's own error and does not open the
  * wallet either. When the wallet itself fails without a clear "no", the swap may still have been sent: do not order
  * again before the chain is past `order.lastValidBlockHeight`.
  */
@@ -131,10 +135,11 @@ export async function executeSolanaOrder(client: RouterHouse, wallet: StandardSo
   const feature = wallet.features['solana:signAndSendTransaction'];
   if (!feature) throw routerHouseError(`${wallet.name ?? 'This wallet'} cannot send Solana transactions`, 'BAD_REQUEST', 0);
   let accounts = wallet.accounts;
-  if (!accounts.length && opts.connect !== false && wallet.features['standard:connect']) accounts = (await wallet.features['standard:connect'].connect()).accounts;
+  const connector = wallet.features['standard:connect'];
+  if (!accounts.length && opts.connect !== false && connector) accounts = (await connector.connect()).accounts;
   const account = params.taker ? accounts.find((a) => a.address === params.taker) : accounts[0];
   if (!account) throw routerHouseError(params.taker ? 'The wallet has no such account' : 'The wallet has no account', 'UNSAFE_ORDER', 0);
-  if (account.chains && account.chains.length && !account.chains.includes(SOLANA_MAINNET)) throw routerHouseError('The account is not on Solana mainnet', 'UNSAFE_ORDER', 0);
+  if (account.chains?.length && !account.chains.includes(SOLANA_MAINNET)) throw routerHouseError('The account is not on Solana mainnet', 'UNSAFE_ORDER', 0);
 
   const order = await client.order({ ...params, chainId: 'solana', taker: account.address } as SolanaOrderParams, opts.signal);
   const gone = timer();

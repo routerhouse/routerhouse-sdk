@@ -27,7 +27,7 @@ const STUB = `(() => { const p = { request: async ({ method }) => { if (method =
   window.addEventListener('eip6963:requestProvider', announce); announce();
   // a Solana wallet (Wallet Standard) that shares one account and declines to sign
   const acct = { address: '5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9', publicKey: new Uint8Array(32), chains: ['solana:mainnet'], features: ['solana:signAndSendTransaction'] };
-  const sw = { version: '1.0.0', name: 'Test Solana Wallet', icon: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E', chains: ['solana:mainnet'], accounts: [acct], features: { 'standard:connect': { version: '1.0.0', connect: async () => ({ accounts: [acct] }) }, 'standard:events': { version: '1.0.0', on: () => () => {} }, 'solana:signAndSendTransaction': { version: '1.0.0', supportedTransactionVersions: ['legacy', 0], signAndSendTransaction: async () => { throw Object.assign(new Error('User rejected the request.'), { code: 4001 }); } } } };
+  const sw = { version: '1.0.0', name: 'Test Solana Wallet', icon: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E', chains: ['solana:mainnet'], accounts: [acct], features: { 'standard:connect': { version: '1.0.0', connect: async () => ({ accounts: [acct] }) }, 'standard:events': { version: '1.0.0', on: () => () => {} }, 'solana:signAndSendTransaction': { version: '1.0.0', supportedTransactionVersions: ['legacy', 0], signAndSendTransaction: async () => { window.__asked = (window.__asked ?? 0) + 1; if (window.__unclear) throw new Error('Timed out'); throw Object.assign(new Error('User rejected the request.'), { code: 4001 }); } } } };
   const reg = (api) => api.register(sw);
   window.addEventListener('wallet-standard:app-ready', (e) => reg(e.detail));
   try { window.dispatchEvent(new CustomEvent('wallet-standard:register-wallet', { detail: reg })); } catch {}
@@ -140,6 +140,41 @@ for (const mode of MODES) for (const width of WIDTHS) for (const theme of mode =
     } catch (e) { fail(w, String(e).split('\n').slice(0, 3).join(' ').slice(0, 400)); for (const x of errs) fail(w, `console: ${x}`); if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `FAIL-${route || 'gallery'}-${width}-${theme}-${mode}.png`) }).catch(() => {}); } }
     await page.close();
   }
+  await ctx.close();
+}
+// ---- signing on Solana: a lower amount is shown before it is signed; a wallet that gives no clear answer never leads to a second swap ----
+if (!LIVE && MODES.includes('fixtures') && (!ONLY || ONLY.split(',').includes('swap-solana'))) for (const width of [390, 1440]) for (const theme of ['dark', 'light']) {
+  const w = `/swap/ signing ${width} ${theme}`; let height = 900; let lower = false;
+  const ctx = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: PHONE(width), isMobile: PHONE(width), reducedMotion: 'reduce' });
+  await ctx.addInitScript(STUB); await ctx.route('**/__events', (r) => r.abort());
+  await ctx.route('https://routerhouse.xyz/**', (r) => marks(r)); await ctx.route('https://api.routerhouse.xyz/**', (r) => api(r, 'fixtures'));
+  await ctx.route('https://api.routerhouse.xyz/v1/chains/solana/height*', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ chainId: 'solana', blockHeight: height, slot: 1 }) }));
+  await ctx.route('https://api.routerhouse.xyz/v1/order*', async (r) => { if (!lower) return r.fallback(); const u = new URL(r.request().url()); const q = u.searchParams; const { order } = lower; return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ...order, inAmount: q.get('amount'), transaction: 'AQID', lastValidBlockHeight: 1000, signWithinSeconds: 28 }) }); });
+  const page = await ctx.newPage(); const quotes = [];
+  page.on('response', async (r) => { if (/\/v1\/quote\?.*solana/.test(r.url())) quotes.push(await r.json().catch(() => null)); });
+  const sheet = () => sheetOpen(page); const shot = async (n) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `sign-${n}-${width}-${theme}.png`) }); } };
+  const until = (re) => page.waitForFunction((x) => new RegExp(x).test(document.querySelector('dialog.sheet[open]')?.textContent ?? ''), re, { timeout: 15000 });
+  try {
+    await page.goto(`${BASE}/swap/?chain=solana&theme=${theme}`, { waitUntil: 'load' }); await page.fill('#amt', '0.1'); await page.waitForFunction(() => !document.querySelector('#go').disabled, null, { timeout: 15000 });
+    await page.click('#go'); await sheet().locator('.btn.big').waitFor({ timeout: 15000 });
+    await sheet().locator('.btn.big').click(); await page.locator('dialog.sheet[open] .pick.wl button').last().click(); await until('Sign in my wallet');
+    const was = quotes.at(-1); const min = String(BigInt(was.otherAmountThreshold) * 9n / 10n);
+    lower = { order: { ...was, otherAmountThreshold: min, minOutAmount: min } };
+    await sheet().locator('.btn.big').click(); await until('Sign at the new amounts'); await page.waitForTimeout(300); await shot('lower');
+    if (await page.evaluate(() => window.__asked)) fail(w, 'the wallet was asked before the lower amount was accepted');
+    await page.evaluate(() => { window.__unclear = true; }); await sheet().locator('.btn.big').click();
+    await until('may have been sent'); await page.waitForTimeout(300); await shot('unclear');
+    if (!(await sheet().getByText('Your swap may have been sent').evaluate((e) => { const r = e.getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight; }))) fail(w, 'the warning is not in view');
+    if ((await page.evaluate(() => window.__asked)) !== 1) fail(w, 'the wallet was not asked exactly once');
+    if (await sheet().getByText(/Sign in my wallet|start again/).count()) fail(w, 'a second swap is offered while the first can still go through');
+    // closing the sheet does not bring "Sign" back
+    await sheet().locator('.sheet-h .ib').click(); await page.click('#go'); await until('may have been sent');
+    if (await sheet().getByText(/Sign in my wallet|start again/).count()) fail(w, 'closing the review brings "Sign" back while the first swap can still go through');
+    height = 1001; await until('start again'); await shot('over');
+    const m = await page.evaluate((phone) => ({ sx: document.documentElement.scrollWidth - window.innerWidth, small: phone ? [...document.querySelectorAll('dialog.sheet[open] button, dialog.sheet[open] a.btn')].filter((e) => { const r = e.getBoundingClientRect(); return r.height > 0 && r.height < 43.5; }).length : 0 }), PHONE(width));
+    if (m.sx > 1) fail(w, `sideways scroll ${m.sx}px`); if (m.small) fail(w, `${m.small} tap targets under 44px`);
+    await sheet().getByText('start again').click(); await until('Sign in my wallet');
+  } catch (e) { fail(w, String(e).split('\n').slice(0, 3).join(' ').slice(0, 300)); await shot('FAIL'); }
   await ctx.close();
 }
 // ---- the home page links every built demo (Demo + Code), the demo switcher is real links ----

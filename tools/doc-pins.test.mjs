@@ -45,3 +45,9 @@ test('no address in a public file names a hosted version newer than the one rout
   for (const f of ['README.md', 'integrations/wordpress/routerhouse-swap/routerhouse-swap.php', 'packages/create-routerhouse/templates/vite/scripts/get-sdk.mjs', 'examples/html-hosted/index.html']) assert.ok(seen.has(f), `${f}: no address found, the pattern is wrong`);
   assert.deepEqual(bad, []);
 });
+
+// 2027-01-01: the Python quickstart said `pip install routerhouse`. That name is free on PyPI, so anyone could have put code there.
+test('no public file tells people to install a Python package of ours from PyPI, where we have none', () => {
+  const files = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n').filter((f) => PUBLIC(f) && !f.startsWith('.stack/'));
+  for (const f of files) assert.doesNotMatch(read(f), /(pip3? install|uv add|uv pip install|poetry add|pipx install)\s+(-\S+\s+)*["'`]?(routerhouse|gullycore|gully)/i, f);
+});
