@@ -9,11 +9,11 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hostedFiles, sri, LOCK, ORIGIN } from './build-hosted.mjs';
+import { sri, LOCK, ORIGIN } from './build-hosted.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const SERVED = join(root, 'hosted/served.json');
-/** pinned to the served version */
+/** pinned to the served version, the WordPress plugin too: a copy of this repo must work today */
 export const PINNED = [
   'examples/html-hosted/index.html',
   'examples/vite-swap/scripts/get-sdk.mjs',
@@ -22,9 +22,8 @@ export const PINNED = [
   'docs/distribution/kits/launchpads.md',
   'README.md',
   'packages/widget/README.md',
+  'integrations/wordpress/routerhouse-swap/routerhouse-swap.php',
 ];
-/** pinned to this build: the plugin zip carries the same bytes, and is released after they are hosted */
-export const PINNED_TO_BUILD = ['integrations/wordpress/routerhouse-swap/routerhouse-swap.php'];
 /** the files of a released version as the lock has them: [{ path, integrity }] */
 export function lockedFiles(version, lock = JSON.parse(readFileSync(LOCK, 'utf8')).files) {
   const out = Object.entries(lock).filter(([p]) => p.startsWith(`sdk/${version}/`)).map(([path, integrity]) => ({ path, integrity }));
@@ -71,10 +70,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   }
   const check = has('--check');
   const stale = [];
-  for (const [list, files] of [[PINNED, lockedFiles(version)], [PINNED_TO_BUILD, await hostedFiles()]]) for (const p of list) {
+  const files = lockedFiles(version);
+  for (const p of PINNED) {
     const was = readFileSync(join(root, p), 'utf8'); const now = repin(was, files);
     if (was !== now) { stale.push(p); if (!check) writeFileSync(join(root, p), now); }
   }
   if (check && stale.length) { console.error(`stale hosted pins in: ${stale.join(', ')} (run node tools/hosted-pins.mjs)`); process.exit(1); }
-  console.log(stale.length ? `repinned ${stale.join(', ')}` : `hosted pins are current (${PINNED.length + PINNED_TO_BUILD.length} files, served version ${version})`);
+  console.log(stale.length ? `repinned ${stale.join(', ')}` : `hosted pins are current (${PINNED.length} files, served version ${version})`);
 }
