@@ -26,9 +26,9 @@ Add an in-wallet swap that compares venues on Base, BNB Chain, Robinhood Chain, 
 `chainId=solana` with base58 mints; the order answer is a base64 transaction for the user's wallet to sign
 (`userPublicKey` is the taker). Venues: `GET /v1/chains/solana/venues`.
 
-## Gully Wallet
+## Oriden Wallet
 
-The Gully Wallet already signs RouterHouse swaps on any site, after decoding them exactly, on Base, BNB Chain,
+The Oriden Wallet already signs RouterHouse swaps on any site, after decoding them exactly, on Base, BNB Chain,
 Robinhood Chain and Kinetiq Elysium. Nothing to integrate: EIP-6963 discovery finds it.
 
 ## Checklist before launch

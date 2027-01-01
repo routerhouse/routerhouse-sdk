@@ -7,7 +7,7 @@ Telegram, Discord and keeper bots that quote and build orders.
 - **Quote loop:** at most one quote per pair every 10 s without a key; honour `Retry-After`. Identical quotes within a
   few seconds share one answer on our side, so polling faster gains nothing.
 - **Orders:** `GET /v1/order?…&taker=<user's address>` returns an unsigned transaction. Hand it to the user's wallet
-  (a deep link, WalletConnect in your own app, or the Gully Wallet). RouterHouse never signs.
+  (a deep link, WalletConnect in your own app, or the Oriden Wallet). RouterHouse never signs.
 - **Webhooks:** with a key, `orderId` on the order + `order.filled` / `order.failed` / `order.expired` events tell
   your bot what happened without polling. Check `RouterHouse-Signature` on the raw body.
 

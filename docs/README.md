@@ -16,7 +16,7 @@ comparison; the fill router contract is described once, on the Fees page (docs.r
 | Quickstart: Python | `quickstart/python.md` |
 | Quickstart: Go | `quickstart/go.md` |
 | Quickstart: plain HTTP | `quickstart/http.md` |
-| Swapping with the Gully Wallet (rules for sites) | `gully-wallet.md` |
+| Swapping with the Oriden Wallet (rules for sites) | `gully-wallet.md` |
 | API reference (generated from the OpenAPI spec) | `api-reference.md` |
 | Webhooks (design, not live) | `webhooks-design.md` |
 | Hosted builds (no npm) | `distribution/hosted-builds.md` |
