@@ -4,6 +4,8 @@
 
 The first version after 0.4.5 on npm: 0.4.6 was only hosted on routerhouse.xyz, so this release also brings everything under 0.4.6.
 
+- A Solana order can be signed for about 28 seconds. `executeSolanaOrder()` now checks that just before the wallet opens, by the time and by the block height, and rejects with `ORDER_EXPIRED` instead of handing over an order that can no longer land. It never asks for a new order on its own: show the new amounts first. When the height cannot be read it rejects with the API's own error and the wallet stays closed. An order that carries neither limit is refused with `UNSAFE_ORDER`.
+- `executeSolanaOrder()` waits for what `onStep` returns. The wallet opens when that promise resolves. **A promise that rejects stops the swap, and the call rejects with the same error**; before, it was not waited for. Any other return value is ignored.
 - `@routerhouse/sdk/solana`: `solanaHeight()` reads the block height Solana is at now (compare it with an order's `lastValidBlockHeight` before signing), and `solanaStatus()` tells when a sent swap can no longer land (`expired`) and what the wallet received.
 - `SolanaOrderParams.simulate`: the order is run on the newest state without sending it; `SolanaOrder.simulation` has the result.
 - `ROUTE_NOT_FOUND` (Solana) is a `NoRouteError`; `SOLANA_UNAVAILABLE`, `SOLANA_TOO_FAST` and `NO_ROUTE_NOW` are `UpstreamError` and retryable. They used to be plain `RouterHouseError`.

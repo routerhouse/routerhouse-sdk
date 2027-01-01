@@ -1,7 +1,7 @@
 // RouterHouse demo kit, the shared screen parts: top bar, wallet and token pickers, the venue table, the checks,
 // the fee lines and the review sheet every demo opens before a swap is signed.
 // Plain DOM. API and wallet strings always go in as text nodes, never as markup.
-import { CHAINS, servedChains, KIT, REPO, chainOf, tokensOf, tokenByAddress, fmt, pct, short, txUrl, shareLink, toDemoError, liveChains, onOffline, rh } from './core.js';
+import { CHAINS, servedChains, KIT, REPO, chainOf, tokensOf, tokenByAddress, fmt, pct, short, txUrl, accountUrl, shareLink, toDemoError, liveChains, onOffline, rh } from './core.js';
 import { discover, listWallets, connect, disconnect, connection, onWallets, send } from './wallet.js';
 import { DEMOS } from './demos.js';
 import { ICON_PATHS } from './icons.js';
@@ -400,6 +400,8 @@ const sent = [];
 /** Swaps sent from this tab (kept for the page's lifetime only). */
 export const sentSwaps = () => sent.slice();
 const sentSubs = new Set();
+/** family -> { address, check, state }: a swap whose wallet did not say if it was sent. Kept when the sheet is closed. */
+const unclear = new Map();
 export const onSent = (f) => { sentSubs.add(f); return () => sentSubs.delete(f); };
 
 /**
@@ -411,27 +413,48 @@ export function review(getQuote, { title = 'Review the swap' } = {}) {
   const s = sheet(title, body, { wide: true });
   s.el.classList.add('rvs'); // keeps its place while the quote loads (demo.css)
   let q = null; let busy = false; let closed = false;
-  s.el.addEventListener('close', () => { closed = true; });
+  let answer = null; // the button that accepts a lower amount answers through this
+  s.el.addEventListener('close', () => { closed = true; answer?.(false); });
   const load = async () => {
     put(body, skeleton(6, 'tall'));
     const fam = currentChain().family; const c = connection(fam);
     try { q = await getQuote(c?.address ?? null); } catch (e) { const d = toDemoError(e); put(body, empty('alert', d.offline ? 'API not reachable' : 'No quote', d.message), h('button', { class: 'btn', type: 'button', onclick: load }, icon('refresh'), 'Try again')); return; }
-    if (!closed) paint();
+    if (!closed) { paint(); const u = unclear.get(q.chain.family); if (u) watch(u); }
   };
   const paint = (steps = null, result = null) => {
     const c = connection(q.chain.family);
     const share = shareLink(q);
+    const open = c ? unclear.get(q.chain.family) : null;
+    const warn = open && open.address === c.address ? maybeSent(open) : null; // first in the sheet: on a phone the rest is below the fold
     const action = result ? null
+      : answer ? h('button', { class: 'btn p big', type: 'button', onclick: () => answer(true) }, icon('lock'), 'Sign at the new amounts')
+      : warn ? null
       : !c ? h('button', { class: 'btn p big', type: 'button', onclick: async () => { s.close(); await walletSheet(q.chain.family); if (connection(q.chain.family)) review(getQuote, { title }); } }, icon('wallet'), q.chain.family === 'solana' ? 'Connect a Solana wallet' : 'Connect a wallet')
         : h('button', { class: 'btn p big', type: 'button', disabled: !q.tradable || busy, onclick: sign }, icon('lock'), busy ? 'Waiting for your wallet…' : 'Sign in my wallet');
-    put(body, 
+    put(body, warn,
       h('div', { class: 'rv-g' },
         h('section', { class: 'panel pb stack' }, h('div', { class: 'rv-h' }, chainMark(q.chain, 20), h('b', {}, q.chain.name), h('span', { class: 'sp' }), srcTag(q), h('button', { class: 'ib', type: 'button', 'aria-label': 'Refresh the quote', disabled: busy, onclick: load }, icon('refresh'))), amounts(q), h('h3', {}, 'Fees'), feeLines(q)),
         h('section', { class: 'stack' }, h('div', { class: 'panel pb stack' }, h('h3', {}, 'Checks'), checks(q)), h('div', { class: 'panel' }, venueTable(q, { max: 5 })))),
       steps ? h('ol', { class: 'steps' }, steps.map((st) => h('li', { class: st.state }, icon(st.state === 'done' ? 'check' : st.state === 'bad' ? 'x' : 'clock'), h('span', {}, st.text), st.href ? h('a', { href: st.href, target: '_blank', rel: 'noopener' }, 'Explorer', icon('ext', 14)) : null))) : null,
       result ? h('div', { class: 'row' }, h('a', { class: 'btn p', href: txUrl(q.chain, result.hash), target: '_blank', rel: 'noopener' }, icon('ext'), 'Open in the explorer'), share ? h('a', { class: 'btn', href: share, target: '_blank', rel: 'noopener' }, icon('share'), 'Share card') : null, h('button', { class: 'btn', type: 'button', onclick: () => s.close() }, 'Done')) : null,
       action,
-      h('p', { class: 'risk' }, c ? `Signing wallet ${short(c.address)} (${c.name}). The output goes to the same account. ` : '', 'The order is built again for your wallet right before you sign, and the SDK refuses it if an approval or the swap points anywhere but the route\'s contract. Swaps can lose money.'));
+      h('p', { class: 'risk' }, c ? `Signing wallet ${short(c.address)} (${c.name}). The output goes to the same account. ` : '', 'The order is built again for your wallet right before you sign. If it gives less than shown here, you see that first. The SDK refuses it if an approval or the swap points anywhere but the route\'s contract. Swaps can lose money.'));
+  };
+  // "Sign" comes back only after the order can no longer go through and the person has looked at the account
+  const maybeSent = (u) => h('section', { class: 'panel pb stack', role: 'alert' },
+    h('h3', {}, 'Your swap may have been sent'),
+    h('p', {}, u.state === 'wait' ? 'The wallet did not say. The swap can still go through for about a minute. Do not sign another one yet.'
+      : u.state === 'moved' ? 'Your account has sent a transaction since. Open it before you sign again: a second swap spends the amount twice.'
+        : 'The wallet did not say. Look at your account first: a second swap spends the amount twice.'),
+    h('div', { class: 'row' },
+      accountUrl(u.chain, u.address) ? h('a', { class: 'btn p', href: accountUrl(u.chain, u.address), target: '_blank', rel: 'noopener' }, icon('ext'), 'Open my account') : null,
+      u.state === 'wait' ? null : h('button', { class: 'btn', type: 'button', onclick: () => { unclear.delete(q.chain.family); load(); } }, icon('refresh'), 'It is not there, start again')));
+  const watch = async (u) => {
+    while (!closed && unclear.get(q?.chain.family) === u && u.state === 'wait') {
+      await new Promise((r) => setTimeout(r, 3000));
+      try { u.state = await u.check(); } catch { /* not read: it stays "wait" */ }
+      if (u.state !== 'wait' && !closed && !busy) paint();
+    }
   };
   async function sign() {
     if (busy) return; busy = true;
@@ -443,7 +466,15 @@ export function review(getQuote, { title = 'Review the swap' } = {}) {
         else if (st.kind === 'approval-sent') { steps[steps.length - 1].state = 'done'; steps[steps.length - 1].href = txUrl(q.chain, st.hash); steps.push({ text: 'Waiting for the approval to be included', state: 'now' }); }
         else if (st.kind === 'swap') { steps[steps.length - 1].state = 'done'; steps.push({ text: 'Check and sign the swap in your wallet', state: 'now' }); }
         if (!closed) paint(steps);
-      } });
+      }, confirm: (now) => new Promise((done) => {
+        if (closed) { done(false); return; }
+        q = { ...q, ...now };
+        steps[steps.length - 1].state = 'done';
+        steps.push({ text: `The price moved. You now get at least ${fmt(q.minOut, q.tout.decimals)} ${q.tout.symbol}`, state: 'now' });
+        answer = (ok) => { answer = null; if (ok && !closed) paint(steps); done(ok); };
+        paint(steps);
+        body.querySelector('.btn.big')?.scrollIntoView({ block: 'nearest' });
+      }) });
       steps[steps.length - 1].state = 'done';
       const rec = { hash: r.hash, chain: q.chain, tin: q.tin, tout: q.tout, inAmount: q.inAmount, outAmount: r.order?.outAmount ?? q.outAmount, at: Date.now(), status: 'sent' };
       sent.unshift(rec); sentSubs.forEach((f) => f());
@@ -458,7 +489,16 @@ export function review(getQuote, { title = 'Review the swap' } = {}) {
         }).catch(() => { /* the explorer link stays */ });
       }
     } catch (e) {
-      busy = false; const d = toDemoError(e);
+      busy = false;
+      if (e?.code === 'MAYBE_SENT') {
+        const u = { chain: q.chain, address: connection(q.chain.family)?.address ?? q.taker, check: e.check, state: 'wait' };
+        unclear.set(q.chain.family, u);
+        steps[steps.length - 1].state = 'bad';
+        if (!closed) { paint(steps); body.firstElementChild?.scrollIntoView({ block: 'center' }); watch(u); }
+        toast(e.message, 'bad');
+        return;
+      }
+      const d = toDemoError(e);
       steps[steps.length - 1].state = 'bad'; steps.push({ text: d.message, state: 'bad' });
       if (!closed) paint(steps); toast(d.message, 'bad');
     }

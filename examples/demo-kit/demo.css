@@ -94,6 +94,7 @@ table.t tr.on td{background:var(--rh-accent-soft)}
 .steps{gap:8px;border:1px dashed var(--rh-line-2);border-radius:8px;padding:12px}
 .steps li{display:flex;gap:8px;align-items:center;font-size:13px;line-height:20px;flex-wrap:wrap}
 .steps .done .ic{color:var(--rh-up)}.steps .bad{color:var(--rh-down)}.steps .now .ic{color:var(--rh-warn);animation:spin 2s linear infinite}
+.steps li>span:not(.ic){flex:1;min-width:0}
 .steps a{display:inline-flex;gap:4px;align-items:center}
 @keyframes spin{to{transform:rotate(360deg)}}
 /* sheet */

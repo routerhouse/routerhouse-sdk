@@ -111,7 +111,7 @@ Any other wallet works through a `TransactionSender` (`sendTransaction({ to, dat
   cannot be reached. `chainName(id, chains)`, `tokensFor(id, chains)`, `resolveToken(id, 'native', chains)`.
 - **Errors** are `RouterHouseError` with the API's `code` (`NO_ROUTE`, `RATE_LIMITED`, `NOT_SUPPORTED_YET`, ...),
   `status`, `retryAfter` and `retryable`. Reads are retried twice on 429 / 503 / network errors, honouring `Retry-After`
-  (`retries`, `maxRetryDelayMs`, `timeoutMs` options); every call takes an `AbortSignal`.
+  (`retries`, `maxRetryDelayMs`, `timeoutMs` options). `BUSY` means "ask again after `retryAfter` seconds", never "no route"; every call takes an `AbortSignal`.
 - **Fair price and checks:** every quote carries `fairPrice` (the route against an independent price: `ok`, `warn`,
   `refuse`, `none`) and `safety` (transfer, sell-back and liquidity checks in plain words), plus `tradable`. Show both
   before anything is signed. `executeOrder` sends nothing, not even an approval, for a route with `tradable: false`
