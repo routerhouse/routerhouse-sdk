@@ -21,3 +21,25 @@ test('pinned package versions in the docs and READMEs are ones npm serves today'
   assert.ok(seen > 0, 'no pinned version found: the pattern is wrong');
   assert.deepEqual(bad, []);
 });
+
+// 2027-01-01: the WordPress plugin named routerhouse.xyz/sdk/0.4.7/ before that version was hosted: a 404 for who installed it.
+const PUBLIC = (f) => f && !/CHANGELOG|^hosted\/|^tools\/|\.test\.[a-z]+$|^package-lock\.json$/.test(f);
+const newer = (a, b) => { const [x, y] = [a, b].map((v) => v.split('.').map(Number)); return (x[0] - y[0] || x[1] - y[1] || x[2] - y[2]) > 0; };
+test('no address in a public file names a hosted version newer than the one routerhouse.xyz serves, and its hash is the released one', () => {
+  const { version } = JSON.parse(read('hosted/served.json'));
+  const lock = JSON.parse(read('hosted/lock.json')).files;
+  const files = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n').filter(PUBLIC);
+  const bad = [];
+  const seen = new Set();
+  for (const f of files) {
+    const text = read(f);
+    for (const m of text.matchAll(/\bsdk\/(\d+\.\d+\.\d+)\/([A-Za-z0-9.-]+\.m?js)((?:(?!\bsdk\/\d)[\s\S]){0,400}?(sha384-[A-Za-z0-9+/=]{64}))?/g)) {
+      seen.add(f);
+      const path = `sdk/${m[1]}/${m[2]}`;
+      if (newer(m[1], version)) bad.push(`${f}: ${path}, routerhouse.xyz serves ${version}`);
+      else if (m[4] && lock[path] && m[4] !== lock[path]) bad.push(`${f}: ${path} with another hash than hosted/lock.json`);
+    }
+  }
+  for (const f of ['README.md', 'integrations/wordpress/routerhouse-swap/routerhouse-swap.php', 'packages/create-routerhouse/templates/vite/scripts/get-sdk.mjs', 'examples/html-hosted/index.html']) assert.ok(seen.has(f), `${f}: no address found, the pattern is wrong`);
+  assert.deepEqual(bad, []);
+});
