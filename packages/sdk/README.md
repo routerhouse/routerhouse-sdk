@@ -101,7 +101,7 @@ const { hash } = await executeOrder(rh, eip1193Sender(window.ethereum), { chainI
 console.log(await rh.waitForStatus(hash, 8453));
 ```
 
-It follows the Gully Wallet rules (docs: `gully-wallet.md`): the output goes to the taker; approvals are checked to be
+It follows the Oriden Wallet rules (docs: `gully-wallet.md`): the output goes to the taker; approvals are checked to be
 for the exact input amount and a Permit2 allowance is cut to under 1 hour (it ends with the swap; there are no standing approvals); approvals go as one `wallet_sendCalls` batch
 when the wallet supports it, one by one otherwise; the swap is sent only when its minimum is within 5 % of a fresh quote.
 Any other wallet works through a `TransactionSender` (`sendTransaction({ to, data, value, chainId, account })`).

@@ -1,5 +1,10 @@
 # Changelog: @routerhouse/widget
 
+## 0.4.7
+
+- Swap box: when no route is found for a coin whose launchpad is not listed, the line is shorter: "Its launchpad is not listed yet."
+- Version follows `@routerhouse/sdk` 0.4.7. 0.4.6 was only hosted on routerhouse.xyz, not published on npm.
+
 ## 0.4.6
 
 - Version follows `@routerhouse/sdk` 0.4.6. No other change.

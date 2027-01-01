@@ -216,6 +216,8 @@ Status = TypedDict("Status", {
     "chainId": int,
     "tx": str,
     "status": str,
+    "received": Optional[str],
+    "finalizedBlockHeight": Optional[int],
     "blockNumber": Optional[int],
     "confirmations": int,
     "from": Optional[str],
@@ -377,6 +379,7 @@ SolanaQuote = TypedDict("SolanaQuote", {
     "routePlan": List[Dict[str, Any]],
     "gullyFee": Optional[Dict[str, Any]],
     "platformFee": Optional[Dict[str, Any]],
+    "launchCoins": List[Dict[str, Any]],
     "requestId": Optional[str],
     "notes": List[str],
 }, total=False)
@@ -398,12 +401,17 @@ SolanaOrder = TypedDict("SolanaOrder", {
     "routePlan": List[Dict[str, Any]],
     "gullyFee": Optional[Dict[str, Any]],
     "platformFee": Optional[Dict[str, Any]],
+    "launchCoins": List[Dict[str, Any]],
     "requestId": Optional[str],
     "notes": List[str],
     "transaction": Optional[str],
+    "simulation": Dict[str, Any],
     "lastValidBlockHeight": Optional[int],
+    "expiresAt": Optional[str],
+    "signWithinSeconds": Optional[int],
     "closeAccount": Dict[str, Any],
     "hopAccounts": Dict[str, Any],
+    "venueAccounts": Dict[str, Any],
     "code": str,
     "issues": Dict[str, Any],
     "funds": Dict[str, Any],
@@ -511,6 +519,8 @@ Portfolio = TypedDict("Portfolio", {
     "unpricedTokens": int,
     "chains": List[Dict[str, Any]],
     "chainsNotRead": List[Any],
+    "partial": bool,
+    "notRead": List[Dict[str, Any]],
     "fills": List[Dict[str, Any]],
     "fillsAvailable": bool,
     "notes": List[str],
@@ -645,6 +655,7 @@ LaunchpadToken = TypedDict("LaunchpadToken", {
     "supplyWithoutBurned": Optional[Any],
     "supplyBlock": Optional[int],
     "liquidity": Optional[Dict[str, Any]],
+    "liquidityAllPools": Optional[Dict[str, Any]],
     "volume24h": Optional[Dict[str, Any]],
     "change24hBasis": Optional[str],
     "change24hPct": Optional[Any],
@@ -857,6 +868,10 @@ class RouterHouse:
         """Venues on one chain."""
         return self._get("/v1/chains/" + urllib.parse.quote(str(chain_id), safe="") + "/venues", {})
 
+    def get_solana_height(self) -> Any:
+        """The block height Solana is at now. Confirmed height and slot, at most a second old. Compare it with the lastValidBlockHeight of an order just before signing: at or past it, the order is dead. When it cannot be read the answer is 503, never an old number; then ask for a new order instead of signing."""
+        return self._get("/v1/chains/solana/height", {})
+
     def get_deep_markets(self) -> Any:
         """DEEP pools and open curves on Solana, read live. Every DeepSwap pool and every open DEEP Curve, read from Solana mainnet (cached up to two minutes). One row per token: an open curve (progress, quote raised, quote at completion), else its DeepSwap pools added up. USD = price in SOL x SOL/USD (solUsdSource names it). Rows with no tokens sold go to noTradesYet. Test launches (a name or symbol like TEST, TST, PROBE, Smoke Test, Deep Live, or a listed test mint) are left out; hidden says how many. A field that could not be read is null."""
         return self._get("/v1/chains/solana/venues/deep/markets", {})
@@ -873,9 +888,9 @@ class RouterHouse:
         """Quote an exact-input swap. The router's pick and every route it compared. No transaction."""
         return self._get("/v1/quote", {"chainId": chain_id, "inputToken": input_token, "outputToken": output_token, "amount": amount, "amountOut": amount_out, "swapMode": swap_mode, "slippageBps": slippage_bps, "venues": venues, "dexes": dexes, "excludeVenues": exclude_venues, "platformFeeBps": platform_fee_bps, "integrator": integrator, "feeAccount": fee_account, "feeRecipient": fee_recipient, "private": private})
 
-    def get_order(self, chain_id: Union[int, str], input_token: Union[str, str], output_token: Union[str, str], taker: Union[str, str], amount: Optional[str] = None, amount_out: Optional[str] = None, swap_mode: Optional[str] = None, slippage_bps: Optional[Union[int, str]] = None, venues: Optional[List[str]] = None, dexes: Optional[str] = None, exclude_venues: Optional[List[str]] = None, platform_fee_bps: Optional[int] = None, integrator: Optional[str] = None, fee_account: Optional[str] = None, fee_recipient: Optional[str] = None, private: Optional[str] = None, recipient: Optional[str] = None, check_funds: Optional[bool] = None, close_input_account: Optional[str] = None, recipients: Optional[str] = None, ref: Optional[Union[str, str]] = None, batch: Optional[bool] = None) -> Any:
+    def get_order(self, chain_id: Union[int, str], input_token: Union[str, str], output_token: Union[str, str], taker: Union[str, str], amount: Optional[str] = None, amount_out: Optional[str] = None, swap_mode: Optional[str] = None, slippage_bps: Optional[Union[int, str]] = None, venues: Optional[List[str]] = None, dexes: Optional[str] = None, exclude_venues: Optional[List[str]] = None, platform_fee_bps: Optional[int] = None, integrator: Optional[str] = None, fee_account: Optional[str] = None, fee_recipient: Optional[str] = None, private: Optional[str] = None, recipient: Optional[str] = None, check_funds: Optional[bool] = None, close_input_account: Optional[str] = None, recipients: Optional[str] = None, batch: Optional[bool] = None, ref: Optional[Union[str, str]] = None, simulate: Optional[bool] = None) -> Any:
         """Quote + ready-to-sign transaction. Builds the swap transaction for the taker and simulates it from the taker. When the taker must approve first, approvals[] holds the approval transactions and transaction is null: send them, then ask again. A smart account that confirms several calls at once passes batch=true and gets the approvals and the transaction together (batch.calls), simulated as one batch from the taker. Approvals are for the exact amount; nothing stays approved after the swap. RouterHouse never signs."""
-        return self._get("/v1/order", {"chainId": chain_id, "inputToken": input_token, "outputToken": output_token, "amount": amount, "amountOut": amount_out, "swapMode": swap_mode, "slippageBps": slippage_bps, "venues": venues, "dexes": dexes, "excludeVenues": exclude_venues, "platformFeeBps": platform_fee_bps, "integrator": integrator, "feeAccount": fee_account, "feeRecipient": fee_recipient, "private": private, "taker": taker, "recipient": recipient, "checkFunds": check_funds, "closeInputAccount": close_input_account, "recipients": recipients, "ref": ref, "batch": batch})
+        return self._get("/v1/order", {"chainId": chain_id, "inputToken": input_token, "outputToken": output_token, "amount": amount, "amountOut": amount_out, "swapMode": swap_mode, "slippageBps": slippage_bps, "venues": venues, "dexes": dexes, "excludeVenues": exclude_venues, "platformFeeBps": platform_fee_bps, "integrator": integrator, "feeAccount": fee_account, "feeRecipient": fee_recipient, "private": private, "taker": taker, "recipient": recipient, "simulate": simulate, "checkFunds": check_funds, "closeInputAccount": close_input_account, "recipients": recipients, "ref": ref, "batch": batch})
 
     def get_stocks(self, chain_id: Union[int, str]) -> "StockList":
         """Tokenised stocks on one chain, with the issuer's rules. The stock tokens on one chain with the issuer's rules, and whether orders are open (tradable). Orders go through /v1/order; each is judged against the stock's reference and simulated from the taker."""
@@ -937,9 +952,9 @@ class RouterHouse:
         """Public figures behind routerhouse.xyz (no key). Aggregates from quotes this API answered, never per caller: improvement (how much more the picked route returned than the best single venue and than the lowest venue, per chain and day), routes (the last routes, anonymised: chain, token symbols, venues, an amount band, the minute), venues (how often each venue was quoted and picked), pairs (the most-quoted pairs of well-known tokens), proof (uptime and check times from status.routerhouse.xyz, live chains and venues). Quotes in Private mode, cached answers and filtered routes are not counted. Its own small per-address limit; cached up to a minute."""
         return self._get("/v1/public/" + urllib.parse.quote(str(figure), safe="") + "", {"days": days})
 
-    def get_status(self, tx: Union[str, str], chain_id: Optional[Union[int, str]] = None, order_id: Optional[str] = None) -> "Status":
-        """Status of a sent transaction. EVM: the transaction hash (0x) and chainId. Solana: the transaction signature (base58, 64 to 90 characters; chainId=solana is optional): success, failed (with the program error), pending or not_found, with the slot and confirmation status, read on RouterHouse's own Solana RPC so the browser never calls a public node."""
-        return self._get("/v1/status/" + urllib.parse.quote(str(tx), safe="") + "", {"chainId": chain_id, "orderId": order_id})
+    def get_status(self, tx: Union[str, str], chain_id: Optional[Union[int, str]] = None, order_id: Optional[str] = None, taker: Optional[str] = None, output_mint: Optional[str] = None, last_valid_block_height: Optional[int] = None) -> "Status":
+        """Status of a sent transaction. EVM: the transaction hash (0x) and chainId. Solana: the transaction signature (base58, 64 to 90 characters; chainId=solana is optional): success, failed (with the program error), pending or not_found (with lastValidBlockHeight also expired), with the slot and confirmation status, read on RouterHouse's own Solana RPC so the browser never calls a public node."""
+        return self._get("/v1/status/" + urllib.parse.quote(str(tx), safe="") + "", {"chainId": chain_id, "taker": taker, "outputMint": output_mint, "lastValidBlockHeight": last_valid_block_height, "orderId": order_id})
 
     def get_prices(self, chain_id: Union[int, str], tokens: str) -> Any:
         """Prices from RouterHouse's references. The same references the fair-price guard uses: Cairn on Kinetiq Elysium while its feed is fresh, the Gully Core price service, stablecoins at $1 with a depeg check. A number read from a Chainlink feed is never republished (the native coin then shows CoinGecko's own reading). A token with no reference is priced through the router (a $20 buy, fees included) and labelled route. A stale reference = usd null with a reason."""

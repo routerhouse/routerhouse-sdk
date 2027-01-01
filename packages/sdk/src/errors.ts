@@ -5,6 +5,7 @@ export type RouterHouseErrorCode =
   | 'UPSTREAM_UNAVAILABLE' | 'VENUE_UNAVAILABLE' | 'KEYCHECK_DOWN' | 'RPC_UNAVAILABLE' | 'METHOD_NOT_ALLOWED' | 'FAIR_PRICE_REFUSED' | 'STOCK_TRADING_CLOSED' | 'NO_STOCKS' | 'ORIGIN_NOT_ALLOWED'
   | 'STOCK_EXCLUDED' | 'MARKET_CLOSED' | 'STOCK_CHECK_UNAVAILABLE' | 'VENUE_NOT_AVAILABLE' | 'PRICE_IMPACT_TOO_HIGH' | 'PAYMENT' | 'NO_PRICE' | 'TOKEN_NOT_FOUND'
   | 'STREAM_OFF' | 'ROUTER_PAUSED' | 'TOO_MANY_ALERTS' | 'TOO_MANY_FOLLOWS' | 'TOO_MANY_WALLETS' | 'ALERTS_OFF' | 'FOLLOWS_OFF' | 'UPSTREAM_ERROR'
+  | 'SOLANA_UNAVAILABLE' | 'SOLANA_TOO_FAST' | 'ROUTE_NOT_FOUND' | 'NO_ROUTE_NOW'
   | 'APPROVAL_REQUIRED' | 'SLIPPAGE_TOO_HIGH' | 'KEY_REQUIRED' | 'SERVER_ONLY' | 'TOO_MANY_ENDPOINTS' | 'DUPLICATE_ENDPOINT' | 'TOO_MANY_STREAMS' | 'EXACT_OUT_NOT_REACHED' | 'RECIPIENTS_EXCEED_MIN_OUT' | 'NOT_SUPPORTED' | 'NETWORK' | 'TIMEOUT' | 'INTERNAL'
   | 'XCHAIN_NOT_DEPLOYED' | 'XCHAIN_PRICE_STALE' | 'XCHAIN_PRICE_UNAVAILABLE' | 'XCHAIN_FEE_UNKNOWN' | 'XCHAIN_OVER_LIMIT' | 'XCHAIN_HYPE_ONLY' | 'XCHAIN_ASSET_NOT_ACCEPTED' | 'XCHAIN_AMOUNT_TOO_SMALL' | 'AMOUNT_TOO_SMALL' | 'XCHAIN_LEG_REFUSED'
   // raised by this SDK before anything is signed
@@ -35,13 +36,13 @@ export class RouterHouseError extends Error {
 
 /** 429 RATE_LIMITED: wait `retryAfter` seconds (the client already retried reads that many times). */
 export class RateLimitedError extends RouterHouseError { override readonly name: string = 'RateLimitedError'; }
-/** 503 BUSY: RouterHouse is at capacity for a moment; `retryAfter` says how long to wait. */
+/** 503 BUSY: RouterHouse is at capacity, or a chain did not answer in time. Wait `retryAfter` seconds and ask again: it never means "no route". */
 export class BusyError extends RouterHouseError { override readonly name: string = 'BusyError'; }
 /** The key is missing, wrong, not allowed from this site, or the call is server-to-server only. */
 export class AuthError extends RouterHouseError { override readonly name: string = 'AuthError'; }
 /** A parameter the API refuses (bad address, slippage too high, too many alerts...). Fix the request. */
 export class BadRequestError extends RouterHouseError { override readonly name: string = 'BadRequestError'; }
-/** No route could be built for this pair and amount (or the venues you named cannot take it). */
+/** The search finished and no route could be built for this pair and amount (or the venues you named cannot take it). */
 export class NoRouteError extends RouterHouseError { override readonly name: string = 'NoRouteError'; }
 /** The price is too far from the independent reference (FAIR_PRICE_REFUSED) or the impact is too high. */
 export class PriceRefusedError extends RouterHouseError { override readonly name: string = 'PriceRefusedError'; }
@@ -76,13 +77,14 @@ export const ERROR_CLASSES: Readonly<Record<string, ErrorClass>> = {
   TOO_MANY_ALERTS: BadRequestError, TOO_MANY_FOLLOWS: BadRequestError, TOO_MANY_WALLETS: BadRequestError, TOO_MANY_ENDPOINTS: BadRequestError,
   DUPLICATE_ENDPOINT: BadRequestError, RECIPIENTS_EXCEED_MIN_OUT: BadRequestError, NOT_SUPPORTED: BadRequestError, ALERTS_OFF: BadRequestError, FOLLOWS_OFF: BadRequestError, STREAM_OFF: BadRequestError,
   XCHAIN_OVER_LIMIT: BadRequestError, XCHAIN_HYPE_ONLY: BadRequestError, XCHAIN_ASSET_NOT_ACCEPTED: BadRequestError, XCHAIN_AMOUNT_TOO_SMALL: BadRequestError, XCHAIN_LEG_REFUSED: BadRequestError,
-  NO_ROUTE: NoRouteError, EXACT_OUT_NOT_REACHED: NoRouteError, VENUE_NOT_AVAILABLE: NoRouteError, VENUE_FILTER_NOT_BUILDABLE: NoRouteError, NO_STOCKS: NoRouteError, NO_PRICE: NoRouteError,
+  NO_ROUTE: NoRouteError, ROUTE_NOT_FOUND: NoRouteError, EXACT_OUT_NOT_REACHED: NoRouteError, VENUE_NOT_AVAILABLE: NoRouteError, VENUE_FILTER_NOT_BUILDABLE: NoRouteError, NO_STOCKS: NoRouteError, NO_PRICE: NoRouteError,
   FAIR_PRICE_REFUSED: PriceRefusedError, PRICE_IMPACT_TOO_HIGH: PriceRefusedError, XCHAIN_PRICE_STALE: PriceRefusedError, XCHAIN_PRICE_UNAVAILABLE: PriceRefusedError,
   STOCK_TRADING_CLOSED: StockClosedError, MARKET_CLOSED: StockClosedError, STOCK_EXCLUDED: StockClosedError, STOCK_CHECK_UNAVAILABLE: StockClosedError,
   INSUFFICIENT_BALANCE: InsufficientBalanceError,
   INSUFFICIENT_GAS: InsufficientGasError,
   NOT_FOUND: NotFoundError, TOKEN_NOT_FOUND: NotFoundError, UNSUPPORTED_CHAIN: NotFoundError,
   UPSTREAM_UNAVAILABLE: UpstreamError, VENUE_UNAVAILABLE: UpstreamError, UPSTREAM_ERROR: UpstreamError, RPC_UNAVAILABLE: UpstreamError, KEYCHECK_DOWN: UpstreamError,
+  SOLANA_UNAVAILABLE: UpstreamError, SOLANA_TOO_FAST: UpstreamError, NO_ROUTE_NOW: UpstreamError,
   STATE_UNREADABLE: UpstreamError, ROUTER_PAUSED: UpstreamError, SIMULATION_FAILED: UpstreamError, XCHAIN_FEE_UNKNOWN: UpstreamError, INTERNAL: UpstreamError,
   NETWORK: NetworkError, TIMEOUT: NetworkError,
   NOT_OPEN_YET: NotOpenYetError, NOT_SUPPORTED_YET: NotOpenYetError, XCHAIN_NOT_DEPLOYED: NotOpenYetError,
@@ -114,7 +116,7 @@ export const NOT_OPEN_YET = {
   signedOrders: 'Signed limit orders and DCA are not open yet.',
   crossChain: 'Cross-chain orders are not open yet.',
   evmIntegratorFee: 'Integrator fees are not open on this chain yet.',
-  stealth: 'Stealth addresses are experimental and off.',
+  stealth: 'Stealth addresses are off.',
 } as const;
 export type NotOpenYetFeature = keyof typeof NOT_OPEN_YET;
 

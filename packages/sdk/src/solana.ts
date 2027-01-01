@@ -9,7 +9,7 @@
 import { routerHouseError } from './errors.js';
 import { assertNoIssues } from './client.js';
 import type { RouterHouse } from './client.js';
-import type { SolanaOrder, SolanaOrderParams } from './types.js';
+import type { SolanaOrder, SolanaOrderParams, TxStatus } from './types.js';
 
 export const SOLANA_MAINNET = 'solana:mainnet' as const;
 
@@ -65,6 +65,30 @@ function fromBase64(s: string): Uint8Array {
   const B = (globalThis as { Buffer?: { from(x: string, enc: string): Uint8Array } }).Buffer;
   if (B) return new Uint8Array(B.from(s, 'base64'));
   throw routerHouseError('No base64 decoder in this runtime', 'INTERNAL', 0);
+}
+
+type Get = { get<T>(path: string, signal?: AbortSignal): Promise<T> };
+
+/**
+ * The block height Solana is at now (confirmed, at most a second old). At or past an order's `lastValidBlockHeight` that order
+ * is dead. When the height cannot be read this rejects, never an old number: then ask for a new order instead of signing.
+ */
+export function solanaHeight(client: RouterHouse, signal?: AbortSignal): Promise<{ chainId: 'solana'; blockHeight: number; slot: number }> {
+  return (client as unknown as Get).get('/v1/chains/solana/height', signal);
+}
+
+/**
+ * Status of a sent Solana swap. With the order's `lastValidBlockHeight`, a swap that can no longer land answers 'expired', so a
+ * new order is safe; before that, 'not_found' can still land: do not order again. With `taker` and `outputMint`, a landed swap
+ * carries `received`. `orderId` (with your key) adds the order's state.
+ */
+export function solanaStatus(client: RouterHouse, signature: string, opts: { taker?: string; outputMint?: string; lastValidBlockHeight?: number | null; orderId?: string } = {}, signal?: AbortSignal): Promise<TxStatus> {
+  const q = new URLSearchParams({ chainId: 'solana' });
+  if (opts.taker) q.set('taker', opts.taker);
+  if (opts.outputMint) q.set('outputMint', opts.outputMint);
+  if (opts.lastValidBlockHeight != null) q.set('lastValidBlockHeight', String(opts.lastValidBlockHeight));
+  if (opts.orderId) q.set('orderId', opts.orderId);
+  return (client as unknown as Get).get(`/v1/status/${encodeURIComponent(signature)}?${q}`, signal);
 }
 
 export interface ExecuteSolanaOptions {
