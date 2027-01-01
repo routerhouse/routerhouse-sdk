@@ -5,6 +5,7 @@
 // transaction passes when nothing but the agreed amount leaves the wallet and at least `minOutAmount` arrives.
 // Layouts checked against orders of the live router, one per venue (test/fixtures/solana-orders.json, 2026-12-26).
 import { base58 } from './solana.js';
+import { subtle } from './web-crypto.js';
 
 const SYSTEM = '11111111111111111111111111111111';
 const BUDGET = 'ComputeBudget111111111111111111111111111111';
@@ -193,8 +194,9 @@ const cache = new Map<string, string>();
 export async function tokenAccountOf(wallet: string, mint: string, program: string = TOKEN): Promise<string> {
   const id = `${wallet}:${mint}:${program}`; const hit = cache.get(id); if (hit) return hit;
   const seeds = [wallet, program, mint].flatMap((s) => [...key(s)]); const tail = [...key(ATA), ...new TextEncoder().encode('ProgramDerivedAddress')];
+  const sc = await subtle();
   for (let bump = 255; bump >= 0; bump--) {
-    const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array([...seeds, bump, ...tail])));
+    const h = new Uint8Array(await sc.digest('SHA-256', new Uint8Array([...seeds, bump, ...tail])));
     if (!onCurve(h)) { const a = base58(h); if (cache.size > 200) cache.clear(); cache.set(id, a); return a; }
   }
   throw new Error('no address');
