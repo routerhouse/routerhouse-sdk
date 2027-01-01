@@ -108,8 +108,8 @@ export function welcome(st: Style, version: string, env: Record<string, string |
     '',
     `${ink(st, 'Router', true)}${accent(st, 'House', true)} ${muted(st, `by Gully Core · v${version}`)}`,
     '',
-    'One swap API: every venue on a chain compared,',
-    'one order back for the user\'s own wallet to sign.',
+    'One swap API: every venue we route on a chain, compared.',
+    'One order back for the user\'s own wallet to sign.',
     muted(st, 'This CLI reads only. It never signs or holds a key.'),
     '',
   ];

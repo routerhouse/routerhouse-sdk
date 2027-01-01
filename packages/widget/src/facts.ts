@@ -18,7 +18,7 @@ export const THIN_USD = 500;
 
 /** One read per token per page load at most every 30 s (the API caches 30 s too). */
 const memo = new Map<string, { at: number; p: Promise<CoinFacts | null> }>();
-export function readFacts(baseUrl: string, apiKey: string | null, chainId: number, address: string, fetchFn: typeof fetch = fetch): Promise<CoinFacts | null> {
+export function readFacts(baseUrl: string, apiKey: string | null, chainId: number | 'solana', address: string, fetchFn: typeof fetch = fetch): Promise<CoinFacts | null> {
   const k = `${baseUrl}|${chainId}|${address.toLowerCase()}`;
   const hit = memo.get(k);
   if (hit && Date.now() - hit.at < 30000) return hit.p;

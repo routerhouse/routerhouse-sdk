@@ -4,9 +4,13 @@
 
 - Swap box: when no route is found for a coin whose launchpad is not listed, the line is shorter: "Its launchpad is not listed yet."
 - Version follows `@routerhouse/sdk` 0.4.7. 0.4.6 was only hosted on routerhouse.xyz, not published on npm.
+- Swap box and token box: `chain="solana"` swaps in the box, in Phantom, Solflare, Backpack or any Wallet Standard wallet. The box reads the transaction, has it test-run, shows every fee and the least you get, and only then opens the wallet. The Solana part is a file of its own, loaded only on Solana.
+- When the wallet gives no clear answer the box does not offer a second swap until the first one can no longer happen.
+- New attributes: `fee-recipient-solana` (your Solana wallet for the site fee), `solana-rpc` (your own node for the test run). New event: `routerhouse:done`.
 
 ## 0.4.6
 
+- `chain="solana"` says the box cannot swap on Solana and links to the app. It showed Base before.
 - Version follows `@routerhouse/sdk` 0.4.6. No other change.
 
 ## 0.4.5

@@ -45,8 +45,8 @@
 
 # routerhouse
 
-The RouterHouse command line (commands `routerhouse` and `rh`): quotes with every venue compared, venues, status and
-unsigned orders, from your terminal. It reads only: it never signs, sends or holds a private key.
+The RouterHouse command line (commands `routerhouse` and `rh`): quotes that compare every venue we route on a chain,
+venues, status and unsigned orders, from your terminal. It reads only: it never signs, sends or holds a private key.
 
 <!-- rh:whats-new -->
 **New in 0.2.0** (the first release on npm): a welcome screen with links on `routerhouse`, `init` and `doctor`,
@@ -63,7 +63,7 @@ No key is needed to try it. Run `npx routerhouse` with no command for the welcom
 
 ## What you get
 
-- `quote`: every venue compared, the chosen route, the fair-price verdict and the safety checks.
+- `quote`: every venue we route on a chain compared, the chosen route, the fair-price verdict and the safety checks.
 - `order --dry-run`: the unsigned transaction for your wallet to sign (approvals first when needed).
 - `chains`, `venues`, `status`, `stocks`, `launchpad`, `doctor`, `init`, `keys`.
 - `--json` on every command (plain, no colour), exit codes for scripts.

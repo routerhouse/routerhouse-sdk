@@ -3,6 +3,8 @@
 //   /sdk/<version>/routerhouse-sdk.mjs      @routerhouse/sdk as one ES module        import { RouterHouse } from '…'
 //   /sdk/<version>/routerhouse-sdk.js       the same as a classic script             window.RouterHouseSDK
 //   /sdk/<version>/routerhouse-widget.js    <routerhouse-swap> (classic script)
+//   /sdk/<version>/routerhouse-widget-solana.js   its Solana part, loaded by the widget itself (never by hand)
+//   /sdk/<version>/routerhouse-widget-marks.js    the wallet marks of its phone list, loaded the same way
 //   /sdk/<version>/routerhouse-kit.js       the Kit parts (classic script)
 //   /sdk/manifest.json                      every file with its size and SRI hash (sha384), and which version is latest
 //   /w.js                                   the latest widget (short cache; for pages that accept moving with releases)
@@ -41,12 +43,15 @@ export async function hostedFiles() {
   // The token box: an ES module entry plus its lazy chunks (the chart engines); the chunks are imported by relative path, so they sit beside it.
   const tdir = join(root, 'packages/widget/dist/token');
   if (!existsSync(tdir)) throw new Error(`${tdir} is missing: run npm run build first`);
-  const tokenFiles = readdirSync(tdir).filter((n) => /^(routerhouse-token|chunk-[A-Z0-9]+)\.js(\.LEGAL\.txt)?$/.test(n)).sort()
+  const tokenFiles = readdirSync(tdir).filter((n) => /^(routerhouse-token|routerhouse-token-solana|chunk-[A-Z0-9]+)\.js(\.LEGAL\.txt)?$/.test(n)).sort()
     .map((n) => ({ path: `sdk/${widget.version}/${n}`, package: '@routerhouse/widget', version: widget.version, format: n.endsWith('.txt') ? 'text' : 'esm', ...(n === 'routerhouse-token.js' ? { element: 'routerhouse-token' } : {}), bytes: lf(readFileSync(join(tdir, n))) }));
   return [
     { path: `sdk/${sdk.version}/routerhouse-sdk.mjs`, package: '@routerhouse/sdk', version: sdk.version, format: 'esm', bytes: await bundle('esm') },
     { path: `sdk/${sdk.version}/routerhouse-sdk.js`, package: '@routerhouse/sdk', version: sdk.version, format: 'script', global: 'RouterHouseSDK', bytes: await bundle('iife', 'RouterHouseSDK') },
     { path: `sdk/${widget.version}/routerhouse-widget.js`, package: '@routerhouse/widget', version: widget.version, format: 'script', element: 'routerhouse-swap', bytes: widgetFile('routerhouse-widget.js') },
+    // loaded by routerhouse-widget.js on Solana only, by the hash written into it
+    { path: `sdk/${widget.version}/routerhouse-widget-solana.js`, package: '@routerhouse/widget', version: widget.version, format: 'script', global: 'RouterHouse_solana', bytes: widgetFile('routerhouse-widget-solana.js') },
+    { path: `sdk/${widget.version}/routerhouse-widget-marks.js`, package: '@routerhouse/widget', version: widget.version, format: 'script', global: 'RouterHouse_marks', bytes: widgetFile('routerhouse-widget-marks.js') },
     { path: `sdk/${widget.version}/routerhouse-kit.js`, package: '@routerhouse/widget', version: widget.version, format: 'script', bytes: widgetFile('routerhouse-kit.js') },
     ...tokenFiles,
   ];

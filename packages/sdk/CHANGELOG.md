@@ -18,6 +18,8 @@ The first version after 0.4.5 on npm: 0.4.6 was only hosted on routerhouse.xyz, 
 - `LiquidityCheck`: `StockListItem.liquidityCheck`, `TokenSearchHit.liquidityCheck`, `StockList.liquidityChecked`. `state: 'no-liquidity'` means a $10 quote found no route or moved the price past the limit: show "No liquidity" and do not offer the token to buy.
 - `Chain.liquidityCheck` and `Chain.liquidityText`: when the state is `'no-liquidity'`, no $10 pair routed on that chain at the last check. Show the sentence and do not present the chain as one to swap on. `status` and `ordersOpen` are unchanged.
 - openapi.json and the Go and Python clients regenerated from the live API. Python arguments keep their place from now on: new ones go last. In `get_order`, `batch` is again before `ref`, as it was before 0.4.6.
+- `order()` takes `acceptPriceImpactBps` on Solana: the loss the person agreed to.
+- `checkSolanaOrder()` reads a RouterHouse Solana transaction before a wallet sees it: who pays, what leaves the wallet, the least that comes back, where each fee goes. Anything it cannot read is a refusal, and so is a router fee to any account but the RouterHouse fee vault.
 
 ## 0.4.6
 

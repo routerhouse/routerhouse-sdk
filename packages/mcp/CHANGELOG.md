@@ -3,6 +3,7 @@
 ## 0.4.7
 
 - Version follows `@routerhouse/sdk` 0.4.7. 0.4.6 was not published on npm: its changes below are part of this version.
+- Solana: `quote` gives the price impact in basis points and in words. `build_order` gives no transaction from 15 % until the person agreed (`acceptPriceImpactBps`).
 
 ## 0.4.6
 

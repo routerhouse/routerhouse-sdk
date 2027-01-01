@@ -18,7 +18,10 @@ module.exports = [
   // 24 kB on purpose (owner-approved 2026-12-11): the official wallet marks for phone wallets are inlined (percent-encoded
   // data URLs, byte-identical when decoded), so no request goes to another host. It was 21 kB before the phone wallets.
   { name: '@routerhouse/widget <routerhouse-swap> script', path: 'packages/widget/dist/routerhouse-widget.js', limit: '24 kB', gzip: true },
+  // 2027-01-01: loaded only when a box is on Solana (order check, wallets, review); a page on other chains never downloads it. First budget of this file, measured 18.75 kB.
+  { name: '@routerhouse/widget Solana part (lazy)', path: 'packages/widget/dist/routerhouse-widget-solana.js', limit: '19 kB', gzip: true },
+  { name: '@routerhouse/widget wallet marks (lazy)', path: 'packages/widget/dist/routerhouse-widget-marks.js', limit: '3.5 kB', gzip: true },
   { name: '@routerhouse/widget kit script', path: 'packages/widget/dist/routerhouse-kit.js', limit: '16 kB', gzip: true },
   // Token box (2026-12-14): the script holds the swap box too; the chart chunks (Lightweight Charts, KLineChart, both Apache-2.0) are lazy and kept out of this measure (they have their own budgets in test/token-browser.test.mjs).
-  { name: '@routerhouse/widget <routerhouse-token> script', path: 'packages/widget/dist/token/routerhouse-token.js', limit: '34 kB', gzip: true, modifyEsbuildConfig: (c) => ({ ...c, external: [...(c.external || []), './chunk-*.js'] }) },
+  { name: '@routerhouse/widget <routerhouse-token> script', path: 'packages/widget/dist/token/routerhouse-token.js', limit: '34 kB', gzip: true, modifyEsbuildConfig: (c) => ({ ...c, external: [...(c.external || []), './chunk-*.js', './routerhouse-token-solana.js'] }) },
 ];

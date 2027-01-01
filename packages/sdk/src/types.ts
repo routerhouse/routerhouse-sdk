@@ -110,6 +110,8 @@ export interface SolanaQuoteParams {
 export interface SolanaOrderParams extends SolanaQuoteParams {
   /** The base58 wallet that signs and sends. */
   taker: string;
+  /** The highest price impact the PERSON agreed to, in whole basis points. Needed from 1500 (15 %). Never set it without asking. */
+  acceptPriceImpactBps?: number;
   /**
    * Sell all and reclaim the deposit. When the order sells the WHOLE balance of the taker's input token account,
    * that account is closed in the same transaction and its rent deposit returns to the taker as SOL. Free: no fee on
@@ -249,9 +251,12 @@ export interface SolanaQuote {
   outAmount: string;
   otherAmountThreshold: string;
   slippageBps: number;
+  /** A fraction as text: "0.0171" = 1.71 %. Prefer priceImpactBps. */
   priceImpactPct?: string;
-  /** Price impact in basis points (null when the router could not say). */
+  /** Price impact in basis points, can have decimals (null when the router could not say). */
   priceImpactBps?: number | null;
+  /** What the impact means, with a sentence to show. 'confirm': ask the person before the order. */
+  priceImpact?: { verdict: 'ok' | 'warn' | 'confirm' | 'unknown'; warnFromBps: number; confirmFromBps: number; text: string };
   /** Every venue the router asked, each on its own for the full amount, best first. */
   venues?: SolanaVenueRow[];
   /** How the venues were ranked (net output after fees), in words. */
