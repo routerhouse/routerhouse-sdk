@@ -63,8 +63,9 @@ export interface SolanaCheck {
   networkLamports: bigint;
 }
 
-interface Ix { program: string; at: Array<string | null>; data: Uint8Array }
-export function readSolanaTransaction(tx: Uint8Array): { payer: string; signers: number; instructions: Ix[] } {
+/** One instruction of an order, as it stands in the bytes. `at` = its accounts in order; null = from a lookup table this check does not know. */
+export interface SolanaInstruction { program: string; at: Array<string | null>; data: Uint8Array }
+export function readSolanaTransaction(tx: Uint8Array): { payer: string; signers: number; instructions: SolanaInstruction[] } {
   let i = 0;
   const byte = () => { if (i >= tx.length) throw new Error('short'); return tx[i++]; };
   const len = () => { let v = 0; for (let s = 0; s <= 14; s += 7) { const b = byte(); v |= (b & 127) << s; if (!(b & 128)) return v; } throw new Error('length'); };
