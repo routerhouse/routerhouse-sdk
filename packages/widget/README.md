@@ -81,10 +81,10 @@ Attributes: `chain` (a chain id; the chain menu lists every chain the API serves
 
 React: `import { RouterHouseSwap } from '@routerhouse/widget/react'`.
 
-### A coin's own swap box or Buy button (0.2.0)
+### A coin's own swap box or Buy button
 
 ```html
-<script src="https://routerhouse.xyz/sdk/0.2.1/routerhouse-widget.js" integrity="sha384-aKnqIk7E3afKm5+idgnzIleEh29z+eR80wGctQlMAS2tj2G9nj5Vn1/8lbZiXyIs" crossorigin="anonymous" defer></script>
+<script src="https://routerhouse.xyz/sdk/0.4.6/routerhouse-widget.js" integrity="sha384-X0ey7WTXaBsMvQ1lNypWS7g9HibXDPaUa4VjG9pxfRWy3a2uA+sLP9iHpziG8tgV" crossorigin="anonymous" defer></script>
 <!-- the coin is fixed: visitors pick what they pay with, never what they buy -->
 <routerhouse-swap chain="8453" buy="0xYourToken" lock="buy" theme="dark"></routerhouse-swap>
 <!-- or a compact button that opens the same box in a sheet, the pair fixed -->

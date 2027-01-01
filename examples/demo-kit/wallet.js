@@ -83,6 +83,9 @@ export async function send(q, { onStep } = {}) {
     const o = await rh.order({ ...q.params, taker: c.address });
     if (!o.transaction) throw new Error('RouterHouse built no transaction for this route.');
     onStep?.({ kind: 'swap' });
+    // A Solana order can be signed for about 28 s. With fewer than 10 blocks left, or a height that cannot be read, the wallet is not opened.
+    const { blockHeight } = await rh.get('/v1/chains/solana/height');
+    if (!(blockHeight <= o.lastValidBlockHeight - 10)) throw new Error('The time to sign this order is over. Ask for a new price.');
     const bytes = Uint8Array.from(atob(o.transaction), (ch) => ch.charCodeAt(0));
     const [res] = await c.wallet.features['solana:signAndSendTransaction'].signAndSendTransaction({ account: c.account, transaction: bytes, chain: 'solana:mainnet' });
     return { hash: base58(res.signature), order: o };

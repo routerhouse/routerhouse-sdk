@@ -21,6 +21,7 @@ export const PINNED = [
   'docs/distribution/hosted-builds.md',
   'docs/distribution/kits/launchpads.md',
   'README.md',
+  'packages/widget/README.md',
 ];
 /** pinned to this build: the plugin zip carries the same bytes, and is released after they are hosted */
 export const PINNED_TO_BUILD = ['integrations/wordpress/routerhouse-swap/routerhouse-swap.php'];
