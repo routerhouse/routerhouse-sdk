@@ -5,7 +5,6 @@
     8453: ['ETH', 'USDC', 'WETH'], 56: ['BNB', 'USDT', 'USDC', 'WBNB'], 4663: ['ETH', 'USDG', 'WETH'],
     99901: ['HYPE', 'WHYPE'], 6714: ['gasDAI', 'DAI'],
   };
-  var VERSION = '0.1.0';
   var form = document.getElementById('wc-form');
   var preview = document.getElementById('wc-preview');
   var code = document.getElementById('wc-code');
@@ -29,7 +28,7 @@
       else w.removeAttribute(a[0]);
     });
     preview.style.background = form.theme.value === 'light' ? '#FBF5E9' : 'transparent';
-    code.textContent = '<script src="https://unpkg.com/@routerhouse/widget@' + VERSION + '/dist/routerhouse-widget.js"></script>\n<routerhouse-swap ' + parts.join(' ') + '></routerhouse-swap>';
+    code.textContent = '<script src="https://unpkg.com/@routerhouse/widget@0.4.5/dist/routerhouse-widget.js"></script>\n<routerhouse-swap ' + parts.join(' ') + '></routerhouse-swap>';
   }
   form.chain.addEventListener('change', function () { onChain(); update(); });
   form.addEventListener('input', update);

@@ -8,9 +8,11 @@ import { readFileSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const read = (f) => readFileSync(new URL(f, root), 'utf8');
-test('pinned package versions in the docs and READMEs are ones npm serves today', () => {
+// every file people copy or install from; an address is written out in full there, so this test can read it
+const PUBLIC = (f) => f && !/CHANGELOG|^hosted\/|^tools\/|\.test\.[a-z]+$|^package-lock\.json$/.test(f);
+test('pinned package versions in public files are ones npm serves today', () => {
   const { packages } = JSON.parse(read('npm-state.json'));
-  const files = execFileSync('git', ['ls-files', '*.md', '*.html'], { cwd: root, encoding: 'utf8' }).split('\n').filter((f) => f && !/CHANGELOG/i.test(f));
+  const files = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n').filter(PUBLIC);
   const bad = [];
   let seen = 0;
   for (const f of files) for (const [pin, name, version] of read(f).matchAll(/(@routerhouse\/[a-z-]+)@(\d+\.\d+\.\d+)/g)) {
@@ -19,5 +21,27 @@ test('pinned package versions in the docs and READMEs are ones npm serves today'
     if (a[0] !== b[0] || a[1] !== b[1] || a[2] > b[2]) bad.push(`${f}: ${pin}, npm has ${packages[name]}`);
   }
   assert.ok(seen > 0, 'no pinned version found: the pattern is wrong');
+  for (const f of files) assert.doesNotMatch(read(f), /(unpkg\.com|jsdelivr\.net\/npm)\/@routerhouse\/[a-z-]+@['"]/, `${f}: write the version in the address, not in a variable`);
+  assert.deepEqual(bad, []);
+});
+
+// 2027-01-01: the WordPress plugin named routerhouse.xyz/sdk/0.4.7/ before that version was hosted: a 404 for who installed it.
+const newer = (a, b) => { const [x, y] = [a, b].map((v) => v.split('.').map(Number)); return (x[0] - y[0] || x[1] - y[1] || x[2] - y[2]) > 0; };
+test('no address in a public file names a hosted version newer than the one routerhouse.xyz serves, and its hash is the released one', () => {
+  const { version } = JSON.parse(read('hosted/served.json'));
+  const lock = JSON.parse(read('hosted/lock.json')).files;
+  const files = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n').filter(PUBLIC);
+  const bad = [];
+  const seen = new Set();
+  for (const f of files) {
+    const text = read(f);
+    for (const m of text.matchAll(/\bsdk\/(\d+\.\d+\.\d+)\/([A-Za-z0-9.-]+\.m?js)((?:(?!\bsdk\/\d)[\s\S]){0,400}?(sha384-[A-Za-z0-9+/=]{64}))?/g)) {
+      seen.add(f);
+      const path = `sdk/${m[1]}/${m[2]}`;
+      if (newer(m[1], version)) bad.push(`${f}: ${path}, routerhouse.xyz serves ${version}`);
+      else if (m[4] && lock[path] && m[4] !== lock[path]) bad.push(`${f}: ${path} with another hash than hosted/lock.json`);
+    }
+  }
+  for (const f of ['README.md', 'integrations/wordpress/routerhouse-swap/routerhouse-swap.php', 'packages/create-routerhouse/templates/vite/scripts/get-sdk.mjs', 'examples/html-hosted/index.html']) assert.ok(seen.has(f), `${f}: no address found, the pattern is wrong`);
   assert.deepEqual(bad, []);
 });
