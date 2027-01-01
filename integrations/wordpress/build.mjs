@@ -1,18 +1,29 @@
-// Builds the WordPress plugin zip: copies the hosted widget (same bytes as routerhouse.xyz/sdk/<version>/) into the
-// plugin and writes a reproducible zip + SHA256SUMS into integrations/wordpress/dist/. Nothing is published.
+// Builds the WordPress plugin zip: puts the widget the plugin names (routerhouse.xyz/sdk/<version>/, checked against the
+// hash in the plugin) into the plugin and writes a reproducible zip + SHA256SUMS into integrations/wordpress/dist/. Nothing is published.
 //   npm run build && node integrations/wordpress/build.mjs
 import { createHash } from 'node:crypto';
 import { deflateRawSync, crc32 } from 'node:zlib';
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, statSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hostedFiles } from '../../tools/build-hosted.mjs';
+import { hostedFiles, sri } from '../../tools/build-hosted.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const plugin = join(here, 'routerhouse-swap');
-const w = (await hostedFiles()).find((f) => f.path.endsWith('/routerhouse-widget.js'));
+// The plugin names the version routerhouse.xyz serves (tools/hosted-pins.mjs). While this repo builds a newer one, the file
+// comes from that address; the hash decides, so other bytes never get into the zip.
+const php = readFileSync(join(plugin, 'routerhouse-swap.php'), 'utf8');
+const url = /ROUTERHOUSE_SWAP_HOSTED_URL = '([^']+)'/.exec(php)[1];
+const integrity = /ROUTERHOUSE_SWAP_INTEGRITY\s+= '([^']+)'/.exec(php)[1];
+let bytes = (await hostedFiles()).find((f) => url.endsWith('/' + f.path))?.bytes;
+if (!bytes) {
+  const r = await fetch(url, { signal: AbortSignal.timeout(30000) });
+  if (!r.ok) throw new Error(`${url} answered ${r.status}`);
+  bytes = Buffer.from(await r.arrayBuffer());
+}
+if (sri(bytes) !== integrity) throw new Error(`${url}: the plugin says ${integrity}, the file is ${sri(bytes)}`);
 mkdirSync(join(plugin, 'assets'), { recursive: true });
-writeFileSync(join(plugin, 'assets/routerhouse-widget.js'), w.bytes);
+writeFileSync(join(plugin, 'assets/routerhouse-widget.js'), bytes);
 
 const files = [];
 const walk = (d) => { for (const n of readdirSync(d).sort()) { const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else files.push(p); } };
