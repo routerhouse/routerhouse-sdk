@@ -59,8 +59,8 @@ export interface SolanaCheckInput {
   taker: string; inputMint: string; outputMint: string;
   /** What the person agreed to sell and the least they agreed to get, in raw units. */
   amount: string | bigint; minOutAmount: string | bigint;
-  /** The router fee the order states (order.gullyFee), and the site's own fee (order.platformFee) with the account it was asked for. */
-  routerFee?: { amount: string | bigint; mint?: string } | null;
+  /** The router fee the order states (order.gullyFee; with feeBps, the rate shown to the person, the fee may not be higher than it), and the site's own fee (order.platformFee) with the account it was asked for. */
+  routerFee?: { amount: string | bigint; mint?: string; feeBps?: number } | null;
   siteFee?: { amount: string | bigint; mint?: string; to: string } | null;
   /** The decimals the review counts with. Refused when the built-in ones, or the ones Solana itself checks in this transaction, say otherwise. */
   decimals?: { input?: number | null; output?: number | null };
@@ -130,7 +130,7 @@ export async function checkSolanaOrder(tx: Uint8Array, w: SolanaCheckInput): Pro
   // The wallet's own token accounts, and what each gained (worst case). An account counts as own only when its address
   // is derived here from the wallet, or when it is made and closed again inside this transaction.
   const own = new Map<string, string>(inAcc.map((a) => [a, w.inputMint])); const bal = new Map<string, bigint>();
-  let sol = 0n; let limit: bigint | null = null; let price: bigint | null = null; const decimals = new Map<string, number>(); const temp = new Map<string, bigint>(); const opened = new Map<string, string>();
+  let sol = 0n; let limit: bigint | null = null; let price: bigint | null = null; const decimals = new Map<string, number>(); const temp = new Map<string, bigint>(); const opened = new Map<string, string>(); const swapped = new Set<string | null | undefined>();
   const add = (a: string, v: bigint) => { const n = (bal.get(a) ?? 0n) + v; bal.set(a, n); if (n < 0n && !(own.get(a) === w.inputMint && n >= -BigInt(w.amount))) no('It spends more of a token than you agreed to.'); };
   const isOwn = (a: string | null | undefined): a is string => !!a && own.has(a);
   const same = (a: string | undefined, b: string) => (a ?? b) === b;
@@ -180,6 +180,7 @@ export async function checkSolanaOrder(tx: Uint8Array, w: SolanaCheckInput): Pro
         const src = l.in < 0 ? w.taker : at[l.in]; const dst = l.out < 0 ? w.taker : at[l.out];
         if (at[l.user] !== w.taker || !(l.in < 0 || isOwn(src)) || !(l.out < 0 || isOwn(dst))) { no('A swap step uses an account that is not yours.'); continue; }
         if (!venues.includes(l.venue)) venues.push(l.venue);
+        swapped.add(src); swapped.add(dst);
         if (l.in < 0) sol -= v; else add(src as string, -v);
         if (l.out < 0) sol += min; else add(dst as string, min);
       }
@@ -188,11 +189,18 @@ export async function checkSolanaOrder(tx: Uint8Array, w: SolanaCheckInput): Pro
   if (temp.size) no('It leaves an extra account open.');
   out.opens = [...new Set(opened.values())];
   if (out.opens.includes(WSOL) || [...bal].some(([a, v]) => v > 0n && own.get(a) === WSOL)) no('It leaves wrapped SOL in your wallet instead of SOL.');
+  if ([...opened.keys()].some((a) => !swapped.has(a))) no('It opens an account for a coin that is not in this swap. Each one holds a deposit of yours.');
   const priority = ((limit ?? 1_400_000n) * (price ?? 0n) + 999_999n) / 1_000_000n; // no limit named: Solana counts up to its most
   out.networkLamports += priority;
   if (priority > MAX_PRIORITY_LAMPORTS) no('The network fee is far higher than normal.');
   const gained = (mint: string) => { let s = mint === WSOL ? sol : 0n; for (const [a, v] of bal) if (own.get(a) === mint) s += v; return s; };
   out.spends = -gained(w.inputMint); out.getsAtLeast = gained(w.outputMint);
+  // the rate on the screen: of what is sold, or of what is paid out at least, whichever coin the fee is in
+  const bps = w.routerFee?.feeBps; const paid = out.routerFee;
+  if (paid && bps !== undefined) {
+    const of = paid.mint === w.inputMint ? BigInt(w.amount) : paid.mint === w.outputMint ? out.getsAtLeast + paid.amount + (out.siteFee?.mint === paid.mint ? out.siteFee.amount : 0n) : 0n;
+    if (!Number.isInteger(bps) || bps < 0 || paid.amount * 10_000n > BigInt(bps) * of) no('The router fee is higher than the rate you were shown.');
+  }
   for (const [side, mint, coin] of [['input', w.inputMint, 'sell'], ['output', w.outputMint, 'buy']] as const) {
     const real = DECIMALS[mint] ?? decimals.get(mint); const told = w.decimals?.[side]; out.decimalsProved[side] = real !== undefined;
     if (real !== undefined && told !== undefined && told !== null && told !== real) no(`The amount of the coin you ${coin} is counted with the wrong decimals.`);
