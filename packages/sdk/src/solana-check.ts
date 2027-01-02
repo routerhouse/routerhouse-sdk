@@ -130,7 +130,7 @@ export async function checkSolanaOrder(tx: Uint8Array, w: SolanaCheckInput): Pro
   // The wallet's own token accounts, and what each gained (worst case). An account counts as own only when its address
   // is derived here from the wallet, or when it is made and closed again inside this transaction.
   const own = new Map<string, string>(inAcc.map((a) => [a, w.inputMint])); const bal = new Map<string, bigint>();
-  let sol = 0n; let limit: bigint | null = null; let price: bigint | null = null; const decimals = new Map<string, number>(); const temp = new Map<string, bigint>(); const opened = new Map<string, string>(); const swapped = new Set<string | null | undefined>();
+  let sol = 0n; let limit: bigint | null = null; let price: bigint | null = null; const decimals = new Map<string, number>(); const temp = new Map<string, bigint>(); const opened = new Map<string, string>(); const swapped = new Set<string | null | undefined>(); const made = new Map<string, bigint>();
   const add = (a: string, v: bigint) => { const n = (bal.get(a) ?? 0n) + v; bal.set(a, n); if (n < 0n && !(own.get(a) === w.inputMint && n >= -BigInt(w.amount))) no('It spends more of a token than you agreed to.'); };
   const isOwn = (a: string | null | undefined): a is string => !!a && own.has(a);
   const same = (a: string | undefined, b: string) => (a ?? b) === b;
@@ -180,7 +180,7 @@ export async function checkSolanaOrder(tx: Uint8Array, w: SolanaCheckInput): Pro
         const src = l.in < 0 ? w.taker : at[l.in]; const dst = l.out < 0 ? w.taker : at[l.out];
         if (at[l.user] !== w.taker || !(l.in < 0 || isOwn(src)) || !(l.out < 0 || isOwn(dst))) { no('A swap step uses an account that is not yours.'); continue; }
         if (!venues.includes(l.venue)) venues.push(l.venue);
-        swapped.add(src); swapped.add(dst);
+        swapped.add(src); swapped.add(dst); const coin = l.out < 0 ? WSOL : own.get(dst as string) as string; made.set(coin, (made.get(coin) ?? 0n) + min);
         if (l.in < 0) sol -= v; else add(src as string, -v);
         if (l.out < 0) sol += min; else add(dst as string, min);
       }
@@ -195,10 +195,10 @@ export async function checkSolanaOrder(tx: Uint8Array, w: SolanaCheckInput): Pro
   if (priority > MAX_PRIORITY_LAMPORTS) no('The network fee is far higher than normal.');
   const gained = (mint: string) => { let s = mint === WSOL ? sol : 0n; for (const [a, v] of bal) if (own.get(a) === mint) s += v; return s; };
   out.spends = -gained(w.inputMint); out.getsAtLeast = gained(w.outputMint);
-  // the rate on the screen: of what is sold, or of what is paid out at least, whichever coin the fee is in
+  // the rate on the screen: of what is sold, or of what the swap steps pay out at least in the coin the fee is in (bought, or passed through)
   const bps = w.routerFee?.feeBps; const paid = out.routerFee;
   if (paid && bps !== undefined) {
-    const of = paid.mint === w.inputMint ? BigInt(w.amount) : paid.mint === w.outputMint ? out.getsAtLeast + paid.amount + (out.siteFee?.mint === paid.mint ? out.siteFee.amount : 0n) : 0n;
+    const of = paid.mint === w.inputMint ? BigInt(w.amount) : made.get(paid.mint) ?? 0n;
     if (!Number.isInteger(bps) || bps < 0 || paid.amount * 10_000n > BigInt(bps) * of) no('The router fee is higher than the rate you were shown.');
   }
   for (const [side, mint, coin] of [['input', w.inputMint, 'sell'], ['output', w.outputMint, 'buy']] as const) {
