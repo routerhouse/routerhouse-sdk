@@ -22,7 +22,7 @@ if (!chromium) { console.error('playwright-core not found (npm i -D playwright-c
 import { api, marks } from './demo-api-fixtures.mjs';
 import { liveCount } from './demos-gate.mjs';
 // A wallet that announces itself (EIP-6963), shares one address and declines every signature.
-const STUB = `(() => { const p = { request: async ({ method }) => { if (method === 'eth_requestAccounts' || method === 'eth_accounts') return ['0x00000000000000000000000000000000000000aa']; if (method === 'eth_chainId') return '0x2105'; if (method === 'wallet_switchEthereumChain') return null; throw Object.assign(new Error('User rejected the request'), { code: 4001 }); }, on() {} };
+const STUB = `(() => { const p = { request: async ({ method }) => { if (method === 'eth_requestAccounts' || method === 'eth_accounts') return ['0x00000000000000000000000000000000000000aa']; if (method === 'eth_chainId') return '0x2105'; if (method === 'wallet_switchEthereumChain') return null; if (/^(eth_sendTransaction|eth_signTransaction|wallet_sendCalls|eth_signTypedData.*|personal_sign|eth_sign)$/.test(method)) window.__asked = (window.__asked ?? 0) + 1; throw Object.assign(new Error('User rejected the request'), { code: 4001 }); }, on() {} };
   const announce = () => window.dispatchEvent(new CustomEvent('eip6963:announceProvider', { detail: Object.freeze({ info: { uuid: '1', name: 'Test Wallet', icon: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E', rdns: 'test.wallet' }, provider: p }) }));
   window.addEventListener('eip6963:requestProvider', announce); announce();
   // a Solana wallet (Wallet Standard) that shares one account and declines to sign
@@ -90,6 +90,7 @@ async function review(page, w, needs = ['Router fee', 'Demo fee', 'Network fee',
     await again.click();
   }
   await shows(END).catch(() => fail(w, 'declining in the wallet did not end in the plain "nothing was sent" state'));
+  if ((await asked()) - before > 1) fail(w, 'the wallet was asked more than once');
   await sheetOpen(page).locator('.sheet-h .ib').click();
 }
 
