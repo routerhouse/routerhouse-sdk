@@ -106,7 +106,7 @@ test('embed: lock, coin facts, site fee coming soon, curve note, buy button shee
     assert.equal(await w3.locator('[data-fact="price"]').textContent(), 'Unpriced');
     assert.match(await w3.locator('[data-fact="mcap"]').textContent(), /unpriced/);
     await w3.locator('[role="status"].err').waitFor();
-    assert.match(await w3.locator('[role="status"].err').textContent(), /launchpad curve/);
+    assert.match(await w3.locator('[role="status"].err').textContent(), /Its launchpad is not listed yet/);
     await p3.close();
     // <routerhouse-buy>: "Buy $MOON", opens the sheet with the pair locked, Escape closes it
     const p4 = await browser.newPage({ viewport: { width: 390, height: 900 } });

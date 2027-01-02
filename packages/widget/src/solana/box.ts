@@ -4,10 +4,11 @@
 // Built without shortened property names: wallets are called by their real field names here.
 import type { RouterHouse, SolanaOrder, SolanaQuote } from '@routerhouse/sdk';
 import { parseUnits } from '@routerhouse/sdk';
-import { executeSolanaOrder, checkSolanaOrder, solanaHeight, solanaStatus, tokenAccountOf, SOLANA_CHECKED_VENUES, type SolanaCheck } from '@routerhouse/sdk/solana';
+import { executeSolanaOrder, checkSolanaOrder, solanaHeight, solanaStatus, solanaDecimals, tokenAccountOf, SOLANA_CHECKED_VENUES, type SolanaCheck } from '@routerhouse/sdk/solana';
 import { routerHouseVenueMark } from '../marks.js';
 import { SOL_CSS } from './css.js';
 import { SOL, SOL_TOKENS, TOKEN_2022, amt, pc, short, isMint, solSiteFee, impactOf, simWords, errWords, saidNo, reviewMs, phoneLinks, IMPACT_ASK_BPS, type SolToken, type SolFee } from './logic.js';
+import { unclear } from './unclear.js';
 import { wallets, onWallets, connectWallet, watchWallet, walletIcon, type SolWallet } from './wallets.js';
 
 import type { CoinFacts } from '../facts.js';
@@ -15,7 +16,7 @@ import type { CoinFacts } from '../facts.js';
 type Kid = Node | string | null;
 /** What the element hands over (no name here may be one of the shortened private names in scripts/bundle.mjs). */
 export interface SolHost {
-  node: HTMLElement; api: RouterHouse;
+  node: HTMLElement; api(): RouterHouse;
   h<K extends keyof HTMLElementTagNameMap>(tag: K, props?: Record<string, unknown>, ...kids: Kid[]): HTMLElementTagNameMap[K];
   icon(name: string, size?: number): SVGSVGElement;
   mark(url: string | null | undefined, size: number): HTMLElement;
@@ -35,8 +36,10 @@ const EXPLORER = 'https://solscan.io/tx/';
 export function mountSolana(c: SolHost): SolPanel {
   const { h, node } = c; const at = (n: string) => node.getAttribute(n);
   const known = new Map<string, SolToken>(); const learn = (t: SolToken) => { known.set(t.mint, { ...known.get(t.mint), ...t }); };
+  /** Our own coins keep their name and their decimals, whatever a page or an API says. */
+  const sure = (t: SolToken): SolToken => { const o = SOL_TOKENS.find((x) => x.mint === t.mint); return { ...t, ...o, decimals: solanaDecimals(t.mint, t.decimals) as number }; };
   let q: SolanaQuote | null = null; let feeOff = ''; let wal: SolWallet | null = null; let acc: string | null = null; let unwatch = () => {};
-  let working = false; let quoteAc: AbortController | null = null; let wait: ReturnType<typeof setTimeout> | undefined; let stopped = false; let closeDlg: (() => void) | null = null; let agreed = 0;
+  let working = false; let quoteAc: AbortController | null = null; let wait: ReturnType<typeof setTimeout> | undefined; let stopped = false; let closeDlg: (() => void) | null = null; let agreed = 0; let blind = false;
   const card = h('div', { class: 'card', part: 'card', 'data-chain': 'solana' }); const sheet = h('div', { class: 'sheet', hidden: true, role: 'dialog', 'aria-modal': 'true' });
   const dlg = h('div', { class: 'dlg', hidden: true, role: 'dialog', 'aria-modal': 'true' });
   const box = h('div', { class: 'wallets', hidden: true }); const outEl = h('div', { class: 'out', 'aria-live': 'polite' }, '0.0');
@@ -49,10 +52,10 @@ export function mountSolana(c: SolHost): SolPanel {
   // ---------- reads ----------
   const read = async (path: string, init: RequestInit = {}): Promise<Record<string, any> | null> => {
     const key = at('api-key');
-    const r = await fetch(c.api.baseUrl.replace(/\/$/, '') + path, { ...init, headers: { accept: 'application/json', ...(key ? { 'x-api-key': key } : {}), ...(init.body ? { 'content-type': 'application/json' } : {}) } });
+    const r = await fetch(c.api().baseUrl.replace(/\/$/, '') + path, { ...init, headers: { accept: 'application/json', ...(key ? { 'x-api-key': key } : {}), ...(init.body ? { 'content-type': 'application/json' } : {}) } });
     return r.ok ? r.json() : null;
   };
-  const picture = (u: unknown): string | null => { const s = String(u ?? ''); if (at('logos') === 'off') return null; return s.startsWith('/v1/') ? c.api.baseUrl.replace(/\/$/, '') + s : /^https:\/\//.test(s) ? s : null; };
+  const picture = (u: unknown): string | null => { const s = String(u ?? ''); if (at('logos') === 'off') return null; return s.startsWith('/v1/') ? c.api().baseUrl.replace(/\/$/, '') + s : /^https:\/\//.test(s) ? s : null; };
   const markOf = (t: SolToken): string | null => (t.mint === SOL ? c.chainMark : picture(t.logo ?? `/v1/marks/solana/${t.mint}`));
   const asking = new Set<string>();
   const resolve = (mint: string) => {
@@ -63,7 +66,7 @@ export function mountSolana(c: SolHost): SolPanel {
       learn({ mint, symbol: f.symbol ?? short(mint), decimals: f.decimals, logo: f.logo, program: f.program }); draw(); ask();
     });
   };
-  const list = (): SolToken[] => { const m = new Map<string, SolToken>(); for (const t of [...SOL_TOKENS, ...c.moreTokens(), ...known.values()]) m.set(t.mint, { ...m.get(t.mint), ...t }); return [...m.values()]; };
+  const list = (): SolToken[] => { const m = new Map<string, SolToken>(); for (const t of [...SOL_TOKENS, ...c.moreTokens(), ...known.values()]) m.set(t.mint, sure({ ...m.get(t.mint), ...t })); return [...m.values()]; };
   /** The coin of `sell` / `buy`. Null while its decimals are being read: no quote until they are known. */
   const side = (n: 'sell' | 'buy'): { t: SolToken; ready: boolean } => {
     const v = at(n); const l = list(); const hit = v && l.find((t) => t.mint === v || t.symbol.toLowerCase() === v.toLowerCase());
@@ -94,7 +97,7 @@ export function mountSolana(c: SolHost): SolPanel {
       const ac = new AbortController(); quoteAc = ac; tell('Finding a route…', 'muted');
       try {
         const { p } = await ask4(raw);
-        const r = await c.api.quote({ chainId: 'solana', ...p }, ac.signal); if (ac.signal.aborted) return;
+        const r = await c.api().quote({ chainId: 'solana', ...p }, ac.signal); if (ac.signal.aborted) return;
         q = r; tell(''); paintQuote(); event('quote', r);
       } catch (e) {
         if (ac.signal.aborted) return;
@@ -164,11 +167,12 @@ export function mountSolana(c: SolHost): SolPanel {
   async function press() {
     if (!acc) { if (!box.hidden) { box.hidden = true; return; } box.hidden = false; wallets(); setTimeout(paintWallets, 60); paintWallets(); (box.querySelector('button,a') as HTMLElement | null)?.focus(); return; }
     if (!q || working || !wal) return; const raw = rawIn(); if (raw === null) return;
-    working = true; agreed = 0; paintGo(); let sent = ''; let unsure = false;
-    const s = side('sell').t; const b = side('buy').t; const wasOut = BigInt(q.outAmount); const me = acc;
+    if (unclear.get(acc)) { working = true; paintGo(); await waitOut(acc, 'Your last swap may still be on its way'); working = false; paintGo(); return; } // also one from another box, or from before a redraw
+    working = true; agreed = 0; paintGo(); let sent = ''; let unsure = false; blind = false;
+    const s = side('sell').t; const b = side('buy').t; const wasOut = BigInt(q.outAmount); const wasLeast = BigInt(q.otherAmountThreshold); const me = acc;
     /** True when the person has agreed to this loss; asks when they have not. A no ends the swap. */
     const agree = async (o: { priceImpactBps?: number | null; minOutAmount?: string; otherAmountThreshold?: string }): Promise<boolean> => {
-      const n = Number(o.priceImpactBps ?? 0); if (!(n >= IMPACT_ASK_BPS && n > agreed)) return true;
+      const n = impactOf(o as never).bps; if (n === null ? blind || priced(o) : !(n >= IMPACT_ASK_BPS && n > agreed)) return true;
       if (!await askImpact(n, raw, s, b, o.minOutAmount ?? o.otherAmountThreshold)) throw new Said('back', 'BACK'); return false;
     };
     try {
@@ -177,25 +181,27 @@ export function mountSolana(c: SolHost): SolPanel {
         try {
           // the wallet as the SDK sees it: from the moment it is opened, only a clear no means that nothing was sent
           const w = wal; const sign = w.features['solana:signAndSendTransaction']!;
-          const through = { name: w.name, get accounts() { return w.accounts; }, features: { 'solana:signAndSendTransaction': { signAndSendTransaction: (...x: Parameters<typeof sign.signAndSendTransaction>) => { handed = true; return sign.signAndSendTransaction(...x); } } } };
-          const api: RouterHouse = Object.create(c.api); // the same client; an order whose test run failed stops here with the chain's reason
-          api.order = (async (...x: Parameters<RouterHouse['order']>) => { const o = await c.api.order(...x) as unknown as SolanaOrder; if (o.simulation?.status === 'failed') throw new Said(o.simulation.text ?? simWords(null), 'SIMULATION_FAILED'); return o; }) as unknown as RouterHouse['order'];
+          const through = { name: w.name, get accounts() { return w.accounts; }, features: { 'solana:signAndSendTransaction': { signAndSendTransaction: (...x: Parameters<typeof sign.signAndSendTransaction>) => { handed = true; unclear.set(me, last); return sign.signAndSendTransaction(...x); } } } };
+          const api: RouterHouse = Object.create(c.api()); // the same client; an order whose test run failed stops here with the chain's reason
+          api.order = (async (...x: Parameters<RouterHouse['order']>) => { const o = await c.api().order(...x) as unknown as SolanaOrder; if (o.simulation?.status === 'failed') throw new Said(o.simulation.text ?? simWords(null), 'SIMULATION_FAILED'); return o; }) as unknown as RouterHouse['order'];
           const r = await executeSolanaOrder(api, through, { ...p, taker: me, simulate: true, referral: solRef(), ...(agreed ? { acceptPriceImpactBps: agreed } : {}) }, {
             onStep: async ({ order }) => {
               const fresh = Date.now(); last = order.lastValidBlockHeight ?? null; const least = String((order as { minOutAmount?: string }).minOutAmount ?? order.otherAmountThreshold);
               if (order.inputMint !== s.mint || order.outputMint !== b.mint || BigInt(order.inAmount) !== raw || (to && (order.platformFee?.feeBps !== f.bps))) throw new Said('The order is not the one you asked for, so it was not sent to your wallet.', 'UNSAFE_ORDER');
               if (!await agree(order)) throw new Said('old', 'NEW_PRICE'); // the yes took time: a new order, asked again only when it is worse
               const transaction = Uint8Array.from(atob(order.transaction as string), (x) => x.charCodeAt(0));
-              const ck = await checkSolanaOrder(transaction, { taker: me, inputMint: s.mint, outputMint: b.mint, amount: raw, minOutAmount: least, routerFee: order.gullyFee?.status === 'charged' ? order.gullyFee : null, siteFee: to && order.platformFee ? { ...order.platformFee, to } : null });
+              const ck = await checkSolanaOrder(transaction, { taker: me, inputMint: s.mint, outputMint: b.mint, amount: raw, minOutAmount: least, routerFee: order.gullyFee?.status === 'charged' ? order.gullyFee : null, siteFee: to && order.platformFee ? { ...order.platformFee, to } : null, decimals: { input: s.decimals, output: b.decimals } });
               if (!ck.ok) throw new Said(`This swap was not sent to your wallet: ${ck.problems[0]}`, 'UNSAFE_ORDER');
               await testRun(transaction, order);
-              await review(order, ck, raw, s, b, least, f, wasOut, fresh);
+              const unproved: string[] = []; // decimals neither built in nor checked by Solana in this order: read from the site's own node, or said as not checked
+              for (const [t, ok] of [[s, ck.decimalsProved.input], [b, ck.decimalsProved.output]] as const) if (!ok) { const n = await onChain(t.mint); if (n === null) unproved.push(t.symbol); else if (n !== t.decimals) throw new Said(`This swap was not sent to your wallet: the amount of ${t.symbol} is counted with the wrong decimals.`, 'UNSAFE_ORDER'); }
+              await review(order, ck, raw, s, b, least, f, wasOut, fresh, wasLeast, unproved);
               track(2);
             },
             options: { preflightCommitment: 'confirmed' } as never,
           });
-          sent = r.signature; track(3, sent); event('sent', { hash: sent, signature: sent, chainId: 'solana' }); await follow(sent, last);
-        } catch (e) { if (handed) { if (sent || saidNo(e)) throw e; unsure = true; await waitOut(last); return; }
+          sent = r.signature; track(3, sent); event('sent', { hash: sent, signature: sent, chainId: 'solana' }); await follow(sent, last, me, b.symbol);
+        } catch (e) { if (handed) { if (saidNo(e)) unclear.clear(me); if (sent || saidNo(e)) throw e; unsure = true; event('error', new Said('The wallet did not say whether the swap was sent.', 'MAYBE_SENT')); await waitOut(me); return; }
           const pi = e as { code?: string; details?: { priceImpactBps?: number; quote?: { minOutAmount?: string } } }; // the API may ask for the yes itself
           if (pi.code === 'PRICE_IMPACT_CONFIRM' && !await agree({ ...pi.details?.quote, priceImpactBps: pi.details?.priceImpactBps })) { again = true; continue; }
           if (['NEW_PRICE', 'ORDER_EXPIRED'].includes((e as Said).code) || noFeeAccount(e)) { again = true; continue; } throw e; }
@@ -205,10 +211,16 @@ export function mountSolana(c: SolHost): SolPanel {
       if (quiet) tell('Nothing was sent.', 'muted'); else { tell(errWords(e), 'err'); event('error', e); }
     } finally { working = false; paintGo(); if (!sent && !unsure) { const keep = [msg.className, msg.textContent] as const; ask(); tell(keep[1] ?? '', keep[0]); } }
   }
+  /** An independent price was compared with this order. */
+  const priced = (o: object) => ['ok', 'warn', 'refuse'].includes(String((o as { fairPrice?: { verdict?: string } | null }).fairPrice?.verdict));
   const solRef = (): string | undefined => { const r = at('referral-solana') ?? at('referral'); return isMint(r) ? r : undefined; };
 
   /** From 15 % the person has to say yes to the loss, in numbers, before anything else happens. */
-  async function askImpact(b0: number, raw: bigint, s: SolToken, b: SolToken, least?: string): Promise<boolean> {
+  async function askImpact(b0: number | null, raw: bigint, s: SolToken, b: SolToken, least?: string): Promise<boolean> {
+    if (b0 === null) {
+      const yes = h('button', { class: 'go', type: 'button', disabled: true }, 'Go on') as HTMLButtonElement; const tick = h('input', { type: 'checkbox', onchange: (e: Event) => { yes.disabled = !(e.target as HTMLInputElement).checked; } });
+      const ok = await question('The price could not be checked', [h('p', {}, `Nobody could say how far your trade moves the price, and there is no independent price for this pair.${least ? ` You would get at least ${amt(least, b.decimals)} ${b.symbol} for ${amt(raw, s.decimals)} ${s.symbol}.` : ''}`), h('label', { class: 'yes' }, tick, h('span', {}, 'I compared this price myself'))], yes, 'Go back'); shut(); if (ok) blind = true; return ok;
+    }
     const loss = Math.min(100, b0 / 100); const text = `${loss.toFixed(loss < 10 ? 2 : 1)}%`;
     const yes = h('button', { class: 'go', type: 'button', disabled: true }, 'Trade at this price') as HTMLButtonElement; const bar = h('i'); bar.style.setProperty('width', `${loss}%`);
     const tick = h('input', { type: 'checkbox', onchange: (e: Event) => { yes.disabled = !(e.target as HTMLInputElement).checked; } });
@@ -216,32 +228,35 @@ export function mountSolana(c: SolHost): SolPanel {
       h('label', { class: 'yes' }, tick, h('span', {}, `I accept losing about ${text}`))], yes, 'Go back'); shut(); if (ok) agreed = Math.min(10000, Math.ceil(b0) + 100); return ok;
   }
 
-  /** The wallet opened and then gave no clear answer: the swap may be on its way. No second swap until this one can no longer happen. */
-  async function waitOut(last: number | null): Promise<void> {
-    event('error', new Said('The wallet did not say whether the swap was sent.', 'MAYBE_SENT'));
-    const say = (title: string, text: string, done: boolean) => page(title, h('p', { role: 'status' }, text), h('div', { class: 'act' }, h('a', { href: `https://solscan.io/account/${acc ?? ''}`, target: '_blank', rel: 'noopener noreferrer' }, 'See your wallet on Solscan'), done ? h('button', { class: 'go', type: 'button', onclick: () => { shut(); ask(); } }, 'Done') : null));
-    tell(''); say('Your wallet did not answer', 'The swap may have been sent. Wait here: this page says when it can no longer happen.', false);
-    const from = Date.now(); let over = false;
-    while (!over && !stopped) {
-      await new Promise((r) => setTimeout(r, 3000));
-      over = last === null ? Date.now() - from > 120_000 : await solanaHeight(c.api).then((x) => x.blockHeight > last, () => false);
+  /** The wallet opened and then gave no clear answer: the swap may be on its way. No second swap of this wallet until this one can no longer happen. */
+  async function waitOut(who: string, title = 'Your wallet did not answer'): Promise<void> {
+    const say = (title: string, text: string, done: boolean) => page(title, h('p', { role: 'status' }, text), h('div', { class: 'act' }, h('a', { href: `https://solscan.io/account/${who}`, target: '_blank', rel: 'noopener noreferrer' }, 'See your wallet on Solscan'), done ? h('button', { class: 'go', type: 'button', onclick: () => { shut(); ask(); } }, 'Done') : null));
+    tell(''); say(title, 'The swap may have been sent. Wait here: this page says when it can no longer happen.', false);
+    for (let u = unclear.get(who); u && !stopped; u = unclear.get(who)) {
+      await new Promise((r) => setTimeout(r, 3000)); const { last, at: from } = u;
+      if (last === null ? Date.now() - from > 120_000 : await solanaHeight(c.api()).then((x) => x.blockHeight > last, () => false)) unclear.clear(who);
     }
     if (!stopped) say('Look before you swap again', 'This order can no longer start. If it was sent, it is already in your wallet: check your balance first.', true);
   }
 
   /** The test run on the chain's current state, signed by nobody: the site's own node when it names one, else the one in the order. No test, no wallet. */
+  async function onChain(mint: string): Promise<number | null> {
+    const v = await rpcAsk('getTokenSupply', [mint]) as { value?: { decimals?: unknown } } | null; const n = v?.value?.decimals; return Number.isInteger(n) ? n as number : null;
+  }
+  /** One question to the node the site names in solana-rpc; null without one, or without an answer. */
+  async function rpcAsk(method: string, params: unknown[]): Promise<unknown> {
+    const rpc = at('solana-rpc'); if (!rpc || !/^(https:\/\/|http:\/\/(127\.0\.0\.1|localhost)[:/])/.test(rpc)) return null;
+    try { return ((await (await fetch(rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })).json()) as { result?: unknown }).result ?? null; } catch { return null; }
+  }
   async function testRun(tx: Uint8Array, o: SolanaOrder): Promise<void> {
     const none = 'The test run of this swap gave no answer, so it was not sent to your wallet. Try again in a moment.';
-    const rpc = at('solana-rpc');
-    if (!rpc) { if (o.simulation?.status !== 'passed') throw new Said(none, 'SIMULATION_FAILED'); return; }
-    tell('Testing your swap…', 'muted'); const b64 = btoa(Array.from(tx, (x) => String.fromCharCode(x)).join('')); let v: { err?: unknown } | null | undefined;
-    try {
-      if (/^(https:\/\/|http:\/\/(127\.0\.0\.1|localhost)[:/])/.test(rpc)) v = ((await (await fetch(rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'simulateTransaction', params: [b64, { encoding: 'base64', sigVerify: false, replaceRecentBlockhash: true, commitment: 'confirmed' }] }) })).json()) as { result?: { value?: { err?: unknown } } }).result?.value;
-    } catch { v = null; }
+    if (!at('solana-rpc')) { if (o.simulation?.status !== 'passed') throw new Said(none, 'SIMULATION_FAILED'); return; }
+    tell('Testing your swap…', 'muted'); const b64 = btoa(Array.from(tx, (x) => String.fromCharCode(x)).join(''));
+    const v = ((await rpcAsk('simulateTransaction', [b64, { encoding: 'base64', sigVerify: false, replaceRecentBlockhash: true, commitment: 'confirmed' }])) as { value?: { err?: unknown } } | null)?.value;
     if (!v || !('err' in v)) throw new Said(none, 'SIMULATION_FAILED'); if (v.err) throw new Said(simWords(v.err), 'SIMULATION_FAILED');
   }
 
-  async function review(o: SolanaOrder, k: SolanaCheck, raw: bigint, s: SolToken, b: SolToken, least: string, f: SolFee, was: bigint, fresh: number): Promise<void> {
+  async function review(o: SolanaOrder, k: SolanaCheck, raw: bigint, s: SolToken, b: SolToken, least: string, f: SolFee, was: bigint, fresh: number, wasLeast: bigint, unproved: string[]): Promise<void> {
     const kv = h('dl', { class: 'kv' }); const row = (a: string, v: Kid, sub?: string | null, id?: string) => kv.append(h('div', { 'data-row': id }, h('dt', {}, a), h('dd', {}, v, sub ? h('small', {}, sub) : null)));
     const name = (m: string) => (m === s.mint ? s : m === b.mint ? b : null); const money = (x: { amount: bigint; mint: string }) => { const t = name(x.mint); return t ? `${amt(x.amount, t.decimals)} ${t.symbol}` : `${x.amount}`; };
     row('Goes to', `your own wallet ${short(acc as string)}`); row('Route', venueList(o)); const im = impactOf(o as never); row('Price impact', h('span', { class: im.level }, im.text));
@@ -249,12 +264,15 @@ export function mountSolana(c: SolHost): SolPanel {
     if (k.siteFee && f.to) row('Site fee', `${pc(f.bps)} · ${money(k.siteFee)}`, `to this site, ${short(f.to)}`, 'site-fee');
     const ref = solRef(); if (ref) row('Referral', 'costs you nothing extra', `part of the router fee, to ${short(ref)}`, 'referral');
     row('Network fee', `up to ${amt(k.networkLamports, 9, 6)} SOL`, null, 'network-fee');
+    const own = o.simulation?.depositLamports; if (k.opens.includes(b.mint) && own !== '0') row('Account deposit', own == null ? 'a small amount of SOL' : `${amt(own, 9)} SOL`, `Solana keeps it while your ${b.symbol} account is open; closing the account returns it`, 'account-deposit');
     const dep = BigInt(o.hopAccounts?.depositLamports ?? 0); if (dep > 0n) row('Deposit', `${amt(dep, 9)} SOL`, 'for token accounts this route opens; you can take it back', 'deposit');
     const ck = h('ul', { class: 'ck' }); const line = (cls: string, t: string) => ck.append(h('li', { class: cls }, c.icon(cls === 'ok' ? 'check' : 'x', 16), h('span', {}, t)));
     line('ok', 'Read step by step: it does only what is listed here.'); line('ok', 'Test run passed just now.');
     if (o.fairPrice?.verdict === 'warn') line('warn', o.fairPrice.text); if (o.fairPrice?.verdict === 'none' || !o.fairPrice) line('warn', 'No independent price for this pair: compare it before you sign.');
     for (const r of (o.safety?.risks ?? []).slice(0, 3)) line(r.level === 'risk' ? 'bad' : 'warn', r.text);
-    if (BigInt(o.outAmount) * 100n < was * 99n) line('warn', 'The price got worse since your quote. Look at the amount again.');
+    if (BigInt(o.outAmount) * 100n < was * 99n || BigInt(least) * 100n < wasLeast * 99n) line('warn', `You get less than your quote said: at least ${amt(least, b.decimals)} ${b.symbol}, it was ${amt(wasLeast, b.decimals)}.`);
+    if (im.bps === null) line('warn', 'How far this trade moves the price is not known.');
+    for (const n of unproved) line('warn', `The decimals of ${n} come from RouterHouse only. Compare the amount your wallet shows.`);
     const time = reviewMs(o.signWithinSeconds); const left = Math.max(0, time - (Date.now() - fresh)); const bar = h('i'); bar.style.setProperty('--t', `${left}ms`); let old = false;
     const yes = h('button', { class: 'go', type: 'button' }, `Swap in ${wal?.name ?? 'your wallet'}`) as HTMLButtonElement; const note = h('p', { class: 'muted', role: 'status' });
     const clock = setTimeout(() => { old = true; yes.textContent = 'Get a new price'; note.textContent = 'This price is too old to sign.'; }, left);
@@ -269,11 +287,12 @@ export function mountSolana(c: SolHost): SolPanel {
     page(end?.title ?? (n === 2 ? 'Waiting for your wallet' : 'Swap sent'), steps, end ? h('p', { role: 'status' }, end.text) : null,
       sig ? h('div', { class: 'act' }, h('a', { href: EXPLORER + sig, target: '_blank', rel: 'noopener noreferrer' }, 'See it on Solscan'), end ? h('button', { class: 'go', type: 'button', onclick: () => { shut(); ask(); } }, 'Done') : null) : null);
   }
-  async function follow(sig: string, last: number | null) {
+  async function follow(sig: string, last: number | null, who: string, coin: string) {
     const until = Date.now() + 120_000; tell('');
     while (Date.now() < until && !stopped) {
-      const v = await solanaStatus(c.api, sig, { lastValidBlockHeight: last }).catch(() => null);
-      if (v?.status === 'success') { const b = side('buy').t; track(4, sig, { cls: 'done', title: 'Swap done', text: `Your ${b.symbol} is in your wallet.` }); event('done', { signature: sig, chainId: 'solana', status: 'success' }); return; }
+      const v = await solanaStatus(c.api(), sig, { lastValidBlockHeight: last }).catch(() => null);
+      if (v && ['success', 'failed', 'expired'].includes(v.status)) unclear.clear(who);
+      if (v?.status === 'success') { track(4, sig, { cls: 'done', title: 'Swap done', text: `Your ${coin} is in your wallet.` }); event('done', { signature: sig, chainId: 'solana', status: 'success' }); return; }
       if (v?.status === 'failed') { track(4, sig, { cls: 'bad', title: 'The swap failed on Solana', text: 'Nothing was swapped. Only the network fee was paid.' }); event('done', { signature: sig, chainId: 'solana', status: 'failed' }); return; }
       if (v?.status === 'expired') { track(4, sig, { cls: 'bad', title: 'The swap did not go through', text: 'Its time ran out before Solana took it. Nothing was swapped; you can ask for a new price.' }); event('done', { signature: sig, chainId: 'solana', status: 'expired' }); return; }
       await new Promise((r) => setTimeout(r, 2000));
@@ -331,6 +350,7 @@ export function mountSolana(c: SolHost): SolPanel {
       h('div', { class: 'side' }, h('label', {}, 'You get (about)'), h('div', { class: 'row' }, outEl, coin('buy', b))),
       facts, feeRow, venues, box, who, go, msg, h('div', { class: 'note' }, 'Routed by RouterHouse. Your own wallet signs every step.'),
       h('a', { class: 'docs', href: 'https://docs.routerhouse.xyz/', target: '_blank', rel: 'noopener noreferrer' }, c.icon('book', 16), h('span', {}, 'RouterHouse docs'), c.icon('out', 14)), sheet, dlg);
+    if (!dlg.hidden) for (const k of Array.from(card.children)) if (k !== dlg) (k as HTMLElement).inert = true; // what lies under an open page stays out of reach
     paintFee(); paintGo(); coinFacts();
   }
   draw(); ask();
@@ -338,6 +358,7 @@ export function mountSolana(c: SolHost): SolPanel {
     card, css: SOL_CSS, sheet,
     changed(n) {
       if (n === 'amount') { const i = card.querySelector<HTMLInputElement>('input[data-amount]'); const v = at('amount') ?? ''; if (i && i.value !== v) i.value = v; ask(); return; }
+      if (n === 'facts') { cardOf = ''; c.coinCard(null); coinFacts(); return; }
       if (n === 'sell' || n === 'buy' || n === 'lock' || n === 'logos' || n === 'solana-rpc' || n.startsWith('fee') || n === 'api-key' || n === 'base-url' || n === 'tokens') { closeDlg?.(); draw(); if (n !== 'solana-rpc') ask(); }
     },
     stop() { stopped = true; clearTimeout(wait); quoteAc?.abort(); closeDlg?.(); offWallets(); unwatch(); },

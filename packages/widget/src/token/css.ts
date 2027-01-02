@@ -130,4 +130,7 @@ button.inf { position: relative; } button.inf::after { content: ""; position: ab
 /* no shift while the box loads (terminal): the pro chart's 620 px and the swap box with its quote details (checks + venues) have their room before they arrive */
 :host([layout="terminal"]) [data-pro] > .skeleton, :host([data-l="terminal"]) [data-pro] > .skeleton { height: 620px; }
 @container (min-width: 1100px) { .terminal .dock routerhouse-swap { display: block; min-height: 722px; } }
+/* only the closed buy bar sticks to the foot of the screen: an open one is taller than the screen and would lie over the chart */
+details.swapd.swapd[open] { position: static; }
+routerhouse-swap { max-width: none; }
 `;

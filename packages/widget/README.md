@@ -70,7 +70,7 @@ Or with npm: `npm install @routerhouse/widget`, then `import '@routerhouse/widge
 - Chains from the API (`/v1/chains`); tokens by symbol or any address.
 - `<routerhouse-buy>` and `lock="buy"` for a coin's own Buy button, themes (`@routerhouse/widget/theme`), Kit parts
   (`@routerhouse/widget/kit`).
-- About 15 KB gzip, no dependencies in the script bundle.
+- About 22 KB gzip, no dependencies in the script bundle.
 
 ## Guide
 
@@ -98,16 +98,31 @@ React: `import { RouterHouseSwap } from '@routerhouse/widget/react'`.
 | `share` | `off` | Hides the Share button (it shares a card link that opens the coin's swap page; chat apps show a preview). |
 | `fee-bps`, `fee-recipient` | | Your site fee, 1 to the chain's cap in bps, paid to `fee-recipient` in the same transaction. The box reads `/v1/chains`: where `integratorFees.open` is true (today Base, BNB Chain, Robinhood Chain) the fee is added to the quote and shown before you sign; on any other chain, above the cap, or with no 0x recipient it says why and is not sent. |
 | `referral` | | Your 0x wallet. 10 % of RouterHouse's own router fee on each swap made in the box is booked to it and paid with the developer payouts once they open (not open yet). The visitor pays nothing extra: quote, fee and transaction are the same without it. No share on Gully Core pools (no router fee) or on swaps from your own wallet. Anything that is not a 0x address is not sent. |
+| `referral-solana` | | The same on Solana: your Solana wallet |
+| `fee-recipient-solana` | | Your Solana wallet for the site fee. On Solana the fee of `fee-bps` is taken only when this is set (or `fee-recipient` itself is a Solana wallet) |
+| `solana-rpc` | | Your own Solana node (https). The box then test-runs each swap there too, and reads the decimals of coins it does not know by heart. Without it both come from RouterHouse, and the box says so. Visitors can read the address in your page: use a key limited to your domain |
 
 `sell` and `buy` also take any token address (symbol, decimals and logo are read from the API). React:
 `RouterHouseBuy` from `@routerhouse/widget/react`. A hosted page for chat apps and Telegram:
 `https://app.routerhouse.xyz/embed/swap/?chain=8453&buy=0x…&lock=buy`. The visual builder: `https://app.routerhouse.xyz/widget/`.
 
+### Solana
+
+```html
+<routerhouse-swap chain="solana" sell="SOL" buy="USDC" fee-bps="50" fee-recipient-solana="YourSolanaWallet"></routerhouse-swap>
+```
+
+From 0.4.7 the box swaps on Solana itself, in Phantom, Solflare, Backpack or any Wallet Standard wallet. It reads the transaction on its own, has
+it test-run, shows every fee and the least you get, and only then opens the wallet. When the wallet gives no clear answer, no second swap is
+offered until the first one can no longer happen.
+
+On a page that had the box before 0.4.7: a pinned version never changes, so nothing changes until you load 0.4.7. A box with `lock` or a token box stays on its chain. Your site fee and referral share are off on Solana until you set `fee-recipient-solana` and `referral-solana`; a 0x wallet cannot be paid there.
+
 On a site Oriden has not reviewed, the Oriden Wallet signs only a RouterHouse swap to the visitor's own account plus its
 exact approval (taker = recipient, approvals before the swap, Permit2 expiry at most 1 hour); the widget sends orders that
 way. It renders on the server without errors (`@routerhouse/widget/react` in Next.js) and defines the element in the browser.
-CSP: `connect-src https://api.routerhouse.xyz`.
-Outside venues pass through the fill router contract (https://docs.routerhouse.xyz/fees/). Script bundle about 15 KB gzip (0.2.0: 44 KB raw). Colours are the RouterHouse
+CSP: `connect-src https://api.routerhouse.xyz` (and the host of `solana-rpc`, if you set it).
+Outside venues pass through the fill router contract (https://docs.routerhouse.xyz/fees/). Script bundle about 22 KB gzip; a box on Solana loads one more file of about 20 KB. Colours are the RouterHouse
 kit tokens.
 
 ## Themes (`@routerhouse/widget/theme`)

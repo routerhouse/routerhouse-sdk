@@ -20,7 +20,7 @@ export function standIn(opts = {}) {
       seen.push({ method: req.method, path: u.pathname, query: Object.fromEntries(u.searchParams), body });
       const j = (code, b) => { res.writeHead(code, { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS' }); res.end(JSON.stringify(b)); };
       if (req.method === 'OPTIONS') return j(204, {});
-      const early = opts.first?.(u, req, res, j); if (early) return undefined;
+      const early = opts.first?.(u, req, res, j, body); if (early) return undefined;
       const P = u.pathname;
       if (P === '/v1/chains') return j(200, REC.chains);
       if (P === '/v1/chains/solana/venues/deep/markets') return j(200, REC.deep);

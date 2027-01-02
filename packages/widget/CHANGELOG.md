@@ -6,7 +6,9 @@
 - Version follows `@routerhouse/sdk` 0.4.7. 0.4.6 was only hosted on routerhouse.xyz, not published on npm.
 - Swap box and token box: `chain="solana"` swaps in the box, in Phantom, Solflare, Backpack or any Wallet Standard wallet. The box reads the transaction, has it test-run, shows every fee and the least you get, and only then opens the wallet. The Solana part is a file of its own, loaded only on Solana.
 - When the wallet gives no clear answer the box does not offer a second swap until the first one can no longer happen.
-- New attributes: `fee-recipient-solana` (your Solana wallet for the site fee), `solana-rpc` (your own node for the test run). New event: `routerhouse:done`.
+- New attributes: `fee-recipient-solana` (your Solana wallet for the site fee), `solana-rpc` (your own node for the test run and for the decimals of coins the box does not know). New event: `routerhouse:done`. Your site fee and referral share are off on Solana until `fee-recipient-solana` and `referral-solana` are set.
+- Token box: new prices and trades no longer rebuild the swap box. A typed amount, a connected wallet and a swap without an answer stay. The open buy part no longer lies over the chart.
+- Swap box on Solana: the built-in decimals of well-known coins win over any other source; a minimum below the quote, a price that could not be checked and the deposit for a new coin account are said before you sign.
 
 ## 0.4.6
 

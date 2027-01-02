@@ -24,7 +24,9 @@ Charts, Apache-2.0) loads from the same folder when the box is on screen.
 | `sell`, `amount` | `ETH`, empty | Pay token and amount the swap box starts with |
 | `fee-bps`, `fee-recipient` | | Your fee. Sent only where `GET /v1/chains` says `integratorFees.open` (Base, BNB Chain, Robinhood Chain, Solana today) and the value is within `maxBps`; otherwise the box says why and sends nothing |
 | `referral` | | Your 0x wallet. 10 % of RouterHouse's own router fee on swaps in the box, and on the "Open in the RouterHouse app" link, is booked to it and paid with the developer payouts once they open (not open yet). The visitor pays nothing extra |
-| `referral-solana` | | The same for a Solana token: your Solana wallet, carried on the app link (Solana swaps are signed in the app). Without it nothing is sent for Solana and no share is booked there |
+| `referral-solana` | | The same for a Solana token: your Solana wallet, sent with the swaps made in the box and on the app link. Without it nothing is sent for Solana and no share is booked there |
+| `fee-recipient-solana` | | Your Solana wallet for the site fee. On Solana the fee of `fee-bps` is taken only when this is set (or `fee-recipient` itself is a Solana wallet) |
+| `solana-rpc` | | Your own Solana node (https). The box then test-runs each swap there too, and reads the decimals of coins it does not know by heart. Without it both come from RouterHouse, and the box says so. Visitors can read the address in your page: use a key limited to your domain |
 | `swap` | closed (card) | `open` starts the Card with the swap box expanded |
 | `api-key`, `base-url` | | As the swap widget |
 
@@ -45,14 +47,18 @@ as a stepped line, not as dots. Unknown token, no market and API down each have 
 
 The box never signs. The swap box is `<routerhouse-swap>`: the wallet the visitor picks signs, after a simulation and the fair-price check.
 
+## Solana
+
+From 0.4.7 a Solana coin is bought in the box itself. On a page that had the box before 0.4.7: a pinned version never changes, so nothing changes until you load 0.4.7. A box with `lock` or a token box stays on its chain. Your site fee and referral share are off on Solana until you set `fee-recipient-solana` and `referral-solana`; a 0x wallet cannot be paid there.
+
 ## Launchpad kit: add it to your token pages
 
 1. Put the script tag once in the page head and `<routerhouse-token chain="..." token="...">` where the token page goes.
-2. Add `fee-bps` and `fee-recipient` for your fee, `referral` (0x) and `referral-solana` for the wallets that get your referral share.
+2. Add `fee-bps` and `fee-recipient` for your fee (`fee-recipient-solana` on Solana), `referral` (0x) and `referral-solana` for the wallets that get your referral share.
 3. React: `import '@routerhouse/widget/token'` and render `<routerhouse-token ... />` (Vue: mark it as a custom element in the compiler options). WordPress: a "Custom HTML" block with the two lines above. No script allowed on the page: use the token link page (`https://app.routerhouse.xyz/t/<chain>/<address>/`).
-4. Strict Content-Security-Policy: `script-src` the host of the script, `connect-src https://api.routerhouse.xyz`, `img-src https://routerhouse.xyz https:`. No inline script, no inline style, no third-party CDN.
+4. Strict Content-Security-Policy: `script-src` the host of the script, `connect-src https://api.routerhouse.xyz` (and the host of `solana-rpc`, if you set it), `img-src https://routerhouse.xyz https://api.routerhouse.xyz https:`. No inline script, no inline style, no third-party CDN.
 
-Size: the script is 32.3 kB gzip (it includes the swap box); the chart chunk is 60.4 kB gzip and loads only when the box is on screen.
+Size: the script is 31.3 kB gzip (it includes the swap box); on Solana one more file of about 20 kB loads; the chart chunk is 60.4 kB gzip and loads only when the box is on screen.
 Budgets are tested (`packages/widget/test/token-coverage.test.mjs`).
 
 Not built yet (see `packages/widget/TOKEN-BOX-COVERAGE.md`): the Pro chart (indicators, drawing tools), languages, the USD fee breakdown, price alerts, and the 3D liquidity view, which needs liquidity-by-price from the API.

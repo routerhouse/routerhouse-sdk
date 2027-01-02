@@ -136,13 +136,17 @@ export class RouterHouseSwapElement extends Base {
   /** The Solana side of the box (its own module, loaded the first time a box is on Solana). */
   private panel: SolPanel | null = null;
   private solMax = 1000;
+  private loading: object | null = null;
 
   constructor() {
     super();
     this.root = this.attachShadow({ mode: 'open' });
   }
 
+  /** Moved on the page (taken out and put back at once, as a redraw around it does), the box stays as it is: amount, wallet, open review, running swap. */
+  private live = false;
   connectedCallback() {
+    if (this.live) return; this.live = true;
     this.connect();
     this.loadChains();
     if (this.sol) { this.openSolana(); return; }
@@ -161,11 +165,11 @@ export class RouterHouseSwapElement extends Base {
       if (this.ui && !this.sol) { this.render(); this.ask(); }
     }).catch(() => { /* keep the built-in list */ });
   }
-  disconnectedCallback() { this.ac?.abort(); clearTimeout(this.timer); this.closeSolana(); }
+  disconnectedCallback() { queueMicrotask(() => { if (this.isConnected || !this.live) return; this.live = false; this.ac?.abort(); clearTimeout(this.timer); this.closeSolana(); }); }
   attributeChangedCallback(name: string) {
     if (!this.ui) return;
     if (name === 'api-key' || name === 'base-url') { this.connect(); this.loadChains(); }
-    if (this.sol) { if (!this.panel || /^(chain|api-key|base-url|facts)$/.test(name)) { clearTimeout(this.timer); this.ac?.abort(); this.openSolana(); } else this.panel.changed(name); return; }
+    if (this.sol) { if (!this.panel || name === 'chain') { clearTimeout(this.timer); this.ac?.abort(); this.openSolana(); } else this.panel.changed(name); return; }
     this.closeSolana();
     if (/^(fee|share|facts)/.test(name)) { this.render(); this.loadFacts(); return; }
     if (name === 'amount') {
@@ -185,12 +189,12 @@ export class RouterHouseSwapElement extends Base {
     const shell = el('div', { class: 'sheet', hidden: true, role: 'dialog', 'aria-modal': 'true' });
     const wait = el('div', { class: 'card', part: 'card' }, el('div', { class: 'top' }, el('div', { class: 'brand' }, 'Swap'), this.chainButton()), el('div', { class: 'side solwait', role: 'status' }, 'Loading Solana…'), shell);
     this.ui = { sheet: shell }; this.paint(wait);
-    const mine = this.client;
+    const mine = this.loading = {};
     loadSolana().then((m) => {
-      if (!this.sol || !this.isConnected || this.panel || this.client !== mine) return;
+      if (!this.sol || !this.isConnected || this.panel || this.loading !== mine) return;
       const coin = el('div', { class: 'coinbox', hidden: true });
       const p = m.mountSolana({
-        node: this, api: this.client, h: el as never, icon, mark, coin, chainMark: routerHouseChainMark('solana'), chainButton: () => this.chainButton(),
+        node: this, api: () => this.client, h: el as never, icon, mark, coin, chainMark: routerHouseChainMark('solana'), chainButton: () => this.chainButton(),
         phoneMarks: loadMarks, maxFeeBps: () => this.solMax, moreTokens: () => (this.tokens as Record<string, never>).solana ?? [],
         coinCard: (f) => { this.ui.coin = coin; this.facts = f; this.paintFacts(); if (f) this.emit('facts', f); },
       });
@@ -323,6 +327,7 @@ export class RouterHouseSwapElement extends Base {
     const coin = el('div', { class: 'coinbox', hidden: true });
     const flip = el('button', { class: 'flip', type: 'button', hidden: lock !== null, 'aria-label': 'Swap sell and buy', onclick: () => { this.setAttribute('sell', buy.address); this.setAttribute('buy', sell.address); } }, icon('flip', 16));
     const sheetBox = el('div', { class: 'sheet', hidden: true, role: 'dialog', 'aria-modal': 'true' });
+    const was = this.ui?.msg; if (was && this.busy) { msg.className = was.className; msg.textContent = was.textContent; } // a running swap keeps its words through a redraw
     this.ui = { amount, out, facts, venues, msg, go, wallets, coin, sheet: sheetBox };
     const card = el('div', { class: 'card', part: 'card' },
       el('div', { class: 'top' }, el('div', { class: 'brand' }, lock ? `Buy $${buy.symbol}` : 'Swap'), this.chainButton()),

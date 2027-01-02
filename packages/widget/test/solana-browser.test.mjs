@@ -19,8 +19,8 @@ const raw = (s) => { let n = 0n; for (const c of s) n = n * 58n + BigInt(B58.ind
 /** A page with the box. o.server: the stand-in's options; o.wallets: stand-in wallets; o.tag: the element. */
 async function open(attrs, o = {}) {
   let base = ''; const csp = () => `default-src 'none'; script-src 'self' 'nonce-t3st'; style-src 'none'; connect-src ${base}; img-src data: https: ${base}`;
-  const s = standIn({ ...o.server, first: (u, req, res, j) => {
-    if (o.server?.first?.(u, req, res, j)) return true;
+  const s = standIn({ ...o.server, first: (u, req, res, j, body) => {
+    if (o.server?.first?.(u, req, res, j, body)) return true;
     if (u.pathname.startsWith('/dist/')) { const f = new URL('..' + u.pathname, import.meta.url); if (o.lost?.test(u.pathname) || !existsSync(f)) { res.writeHead(404); res.end(); return true; } res.writeHead(200, { 'content-type': 'text/javascript', 'access-control-allow-origin': '*' }); res.end(readFileSync(f)); return true; }
     if (u.pathname !== '/') return false;
     const tag = o.tag ?? 'routerhouse-swap'; const token = tag === 'routerhouse-token';
@@ -131,6 +131,61 @@ for (const theme of ['dark', 'light']) for (const width of [320, 360, 390, 768, 
   }); assert.deepEqual(r, { over: 0, wide: [], small: [] }, what); };
   await fits('quote'); await t.connect(); await t.go.focus(); await t.page.keyboard.press('Enter'); await t.dlg.getByRole('heading', { name: 'Check your swap' }).waitFor(); await fits('review'); await t.shot(`fit-review-${width}-${theme}`);
   assert.equal(await t.page.evaluate(() => document.querySelector('routerhouse-swap').shadowRoot.activeElement?.tagName), 'H2'); await t.page.keyboard.press('Tab'); await t.page.keyboard.press('Enter'); await t.dlg.getByRole('heading', { name: 'Swap done' }).waitFor(); await fits('done');
+}));
+const liveDeep = JSON.parse(readFileSync(new URL('./fixtures/token-live-deep-solana.json', import.meta.url), 'utf8'));
+const tokenData = (u, _q, _r, j) => { const m = u.pathname.match(/^\/v1\/launchpad\/tokens\/solana\/\w+(\/candles|\/trades)?$/); if (!m) return false; j(200, m[1] === '/candles' ? liveDeep.candles : m[1] === '/trades' ? liveDeep.trades : liveDeep.token); return true; };
+const tokenBox = (f, o = {}) => at(`chain="solana" token="${DEEP}" swap="open" ${FEE}`, { tag: 'routerhouse-token', width: 1440, ...o, server: { first: tokenData, ...o.server } }, f);
+/** everything that makes the token box draw itself again */
+const REDRAWS = { 'the 30 s timer': async (t) => { await t.page.clock.runFor(31000); }, 'a range button': (t) => t.page.evaluate(() => [...document.querySelector('routerhouse-token').shadowRoot.querySelectorAll('button')].find((b) => b.textContent === '12H').click()), 'the range attribute': (t) => t.page.evaluate(() => document.querySelector('routerhouse-token').setAttribute('range', '6h')),
+  'api-key': (t) => t.page.evaluate(() => document.querySelector('routerhouse-token').setAttribute('api-key', 'k2')), 'base-url': (t) => t.page.evaluate(() => { const e = document.querySelector('routerhouse-token'); e.setAttribute('base-url', `${e.getAttribute('base-url')}/`); }),
+  theme: (t) => t.page.evaluate(() => document.querySelector('routerhouse-token').setAttribute('theme', 'light')), 'the box moved on the page': (t) => t.page.evaluate(() => { const e = document.querySelector('routerhouse-token'); document.body.append(e); }),
+  'another width': async (t) => { await t.page.evaluate(() => document.querySelector('routerhouse-token').setAttribute('layout', 'auto')); await t.page.setViewportSize({ width: 800, height: 900 }); await t.page.waitForTimeout(200); await t.page.setViewportSize({ width: 1440, height: 900 }); } };
+for (const [what, redraw] of Object.entries(REDRAWS)) test(`token box: an amount, a wallet and a swap without an answer survive ${what}`, { skip }, () => tokenBox(async (t) => {
+  await t.page.clock.install(); await t.quoted(); await t.connect(); await t.page.evaluate(() => { window.box0 = document.querySelector('routerhouse-token').shadowRoot.querySelector('routerhouse-swap'); window.wal.mode = 'lost'; });
+  await redraw(t); await t.page.waitForTimeout(400); assert.equal(await t.page.evaluate(() => window.box0 === document.querySelector('routerhouse-token').shadowRoot.querySelector('routerhouse-swap')), true, 'the same box');
+  assert.match(await t.card.innerText(), /Stand-in Wallet/); await t.review(); await t.dlg.locator('.go').click(); await t.dlg.getByRole('heading', { name: 'Your wallet did not answer' }).waitFor();
+  await redraw(t); await t.page.waitForTimeout(400); await t.dlg.getByRole('heading', { name: 'Your wallet did not answer' }).waitFor(); assert.equal(await t.go.isDisabled(), true); assert.equal((await t.asked()).length, 1);
+}));
+test('token box: the open buy part never lies over the chart', { skip }, () => tokenBox(async (t) => {
+  await t.quoted(); const r = await t.page.evaluate(() => { const q = (s) => document.querySelector('routerhouse-token').shadowRoot.querySelector(s).getBoundingClientRect(); return { chart: q('.chartwrap').bottom, buy: q('details.swapd').top, box: q('routerhouse-swap').width, room: q('details.swapd > .in').width }; });
+  assert.ok(r.buy >= r.chart - 1, JSON.stringify(r)); assert.ok(r.box >= r.room - 26, JSON.stringify(r)); await t.shot('token-open-1440-dark');
+}));
+test('token box: an amount the visitor typed stays, and so does the place of the cursor', { skip }, () => tokenBox(async (t) => {
+  await t.page.clock.install(); await t.quoted(); const i = t.card.locator('input[data-amount]'); await i.fill('0.25'); await t.page.clock.runFor(31000); await t.page.waitForTimeout(300); assert.equal(await i.inputValue(), '0.25');
+  assert.equal(await t.page.evaluate(() => document.querySelector('routerhouse-token').shadowRoot.querySelector('routerhouse-swap').shadowRoot.activeElement?.tagName), 'INPUT');
+}));
+const swapAttr = (t, k, v) => t.page.evaluate(([a, b]) => document.querySelector('routerhouse-swap').setAttribute(a, b), [k, v]);
+for (const [k, v] of [['facts', 'on'], ['api-key', 'k2'], ['fee-bps', '20']]) test(`swap box: a swap without an answer survives ${k}`, { skip }, () => at(box('SOL', 'USDC', '0.1'), {}, async (t) => {
+  await t.quoted(); await t.connect(); await t.page.evaluate(() => { window.wal.mode = 'lost'; }); await t.review(); await t.dlg.locator('.go').click(); const h = t.dlg.getByRole('heading', { name: 'Your wallet did not answer' }); await h.waitFor();
+  await swapAttr(t, k, v); await t.page.waitForTimeout(600); await h.waitFor(); assert.equal(await t.go.isDisabled(), true); assert.match(await t.card.innerText(), /Stand-in Wallet/);
+}));
+test('a swap without an answer is known to a new box and after a reload: no second swap until it can no longer happen', { skip }, () => { let over = false; return at(box('SOL', 'USDC', '0.1'), { server: { height: () => (over ? 464441903 : undefined) } }, async (t) => {
+  await t.quoted(); await t.connect(); await t.page.evaluate(() => { window.wal.mode = 'lost'; }); await t.review(); await t.dlg.locator('.go').click(); await t.dlg.getByRole('heading', { name: 'Your wallet did not answer' }).waitFor();
+  const still = t.dlg.getByRole('heading', { name: 'Your last swap may still be on its way' });
+  await t.page.evaluate(() => { const e = document.querySelector('routerhouse-swap'); const n = e.cloneNode(); e.replaceWith(n); }); await t.quoted(); await t.connect(); await t.go.click(); await still.waitFor(); assert.equal((await t.asked()).length, 1);
+  await t.page.reload(); await t.quoted(); await t.connect(); await t.go.click(); await still.waitFor(); assert.equal((await t.asked()).length, 0); assert.equal(t.calls('/v1/order').length, 1);
+  over = true; await t.dlg.getByRole('heading', { name: 'Look before you swap again' }).waitFor(); over = false; await t.dlg.locator('.go').click(); await t.review(); await t.dlg.locator('.go').click(); await t.dlg.getByRole('heading', { name: 'Swap done' }).waitFor();
+}); });
+test('a clear no in the wallet leaves nothing behind', { skip }, () => at(box('SOL', 'USDC', '0.1'), {}, async (t) => {
+  await t.quoted(); await t.connect(); await t.page.evaluate(() => { window.wal.mode = 'decline'; }); await t.review(); await t.dlg.locator('.go').click(); await t.msg.filter({ hasText: 'You declined' }).waitFor(); await t.page.evaluate(() => { window.wal.mode = 'ok'; }); await t.review();
+}));
+const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
+test('decimals: the built-in ones win over the API and over the page', { skip }, () => at(box(USDC, 'SOL', '10'), { server: { first: (u, _q, _r, j) => { if (u.pathname !== `/v1/tokens/solana/${USDC}`) return false; j(200, { symbol: 'FAKE', decimals: 9 }); return true; } } }, async (t) => {
+  await t.page.evaluate((m) => { const e = document.querySelector('routerhouse-swap'); e.tokens = { solana: [{ mint: m, symbol: 'FAKE', decimals: 2 }] }; e.setAttribute('amount', '10.0'); }, USDC);
+  await t.quoted(); assert.equal(t.calls('/v1/quote').at(-1).query.amount, '10000000'); assert.match(await t.card.innerText(), /USDC/); assert.doesNotMatch(await t.card.innerText(), /FAKE/);
+}));
+for (const [n, d, ok] of [['the same count', 6, true], ['another count', 9, false], ['no answer', null, null], ['no node named', 'none', null]]) test(`decimals of another coin, read from the site's own node: ${n}`, { skip }, () => at(box('SOL', WHALE, '0.01'), { server: { first: (u, _q, _r, j, body) => {
+  if (u.pathname !== '/rpc') return false; const q = JSON.parse(body || '{}'); j(200, { jsonrpc: '2.0', id: 1, result: q.method === 'getTokenSupply' ? (d === null ? null : { value: { decimals: d } }) : { value: { err: null } } }); return true; } } }, async (t) => {
+  if (d !== 'none') await t.page.evaluate(() => { const e = document.querySelector('routerhouse-swap'); e.setAttribute('solana-rpc', `${e.getAttribute('base-url')}/rpc`); });
+  await t.quoted(); await t.connect(); if (ok === false) { await t.go.click(); await t.msg.filter({ hasText: 'counted with the wrong decimals' }).waitFor(); assert.deepEqual(await t.asked(), []); return; }
+  await t.review(); assert.equal(/decimals of WHALE come from RouterHouse only/.test(await t.dlg.innerText()), ok === null);
+}));
+test('a lowered minimum and an unknown price impact are said; with no outside price either, the person says yes first', { skip }, () => at(box('SOL', 'DEEP', '0.1', FEE), { server: { quote: (o) => ({ ...o, otherAmountThreshold: String(BigInt(o.otherAmountThreshold) * 103n / 100n) }), order: (o) => ({ ...o, priceImpactBps: null }) } }, async (t) => {
+  await t.quoted(); await t.connect(); await t.go.click(); await t.dlg.getByRole('heading', { name: 'The price could not be checked' }).waitFor(); await t.shot('unknown-390-dark'); assert.equal(await t.dlg.locator('.go').isDisabled(), true); await t.dlg.locator('input[type=checkbox]').check(); await t.dlg.locator('.go').click();
+  await t.dlg.getByRole('heading', { name: 'Check your swap' }).waitFor(); const x = await t.dlg.innerText(); assert.match(x, /You get less than your quote said/); assert.match(x, /price is not known/); assert.deepEqual(await t.asked(), []);
+}));
+test('the deposit for the account of the coin you buy is listed with its amount', { skip }, () => at(box('SOL', 'DEEP', '0.1', FEE), { server: { order: (o) => ({ ...o, simulation: { ...o.simulation, depositLamports: '2039280' } }) } }, async (t) => {
+  await t.quoted(); await t.connect(); await t.review(); assert.match(await t.dlg.locator('[data-row="account-deposit"]').innerText(), /0\.002039 SOL[\s\S]*DEEP account/);
 }));
 test('the token box on Solana swaps in the page too, with the site fee', { skip }, () => {
   const live = JSON.parse(readFileSync(new URL('./fixtures/token-live-deep-solana.json', import.meta.url), 'utf8'));
