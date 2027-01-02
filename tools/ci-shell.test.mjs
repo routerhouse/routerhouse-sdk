@@ -8,7 +8,7 @@ const dir = new URL('../.github/workflows/', import.meta.url);
 test('a failing command in a pipe fails its step, in every workflow', () => {
   const files = readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)); assert.ok(files.length >= 4);
   for (const f of files) {
-    const s = readFileSync(new URL(f, dir), 'utf8');
+    const s = readFileSync(new URL(f, dir), 'utf8').replace(/^\s*#.*$/gm, '');
     assert.match(s, /^defaults: \{ run: \{ shell: bash \} \}$/m, `${f}: needs "defaults: { run: { shell: bash } }"`);
     assert.deepEqual([...s.matchAll(/^.*(?:\bshell: (?!bash \})|set \+o pipefail|continue-on-error: true).*$/gm)].map((m) => m[0]), [], f);
   }
