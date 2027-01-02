@@ -92,5 +92,7 @@ for (const [n, k] of [['sol-usdc', 1], ['usdc-sol', 1], ['sol-usdc', 3], ['hop',
 const rate = (n, over) => ({ routerFee: { ...fx.orders[n].gullyFee, ...over } });
 bad('the fee is above the rate it is shown with, paid from the coin that is sold', 'usdc-sol', same, rate('usdc-sol', { feeBps: 14 }), /higher than the rate/);
 bad('the fee is above the rate it is shown with, paid from the coin that is bought', 'c-sell-deep', same, rate('c-sell-deep', { feeBps: 14 }), /higher than the rate/);
+bad('the fee is above the rate it is shown with, paid from a coin the route passes through', 'coin-coin', same, rate('coin-coin', { feeBps: 14 }), /higher than the rate/);
+bad('the fee is paid in a coin no step of this swap pays out', 'coin-coin', same, rate('coin-coin', { mint: THIEF }), /not in the review/);
 bad('a fee rate that is no number', 'usdc-sol', same, rate('usdc-sol', { feeBps: '15' }), /higher than the rate/);
 bad('a fee rate of 0 and a fee', 'sol-usdc', same, rate('sol-usdc', { feeBps: 0 }), /higher than the rate/);
