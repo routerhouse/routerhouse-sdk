@@ -23,30 +23,30 @@ const TABLES: Record<string, Record<number, string>> = {
 /** One swap instruction: where the wallet, its input account and its output account sit (-1 = the wallet's own SOL), how many
  *  accounts the program needs, and what the whole of its data must look like: step name, amount in, least out, and nothing
  *  that is not accounted for. Programs use the same first 24 bytes for other trades, so the rest decides what they mean. */
-interface Layout { venue: string; user: number; in: number; out: number; n: number; data: (d: Uint8Array) => boolean }
-const size = (n: number) => (d: Uint8Array) => d.length === n;
+interface Layout { venue: string; user: number; in: number; out: number; n: number; data: number | ((d: Uint8Array) => boolean) }
+const fits = (l: Layout, d: Uint8Array) => (typeof l.data === 'number' ? d.length === l.data : l.data(d));
 /** Raydium CLMM swap_v2: no price limit, and the last byte 1 = the first amount is what is sold. 0 would mean "buy exactly this, pay up to that". */
 const clmm = (d: Uint8Array) => d.length === 41 && d[40] === 1 && d.subarray(24, 40).every((x) => x === 0);
 /** Meteora DLMM swap2: a list of extra accounts follows; RouterHouse only routes coins without a transfer hook, so each is empty. */
 const dlmm = (d: Uint8Array) => { const n = d.length >= 28 ? Number(num(d, 24, 4)) : 9; return n <= 2 && d.length === 28 + 2 * n && Array.from({ length: n }, (_, k) => d[29 + 2 * k]).every((x) => x === 0); };
-// written out, not spread: a bundler keeps a spread even on a page that never uses this check
+// written out, no spread and no call: a bundler keeps those even on a page that never uses this check
 const LAYOUTS: Record<string, Record<string, Layout>> = {
-  CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C: { '8fbe5adac41e33de': { venue: 'Raydium CPMM', user: 0, in: 4, out: 5, n: 13, data: size(24) } },
-  HCrCy6bzHhZ1b6bXwQAucEFkKXyzYMh3hgAR8UPrYSEP: { '8fbe5adac41e33de': { venue: 'DeepSwap', user: 0, in: 4, out: 5, n: 15, data: size(24) } },
+  CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C: { '8fbe5adac41e33de': { venue: 'Raydium CPMM', user: 0, in: 4, out: 5, n: 13, data: 24 } },
+  HCrCy6bzHhZ1b6bXwQAucEFkKXyzYMh3hgAR8UPrYSEP: { '8fbe5adac41e33de': { venue: 'DeepSwap', user: 0, in: 4, out: 5, n: 15, data: 24 } },
   CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK: { '2b04ed0b1ac91e62': { venue: 'Raydium CLMM', user: 0, in: 3, out: 4, n: 13, data: clmm } },
-  '675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8': { '10': { venue: 'Raydium AMM', user: 7, in: 5, out: 6, n: 8, data: size(17) } },
+  '675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8': { '10': { venue: 'Raydium AMM', user: 7, in: 5, out: 6, n: 8, data: 17 } },
   LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo: { '414b3f4ceb5b5b88': { venue: 'Meteora DLMM', user: 10, in: 4, out: 5, n: 16, data: dlmm } },
-  cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG: { f8c69e91e17587c8: { venue: 'Meteora DAMM v2', user: 8, in: 2, out: 3, n: 14, data: size(24) } },
+  cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG: { f8c69e91e17587c8: { venue: 'Meteora DAMM v2', user: 8, in: 2, out: 3, n: 14, data: 24 } },
   '7czURwVLkQpcF1HVhhZU5GGzvPA8YniogZY1BhZHCDtA': {
-    '66063d1201daebea': { venue: 'DEEP Curve', user: 0, in: -1, out: 5, n: 11, data: size(32) }, '33e685a4017f83ad': { venue: 'DEEP Curve', user: 0, in: 5, out: -1, n: 11, data: size(32) },
-    b817ee6167c5d33d: { venue: 'DEEP Curve', user: 0, in: 8, out: 5, n: 15, data: size(32) }, '5df6823ce7e940b2': { venue: 'DEEP Curve', user: 0, in: 5, out: 8, n: 15, data: size(32) },
+    '66063d1201daebea': { venue: 'DEEP Curve', user: 0, in: -1, out: 5, n: 11, data: 32 }, '33e685a4017f83ad': { venue: 'DEEP Curve', user: 0, in: 5, out: -1, n: 11, data: 32 },
+    b817ee6167c5d33d: { venue: 'DEEP Curve', user: 0, in: 8, out: 5, n: 15, data: 32 }, '5df6823ce7e940b2': { venue: 'DEEP Curve', user: 0, in: 5, out: 8, n: 15, data: 32 },
   },
 };
 /** The venues this check can read. Send them as `dexes`, so the router never answers a route the check has to refuse. */
 export const SOLANA_CHECKED_VENUES: readonly string[] = /* @__PURE__ */ (() => [...new Set(Object.values(LAYOUTS).flatMap((l) => Object.values(l).map((x) => x.venue)))])();
 
 /** Coins whose decimals are fixed here. They win over whatever a page or an API says: a wrong count of decimals shows 0.01 for 10. */
-const DECIMALS: Record<string, number> = { [WSOL]: 9, EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v: 6, Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB: 6, DpyVL7crxmDAgKuCZ6heGVkPzGAWyx7fkRDRrASadeep: 6 };
+const DECIMALS: Record<string, number> = { So11111111111111111111111111111111111111112: 9, EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v: 6, Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB: 6, DpyVL7crxmDAgKuCZ6heGVkPzGAWyx7fkRDRrASadeep: 6 };
 /** The decimals to show a coin with: the built-in ones, else what the page was told. */
 export const solanaDecimals = (mint: string, told?: number | null): number | null => DECIMALS[mint] ?? told ?? null;
 
@@ -77,6 +77,9 @@ export interface SolanaCheck {
   networkLamports: bigint;
   /** True when the decimals of that coin are built in or checked by Solana in this transaction; false = only what the page was told. */
   decimalsProved: { input: boolean; output: boolean };
+  /** Coins (mints) this order opens a token account for and leaves it open. Solana keeps a small deposit in each new one until it is
+   *  closed. An account the wallet already has costs nothing; what a venue's own program opens cannot be seen here: the test run shows it. */
+  opens: string[];
 }
 
 /** One instruction of an order, as it stands in the bytes. `at` = its accounts in order; null = from a lookup table this check does not know. */
@@ -108,10 +111,16 @@ export function readSolanaTransaction(tx: Uint8Array): { payer: string; signers:
 const num = (d: Uint8Array, at: number, n = 8): bigint => { if (at + n > d.length) throw new Error('data'); let v = 0n; for (let k = n - 1; k >= 0; k--) v = (v << 8n) | BigInt(d[at + k]); return v; };
 const hex = (d: Uint8Array) => Array.from(d, (b) => b.toString(16).padStart(2, '0')).join('');
 
-/** Does this transaction do what was agreed, and only that? Nothing is asked from the network. */
+/**
+ * Does this transaction do what was agreed, and only that? Nothing is asked from the network.
+ *
+ * Refused by design: an order somebody else pays the network fee for (gasless), and one that pays out to another account than the
+ * wallet that signs. When `decimalsProved` is false for a coin, read its decimals from Solana yourself (not from the API that built
+ * the order) and do not open the wallet without them: a wrong count shows 10 while 10,000 are sold.
+ */
 export async function checkSolanaOrder(tx: Uint8Array, w: SolanaCheckInput): Promise<SolanaCheck> {
   const problems: string[] = []; const venues: string[] = [];
-  const out: SolanaCheck = { ok: false, problems, venues, spends: 0n, getsAtLeast: 0n, routerFee: null, siteFee: null, networkLamports: 5000n, decimalsProved: { input: false, output: false } };
+  const out: SolanaCheck = { ok: false, problems, venues, spends: 0n, getsAtLeast: 0n, routerFee: null, siteFee: null, networkLamports: 5000n, decimalsProved: { input: false, output: false }, opens: [] };
   const no = (t: string) => { if (!problems.includes(t)) problems.push(t); };
   let t: ReturnType<typeof readSolanaTransaction>;
   try { t = readSolanaTransaction(tx); } catch { no('The transaction could not be read.'); return out; }
@@ -121,7 +130,7 @@ export async function checkSolanaOrder(tx: Uint8Array, w: SolanaCheckInput): Pro
   // The wallet's own token accounts, and what each gained (worst case). An account counts as own only when its address
   // is derived here from the wallet, or when it is made and closed again inside this transaction.
   const own = new Map<string, string>(inAcc.map((a) => [a, w.inputMint])); const bal = new Map<string, bigint>();
-  let sol = 0n; let limit: bigint | null = null; let price: bigint | null = null; const decimals = new Map<string, number>(); const temp = new Map<string, bigint>();
+  let sol = 0n; let limit: bigint | null = null; let price: bigint | null = null; const decimals = new Map<string, number>(); const temp = new Map<string, bigint>(); const opened = new Map<string, string>();
   const add = (a: string, v: bigint) => { const n = (bal.get(a) ?? 0n) + v; bal.set(a, n); if (n < 0n && !(own.get(a) === w.inputMint && n >= -BigInt(w.amount))) no('It spends more of a token than you agreed to.'); };
   const isOwn = (a: string | null | undefined): a is string => !!a && own.has(a);
   const same = (a: string | undefined, b: string) => (a ?? b) === b;
@@ -142,7 +151,7 @@ export async function checkSolanaOrder(tx: Uint8Array, w: SolanaCheckInput): Pro
         if (data[0] === 2 && data.length === 5 && limit === null) limit = num(data, 1, 4); else if (data[0] === 3 && data.length === 9 && price === null) price = num(data, 1); else no('It has a network setting this check does not know.');
       } else if (program === ATA) {
         if (data.length > 1 || (data[0] ?? 0) > 1 || at[0] !== w.taker || at[2] !== w.taker || !at[1] || !at[3] || at[4] !== SYSTEM || (at[5] !== TOKEN && at[5] !== TOKEN22) || at[1] !== await tokenAccountOf(w.taker, at[3], at[5])) no('It opens a token account for somebody else.');
-        else own.set(at[1], at[3]);
+        else { own.set(at[1], at[3]); opened.set(at[1], at[3]); }
       } else if (program === SYSTEM && data.length === 12 && num(data, 0, 4) === 2n) {
         const v = num(data, 4); if (at[0] !== w.taker) no('It moves SOL from another account.');
         sol -= v; if (isOwn(at[1]) && own.get(at[1]) === WSOL) add(at[1], v); else await fee(v, WSOL, at[1], null);
@@ -159,13 +168,14 @@ export async function checkSolanaOrder(tx: Uint8Array, w: SolanaCheckInput): Pro
           const v = num(data, 1); add(at[0], -v); decimals.set(at[1] as string, data[9]); // Solana refuses the payment when this byte is not the coin's own
           if (isOwn(at[2]) && own.get(at[2]) === at[1]) add(at[2], v); else await fee(v, at[1] as string, at[2], program);
         } else if (k === 9 && isOwn(at[0]) && at[1] === w.taker && at[2] === w.taker) {
+          opened.delete(at[0]);
           if (own.get(at[0]) === WSOL) { sol += (bal.get(at[0]) ?? 0n) + (temp.get(at[0]) ?? 0n); bal.set(at[0], 0n); temp.delete(at[0]); }
           else if ((bal.get(at[0]) ?? 0n) > 0n) no('It closes a token account that still holds something.');
         } else no('It has a token step this check does not know.');
       } else {
         const d = LAYOUTS[program]; const key = d && Object.keys(d).find((x) => hex(data.subarray(0, x.length / 2)) === x);
         if (!d || !key) { no('It calls a program this check does not know.'); continue; }
-        const l = d[key]; if (!l.data(data) || at.length < l.n) { no('It has a swap step in a layout this check does not know.'); continue; }
+        const l = d[key]; if (!fits(l, data) || at.length < l.n) { no('It has a swap step in a layout this check does not know.'); continue; }
         const v = num(data, key.length / 2); const min = num(data, key.length / 2 + 8);
         const src = l.in < 0 ? w.taker : at[l.in]; const dst = l.out < 0 ? w.taker : at[l.out];
         if (at[l.user] !== w.taker || !(l.in < 0 || isOwn(src)) || !(l.out < 0 || isOwn(dst))) { no('A swap step uses an account that is not yours.'); continue; }
@@ -176,6 +186,8 @@ export async function checkSolanaOrder(tx: Uint8Array, w: SolanaCheckInput): Pro
     }
   } catch { no('A step of the transaction could not be read.'); }
   if (temp.size) no('It leaves an extra account open.');
+  out.opens = [...new Set(opened.values())];
+  if (out.opens.includes(WSOL) || [...bal].some(([a, v]) => v > 0n && own.get(a) === WSOL)) no('It leaves wrapped SOL in your wallet instead of SOL.');
   const priority = ((limit ?? 1_400_000n) * (price ?? 0n) + 999_999n) / 1_000_000n; // no limit named: Solana counts up to its most
   out.networkLamports += priority;
   if (priority > MAX_PRIORITY_LAMPORTS) no('The network fee is far higher than normal.');

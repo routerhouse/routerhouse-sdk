@@ -74,4 +74,8 @@ bad('a compute price with no compute limit: the network counts the most it allow
 bad('the compute limit named twice', 'usdc-sol', (b) => redo(b, BUDGET, () => Buffer.from([2, 1, 0, 0, 0]), 1), {}, /network setting/);
 bad('bytes after the compute price', 'usdc-sol', (b) => redo(b, BUDGET, (d) => Buffer.concat([d, Buffer.from([0])]), 1), {}, /network setting/);
 bad('bytes after a token payment', 'usdc-sol', (b) => redo(b, TOKEN, (d) => Buffer.concat([d, Buffer.from([0])])), {}, /token step/);
+/** Without its last token step: the one that turns wrapped SOL back into SOL. */
+const keepWrapped = (b) => dropStep(b, TOKEN, walk(b).steps.filter((x) => x.key?.equals(un58(TOKEN))).length - 1);
+bad('SOL is bought and stays wrapped: the wallet shows no new SOL', 'usdc-sol', keepWrapped, {}, /wrapped SOL/);
+bad('the account for the SOL that is sold stays open', 'sol-usdc', keepWrapped, {}, /wrapped SOL/);
 bad('bytes after a SOL payment', 'sol-usdc', (b) => redo(b, SYS, (d) => Buffer.concat([d, Buffer.from([0])])), {}, /does not know/);

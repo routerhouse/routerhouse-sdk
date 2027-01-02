@@ -1687,6 +1687,50 @@
    "why": "token step"
   },
   {
+   "name": "SOL is bought and stays wrapped: the wallet shows no new SOL",
+   "order": "usdc-sol",
+   "ask": {
+    "taker": "5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9",
+    "inputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "outputMint": "So11111111111111111111111111111111111111112",
+    "amount": "10000000",
+    "minOutAmount": "165544355",
+    "routerFee": {
+     "amount": "15000",
+     "feeBps": 15,
+     "mode": "inputMint",
+     "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+     "status": "charged",
+     "paidAs": "token"
+    },
+    "siteFee": null
+   },
+   "transaction": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQAFEUjAG1BZAFRV2dywxrzs3LT7Wy6rwamoK1c5K6qkDwTmDYTBcZh4nuZY/ExVoXe+VhcKeYw1s4VzwTqmZSIGHCzexN5EZPC5fF7Dn+SK+CEsx3/tGVLagUl0jVROYkvrADOnhTfycl/YcZ2Tbh/yOQSsLr4lYlKWB8xnZtOm9MuJq4g98Vc8bk9c1kMS2xIYtB5xrD9UKnbwb4Y3e+fjGv4mjlrT/u66uEVsgrsFhNF3/1Fpr3t1tm6oWJxqpNyYcuyiQVZgmYn3BGLJqYNNgYXEIUBxNxzYM6XbzjWJoUKuiAxpXKoUogOmUfvNv879UYE6jkJO5EHo0xTFZfTHejdZl6Uz8qn7+vfrbLWVehc2jhodZWm96/5hmQo2sxRCgoITfIjhaKc3/JLlrOyXAxERRSLVOrIHfKLV2GHLDJVXPrjZN3SzRZ9S0YQF3JMoudOymBC+fqZvGou8TZhvPFQnzj+CB1u7MbhFnpRntPjTOnUGc8Z5zzroT7C/BTdaugMGRm/lIRcy/+ytunLDm+e8jOW7xfcSayxDmzpAAAAAjJclj04kifG7PRApFI4NgwtaE5na/xCEBI572Nvp+FkG3fbh12Whk9nL4UbO63msHLSF7V9bN5E6jPWFfv8AqaXVyp4Ez121kLcUui/jLLFZEz/BwZK3Ilf9B9OcsEAeynrMzgzcLVJ3u5Ygc/fcbjYA/ZmDy5yf+fqZ5COMPbp+boIZ+QPryNVogFRJEPuM9p50k3/kjeMHWwfLD/amnAUMAAUCIL8CAAwACQPNNwAAAAAAAA0GAAEAERIOAQEOBAITAwAKDJg6AAAAAAAABg8RABAEAgEFBgcOFBUTEQgJCgspKwTtCxrJHmLoW5gAAAAAAKMB3gkAAAAAAAAAAAAAAAAAAAAAAAAAAAEB9l9QC3Wunvo+LwpKjAmzxDrc9RpKzwXn56O8Cfoiv4kABQ8NEAsJ",
+   "why": "wrapped SOL"
+  },
+  {
+   "name": "the account for the SOL that is sold stays open",
+   "order": "sol-usdc",
+   "ask": {
+    "taker": "5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9",
+    "inputMint": "So11111111111111111111111111111111111111112",
+    "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "amount": "100000000",
+    "minOutAmount": "5900384",
+    "routerFee": {
+     "amount": "150000",
+     "feeBps": 15,
+     "mode": "inputMint",
+     "mint": "So11111111111111111111111111111111111111112",
+     "status": "charged",
+     "paidAs": "lamports"
+    },
+    "siteFee": null
+   },
+   "transaction": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQAGEkjAG1BZAFRV2dywxrzs3LT7Wy6rwamoK1c5K6qkDwTmDYTBcZh4nuZY/ExVoXe+VhcKeYw1s4VzwTqmZSIGHCzexN5EZPC5fF7Dn+SK+CEsx3/tGVLagUl0jVROYkvrAFSw4NQwYG+CzbYKu3nT040J9YZ+muG1VIn9VoG2kp2jdOcAnBMfhWowYtocsl7sG7UYkXNf30dW2/18J/VmL4BP8Z3mhIygvyFtFa9/EwzONZXqRLOU2dj2AS2SjhHeLVWkaLq1yELGn0U6WGNL3EOmgZZJtby8gsfhQwuS+7ZVIw/d68RChxMb/Z38deixhw3yPatFtSFh4W62s1o0S6W+Lt0PedY9NgQQ36ut3S4e1oQqxkG/jSk349YcI9L0sB7LqEMTACTjbUZYmbJ2GCU9RtGMFrrD/fNQqQPgG8QN2Lev+5WbwAUyq4rh+iW2BHfKsTJCMQf0vDbmiEPUrTc/rTriV8Myb3rRyWlV+7/Y/tbx32gkSXoZGojPJDna1AMGRm/lIRcy/+ytunLDm+e8jOW7xfcSayxDmzpAAAAAjJclj04kifG7PRApFI4NgwtaE5na/xCEBI572Nvp+FkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAbd9uHXZaGT2cvhRs7reawctIXtX1s3kTqM9YV+/wCppdXKngTPXbWQtxS6L+MssVkTP8HBkrciV/0H05ywQB6BbmZjDDu3JNxZ5J9sxDBuYDpqrMoG+j404rQK1ZedjU4vybEqSV9rJJ6YoIuNwD9n99AO02C7TPBKAqYggu7lCAwABQIgvwIADAAJAxInAAAAAAAADQYAAQASDg8BAQ4CAAEMAgAAABCX8wUAAAAADwEBARENBgACABMODwEBDgIAAwwCAAAA8EkCAAAAAAAQEQARBAECBQYHDxQVEhMICQoLKSsE7QsayR5iEJfzBQAAAABgCFoAAAAAAAAAAAAAAAAAAAAAAAAAAAABAfZfUAt1rp76Pi8KSowJs8Q63PUaSs8F5+ejvAn6Ir+JAAQPEAsJ",
+   "why": "wrapped SOL"
+  },
+  {
    "name": "bytes after a SOL payment",
    "order": "sol-usdc",
    "ask": {

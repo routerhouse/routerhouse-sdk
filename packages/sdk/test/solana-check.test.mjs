@@ -48,6 +48,10 @@ test('decimals: a coin nobody built in is proved by the payment step of the orde
   const o = fx.orders['c-sell-sol']; const r = await checkSolanaOrder(bytes(o), ask('c-sell-sol', { decimals: { input: 6, output: 9 } }));
   assert.deepEqual(r.problems, []); assert.deepEqual(r.decimalsProved, { input: false, output: true });
 });
+test('the accounts an order opens and leaves open are named: each holds a deposit', async () => {
+  const at = async (n) => (await checkSolanaOrder(bytes(fx.orders[n]), ask(n))).opens;
+  assert.deepEqual(await at('sol-usdc'), [USDC]); assert.deepEqual(await at('usdc-sol'), []); // the account for wrapped SOL is closed again
+});
 test('random damage never passes with a changed meaning', async () => {
   const o = fx.orders['c-buy-deep']; const base = bytes(o); let passed = 0; let seed = 7;
   for (let k = 0; k < 400; k++) { seed = (seed * 1103515245 + 12345) % 2147483648; const at = 65 + (seed % (base.length - 65)); const b = base.slice(); b[at] ^= 1 << (seed % 8); const r = await checkSolanaOrder(b, ask('c-buy-deep')); if (r.ok) { passed++; assert.ok(r.spends <= BigInt(o.inAmount) && r.getsAtLeast >= BigInt(o.minOutAmount)); } }
