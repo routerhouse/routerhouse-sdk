@@ -1,6 +1,6 @@
 # Token box coverage
 
-One row per feature. `built` rows must have a matching `data-feature` in `src/token/{element,dom,pro}.ts` (test: `test/token-coverage.test.mjs`). The number of Soon rows may only shrink (now 17; 56 of 76 are built).
+One row per feature. `built` rows must have a matching `data-feature` in `src/token/{element,dom,pro}.ts` (test: `test/token-coverage.test.mjs`). The number of Soon rows may only shrink (now 17; 58 of 76 are built).
 
 Chart engines
 - Card, chart and swap layouts: TradingView Lightweight Charts 5.4.0, Apache-2.0 (LICENSE read in the package; attribution kept in the bundle), lazy chunk 60.5 kB gz (budget 64).
