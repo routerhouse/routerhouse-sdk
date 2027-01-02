@@ -16,7 +16,7 @@ export const SOL_CSS = `
 .dlg[hidden] { display: none; }
 .dlg h2 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -.01em; outline: none; }
 .dlg p { margin: 0; color: var(--rh-ink-2); }
-.pair { display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); align-items: center; gap: 8px; padding: 12px; border: 1px solid var(--rh-line); border-radius: 12px; background: var(--rh-surface-2); }
+.pair { display: grid; grid-template-columns: fit-content(40%) 16px minmax(0, 1fr); align-items: center; gap: 8px; padding: 12px; border: 1px solid var(--rh-line); border-radius: 12px; background: var(--rh-surface-2); }
 .pair > div { display: grid; gap: 2px; min-width: 0; }
 .pair > div:last-child { justify-items: end; text-align: right; }
 .pair small { font-size: 12px; line-height: 16px; color: var(--rh-muted); }

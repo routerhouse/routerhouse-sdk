@@ -129,7 +129,8 @@ for (const theme of ['dark', 'light']) for (const width of [320, 360, 390, 768, 
     const root = document.querySelector('routerhouse-swap').shadowRoot; const seen = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && !e.closest('[inert]') && !e.closest('[hidden]'); };
     return { over: Math.max(0, document.documentElement.scrollWidth - innerWidth), wide: [...root.querySelectorAll('.dlg:not([hidden]), .dlg:not([hidden]) *, .card > *')].filter((e) => seen(e) && e instanceof HTMLElement && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map((e) => e.className || e.tagName), small: [...root.querySelectorAll('button, a, label.yes')].filter((e) => seen(e) && e.getBoundingClientRect().height < 43.5).map((e) => e.textContent) };
   }); assert.deepEqual(r, { over: 0, wide: [], small: [] }, what); };
-  await fits('quote'); await t.connect(); await t.go.focus(); await t.page.keyboard.press('Enter'); await t.dlg.getByRole('heading', { name: 'Check your swap' }).waitFor(); await fits('review'); await t.shot(`fit-review-${width}-${theme}`);
+  await fits('quote'); await t.connect(); await t.go.focus(); await t.page.keyboard.press('Enter'); await t.dlg.getByRole('heading', { name: 'Check your swap' }).waitFor(); await fits('review');
+  assert.ok(await t.dlg.locator('.pair b').evaluateAll((l) => l.every((b) => b.getBoundingClientRect().height < 30)), 'an amount is never broken over two lines'); await t.shot(`fit-review-${width}-${theme}`);
   assert.equal(await t.page.evaluate(() => document.querySelector('routerhouse-swap').shadowRoot.activeElement?.tagName), 'H2'); await t.page.keyboard.press('Tab'); await t.page.keyboard.press('Enter'); await t.dlg.getByRole('heading', { name: 'Swap done' }).waitFor(); await fits('done');
 }));
 const liveDeep = JSON.parse(readFileSync(new URL('./fixtures/token-live-deep-solana.json', import.meta.url), 'utf8'));
