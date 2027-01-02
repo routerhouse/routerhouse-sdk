@@ -128,8 +128,7 @@ console.log(q.outAmount, q.venues.map((v) => v.name));
 ```
 
 No npm needed: the widget and the SDK are also hosted, version-pinned, with hashes (`https://routerhouse.xyz/sdk/manifest.json`,
-[docs/distribution/hosted-builds.md](docs/distribution/hosted-builds.md)). Live today: the 0.1.0 files and
-`https://routerhouse.xyz/w.js`, which follows the latest hosted widget. The 0.2.0 paths below go live with the 0.2.0 release:
+[docs/distribution/hosted-builds.md](docs/distribution/hosted-builds.md)). `https://routerhouse.xyz/w.js` follows the latest hosted widget.
 
 ```html
 <script src="https://routerhouse.xyz/sdk/0.4.6/routerhouse-widget.js"

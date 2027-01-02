@@ -1,5 +1,12 @@
 # Changelog: routerhouse (Go)
 
+## Since SDK 0.4.5 (not tagged yet)
+
+- **Breaking:** `GetTokenFacts` and `GetLaunchpadToken` take one more argument, because the API gained query parameters there:
+  `GetTokenFacts(ctx, chainId, address, TokenFactsParams{})` and `GetLaunchpadToken(ctx, chain, address, LaunchpadTokenParams{})`.
+  The empty struct asks for what the call asked for before.
+- `ROUTE_NOT_FOUND` (Solana) is `ErrNoRoute`; `SOLANA_UNAVAILABLE`, `SOLANA_TOO_FAST` and `NO_ROUTE_NOW` are `ErrUpstream`.
+
 ## 0.2.0 (tag clients/go/v0.2.0 not pushed yet)
 
 - `VerifyWebhook(rawBody, header, secret, WebhookOptions{Tolerance, Now})` and `ParseWebhook`: the RouterHouse-Signature

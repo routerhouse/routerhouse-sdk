@@ -1,7 +1,7 @@
 # Quickstart: Python
 
 ```sh
-pip install routerhouse
+pip install "git+https://github.com/routerhouse/routerhouse-sdk#subdirectory=clients/python"
 ```
 
 ```python
@@ -18,5 +18,5 @@ order = rh.get_order(chain_id=8453, input_token="0x833589fCD6eDb6E08f4c7C32D4f71
 print(order["approvals"], order["transaction"])  # sign these with your own wallet stack
 ```
 
-Standard library only (Python 3.9+). Errors raise `RouterHouseError` (`.code`, `.status`, `.retry_after`, `.retryable`).
+The client is not on PyPI: a package named `routerhouse` there would not be ours. Standard library only (Python 3.9+). Errors raise `RouterHouseError` (`.code`, `.status`, `.retry_after`, `.retryable`).
 Generated from the OpenAPI spec.

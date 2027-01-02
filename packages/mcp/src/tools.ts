@@ -246,7 +246,7 @@ const lc = (s: string | null | undefined) => (s ?? '').toLowerCase();
 const word = (data: string, i: number) => '0x' + data.slice(10 + i * 64 + 24, 10 + (i + 1) * 64);
 
 /** `inAmount`: the order's input amount (base units). Approvals must be for exactly that amount; a Permit2 allowance may run
- * at most one day (the Gully Wallet rule). `nowSec` is the clock (tests). */
+ * at most one day (the Oriden Wallet rule). `nowSec` is the clock (tests). */
 export function checkOrderCalls(chainId: number, inputToken: string, routers: { gullyCorePools: string | null; fillRouter: string | null }, calls: { to: string; data: string }[], inAmount: string, nowSec = Date.now() / 1000): string | null {
   const permit2 = lc(PERMIT2[chainId] ?? PERMIT2_CANONICAL);
   const amount = BigInt(inAmount);

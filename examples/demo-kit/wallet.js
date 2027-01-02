@@ -4,6 +4,7 @@
 // The wallet signs and sends. This file never sees a key and never signs anything itself.
 import { executeOrder, eip1193Sender } from './sdk.js';
 import { rh } from './core.js';
+import { sendSolana, sendEvm } from './send.js';
 
 const evm = new Map(); // rdns -> { name, icon, provider }
 const sol = new Map(); // name -> wallet (Wallet Standard)
@@ -72,27 +73,24 @@ export function disconnect(family) {
 
 /**
  * Send one swap from the connected wallet. `q` is a quote from core.quote(); the order is built again for this wallet
- * right before signing (core builds it through the SDK, which checks every approval and the swap target first).
- * Resolves with { hash, explorerHash } once the wallet has sent the swap.
+ * right before signing (through the SDK, which checks every approval and the swap target first). The rules are in send.js.
+ * `confirm({ outAmount, minOut })` is asked when that order gives less than `q` showed: true signs it, anything else stops.
+ * Resolves with { hash, order } once the wallet has sent the swap.
  */
-export async function send(q, { onStep } = {}) {
+export async function send(q, { onStep, confirm } = {}) {
   const c = connection(q.chain.family);
   if (!c) throw new Error('Connect a wallet first.');
   if (q.chain.family === 'solana') {
-    onStep?.({ kind: 'build' });
-    const o = await rh.order({ ...q.params, taker: c.address });
-    if (!o.transaction) throw new Error('RouterHouse built no transaction for this route.');
-    onStep?.({ kind: 'swap' });
-    const bytes = Uint8Array.from(atob(o.transaction), (ch) => ch.charCodeAt(0));
-    const [res] = await c.wallet.features['solana:signAndSendTransaction'].signAndSendTransaction({ account: c.account, transaction: bytes, chain: 'solana:mainnet' });
-    return { hash: base58(res.signature), order: o };
+    const { signature, order } = await sendSolana({ rh, q, address: c.address, confirm, onStep, sign: async (transaction) => {
+      const [res] = await c.wallet.features['solana:signAndSendTransaction'].signAndSendTransaction({ account: c.account, transaction, chain: 'solana:mainnet' });
+      return res?.signature;
+    } });
+    return { hash: base58(signature), order };
   }
-  const sender = eip1193Sender(c.provider);
-  const { order, hash } = await executeOrder(rh, sender, { ...q.params, taker: c.address }, {
+  return sendEvm({ rh, q, address: c.address, sender: eip1193Sender(c.provider), executeOrder, confirm,
+    nonce: async () => { try { return Number(await c.provider.request({ method: 'eth_getTransactionCount', params: [c.address, 'pending'] })); } catch { return null; } },
     onStep: (s) => onStep?.({ kind: s.kind, index: s.index }),
-    onSent: (s) => onStep?.({ kind: s.kind + '-sent', hash: s.hash }),
-  });
-  return { hash, order };
+    onSent: (s) => onStep?.({ kind: s.kind + '-sent', hash: s.hash }) });
 }
 
 const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';

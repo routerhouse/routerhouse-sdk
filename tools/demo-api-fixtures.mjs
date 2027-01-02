@@ -25,11 +25,12 @@ export async function api(route, mode) {
     const pg = route.request().frame()?.page(); const seen = busySeen.get(pg) ?? new Set(); busySeen.set(pg, seen);
     if (!seen.has(p)) { seen.add(p); return route.fulfill({ status: 429, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'Retry-After', 'retry-after': '1' }, body: JSON.stringify({ error: { code: 'RATE_LIMITED', message: 'Rate limit reached (2/s).' } }) }); }
   }
+  if (p === '/v1/chains/solana/height') return json(route, 200, { chainId: 'solana', blockHeight: 900, slot: 1000 });
   if (p === '/v1/chains') return json(route, 200, { chains: fx.chains });
   if (p === '/v1/quote' || p === '/v1/order') {
     if (QUOTE_DELAY) await new Promise((r) => setTimeout(r, QUOTE_DELAY)); // a real quote takes longer than the 500 ms a click excuses: a sheet that moves when it lands must fail here, before the swap
     const chain = q.get('chainId');
-    if (chain === 'solana') return json(route, 200, { ...fx.solana, inputMint: q.get('inputMint'), outputMint: q.get('outputMint'), inAmount: q.get('amount'), ...(q.get('platformFeeBps') ? {} : { platformFee: null }), ...(p === '/v1/order' ? { transaction: 'AQID', lastValidBlockHeight: 1 } : {}) });
+    if (chain === 'solana') return json(route, 200, { ...fx.solana, inputMint: q.get('inputMint'), outputMint: q.get('outputMint'), inAmount: q.get('amount'), ...(q.get('platformFeeBps') ? {} : { platformFee: null }), ...(p === '/v1/order' ? { transaction: 'AQID', lastValidBlockHeight: 1000, signWithinSeconds: 28 } : {}) });
     const rec = fx.quotes[chain]; if (!rec) return json(route, 422, { error: { code: 'NO_ROUTE', message: 'No route for this pair and amount.' } });
     // integrator fees: open on 8453/56/4663 (the live API's integratorFees.open), refused elsewhere as the live API does
     const feeBps = Number(q.get('platformFeeBps'));

@@ -21,6 +21,7 @@ export const PINNED = [
   'docs/distribution/hosted-builds.md',
   'docs/distribution/kits/launchpads.md',
   'README.md',
+  'packages/widget/README.md',
   'integrations/wordpress/routerhouse-swap/routerhouse-swap.php',
 ];
 /** the files of a released version as the lock has them: [{ path, integrity }] */

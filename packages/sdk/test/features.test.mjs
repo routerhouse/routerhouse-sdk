@@ -4,7 +4,9 @@
 // turn on by themselves once the API serves search or issues.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import {
   RouterHouse, RouterHouseError, RateLimitedError, BusyError, NoRouteError, PriceRefusedError, NotOpenYetError, NetworkError, InsufficientBalanceError,
   InsufficientGasError, UpstreamError, ERROR_CLASSES, routerHouseError, isRouterHouseError, verifyWebhook, orderIssues, executeOrder, NATIVE,
@@ -215,9 +217,11 @@ test('Solana Wallet Standard: the order built for the wallet account goes to the
   const txBytes = solTx(payerKey);
   assert.equal(feePayerOf(new Uint8Array(txBytes)), PAYER);
   assert.equal(feePayerOf(new Uint8Array([0])), null);
+  // cut anywhere before the end of the first account: no payer, never a wrong one
+  for (let n = 0; n < 1 + 64 + 1 + 3 + 1 + 32; n++) assert.equal(feePayerOf(new Uint8Array(txBytes.subarray(0, n))), null, `cut at ${n}`);
   const tx = txBytes.toString('base64');
   let asked;
-  const rh = new RouterHouse({ fetch: async (u) => { asked = new URL(u); return json({ chain: 'solana', inputMint: 'So11111111111111111111111111111111111111112', outputMint: 'X', inAmount: '1', outAmount: '1', otherAmountThreshold: '1', slippageBps: 50, routePlan: [], gullyFee: null, platformFee: null, notes: [], transaction: tx }); } });
+  const rh = new RouterHouse({ fetch: async (u) => { if (new URL(u).pathname.endsWith('/height')) return json({ blockHeight: 900 }); asked = new URL(u); return json({ lastValidBlockHeight: 1000, signWithinSeconds: 28, chain: 'solana', inputMint: 'So11111111111111111111111111111111111111112', outputMint: 'X', inAmount: '1', outAmount: '1', otherAmountThreshold: '1', slippageBps: 50, routePlan: [], gullyFee: null, platformFee: null, notes: [], transaction: tx }); } });
   let got;
   const wallet = {
     name: 'Test', accounts: [{ address: PAYER, chains: ['solana:mainnet'] }],
@@ -252,6 +256,54 @@ test('Solana: simulate on the order only, the height, and a status that says exp
   await solanaStatus(rh, 'sig', { lastValidBlockHeight: null }); assert.equal(seen.at(-1).search, '?chainId=solana');
   const down = new RouterHouse({ retries: 0, fetch: async () => json({ error: { code: 'SOLANA_UNAVAILABLE', message: 'x' } }, 503) });
   await assert.rejects(solanaHeight(down), (e) => e instanceof UpstreamError && e.code === 'SOLANA_UNAVAILABLE');
+});
+
+test('onStep may return anything: code that compiled on 0.4.5 still compiles', () => {
+  const at = (p) => fileURLToPath(new URL(p, import.meta.url));
+  execFileSync(process.execPath, [at('../../../node_modules/typescript/bin/tsc'), '--noEmit', '--strict', '--skipLibCheck', '--target', 'es2022', '--module', 'esnext', '--moduleResolution', 'bundler', '--lib', 'es2022,dom', '--types', 'node', at('./types/on-step.ts')], { stdio: 'pipe', encoding: 'utf8' });
+});
+
+test('a Solana order goes to the wallet only while it can still be signed', async (t) => {
+  const payer = new Uint8Array(32).fill(8); const me = base58(payer);
+  const tx = Buffer.concat([Buffer.from([1]), Buffer.alloc(64), Buffer.from([0x80, 1, 0, 0, 1]), Buffer.from(payer), Buffer.alloc(32), Buffer.from([0, 0])]).toString('base64');
+  const setup = ({ order = {}, height = () => json({ blockHeight: 900 }) } = {}) => {
+    const c = { asked: 0, opened: 0, orders: 0 };
+    const rh = new RouterHouse({ retries: 0, fetch: async (u) => { if (new URL(u).pathname === '/v1/chains/solana/height') { c.asked++; return height(); } c.orders++; return json({ chain: 'solana', inAmount: '1', outAmount: '1', transaction: tx, lastValidBlockHeight: 1000, signWithinSeconds: 28, ...order }); } });
+    const wallet = { name: 'T', accounts: [{ address: me }], features: { 'solana:signAndSendTransaction': { signAndSendTransaction: async () => { c.opened++; return [{ signature: new Uint8Array([1]) }]; } } } };
+    return { c, run: (opts) => executeSolanaOrder(rh, wallet, { inputMint: 'A', outputMint: 'B', amount: '1' }, opts) };
+  };
+  const expired = (e) => e.code === 'ORDER_EXPIRED' && e.details.lastValidBlockHeight === 1000;
+  let s = setup(); await s.run(); assert.deepEqual(s.c, { asked: 1, opened: 1, orders: 1 });
+  // the app shows the order and waits for the person: that wait counts, also when the device slept (only the wall clock moved)
+  let skip = 0; const wall = Date.now.bind(Date); t.mock.method(Date, 'now', () => wall() + skip);
+  s = setup(); await assert.rejects(s.run({ onStep: async () => { await new Promise((r) => setTimeout(r, 20)); skip += 29_000; } }), expired);
+  assert.deepEqual(s.c, { asked: 0, opened: 0, orders: 1 }, 'no wallet, and never a new order on its own');
+  // the chain is past it
+  s = setup({ height: () => json({ blockHeight: 1001 }) }); await assert.rejects(s.run(), expired); assert.equal(s.c.opened, 0);
+  // the height cannot be read: not signed, the API's own error
+  s = setup({ height: () => json({ error: { code: 'UPSTREAM_UNAVAILABLE', message: 'x' } }, 503) }); await assert.rejects(s.run(), (e) => e.code === 'UPSTREAM_UNAVAILABLE'); assert.equal(s.c.opened, 0);
+  s = setup({ height: () => json({}) }); await assert.rejects(s.run(), expired); assert.equal(s.c.opened, 0);
+  // too few blocks left to sign, send and land
+  s = setup({ height: () => json({ blockHeight: 991 }) }); await assert.rejects(s.run(), expired); assert.equal(s.c.opened, 0);
+  s = setup({ height: () => json({ blockHeight: 990 }) }); await s.run(); assert.equal(s.c.opened, 1);
+  // the API does not know the seconds (null): the block height still decides
+  s = setup({ order: { signWithinSeconds: null }, height: () => json({ blockHeight: 1001 }) }); await assert.rejects(s.run(), expired); assert.equal(s.c.opened, 0);
+  s = setup({ order: { signWithinSeconds: null } }); await s.run(); assert.deepEqual(s.c, { asked: 1, opened: 1, orders: 1 });
+  // the seconds are missing: the block height still decides (2027-01-01: an order dead at block 1000 opened the wallet at 1001)
+  s = setup({ order: { signWithinSeconds: undefined }, height: () => json({ blockHeight: 1001 }) }); await assert.rejects(s.run(), expired); assert.equal(s.c.opened, 0);
+  s = setup({ order: { signWithinSeconds: undefined } }); await s.run(); assert.deepEqual(s.c, { asked: 1, opened: 1, orders: 1 });
+  // only the seconds are known: they decide
+  s = setup({ order: { lastValidBlockHeight: null } }); await s.run(); assert.deepEqual(s.c, { asked: 0, opened: 1, orders: 1 });
+  // neither is known: nobody can say whether it still lands, so the wallet stays closed
+  for (const none of [undefined, null]) { s = setup({ order: { signWithinSeconds: none, lastValidBlockHeight: none } }); await assert.rejects(s.run(), (e) => e.code === 'UNSAFE_ORDER' && /no end time/.test(e.message)); assert.equal(s.c.opened, 0); }
+  // a rejected onStep promise stops the swap
+  s = setup(); await assert.rejects(s.run({ onStep: async () => { throw new Error('closed'); } }), /closed/); assert.equal(s.c.opened, 0);
+  // a runtime without performance (some React Native engines)
+  const perf = Object.getOwnPropertyDescriptor(globalThis, 'performance');
+  Object.defineProperty(globalThis, 'performance', { value: undefined, configurable: true, writable: true });
+  try { s = setup(); await s.run(); assert.equal(s.c.opened, 1); } finally { Object.defineProperty(globalThis, 'performance', perf); }
+  // stopped while the order was shown
+  const ac = new AbortController(); s = setup(); await assert.rejects(s.run({ signal: ac.signal, onStep: async () => { ac.abort(); } })); assert.equal(s.c.opened, 0);
 });
 
 // ----------------------------------------------------------------------------------- live: turns on with the API
