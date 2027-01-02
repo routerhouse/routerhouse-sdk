@@ -41,7 +41,7 @@ input, button { font: inherit; color: inherit; }
 .docs span { flex: 1; }
 .docs svg { color: var(--rh-accent-text); flex: none; }
 .side { background: var(--rh-surface-2); border: 1px solid var(--rh-line); border-radius: var(--rh-r); padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
-.side label { color: var(--rh-muted); font-size: 12px; line-height: 16px; }
+.side label, .note { color: var(--rh-muted); font-size: 12px; line-height: 16px; }
 .row { display: flex; align-items: center; gap: 8px; min-height: 40px; }
 .row input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; font-family: var(--rh-mono); font-size: 24px; line-height: 32px; height: 44px; margin: -2px 0; padding: 0; }
 .row .out { flex: 1; min-width: 0; font-family: var(--rh-mono); font-size: 24px; line-height: 32px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -60,7 +60,6 @@ input, button { font: inherit; color: inherit; }
 .venues .v.on { background: var(--rh-surface-2); }
 .venues span + span { font-family: var(--rh-mono); }
 .muted { color: var(--rh-muted); }
-.note { font-size: 12px; line-height: 16px; color: var(--rh-muted); }
 .err { font-size: 13px; color: var(--rh-down); min-height: 0; }
 .ok { font-size: 13px; color: var(--rh-up); }
 /* the status line keeps its one line, empty or not: "Finding a route…" coming and going must not move the card (2026-12-13) */

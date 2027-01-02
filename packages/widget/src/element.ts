@@ -381,7 +381,7 @@ export class RouterHouseSwapElement extends Base {
       const fp = q.fairPrice;
       if (fp) {
         const label = ({ ok: 'Fair price', warn: 'Price warning', refuse: 'Price refused' } as Record<string, string>)[fp.verdict];
-        check(lvl(fp.verdict), 'fair-price', ...(!label && /^no reference price/i.test(fp.text) ? [] : [el('strong', {}, label ?? 'No reference price'), ' ']), fp.text);
+        check(lvl(fp.verdict), 'fair-price', ...(!label && /^no reference/i.test(fp.text) ? [] : [el('strong', {}, label ?? 'No reference price'), ' ']), fp.text);
       }
       const sf = q.safety;
       if (sf) {
