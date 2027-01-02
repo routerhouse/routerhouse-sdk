@@ -130,7 +130,7 @@ export async function checkSolanaOrder(tx: Uint8Array, w: SolanaCheckInput): Pro
   // The wallet's own token accounts, and what each gained (worst case). An account counts as own only when its address
   // is derived here from the wallet, or when it is made and closed again inside this transaction.
   const own = new Map<string, string>(inAcc.map((a) => [a, w.inputMint])); const bal = new Map<string, bigint>();
-  let sol = 0n; let limit: bigint | null = null; let price: bigint | null = null; const decimals = new Map<string, number>(); const temp = new Map<string, bigint>(); const opened = new Map<string, string>(); const swapped = new Set<string | null | undefined>(); const made = new Map<string, bigint>();
+  let sol = 0n; let limit: bigint | null = null; let price: bigint | null = null; const decimals = new Map<string, number>(); const temp = new Map<string, bigint>(); const opened = new Map<string, string>(); const swapped = new Set<string | null | undefined>(); const made = new Map<string, bigint>(); const sold = new Set<string>();
   const add = (a: string, v: bigint) => { const n = (bal.get(a) ?? 0n) + v; bal.set(a, n); if (n < 0n && !(own.get(a) === w.inputMint && n >= -BigInt(w.amount))) no('It spends more of a token than you agreed to.'); };
   const isOwn = (a: string | null | undefined): a is string => !!a && own.has(a);
   const same = (a: string | undefined, b: string) => (a ?? b) === b;
@@ -181,6 +181,7 @@ export async function checkSolanaOrder(tx: Uint8Array, w: SolanaCheckInput): Pro
         if (at[l.user] !== w.taker || !(l.in < 0 || isOwn(src)) || !(l.out < 0 || isOwn(dst))) { no('A swap step uses an account that is not yours.'); continue; }
         if (!venues.includes(l.venue)) venues.push(l.venue);
         swapped.add(src); swapped.add(dst); const coin = l.out < 0 ? WSOL : own.get(dst as string) as string; made.set(coin, (made.get(coin) ?? 0n) + min);
+        sold.add(l.in < 0 ? WSOL : own.get(src as string) as string); if (sold.has(coin)) no('It swaps back into a coin it already sold.'); // a round trip costs the person and makes a fee look smaller than it is
         if (l.in < 0) sol -= v; else add(src as string, -v);
         if (l.out < 0) sol += min; else add(dst as string, min);
       }
