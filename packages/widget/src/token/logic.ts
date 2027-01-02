@@ -193,3 +193,19 @@ export function feeLedger(a: { inAmount: string; outAmount: string; outDecimals:
 export function fmtUnits(raw: string, dec: number, max = 6): string {
   try { const v = BigInt(raw); const d = 10n ** BigInt(dec); const w = v / d; const f = (v % d).toString().padStart(dec, '0').slice(0, max).replace(/0+$/, ''); return w.toLocaleString('en-US') + (f ? '.' + f : ''); } catch { return '–'; }
 }
+// ---------- Zayden's chart: where it may stand, and its colours ----------
+/** Our chain keys as Zayden names them. A chain that is not here keeps the box's own charts. */
+const ZAYDEN_CHAINS: Record<string, string> = { '8453': 'base', '56': 'bnb', '4663': 'robinhood', '99901': 'elysium', '1': 'ethereum', solana: 'solana' };
+/** Zayden lets only our own sites frame its chart, and a browser checks every page above it: a box on someone else's site, or a page
+ *  that is itself in a frame (Telegram on the web, the docs demos), goes straight to the box's own charts. */
+export const zaydenOn = (host: string, framed: boolean, chain: string): string | null => (!framed && /(^|\.)routerhouse\.xyz$/.test(host) ? ZAYDEN_CHAINS[chain] ?? null : null);
+const ZAYDEN_LOOK: Array<[string, string]> = [['bg', '--rh-surface'], ['s1', '--rh-surface'], ['s2', '--rh-surface-2'], ['s3', '--rh-surface-2'], ['line', '--rh-line'], ['hair', '--rh-line'], ['text', '--rh-ink'], ['muted', '--rh-muted'], ['faint', '--rh-muted'], ['primary', '--rh-up'], ['c4', '--rh-down'], ['accentText', '--rh-accent-text'], ['link', '--rh-accent-text']];
+const lum = (c: string) => 0.2126 * parseInt(c.slice(0, 2), 16) + 0.7152 * parseInt(c.slice(2, 4), 16) + 0.0722 * parseInt(c.slice(4), 16);
+/** The box's colours where it stands, for the frame's address: six-digit colours only, the rest stays Zayden's own. */
+export function zaydenLook(get: (name: string) => string): { look: string; theme: 'dark' | 'light' } {
+  const on = new Map<string, string>();
+  for (const [k, n] of ZAYDEN_LOOK) { const c = /^#([0-9a-f]{6})$/i.exec(get(n).trim())?.[1]; if (c) on.set(k, c.toLowerCase()); }
+  const [p, a, b] = [on.get('primary'), on.get('bg'), on.get('text')];
+  if (p && a && b) on.set('onPrimary', Math.abs(lum(a) - lum(p)) > Math.abs(lum(b) - lum(p)) ? a : b); // words on a button in the buy colour
+  return { look: [...on].map(([k, c]) => `${k}:${c}`).join(','), theme: a && lum(a) > 128 ? 'light' : 'dark' };
+}
