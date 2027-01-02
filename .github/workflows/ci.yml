@@ -3,6 +3,8 @@ on:
   push: { branches: [main] }
   pull_request:
 permissions: { contents: read }
+# "shell: bash" turns pipefail on. Without it `node --test ... | tee` is green while a test fails (found 2027-01-01).
+defaults: { run: { shell: bash } }
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -36,7 +38,7 @@ jobs:
         with: { name: sdk-api-reference, path: docs-dist/sdk, retention-days: 30 }
       - name: CLI smoke (no network)
         run: |
-          node packages/cli/dist/cli.js --help | grep -q 'RouterHouse'
+          node packages/cli/dist/cli.js --help | grep 'RouterHouse' > /dev/null
           NO_COLOR=1 node packages/cli/dist/cli.js --version
           cd "$RUNNER_TEMP" && node "$GITHUB_WORKSPACE/packages/create-routerhouse/bin/create.mjs" smoke-app && test -f smoke-app/quote.mjs
   browser:

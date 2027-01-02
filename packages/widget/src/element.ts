@@ -2,7 +2,7 @@
 // It never signs: every transaction goes to the wallet the visitor picks (EIP-6963 wallets such as the Gully Wallet,
 // MetaMask, Rabby, or window.ethereum), and the wallet asks the visitor. No innerHTML with data from the network.
 import {
-  RouterHouse, RouterHouseError, isEvmChain, FALLBACK_CHAINS, tokensFor, chainName, executeOrder, eip1193Sender, formatUnits, parseUnits, bps,
+  RouterHouse, RouterHouseError, isEvmChain, FALLBACK_CHAINS, tokensFor, chainName, executeOrder, eip1193Sender, formatUnits, parseUnits, bps, stockNotes,
   type Quote, type TokenInfo, type Address, type ChainIdentity,
 } from '@routerhouse/sdk';
 import { CSS } from './styles.js';
@@ -36,7 +36,7 @@ export function siteFee(feeBps: string | null, recipient: string | null, chain: 
 }
 
 const werr = (e: unknown) => ((e as { code?: number }).code === 4001 ? 'You declined in your wallet.' : (e as Error).message);
-const lvl = (v: string) => (v === 'risk' || v === 'refuse' ? 'bad' : v === 'caution' || v === 'warn' ? 'warn' : 'ok');
+const lvl = (v: string) => (v === 'risk' || v === 'refuse' ? 'bad' : v === 'caution' || v === 'warn' ? 'warn' : '');
 let shared: CSSStyleSheet | null | undefined;
 let factsCss = ''; // the coin card's rules, added when the card module first loads
 function sheet(): CSSStyleSheet | null {
@@ -254,8 +254,8 @@ export class RouterHouseSwapElement extends Base {
       ], (k) => { this.setAttribute('chain', k); this.removeAttribute('sell'); this.removeAttribute('buy'); }) },
       el('span', {}, chainName(this.chainId, this.chains)), lock ? null : icon('down', 14));
     const locked = (which: 'sell' | 'buy') => lock === 'pair' || (lock === 'buy' && which === 'buy');
-    const tokSel = (which: 'sell' | 'buy', cur: TokenInfo) => locked(which) ? this.lockedToken(which, cur) : el('button', { class: 'pick tok', type: 'button', 'aria-haspopup': 'dialog', 'aria-label': `${which === 'sell' ? 'Token you sell' : 'Token you buy'}: ${cur.symbol}. Change`,
-      onclick: () => this.openSheet(which === 'sell' ? 'Token you sell' : 'Token you buy', this.list().map((t) => ({ key: t.address, label: t.symbol, sub: /^0x0{40}$/.test(t.address) ? 'native coin' : `${t.address.slice(0, 6)}…${t.address.slice(-4)}`, on: t.address === cur.address })), (k) => this.setAttribute(which, k), true) },
+    const tokSel = (which: 'sell' | 'buy', cur: TokenInfo) => locked(which) ? this.lockedToken(which, cur) : el('button', { class: 'pick tok', type: 'button', 'aria-haspopup': 'dialog', 'aria-label': `Token you ${which}: ${cur.symbol}. Change`,
+      onclick: () => this.openSheet(`Token you ${which}`, this.list().map((t) => ({ key: t.address, label: t.symbol, sub: /^0x0{40}$/.test(t.address) ? 'native coin' : `${t.address.slice(0, 6)}…${t.address.slice(-4)}`, on: t.address === cur.address })), (k) => this.setAttribute(which, k), true) },
       el('span', {}, cur.symbol), icon('down', 14));
     const amount = el('input', { type: 'text', inputMode: 'decimal', autocomplete: 'off', placeholder: '0.0', 'aria-label': 'Amount you sell', value: this.getAttribute('amount') ?? '',
       oninput: (e: Event) => { this.setAttribute('amount', (e.target as HTMLInputElement).value); } });
@@ -299,7 +299,7 @@ export class RouterHouseSwapElement extends Base {
 
   private lockedToken(which: 'sell' | 'buy', t: TokenInfo & { logo?: string | null }): HTMLElement {
     const logo = t.logo && this.getAttribute('logos') !== 'off' && /^https:\/\//.test(t.logo) ? el('img', { src: t.logo, alt: '', width: 20, height: 20, referrerPolicy: 'no-referrer' }) : null;
-    return el('span', { class: 'tok-locked', role: 'img', 'aria-label': `${which === 'sell' ? 'Token you sell' : 'Token you buy'}: ${t.symbol}. Set by this site`, title: 'Set by this site', 'data-locked': which }, logo, t.symbol);
+    return el('span', { class: 'tok-locked', role: 'img', 'aria-label': `Token you ${which}: ${t.symbol}. Set by this site`, title: 'Set by this site', 'data-locked': which }, logo, t.symbol);
   }
 
   /** A list to pick from, over the card: rows are buttons, Escape or the close button dismisses it. */
@@ -351,8 +351,8 @@ export class RouterHouseSwapElement extends Base {
       } catch (e) {
         if (ac.signal.aborted) return;
         const noRoute = e instanceof RouterHouseError && e.code === 'NO_ROUTE';
-        const curveNote = this.facts?.curve && !this.facts.curve.onCurve && this.facts.curve.routing === 'not-listed'
-          ? ' Its launchpad is not listed yet.' : '';
+        const c = this.facts?.curve;
+        const curveNote = c && !c.onCurve && c.routing === 'not-listed' ? ' Its launchpad is not listed yet.' : '';
         this.say(noRoute ? 'No route for this pair and amount.' + curveNote : (e as Error).message, 'err');
       }
     }, 400);
@@ -374,16 +374,21 @@ export class RouterHouseSwapElement extends Base {
         row('Router fee', q.routerFee.bps === 0 ? 'none (Gully Core pools)' : bps(q.routerFee.bps)),
         ...(q.platformFee.supported ? [row('App fee', bps(q.platformFee.bps))] : []),
       );
+      const check = (level: string, kind: string, ...text: (Node | string)[]) => facts.append(el('div', { class: 'check ' + level, 'data-check': kind }, ...text));
+      // A tokenised stock: who issues it and where it is not offered, before anything else.
+      for (const n of stockNotes(q)) check('warn', 'stock', n);
       // Shown before anything is signed: the fair-price verdict and the safety checks, in the API's own words.
       const fp = q.fairPrice;
-      if (fp) facts.append(el('div', { class: 'check ' + lvl(fp.verdict), 'data-check': 'fair-price' },
-        ...(() => { const lb = ({ ok: 'Fair price', warn: 'Price warning', refuse: 'Price refused' } as Record<string, string>)[fp.verdict] ?? 'No reference price'; return /^no reference price/i.test(fp.text) && lb === 'No reference price' ? [fp.text] : [el('strong', {}, lb), ' ', fp.text]; })()));
+      if (fp) {
+        const label = ({ ok: 'Fair price', warn: 'Price warning', refuse: 'Price refused' } as Record<string, string>)[fp.verdict];
+        check(lvl(fp.verdict), 'fair-price', ...(!label && /^no reference/i.test(fp.text) ? [] : [el('strong', {}, label ?? 'No reference price'), ' ']), fp.text);
+      }
       const sf = q.safety;
       if (sf) {
-        facts.append(el('div', { class: 'check ' + lvl(sf.summary), 'data-check': 'safety' }, el('strong', {}, 'Checks'), ' ', sf.summaryText));
-        for (const r of (sf.risks ?? []).slice(0, 3)) facts.append(el('div', { class: 'check ' + lvl(r.level), 'data-check': 'risk' }, r.text));
+        check(lvl(sf.summary), 'safety', el('strong', {}, 'Checks'), ' ', sf.summaryText);
+        for (const r of (sf.risks ?? []).slice(0, 3)) check(lvl(r.level), 'risk', r.text);
       }
-      if (q.tradable === false) facts.append(el('div', { class: 'check bad', 'data-check': 'not-tradable' }, el('strong', {}, 'Not tradable'), ' ', q.tradableReason ?? 'No transaction is built for this route.'));
+      if (q.tradable === false) check('bad', 'not-tradable', el('strong', {}, 'Not tradable'), ' ', q.tradableReason ?? 'No transaction is built for this route.');
       // ranked on netOutAmount (the amount out minus that route's network fee), as the API ranks them
       if (q.venues.length) venues.append(el('div', { class: 'v head muted' }, el('span', {}, 'Venues compared'), el('span', {}, 'after network fee'), el('span', {}, '')));
       for (const v of q.venues.slice(0, 4)) {
@@ -393,9 +398,12 @@ export class RouterHouseSwapElement extends Base {
     this.updateButton();
   }
 
+  /** the API builds no order for this quote, or the fair-price rule refuses it */
+  private blocked() { return this.quote?.tradable === false || this.quote?.fairPrice?.verdict === 'refuse'; }
+
   private updateButton() {
     const go = this.ui.go as HTMLButtonElement;
-    const blocked = !!this.quote && (this.quote.tradable === false || this.quote.fairPrice?.verdict === 'refuse');
+    const blocked = this.blocked();
     go.textContent = this.busy ? 'Waiting for your wallet…' : !this.account ? 'Connect wallet' : !this.quote ? 'Enter an amount' : blocked ? 'Not tradable' : `Swap on ${chainName(this.chainId, this.chains)}`;
     go.disabled = this.busy || (!!this.account && (!this.quote || blocked));
   }
@@ -406,7 +414,7 @@ export class RouterHouseSwapElement extends Base {
   private async onGo() {
     if (!this.account) return this.chooseWallet();
     if (!this.quote || !this.wallet) return;
-    if (this.quote.tradable === false || this.quote.fairPrice?.verdict === 'refuse') return;
+    if (this.blocked()) return;
     const sell = this.pick('sell', 0); const buy = this.pick('buy', 1);
     const raw = this.amountRaw(); if (!raw) return;
     this.busy = true; this.updateButton();

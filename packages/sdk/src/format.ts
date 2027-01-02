@@ -18,3 +18,9 @@ export function parseUnits(s: string, decimals: number): bigint {
 export function bps(n: number | null | undefined): string {
   return n === null || n === undefined ? 'n/a' : `${(n / 100).toFixed(2)}%`;
 }
+
+/** The lines of a quote or order that say a token is a tokenised stock: who issues it and where it is not offered, in the
+ *  API's own words (`notes`). Show them before the person confirms. Empty when neither token is one. */
+export function stockNotes(q: { notes?: string[] | null }): string[] {
+  return (q.notes ?? []).filter((n) => / (is a tokenised|follows a) stock/.test(n));
+}

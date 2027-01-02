@@ -23,7 +23,7 @@ const CHAINS = { chains: [
 const QUOTE = { chainId: 8453, inputToken: '0x0000000000000000000000000000000000000000', outputToken: THIN, inAmount: '1000000000000000000', outAmount: '1411861848', minOutAmount: '1406779145', slippageBps: 36, slippageMode: 'auto', priceImpactBps: 3,
   route: { venue: 'PANCAKESWAP_V3', via: 'fill-router', contract: '0x7577aEcB9862a7a6022Dcf1D3a3623ED91EdD9c6', legs: [{ venue: 'PANCAKESWAP_V3', shareBps: 7000, inAmount: '1', outAmount: '1', hops: [] }, { venue: 'UNISWAP_V3', shareBps: 3000, inAmount: '1', outAmount: '1', hops: [] }] },
   venues: [{ venue: 'PANCAKESWAP_V3', name: 'PancakeSwap v3', via: 'fill-router', outAmount: '1411861848', gasCostInOutputToken: '1', netOutAmount: '1', chosen: true, vsChosenBps: 0 }, { venue: 'UNISWAP_V3', name: '<img src=x onerror=alert(1)>', via: 'fill-router', outAmount: '1410932607', gasCostInOutputToken: '1', netOutAmount: '1', chosen: false, vsChosenBps: -6 }],
-  routerFee: { bps: 15, amount: '1', token: '0x0000000000000000000000000000000000000000', readFrom: null, note: '' }, platformFee: { supported: false, note: '' }, gas: {}, notes: [],
+  routerFee: { bps: 15, amount: '1', token: '0x0000000000000000000000000000000000000000', readFrom: null, note: '' }, platformFee: { supported: false, note: '' }, gas: {}, notes: ['THIN is a tokenised stock; its issuer is not known to us. Country limits are not recorded here.', 'Quotes move.'],
   fairPrice: { verdict: 'warn', code: 'gap-warn', deviationBps: 190, text: 'The route gives 1.9 % less than the independent price.' },
   safety: { summary: 'caution', summaryText: 'Some checks need a look.', risks: [{ level: 'caution', code: 'thin', text: 'The pool holds under $500.' }, { level: 'risk', code: 'transfer-tax', text: 'This token takes 5 % on each transfer.' }],
     outputToken: { address: THIN, testToken: null, stock: false, transfer: null, sellBack: null, liquidity: { pool: '0x2', usd: 120, thin: true, text: '' } }, inputToken: { address: '0x0000000000000000000000000000000000000000', testToken: null, stock: false, transfer: null } },
@@ -127,6 +127,7 @@ window.ready = true;
     assert.match(await rt.locator('[data-fact="out"]').textContent(), /1,?411\.861848 THIN/);
     assert.match(await rt.locator('[data-check="fair-price"]').textContent(), /Price warning/);
     assert.equal(await rt.locator('[data-check="risk"]').count(), 2);
+    assert.deepEqual(await rt.locator('[data-check="stock"]').allTextContents(), [QUOTE.notes[0]]);
 
     // Order status: pending -> done, polling stops; reverted -> failed, unsafe explorer link dropped.
     const ok = page.locator('#ok');

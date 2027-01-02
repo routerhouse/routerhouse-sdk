@@ -266,6 +266,9 @@ export interface SolanaQuote {
   platformFee: SolanaFee | null;
   /** Only when a side of the trade is a coin still on a launch curve. */
   launchCoins?: SolanaLaunchCoin[];
+  /** false when no order is built for this quote now; tradableReason says why in plain words. Absent = tradable. */
+  tradable?: boolean;
+  tradableReason?: string | null;
   requestId?: string | null;
   notes: string[];
 }

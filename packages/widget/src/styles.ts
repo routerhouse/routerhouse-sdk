@@ -11,11 +11,10 @@ export const CSS = `
 :host([accent="lime"]) { --rh-accent: #C6F432; }
 :host([accent="rail"]) { --rh-accent: #7C9BFF; }
 * { box-sizing: border-box; }
-.card { background: var(--rh-surface); color: var(--rh-ink); border: 1px solid var(--rh-line); border-radius: 16px; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; font-size: 14px; line-height: 20px; }
+.card { position: relative; background: var(--rh-surface); color: var(--rh-ink); border: 1px solid var(--rh-line); border-radius: 16px; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; font-size: 14px; line-height: 20px; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
 .brand { font-weight: 600; font-size: 16px; letter-spacing: -.01em; }
 input, button { font: inherit; color: inherit; }
-.card { position: relative; }
 .pick { display: inline-flex; align-items: center; gap: 6px; background: var(--rh-surface-2); border: 1px solid var(--rh-line); border-radius: 8px; height: 44px; padding: 0 12px; min-width: 0; max-width: 100%; cursor: pointer; font-weight: 600; white-space: nowrap; }
 .pick:hover { border-color: var(--rh-line-2); }
 .pick span { overflow: hidden; text-overflow: ellipsis; }
@@ -42,7 +41,7 @@ input, button { font: inherit; color: inherit; }
 .docs span { flex: 1; }
 .docs svg { color: var(--rh-accent-text); flex: none; }
 .side { background: var(--rh-surface-2); border: 1px solid var(--rh-line); border-radius: var(--rh-r); padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
-.side label { color: var(--rh-muted); font-size: 12px; line-height: 16px; }
+.side label, .note { color: var(--rh-muted); font-size: 12px; line-height: 16px; }
 .row { display: flex; align-items: center; gap: 8px; min-height: 40px; }
 .row input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; font-family: var(--rh-mono); font-size: 24px; line-height: 32px; height: 44px; margin: -2px 0; padding: 0; }
 .row .out { flex: 1; min-width: 0; font-family: var(--rh-mono); font-size: 24px; line-height: 32px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -59,13 +58,12 @@ input, button { font: inherit; color: inherit; }
 /* the quote's lines and up to four venues have their room from the first paint, so the card does not grow when a quote arrives */
 .venues .v { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; padding: 4px 8px; border-radius: 8px; }
 .venues .v.on { background: var(--rh-surface-2); }
-.venues .v span:nth-child(2), .venues .v span:nth-child(3) { font-family: var(--rh-mono); }
+.venues span + span { font-family: var(--rh-mono); }
 .muted { color: var(--rh-muted); }
-.note { font-size: 12px; line-height: 16px; color: var(--rh-muted); }
 .err { font-size: 13px; color: var(--rh-down); min-height: 0; }
 .ok { font-size: 13px; color: var(--rh-up); }
 /* the status line keeps its one line, empty or not: "Finding a route…" coming and going must not move the card (2026-12-13) */
-[role="status"], [role="status"].err, [role="status"].ok, [role="status"].muted { min-height: 20px; font-size: 13px; line-height: 20px; }
+[role="status"] { min-height: 20px; font-size: 13px; line-height: 20px; }
 .go { height: 44px; border-radius: 12px; border: 0; background: var(--rh-accent); color: var(--rh-on-accent); font-weight: 600; cursor: pointer; }
 .go[disabled] { opacity: .5; cursor: default; }
 .wallets { display: grid; gap: 8px; }
@@ -79,9 +77,8 @@ a { color: var(--rh-accent-text); }
 :focus-visible { outline: 2px solid var(--rh-accent-text); outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) { .go { transition: filter 120ms; } .go:not([disabled]):hover { filter: brightness(1.08); } }
 
-.facts .check { display: block; font-size: 12px; line-height: 16px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--rh-line); color: var(--rh-ink-2); }
-.facts .check strong { font-weight: 600; margin-right: 4px; }
-.facts .check.ok { color: var(--rh-ink-2); }
-.facts .check.warn { border-color: var(--rh-warn); }
-.facts .check.bad { border-color: var(--rh-down); }
+.facts .check { display: block; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--rh-line); }
+.check strong { font-weight: 600; margin-right: 4px; }
+.check.warn { border-color: var(--rh-warn); }
+.check.bad { border-color: var(--rh-down); }
 `;

@@ -1,7 +1,7 @@
 // <routerhouse-route>: shows a /v1/quote answer: the chosen route as split arcs (one per leg, thickness by share), the
 // venue comparison with logos, the router fee line, the fair-price verdict and the safety checks in the API's words.
 // Set `.quote` (a Quote object); `out-decimals` and `out-symbol` format the output amounts (defaults 18 / no symbol).
-import { formatUnits, bps, type Quote } from '@routerhouse/sdk';
+import { formatUnits, bps, stockNotes, type Quote } from '@routerhouse/sdk';
 import { Base, el, logo, paint, svg } from './dom.js';
 import { routeArcs } from './logic.js';
 import { venueIconUrl } from '../token-icons.js';
@@ -75,6 +75,7 @@ export class RouterHouseRouteElement extends Base {
       row('Router fee', q.routerFee.bps === 0 ? 'none (Gully Core pools)' : q.routerFee.bps === null ? 'not read' : bps(q.routerFee.bps), 'fee'));
     if (q.priceImpactBps !== null && q.priceImpactBps !== undefined) facts.append(row('Price impact', bps(q.priceImpactBps), 'impact'));
     const fp = q.fairPrice;
+    for (const n of stockNotes(q)) facts.append(el('div', { class: 'check warn', 'data-check': 'stock' }, n));
     if (fp) facts.append(el('div', { class: 'check ' + (fp.verdict === 'refuse' ? 'bad' : fp.verdict === 'warn' ? 'warn' : ''), 'data-check': 'fair-price' },
       el('strong', {}, fp.verdict === 'ok' ? 'Fair price' : fp.verdict === 'warn' ? 'Price warning' : fp.verdict === 'refuse' ? 'Price refused' : 'No reference price'), fp.text));
     const sf = q.safety;
