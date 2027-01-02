@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/widget
 
+## Next
+
+- Token box on routerhouse.xyz: the price chart is Zayden's (askzayden.xyz), with its own periods, candle sizes, indicators and drawing. Nothing changes on other sites: there the box keeps its own charts, and it takes them back on routerhouse.xyz when Zayden's chart does not answer within eight seconds. `price-chart="classic"` keeps the own charts everywhere.
+
 ## 0.4.7
 
 - Swap box: when no route is found for a coin whose launchpad is not listed, the line is shorter: "Its launchpad is not listed yet."

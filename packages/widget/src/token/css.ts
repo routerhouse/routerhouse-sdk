@@ -38,6 +38,7 @@ button, input { font: inherit; color: inherit; }
 .tabs button[aria-pressed="true"] { background: var(--rh-accent); color: var(--rh-on-accent); }
 .ibtn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; border: 1px solid transparent; font-family: inherit; } .ibtn:hover { background: var(--rh-surface-2); border-color: var(--rh-line-2); }
 .chartbox { position: relative; height: 196px; } :host([layout="terminal"]) .chartbox , :host([data-l="terminal"]) .chartbox  { height: 440px; } .cb { position: relative; }
+.zc { display: block; width: 100%; border: 0; color-scheme: normal; }
 .toolbar { display: flex; align-items: center; gap: 8px; }
 .last { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--rh-accent); pointer-events: none; z-index: 2; box-shadow: 0 0 0 2px var(--rh-surface); }
 .last::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--rh-accent); animation: ping 1.8s ease-out infinite; }
