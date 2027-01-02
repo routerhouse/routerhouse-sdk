@@ -1,0 +1,64 @@
+# Every 6 hours: does this repo still match the live API? Two jobs, because what the API and npm packages say is not ours:
+#   generate   reads only. Installs, regenerates everything made from the API (node tools/api-sync.mjs) and the pins of the
+#              hosted files, and hands the difference over as a patch.
+#   propose    may write, and runs nothing but tools/api-sync.sh from main: no npm, no Node, none of the files in the patch.
+#              It refuses a patch that touches anything else than the generated files, pushes it as a branch and announces
+#              it in one issue with the link that opens the pull request. A person opens it, and CI starts with it. CI
+#              names what still has to be written by hand (a client method, a type).
+# Red while main is behind. The issue is closed when main matches again. Uses the workflow token only, no secret, and needs
+# no repo setting: "Allow GitHub Actions to create and approve pull requests" stays off.
+name: api sync
+on:
+  schedule: [{ cron: '41 */6 * * *' }]
+  workflow_dispatch:
+permissions: {}
+concurrency: { group: api-sync, cancel-in-progress: false }
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: { contents: read }
+    outputs:
+      state: ${{ steps.sync.outputs.state }}
+      base: ${{ steps.sync.outputs.base }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { ref: main, persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22 }
+      - run: npm ci --ignore-scripts --no-audit --no-fund && npm run build
+      - name: regenerate, and keep the difference as a patch
+        id: sync
+        run: |
+          rc=0; node tools/api-sync.mjs || rc=$?
+          if [ $rc = 2 ]; then echo "the API could not be read: nothing compared, the next run tries again"; exit 1; fi
+          if [ $rc = 0 ]; then node tools/hosted-pins.mjs --follow || rc=$?; fi
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          # a name that is not plain, or a parameter that left the spec or became required: a person has to decide
+          if [ $rc != 0 ]; then echo "state=stopped" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git add -A
+          if git diff --cached --quiet; then echo "state=same" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git diff --cached --stat
+          git diff --cached --binary --no-renames > "$RUNNER_TEMP/api-sync.patch"
+          echo "state=changed" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: steps.sync.outputs.state == 'changed'
+        with: { name: api-sync-patch, path: '${{ runner.temp }}/api-sync.patch', if-no-files-found: error, retention-days: 7 }
+  propose:
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: write, issues: write, pull-requests: read }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { ref: main, persist-credentials: false }
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: needs.generate.outputs.state == 'changed'
+        with: { name: api-sync-patch, path: '${{ runner.temp }}/patch' }
+      - name: check the patch, push it as a branch, say so in the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: ${{ needs.generate.outputs.state }}
+          BASE: ${{ needs.generate.outputs.base }}
+          PATCH: ${{ runner.temp }}/patch/api-sync.patch
+        run: bash tools/api-sync.sh

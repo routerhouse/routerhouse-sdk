@@ -17,8 +17,9 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version: 22 }
       - name: registry.npmjs.org vs npm-state.json, and the text guard
         id: check
@@ -38,7 +39,7 @@ jobs:
           git add -A
           git commit -m "npm state: flags and generated text follow registry.npmjs.org" -m "$(node -p "Object.entries(require('./npm-state.json').packages).map(([k,v])=>k+' '+(v??'not on npm')).join('\n')")"
           if gh pr list --state open --search "npm state: flags" --json number -q '.[0].number' | grep -q .; then echo "an npm-state pull request is already open"; exit 1; fi
-          git push origin "$b"
+          git -c credential.helper= -c credential.helper='!gh auth git-credential' push origin "$b"
           gh pr create --base main --head "$b" --title "npm state: flags and generated text follow registry.npmjs.org" \
             --body "Opened by the hourly npm-state workflow: npm-state.json now equals registry.npmjs.org, and the README pills/lines, AGENTS.md, the starter docs line and create-routerhouse's PUBLISHED were regenerated (node tools/npm-state.mjs --write). Run CI on it (close and reopen), then merge at the tested head." \
             || { echo "could not open the pull request: allow GitHub Actions to create pull requests in the settings"; exit 1; }

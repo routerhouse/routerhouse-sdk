@@ -1,9 +1,10 @@
 // Generates the Python and Go clients from openapi/openapi.json (the RouterHouse Order API spec, same file the API serves
 // at https://api.routerhouse.xyz/openapi.json). Run: node tools/gen-clients.mjs. tools/clients.test.mjs fails when the
 // generated files are not current. No dependencies; standard library only in both clients.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { checkSpec, line, pyDoc, writeInside } from './api-safe.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const spec = JSON.parse(readFileSync(join(root, 'openapi/openapi.json'), 'utf8'));
@@ -56,7 +57,8 @@ function pyType(s) {
 }
 
 function python(spec, known, order) {
-  const L = [`"""RouterHouse Order API client for Python (standard library only). ${HEADER}`, '', spec.info.description, '"""', 'from __future__ import annotations', '',
+  checkSpec(spec);
+  const L = [`"""RouterHouse Order API client for Python (standard library only). ${HEADER}`, '', pyDoc(spec.info.description), '"""', 'from __future__ import annotations', '',
     'import json', 'import random', 'import time', 'import urllib.error', 'import urllib.parse', 'import urllib.request', 'from typing import Any, Callable, Dict, List, Optional, TypedDict, Union', '',
     'from ._errors import (  # noqa: F401  (hand-written: error classes, order issues)', '    ERROR_CLASSES, NOT_OPEN_YET, AuthError, BadRequestError, BusyError, InsufficientBalanceError, InsufficientGasError, NetworkError, NoRouteError,',
     '    NotFoundError, NotOpenYetError, PaymentRequiredError, PriceRefusedError, RateLimitedError, RouterHouseError, StockClosedError, UpstreamError,', '    assert_no_issues, error_for, order_issues,', ')',
@@ -123,7 +125,7 @@ function python(spec, known, order) {
     const args = ['self', ...sorted.map((a) => (a.required ? `${a.name}: ${a.type}` : `${a.name}: Optional[${a.type}] = None`))];
     const ret = o.result ?? 'Any';
     L.push(`    def ${snake(o.id)}(${args.join(', ')}) -> ${o.result ? `"${ret}"` : 'Any'}:`);
-    L.push(`        """${o.summary}.${o.description ? ' ' + o.description : ''}"""`);
+    L.push(`        """${pyDoc(`${o.summary}.${o.description ? ' ' + o.description : ''}`)}"""`);
     let p = JSON.stringify(o.path);
     for (const x of path) p = p.replace(`{${x.name}}`, `" + urllib.parse.quote(str(${snake(x.name)}), safe="") + "`);
     L.push(`        return self._get(${p}, {${query.filter((q) => !path.find((x) => x.name === q.name)).map((q) => `"${q.name}": ${snake(q.name)}`).join(', ')}}${o.method !== 'GET' || o.body ? `, "${o.method}"${o.body ? ', body' : ''}` : ''})`);
@@ -164,8 +166,9 @@ function goStruct(name, s) {
   return out.join('\n');
 }
 
-function go() {
-  const L = [`// Package routerhouse is the RouterHouse Order API client for Go (standard library only).`, `// ${HEADER}`, '//', `// ${spec.info.description}`, 'package routerhouse', '', 'import (',
+function go(spec) {
+  checkSpec(spec);
+  const L = [`// Package routerhouse is the RouterHouse Order API client for Go (standard library only).`, `// ${HEADER}`, '//', `// ${line(spec.info.description)}`, 'package routerhouse', '', 'import (',
     '\t"bytes"', '\t"context"', '\t"encoding/json"', '\t"fmt"', '\t"io"', '\t"math/rand"', '\t"net/http"', '\t"net/url"', '\t"strconv"', '\t"strings"', '\t"time"', ')', '',
     `// DefaultBaseURL is the public RouterHouse Order API.`, `const DefaultBaseURL = "${spec.servers[0].url}"`, '', `// APIVersion is the spec version this client was generated from.`, `const APIVersion = "${spec.info.version}"`, ''];
   for (const [name, s] of Object.entries(spec.components.schemas)) if (name !== 'Error' && (s.properties || s.allOf)) L.push(goStruct(name, s));
@@ -180,14 +183,14 @@ function go() {
     '\tif res.StatusCode >= 300 {', '\t\tvar body struct {', '\t\t\tError struct {', '\t\t\t\tCode    string                     `json:"code"`', '\t\t\t\tMessage string                     `json:"message"`', '\t\t\t\tDetails map[string]json.RawMessage `json:"details"`', '\t\t\t} `json:"error"`', '\t\t}',
     '\t\t_ = json.NewDecoder(res.Body).Decode(&body)', '\t\te := &Error{Status: res.StatusCode, Code: body.Error.Code, Message: body.Error.Message, Details: body.Error.Details}', '\t\tif e.Code == "" {', '\t\t\te.Code = "INTERNAL"', '\t\t\tif res.StatusCode == 429 {', '\t\t\t\te.Code = "RATE_LIMITED"', '\t\t\t}', '\t\t\te.Message = res.Status', '\t\t}',
     '\t\tif s, err := strconv.Atoi(res.Header.Get("Retry-After")); err == nil {', '\t\t\te.RetryAfter = time.Duration(s) * time.Second', '\t\t}', '\t\treturn e', '\t}', '\treturn json.NewDecoder(res.Body).Decode(out)', '}', '');
-  for (const o of ops()) {
+  for (const o of ops(spec)) {
     const path = o.params.filter((p) => p.in === 'path');
     const query = o.params.filter((p) => p.in === 'query' && !path.find((x) => x.name === p.name));
     const name = pascal(o.id);
     const pstruct = `${name.replace(/^Get/, '')}Params`;
     if (query.length) {
       L.push(`// ${pstruct} are the query parameters of ${o.method} ${o.path}.`, `type ${pstruct} struct {`);
-      for (const p of query) L.push(`\t// ${p.description.replace(/\n/g, ' ')}`, `\t${goField(p.name)} ${p.name === 'venues' || p.name === 'excludeVenues' ? '[]string' : 'string'}`);
+      for (const p of query) L.push(`\t// ${line(p.description)}`, `\t${goField(p.name)} ${p.name === 'venues' || p.name === 'excludeVenues' ? '[]string' : 'string'}`);
       L.push('}', '');
       L.push(`func (p ${pstruct}) values() url.Values {`, '\tq := url.Values{}');
       for (const p of query) {
@@ -203,7 +206,7 @@ function go() {
     let pathExpr = JSON.stringify(o.path);
     for (const x of path) pathExpr = pathExpr.replace(`{${x.name}}`, `"+url.PathEscape(${x.name})+"`);
     pathExpr = pathExpr.replace(/\+""$/, '');
-    L.push(`// ${name}: ${o.summary}.${o.description ? ' ' + o.description : ''}`, `func (c *Client) ${name}(${args.join(', ')}) (*${res}, error) {`, `\tvar out ${res}`,
+    L.push(`// ${name}: ${line(`${o.summary}.${o.description ? ' ' + o.description : ''}`)}`, `func (c *Client) ${name}(${args.join(', ')}) (*${res}, error) {`, `\tvar out ${res}`,
       `\tif err := c.do(ctx, ${verb}, ${pathExpr}, ${query.length ? 'p.values()' : 'nil'}, ${o.body ? 'body' : 'nil'}, &out); err != nil {`, '\t\treturn nil, err', '\t}', '\treturn &out, nil', '}', '');
   }
   return L.join('\n');
@@ -215,13 +218,16 @@ export function pythonClient(from = spec, known = savedOrder()) {
   return { source: python(from, known, order), order };
 }
 
+/** The Go client of any spec, for the tests. */
+export const goClient = (from = spec) => go(from);
+
 export function generate() {
   const py = pythonClient();
   const note = 'The order of the arguments of each Python method, as first published. tools/gen-clients.mjs adds new ones at the end and never moves one. Do not edit by hand.';
-  return { 'clients/python/routerhouse/__init__.py': py.source, 'clients/go/routerhouse.go': go(),
+  return { 'clients/python/routerhouse/__init__.py': py.source, 'clients/go/routerhouse.go': go(spec),
     [ORDER_FILE]: '{\n  "note": ' + JSON.stringify(note) + ',\n  "methods": {\n' + Object.entries(py.order).map(([m, a]) => `    ${JSON.stringify(m)}: ${JSON.stringify(a)}`).join(',\n') + '\n  }\n}\n' };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  for (const [p, s] of Object.entries(generate())) { mkdirSync(dirname(join(root, p)), { recursive: true }); writeFileSync(join(root, p), s); console.log('wrote', p); }
+  for (const [p, s] of Object.entries(generate())) { writeInside(root, p, s); console.log('wrote', p); }
 }

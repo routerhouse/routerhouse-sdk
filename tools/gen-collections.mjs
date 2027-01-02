@@ -4,12 +4,13 @@
 //   node tools/gen-collections.mjs            write
 //   node tools/gen-collections.mjs --check    exit 1 when the files differ from the spec (also a test)
 // Required parameters carry a working example (a small Base quote); optional ones are listed switched off.
-import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { readFileSync, rmSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { bru, checkSpec, line, writeInside } from './api-safe.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const spec = JSON.parse(readFileSync(join(root, 'openapi/openapi.json'), 'utf8'));
+const SPEC = JSON.parse(readFileSync(join(root, 'openapi/openapi.json'), 'utf8'));
 const OUT = join(root, 'collections');
 
 /** Example values by parameter name. {{name}} is a collection variable the user fills in. */
@@ -19,23 +20,27 @@ const EXAMPLE = {
   figure: 'improvement', token: '{{stockToken}}', slippageBps: 'auto', days: '7', limit: '20', side: 'buy', amountUsd: '100', batch: 'true', private: '1',
 };
 const VARS = [
-  ['baseUrl', spec.servers[0].url], ['apiKey', ''], ['taker', '0x0000000000000000000000000000000000000001'], ['tx', ''], ['orderId', ''],
+  ['baseUrl', 'https://api.routerhouse.xyz'], ['apiKey', ''], ['taker', '0x0000000000000000000000000000000000000001'], ['tx', ''], ['orderId', ''],
   ['webhookId', ''], ['deliveryId', ''], ['stockToken', ''],
 ];
 const TAGS = { chains: 'Chains and venues', swap: 'Quote and order', stocks: 'Stocks (quotes)', public: 'Public figures', status: 'Status', webhooks: 'Webhooks (needs a key)' };
-const ex = (p) => EXAMPLE[p.name] ?? (p.schema?.default !== undefined ? String(p.schema.default) : p.schema?.enum ? String(p.schema.enum[0]) : '');
+const own = (o, k) => (Object.hasOwn(o, k) ? o[k] : undefined);
+/** An example goes into a URL: one the API sends is used only when it needs no escaping. */
+const plain = (v) => (/^[\w.:,-]*$/.test(String(v)) ? String(v) : '');
+const ex = (p) => own(EXAMPLE, p.name) ?? (p.schema?.default !== undefined ? plain(p.schema.default) : p.schema?.enum ? plain(p.schema.enum[0]) : '');
 
-export function operations() {
+export function operations(spec = SPEC) {
+  checkSpec(spec);
   const ops = [];
   for (const [path, item] of Object.entries(spec.paths)) for (const [method, op] of Object.entries(item)) {
     if (!op || typeof op !== 'object' || !op.operationId) continue;
     const params = op.parameters ?? [];
     const body = op.requestBody?.content?.['application/json']?.schema;
     ops.push({
-      id: op.operationId, method: method.toUpperCase(), path, tag: (op.tags ?? ['other'])[0], name: op.summary ?? op.operationId, description: op.description ?? '',
+      id: op.operationId, method: method.toUpperCase(), path, tag: (op.tags ?? ['other'])[0], name: line(op.summary ?? op.operationId), description: op.description ?? '',
       auth: Array.isArray(op.security) && op.security.length > 0,
       pathParams: params.filter((p) => p.in === 'path').map((p) => ({ name: p.name, value: ex(p) })),
-      query: params.filter((p) => p.in === 'query').map((p) => ({ name: p.name, value: ex(p), required: !!p.required, description: (p.description ?? '').replace(/\s+/g, ' ') })),
+      query: params.filter((p) => p.in === 'query').map((p) => ({ name: p.name, value: ex(p), required: !!p.required, description: line(p.description).replace(/\s+/g, ' ') })),
       body: body ? bodyExample(body) : null,
     });
   }
@@ -50,9 +55,9 @@ function bodyExample(s) {
   return o;
 }
 
-export function postman() {
+export function postman(spec = SPEC) {
   const folders = {};
-  for (const o of operations()) {
+  for (const o of operations(spec)) {
     (folders[o.tag] ??= []).push({
       name: o.name,
       request: {
@@ -78,22 +83,22 @@ export function postman() {
       schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
     },
     variable: VARS.map(([key, value]) => ({ key, value })),
-    item: Object.entries(folders).map(([tag, item]) => ({ name: TAGS[tag] ?? tag, item })),
+    item: Object.entries(folders).map(([tag, item]) => ({ name: own(TAGS, tag) ?? tag, item })),
   };
 }
 
-export function bruno() {
+export function bruno(spec = SPEC) {
   const files = {
     'bruno.json': JSON.stringify({ version: '1', name: 'RouterHouse API', type: 'collection', ignore: ['node_modules', '.git'] }, null, 2) + '\n',
     'environments/RouterHouse.bru': `vars {\n${VARS.map(([k, v]) => `  ${k}: ${v}`).join('\n')}\n}\n`,
     'README.md': `# RouterHouse API (Bruno)\n\nOpen this folder in Bruno (Open Collection) and pick the "RouterHouse" environment. Generated from the live OpenAPI spec by \`tools/gen-collections.mjs\`; do not edit by hand.\n\nQuotes and orders need no key. Set \`apiKey\` (a Railhaus key) for higher limits and for webhooks. Orders are unsigned: the taker's own wallet signs.\n`,
   };
   const seq = {};
-  for (const o of operations()) {
-    const dir = (TAGS[o.tag] ?? o.tag).replace(/[^A-Za-z0-9 ()-]/g, '');
+  for (const o of operations(spec)) {
+    const dir = (own(TAGS, o.tag) ?? o.tag).replace(/[^A-Za-z0-9 ()-]/g, '');
     const n = (seq[dir] = (seq[dir] ?? 0) + 1);
     const url = `{{baseUrl}}${o.path.replace(/\{(\w+)\}/g, ':$1')}${o.query.some((q) => q.required) ? '?' + o.query.filter((q) => q.required).map((q) => `${q.name}=${q.value}`).join('&') : ''}`;
-    let t = `meta {\n  name: ${o.name}\n  type: http\n  seq: ${n}\n}\n\n${o.method.toLowerCase()} {\n  url: ${url}\n  body: ${o.body ? 'json' : 'none'}\n  auth: ${o.auth ? 'apikey' : 'none'}\n}\n`;
+    let t = `meta {\n  name: ${bru(o.name)}\n  type: http\n  seq: ${n}\n}\n\n${o.method.toLowerCase()} {\n  url: ${url}\n  body: ${o.body ? 'json' : 'none'}\n  auth: ${o.auth ? 'apikey' : 'none'}\n}\n`;
     if (o.query.length) t += `\nparams:query {\n${o.query.map((q) => `  ${q.required ? '' : '~'}${q.name}: ${q.value}`).join('\n')}\n}\n`;
     if (o.pathParams.length) t += `\nparams:path {\n${o.pathParams.map((p) => `  ${p.name}: ${p.value}`).join('\n')}\n}\n`;
     t += `\nheaders {\n  Accept: application/json\n}\n`;
@@ -124,7 +129,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.log(`collections match the spec (${Object.keys(want).length} files)`);
   } else {
     rmSync(OUT, { recursive: true, force: true });
-    for (const [k, v] of Object.entries(want)) { mkdirSync(dirname(join(OUT, k)), { recursive: true }); writeFileSync(join(OUT, k), v); }
+    for (const [k, v] of Object.entries(want)) writeInside(OUT, k, v);
     console.log(`wrote ${Object.keys(want).length} collection files`);
   }
 }

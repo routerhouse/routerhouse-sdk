@@ -195,7 +195,7 @@ curl -s "https://api.routerhouse.xyz/v1/stocks/quote?chainId=8453&token=<token>"
 
 ## GET /v1/stocks/{ticker}/perp-implied
 
-**Cairn perp-implied price of a stock ticker, last 24 h.** The last 24 hours of Cairn's perp-implied price for the ticker (Kinetiq Elysium feed <ticker>-usd-perp-implied), oldest first, as [unix ms, usd] points. Perp-implied: not the official exchange price. Beta. 404 when Cairn has no feed for the ticker.
+**Cairn perp-implied price of a stock ticker, last 24 h.** The last 24 hours of Cairn's perp-implied price for the ticker (Kinetiq Elysium feed &lt;ticker>-usd-perp-implied), oldest first, as [unix ms, usd] points. Perp-implied: not the official exchange price. Beta. 404 when Cairn has no feed for the ticker.
 
 | parameter | in | type | required | description |
 |---|---|---|---|---|
@@ -261,7 +261,7 @@ curl -s "https://api.routerhouse.xyz/v1/tokens/solana/{mint}"
 
 ## GET /v1/tokens/{chainId}/{address}
 
-**Coin facts for a token (widgets and coin cards).** Name, symbol, decimals and logo; the USD price (a reference price for well-known tokens, else the Gully Core index, else a $20 RouterHouse buy quote with the router fee taken off); market cap = price x total supply (fully diluted); the depth of the pool the route delivers the token from, with thin = under $500; a 24 h price series (the Gully Core pool's own trades, else RouterHouse quote prices sampled when the coin is looked at); the 24 h change once a point 20-30 h old exists; and whether the route is a launchpad bonding curve. A number that cannot be read is null (unpriced = true), never zero or a sample. The answer waits until every part is read or has run out of time (a coin nobody asked for lately can take some seconds). With partial=1 it comes within about a second: a part that is still being read has parts.<name>.state = not-read-yet and is null, and pending is true; ask again after a second. Cached 30 s once everything is read. EVM chains only.
+**Coin facts for a token (widgets and coin cards).** Name, symbol, decimals and logo; the USD price (a reference price for well-known tokens, else the Gully Core index, else a $20 RouterHouse buy quote with the router fee taken off); market cap = price x total supply (fully diluted); the depth of the pool the route delivers the token from, with thin = under $500; a 24 h price series (the Gully Core pool's own trades, else RouterHouse quote prices sampled when the coin is looked at); the 24 h change once a point 20-30 h old exists; and whether the route is a launchpad bonding curve. A number that cannot be read is null (unpriced = true), never zero or a sample. The answer waits until every part is read or has run out of time (a coin nobody asked for lately can take some seconds). With partial=1 it comes within about a second: a part that is still being read has parts.&lt;name>.state = not-read-yet and is null, and pending is true; ask again after a second. Cached 30 s once everything is read. EVM chains only.
 
 | parameter | in | type | required | description |
 |---|---|---|---|---|
@@ -312,7 +312,7 @@ curl -s "https://api.routerhouse.xyz/v1/launchpad/requests"
 
 ## GET /v1/launchpad/tokens/{chain}/{address}
 
-**Launchpad kit: token page data.** What a token page shows, from one call: name, symbol, logo, USD price, market cap, liquidity (thin = under $500), 24 h volume and trade count from the trades read, 24 h change, the market the trades come from, launchpad curve state, and coverage (historyFrom says where the trade data starts). links.page is the public token page (app.routerhouse.xyz/token/<chain>/<address>/, indexable, its share card is .../card.png, a 1200 x 630 PNG); tradesRead counts the trades read so far. Trades are read from the chain on the first ask for a token and extended while it keeps being asked for; holders are not read yet (null). A value that cannot be read is null. The answer waits for every part, up to its time limit. With partial=1 it comes within about 1.5 seconds: with pending = true a part is still being read (parts names it) or the markets are still being looked for (coverage.state = reading); ask again after a second or two. coverage.state is read, reading, curve-not-read (the token sits on a launchpad curve that is not read: coverage.launchpad names it) or no-market; unless it is read or reading, coverage carries requestId, requestUrl and checkUrl to ask for the launchpad to be added. Launchpad data reads have a fair-use limit per key or address and per browser origin (429 LAUNCHPAD_FAIR_USE with Retry-After); first reads of new tokens count more. priceRule: 2 = prices from trades follow this rule: only trades of $1 or more in pools holding at least $500 set a price (launch curves always count, because their price is a formula; a pool whose depth cannot be read, such as Uniswap v4, counts only while no pool known to be deep trades; a coin with only thin pools is priced from its deepest one; a trade more than 10 times away from the pool's own price after it sets no price, and then its priceUsd is null). priceThin: true = no trading curve and no pool known to hold $500 stands behind the price. Volume counts every trade with a dollar value. The field is left out while the stored prices of a coin are not checked yet.
+**Launchpad kit: token page data.** What a token page shows, from one call: name, symbol, logo, USD price, market cap, liquidity (thin = under $500), 24 h volume and trade count from the trades read, 24 h change, the market the trades come from, launchpad curve state, and coverage (historyFrom says where the trade data starts). links.page is the public token page (app.routerhouse.xyz/token/&lt;chain>/&lt;address>/, indexable, its share card is .../card.png, a 1200 x 630 PNG); tradesRead counts the trades read so far. Trades are read from the chain on the first ask for a token and extended while it keeps being asked for; holders are not read yet (null). A value that cannot be read is null. The answer waits for every part, up to its time limit. With partial=1 it comes within about 1.5 seconds: with pending = true a part is still being read (parts names it) or the markets are still being looked for (coverage.state = reading); ask again after a second or two. coverage.state is read, reading, curve-not-read (the token sits on a launchpad curve that is not read: coverage.launchpad names it) or no-market; unless it is read or reading, coverage carries requestId, requestUrl and checkUrl to ask for the launchpad to be added. Launchpad data reads have a fair-use limit per key or address and per browser origin (429 LAUNCHPAD_FAIR_USE with Retry-After); first reads of new tokens count more. priceRule: 2 = prices from trades follow this rule: only trades of $1 or more in pools holding at least $500 set a price (launch curves always count, because their price is a formula; a pool whose depth cannot be read, such as Uniswap v4, counts only while no pool known to be deep trades; a coin with only thin pools is priced from its deepest one; a trade more than 10 times away from the pool's own price after it sets no price, and then its priceUsd is null). priceThin: true = no trading curve and no pool known to hold $500 stands behind the price. Volume counts every trade with a dollar value. The field is left out while the stored prices of a coin are not checked yet.
 
 | parameter | in | type | required | description |
 |---|---|---|---|---|
@@ -482,7 +482,7 @@ curl -s "https://api.routerhouse.xyz/v1/alerts/{id}"
 
 ## DELETE /v1/alerts/{id}
 
-**undefined.**
+**deleteAlert.**
 
 | parameter | in | type | required | description |
 |---|---|---|---|---|
@@ -510,7 +510,7 @@ curl -s "https://api.routerhouse.xyz/v1/follows"
 
 ## DELETE /v1/follows/{id}
 
-**undefined.**
+**unfollowWallet.**
 
 | parameter | in | type | required | description |
 |---|---|---|---|---|
@@ -600,7 +600,7 @@ curl -s "https://api.routerhouse.xyz/v1/webhooks"
 
 ## GET /v1/webhooks/{id}
 
-**undefined.**
+**getWebhook.**
 
 | parameter | in | type | required | description |
 |---|---|---|---|---|
@@ -628,7 +628,7 @@ curl -s "https://api.routerhouse.xyz/v1/webhooks/{id}"
 
 ## DELETE /v1/webhooks/{id}
 
-**undefined.**
+**deleteWebhook.**
 
 | parameter | in | type | required | description |
 |---|---|---|---|---|
@@ -666,7 +666,7 @@ curl -s "https://api.routerhouse.xyz/v1/webhooks/{id}/test"
 
 ## GET /v1/webhooks/{id}/deliveries
 
-**undefined.**
+**listWebhookDeliveries.**
 
 | parameter | in | type | required | description |
 |---|---|---|---|---|
@@ -679,7 +679,7 @@ curl -s "https://api.routerhouse.xyz/v1/webhooks/{id}/deliveries"
 
 ## GET /v1/webhooks/deliveries
 
-**undefined.**
+**listAllWebhookDeliveries.**
 
 | parameter | in | type | required | description |
 |---|---|---|---|---|
