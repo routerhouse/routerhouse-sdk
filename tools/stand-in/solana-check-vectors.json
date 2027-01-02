@@ -2033,6 +2033,32 @@
    "why": "not in the review"
   },
   {
+   "name": "an extra round trip, so that a doubled fee looks like the rate shown",
+   "order": "coin-coin",
+   "ask": {
+    "taker": "5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9",
+    "inputMint": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
+    "outputMint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "amount": "20000000000",
+    "minOutAmount": "3178749",
+    "routerFee": {
+     "amount": "15085",
+     "feeBps": 15,
+     "mode": "hopMint",
+     "mint": "So11111111111111111111111111111111111111112",
+     "status": "charged",
+     "paidAs": "lamports",
+     "recipient": {
+      "owner": "6hbgMtJxFruCv7nRm14qQeqsLirTs9Tat5QujYVYrc4r",
+      "note": "The router fee goes to this owner: as SOL to the address itself, as any other coin to a token account owned by it. Pin the owner, not a token account."
+     }
+    },
+    "siteFee": null
+   },
+   "transaction": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQAHFUjAG1BZAFRV2dywxrzs3LT7Wy6rwamoK1c5K6qkDwTmwoAL86DDaPJrpECH4O7FIcjNK8aXLr8U+vEPOkKqMIYNhMFxmHie5lj8TFWhd75WFwp5jDWzhXPBOqZlIgYcLNZW+2CkwQH0/mbhheae1fZssFsdLiDC/WLCYoQ6GEA6M+cArDOO3pzkqAgFFGvdkT6A1vy/zi97H0ObKhDWxHkLjQXLta5kYsih1axy8nuzUokGv+/COgwV8CejHY9kDm02NxzT+6Yo0NTNtXRhibgtxFNsfF58F/Rwwj75tclay9zd1p0SXg7MLK56jk9tOQ6qwXs/ut/NLQPy2RJS9EoSHKanFa6Ed9UpGUezIh3nzabnlyywj4zG/ru+kAk/OQ+Rvop96YQutvdWukh22ZyX3kE6AK845ap1CmCaGu4iPqehMBHAM/2cs2NngGUofT47mZmtYAYLb0tpU7YREhSorId57RbLj/5e5oV1i9nzitEHo6IL47nlWunLdEGKRnMa4pIz29jTP2qNixQuIenEZdPOUCrSVS2uas5OEscSVLDg1DBgb4LNtgq7edPTjQn1hn6a4bVUif1WgbaSnaMDBkZv5SEXMv/srbpyw5vnvIzlu8X3EmssQ5s6QAAAAIyXJY9OJInxuz0QKRSODYMLWhOZ2v8QhASOe9jb6fhZBHnZx8wQNd5yEfmetIwJ1wsr31vfni5WuKH7taLqMycAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAbd9uHXZaGT2cvhRs7reawctIXtX1s3kTqM9YV+/wCpS9lJxDYCwz8gd5DtFqNSTKG5l1zxIaKpDP/sffi2is0E6eEvvIToJskyzOniZAzOFVkMHGJzsJJXCLo7hSCwvOvG9HWFhNU669XuLX68Qn2sZ/tVMXw8tnwncBCXCUMVCg4ABQIIvQMADgAJA90LAQAAAAAADwYAAQAQERIBAQ8GAAIAFRESAQETCBIDFgQFBgIAERAAyBeoBAAAACd1mQAAAAAAEwgSAxYEBQIGABEQJ3WZAAAAAAAAyBeoBAAAABMIEgMWBAUGAgAREADIF6gEAAAAJ3WZAAAAAAAUEQcICQoCARAVCxQAEhIXGBQMIEFLP0zrW1uIOjqZAAAAAAD9gDAAAAAAAAIAAAAAAAEAEgMCAAABCRECAA0MAgAAAO06AAAAAAAAAfZfUAt1rp76Pi8KSowJs8Q63PUaSs8F5+ejvAn6Ir+JAAQPFAkV",
+   "why": "swaps back into a coin it already sold"
+  },
+  {
    "name": "a fee rate that is no number",
    "order": "usdc-sol",
    "ask": {

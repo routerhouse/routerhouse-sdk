@@ -94,5 +94,13 @@ bad('the fee is above the rate it is shown with, paid from the coin that is sold
 bad('the fee is above the rate it is shown with, paid from the coin that is bought', 'c-sell-deep', same, rate('c-sell-deep', { feeBps: 14 }), /higher than the rate/);
 bad('the fee is above the rate it is shown with, paid from a coin the route passes through', 'coin-coin', same, rate('coin-coin', { feeBps: 14 }), /higher than the rate/);
 bad('the fee is paid in a coin no step of this swap pays out', 'coin-coin', same, rate('coin-coin', { mint: THIEF }), /not in the review/);
+/** The first swap of the order, then back into the coin it sold, then the same swap again: it ends the same, and the steps pay out twice as much of the coin the fee is in. */
+const AMM = '675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8';
+const roundTrip = (tx) => {
+  const w = walk(tx); const s = stepOf(w, AMM, 0); const one = w.b.subarray(s.from, s.end); const back = Buffer.from(one); const at = s.accs - s.from; const d = s.data - s.from;
+  one.copy(back, at + 5, at + 6, at + 7); one.copy(back, at + 6, at + 5, at + 6); one.copy(back, d + 1, d + 9, d + 17); one.copy(back, d + 9, d + 1, d + 9);
+  return new Uint8Array(Buffer.concat([w.b.subarray(0, w.top), Buffer.from([w.count + 2]), w.b.subarray(w.top + 1, s.end), back, one, w.b.subarray(s.end)]));
+};
+bad('an extra round trip, so that a doubled fee looks like the rate shown', 'coin-coin', roundTrip, {}, /swaps back into a coin it already sold/);
 bad('a fee rate that is no number', 'usdc-sol', same, rate('usdc-sol', { feeBps: '15' }), /higher than the rate/);
 bad('a fee rate of 0 and a fee', 'sol-usdc', same, rate('sol-usdc', { feeBps: 0 }), /higher than the rate/);
