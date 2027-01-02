@@ -123,7 +123,7 @@ test('units', () => {
 
 // ---- added in the pre-publish audit ----
 
-test('Gully Wallet rule: the output must go to the taker', async () => {
+test('Oriden Wallet rule: the output must go to the taker', async () => {
   const f = fake(() => ({ body: { ...BASE_ORDER, recipient: '0x2222222222222222222222222222222222222222', approvals: [], transaction: { chainId: 8453, to: FILL, data: '0x', value: '0' } } }));
   const sender = { async sendTransaction() { throw new Error('must not be called'); } };
   const rh = new RouterHouse({ fetch: f.fetch });

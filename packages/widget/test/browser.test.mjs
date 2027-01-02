@@ -1,4 +1,4 @@
-// Real-browser test of <routerhouse-swap> against a mock RouterHouse API and a fake EIP-6963 Gully Wallet.
+// Real-browser test of <routerhouse-swap> against a mock RouterHouse API and a fake EIP-6963 Oriden Wallet.
 // Needs playwright (or playwright-core) resolvable; skipped otherwise. SHOTS=<dir> also writes screenshots.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,7 +15,7 @@ const USDC = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913';
 const QUOTE = { chainId: 8453, inputToken: '0x0000000000000000000000000000000000000000', outputToken: USDC, inAmount: '10000000000000000', outAmount: '14531027', minOutAmount: '14487434', slippageBps: 30, slippageMode: 'auto', priceImpactBps: 0, route: { venue: 'UNISWAP_V3', via: 'fill-router', contract: '0x7577aEcB9862a7a6022Dcf1D3a3623ED91EdD9c6', legs: [] }, venues: [{ venue: 'UNISWAP_V3', name: 'Uniswap v3', via: 'fill-router', outAmount: '14531027', netOutAmount: '14528434', gasCostInOutputToken: '2593', chosen: true, vsChosenBps: 0 }, { venue: 'AERODROME_SLIPSTREAM', name: 'Aerodrome Slipstream', via: 'fill-router', outAmount: '14530236', netOutAmount: '14526758', gasCostInOutputToken: '3478', chosen: false, vsChosenBps: -1 }], routerFee: { bps: 15, amount: '1', token: '0x0000000000000000000000000000000000000000', readFrom: null, note: '' }, platformFee: { supported: false, note: '' }, gas: {}, notes: [], fairPrice: { verdict: 'ok', code: 'within-band', deviationBps: 14, text: 'Within 0.14 % of the independent price.' }, safety: { summary: 'reference-token', summaryText: 'A widely priced token: the transfer and sell-back checks are not needed.', risks: [], outputToken: { stock: false }, inputToken: { stock: false } }, tradable: true, tradableReason: null };
 const REFUSED = { ...QUOTE, fairPrice: { verdict: 'refuse', code: 'gap-refuse', deviationBps: 900, text: 'The route gives 9 % less than the independent price.' }, tradable: false, tradableReason: 'Refused by the fair-price rule.' };
 
-test('widget: quote, venue list, Gully Wallet first, swap signed by the wallet', { skip: !chromium && 'playwright not found' }, async () => {
+test('widget: quote, venue list, Oriden Wallet first, swap signed by the wallet', { skip: !chromium && 'playwright not found' }, async () => {
   const js = readFileSync(new URL('../dist/routerhouse-widget.js', import.meta.url), 'utf8');
   const srv = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x');
@@ -33,7 +33,7 @@ const provider = { async request(a) { if (a.method === 'eth_requestAccounts') re
   if (a.method === 'eth_chainId') return '0x2105'; if (a.method === 'eth_sendTransaction') { window.sent.push(a.params[0]); return '0x' + 'ab'.repeat(32); } throw new Error(a.method); } };
 window.addEventListener('eip6963:requestProvider', () => {
   window.dispatchEvent(new CustomEvent('eip6963:announceProvider', { detail: { info: { uuid: 'x', name: 'Other', rdns: 'io.other', icon: 'javascript:alert(1)' }, provider } }));
-  window.dispatchEvent(new CustomEvent('eip6963:announceProvider', { detail: { info: { uuid: 'g', name: 'Gully Wallet', rdns: 'xyz.gullyid.wallet', icon: 'data:image/svg+xml;base64,PHN2Zy8+' }, provider } }));
+  window.dispatchEvent(new CustomEvent('eip6963:announceProvider', { detail: { info: { uuid: 'g', name: 'Oriden Wallet', rdns: 'xyz.gullyid.wallet', icon: 'data:image/svg+xml;base64,PHN2Zy8+' }, provider } }));
 });
 </script><script src="/w.js"></script>`);
   });
@@ -54,7 +54,7 @@ window.addEventListener('eip6963:requestProvider', () => {
     await w.locator('.go').click();
     const first = w.locator('.wallets button').first();
     await first.waitFor();
-    assert.equal((await first.textContent()).trim(), 'Gully Wallet');
+    assert.equal((await first.textContent()).trim(), 'Oriden Wallet');
     assert.equal(await w.locator('.wallets img').count(), 1, 'a javascript: icon is never used');
     await first.click();
     await w.getByText('Swap on Base').click();

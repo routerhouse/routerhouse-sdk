@@ -1,5 +1,5 @@
 // <routerhouse-swap>: a swap box for any web page. One script tag, or `import '@routerhouse/widget'`.
-// It never signs: every transaction goes to the wallet the visitor picks (EIP-6963 wallets such as the Gully Wallet,
+// It never signs: every transaction goes to the wallet the visitor picks (EIP-6963 wallets such as the Oriden Wallet,
 // MetaMask, Rabby, or window.ethereum), and the wallet asks the visitor. No innerHTML with data from the network.
 import {
   RouterHouse, RouterHouseError, isEvmChain, FALLBACK_CHAINS, tokensFor, chainName, executeOrder, eip1193Sender, formatUnits, parseUnits, bps,
@@ -84,7 +84,7 @@ function icon(name: keyof typeof ICONS | string, size = 16): SVGSVGElement {
   return s as SVGSVGElement;
 }
 
-/** Wallets announced through EIP-6963, the Gully Wallet first; window.ethereum when nothing announces. */
+/** Wallets announced through EIP-6963, the Oriden Wallet first; window.ethereum when nothing announces. */
 export function discoverWallets(win: Window = window, waitMs = 300): Promise<WalletEntry[]> {
   return new Promise((resolve) => {
     const found = new Map<string, WalletEntry>();
@@ -439,9 +439,9 @@ export class RouterHouseSwapElement extends Base {
           if (!acc?.[0]) throw new Error('The wallet gave no account');
           this.account = acc[0] as Address; this.wallet = w; box.hidden = true; this.say('', ''); this.updateButton();
         } catch (e) { this.say(werr(e), 'err'); }
-      } }, w.icon ? el('img', { src: w.icon, alt: '' }) : null, w.rdns === GULLY_RDNS ? 'Gully Wallet' : w.name));
+      } }, w.icon ? el('img', { src: w.icon, alt: '' }) : null, w.rdns === GULLY_RDNS ? 'Oriden Wallet' : w.name));
     }
-    // on a phone, or with no wallet but the Gully Wallet here: open this page in a wallet app's own browser
+    // on a phone, or with no wallet but the Oriden Wallet here: open this page in a wallet app's own browser
     const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
     if (coarse || !list.some((w) => w.rdns !== GULLY_RDNS)) {
       const url = location.href; const grid = el('div', { class: 'phone-g' });

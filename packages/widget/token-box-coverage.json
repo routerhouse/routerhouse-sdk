@@ -316,7 +316,7 @@
  },
  {
   "id": "wallet-connect",
-  "feature": "Wallet connect: EIP-6963, Gully Wallet first, phone wallets",
+  "feature": "Wallet connect: EIP-6963, Oriden Wallet first, phone wallets",
   "source": "swap widget",
   "terminal": "y",
   "card": "y",

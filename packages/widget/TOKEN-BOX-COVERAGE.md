@@ -43,7 +43,7 @@ Chart engines
 | referral | Referral code carried on the app link and event detail | swap widget | yes | yes | built |
 | slippage | Slippage (auto, price protection shown) | quote: slippageBps, slippageMode | yes | yes | built |
 | exact-out | Exact output | (swap widget has none) | - | - | Soon / API work: The 0.3.0 swap widget has no exact-output mode; not added here |
-| wallet-connect | Wallet connect: EIP-6963, Gully Wallet first, phone wallets | swap widget | yes | yes | built |
+| wallet-connect | Wallet connect: EIP-6963, Oriden Wallet first, phone wallets | swap widget | yes | yes | built |
 | wallet-solana | Solana wallets | swap widget: opens the app on Solana | yes | yes | Soon / API work: The widget signs EVM only; Solana opens the RouterHouse app (same as the swap widget) |
 | simulate | Simulation before the wallet prompt; plain review | quote: safety, fairPrice, tradable | yes | yes | built |
 | approvals | Exact-amount approvals | executeOrder | yes | yes | built |
