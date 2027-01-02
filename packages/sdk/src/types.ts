@@ -266,6 +266,15 @@ export interface SolanaQuote {
   platformFee: SolanaFee | null;
   /** Only when a side of the trade is a coin still on a launch curve. */
   launchCoins?: SolanaLaunchCoin[];
+  /** false when an order would be refused for this quote. Read it before showing the amount as a price to trade at. */
+  tradable?: boolean;
+  tradableReason?: string | null;
+  /** The error code an order answers for this quote, or null. */
+  tradableCode?: TradableCode | null;
+  /** Only with tradableCode MARKET_CLOSED. */
+  market?: MarketClosed;
+  /** Only when it could not be read whether these tokens are tokenised stocks: the quote is not tradable, ask again in a few seconds. */
+  stockUnread?: string[];
   requestId?: string | null;
   notes: string[];
 }
@@ -347,6 +356,8 @@ export interface Quote {
   /** false when the fair-price rule refuses the route or a token is a tokenised stock: no transaction is built. */
   tradable: boolean;
   tradableReason: string | null;
+  /** Only when it could not be read whether these tokens are tokenised stocks: the quote is not tradable, ask again in a few seconds. */
+  stockUnread?: string[];
   /** null when tradable; else the error code /v1/order answers for this quote (MARKET_CLOSED: market gives the next open). */
   tradableCode?: TradableCode | null;
   /** Only with tradableCode MARKET_CLOSED. */
@@ -494,6 +505,10 @@ export interface StockList {
   chainId: number | 'solana';
   tradable: boolean;
   tradableReason: string | null;
+  /** When this list was last read; null on Solana, where it is part of the service. */
+  listReadAt?: string | null;
+  /** Age of the list when this was answered. */
+  listAgeSeconds?: number;
   /** Plain-words risk line for tokenised stocks; show it next to any stock trade. */
   risk?: string;
   /** The last run of the liquidity check: its quote size, its price-impact limit and when it ran. */
@@ -959,6 +974,8 @@ export interface LaunchpadCandles {
   historyFrom?: string | null;
   /** Solana only: times whose trades are not all read yet, oldest first. Empty = no gap in this answer. */
   gaps?: LaunchpadGap[];
+  /** Solana only: stored times left out because no trade set a price in them while the trades of a pool were not read. */
+  leftOutUnread?: number;
   notes?: string[];
 }
 
@@ -981,6 +998,8 @@ export interface SolanaTokenFacts {
   priceUsd: number | null;
   price: Record<string, unknown> | null;
   unpriced: boolean;
+  /** The $10 quote check of a listed stock token; null when the check does not cover this token. */
+  liquidityCheck?: LiquidityCheck | null;
   marketCapUsd: number | null;
   /** Price x supplyWithoutBurned (the incinerator's coins taken off). null when the price or the burned coins could not be read. */
   marketCap?: MarketCap | null;
@@ -1233,6 +1252,8 @@ export interface TokenFacts {
   price: { usd: number; source: string; text: string } | null;
   /** true only when every price read is in and none has a price. A price still being read or not readable is false, with parts.price.state. */
   unpriced: boolean;
+  /** The $10 quote check of a listed stock token; null when the check does not cover this token. */
+  liquidityCheck?: LiquidityCheck | null;
   marketCapUsd: number | null;
   /** Price x supplyWithoutBurned. null when the price or the burned coins could not be read; notes says which. */
   marketCap: MarketCap | null;

@@ -17,6 +17,8 @@ The first version after 0.4.5 on npm: 0.4.6 was only hosted on routerhouse.xyz, 
 - `TokenMarket` on a search hit (`TokenSearchHit.market`): `canSell` is `boolean | null`. For a DEEP Curve coin, null means its own sell check has no result from the last day: treat it as "may not work" and show `warning`. `sellCheck { state, at }` carries the check.
 - `LiquidityCheck`: `StockListItem.liquidityCheck`, `TokenSearchHit.liquidityCheck`, `StockList.liquidityChecked`. `state: 'no-liquidity'` means a $10 quote found no route or moved the price past the limit: show "No liquidity" and do not offer the token to buy.
 - `Chain.liquidityCheck` and `Chain.liquidityText`: when the state is `'no-liquidity'`, no $10 pair routed on that chain at the last check. Show the sentence and do not present the chain as one to swap on. `status` and `ordersOpen` are unchanged.
+- `SolanaQuote.tradable`, `tradableReason`, `tradableCode`, `market`: a Solana quote now says when an order would be refused, and why. Read `tradable` before showing the amount as a price to trade at. `stockUnread` on both quotes, `liquidityCheck` on token facts, `listReadAt` and `listAgeSeconds` on the stock list, `leftOutUnread` on candles.
+- `KEY_STOPPED` is an `AuthError`: RouterHouse stopped this key.
 - openapi.json and the Go and Python clients regenerated from the live API. Python arguments keep their place from now on: new ones go last. In `get_order`, `batch` is again before `ref`, as it was before 0.4.6.
 
 ## 0.4.6
