@@ -155,3 +155,5 @@ export async function executeSolanaOrder(client: RouterHouse, wallet: StandardSo
   if (!res?.signature) throw routerHouseError('No signature', 'SIMULATION_FAILED', 0);
   return { order, signature: base58(res.signature) };
 }
+
+export * from './solana-check.js';
