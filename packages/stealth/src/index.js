@@ -3,7 +3,7 @@
 // one-time address. Nothing here is wired into the RouterHouse app, widget or SDK client. Every key stays with the
 // caller: this file never sends anything anywhere.
 //
-// The order API already pays any `recipient`. The Gully Wallet signs a RouterHouse swap on a site it has not reviewed
+// The order API already pays any `recipient`. The Oriden Wallet signs a RouterHouse swap on a site it has not reviewed
 // only when the recipient is the account itself, so a stealth recipient is not supported there yet.
 import { secp256k1 } from '@noble/curves/secp256k1';
 import { keccak_256 } from '@noble/hashes/sha3';
