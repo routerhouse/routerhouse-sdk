@@ -319,6 +319,74 @@
     "siteFee": null
    },
    "transaction": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQAFD0jAG1BZAFRV2dywxrzs3LT7Wy6rwamoK1c5K6qkDwTmWGxAmYBF27cPYbh6K5N0wtJYp1tYGn7fJ+8AqVDjnnbexN5EZPC5fF7Dn+SK+CEsx3/tGVLagUl0jVROYkvrADOnhTfycl/YcZ2Tbh/yOQSsLr4lYlKWB8xnZtOm9MuJHeyH2FAQMiICCPr2BNW/UlwNgB2MVk8W0lltSFDNc2L51LwSgRZvyriiXUqIlG2kq19LzsIiIlxrHeoVSHyaJ+g0TszV0GYQMmaIPan4ow5FRMa5GomrzTj1GEu+xWiciTlecthcmtTz2f5thYH48nAAvL3aH40haG4O7qtVRVN5ySEv5UHAh7vVb6QqedngX7oo9055IFV0zpHHvuLjSIynFBY1NQS6StgTu9g+F62tdfiEnUPf4gxZM4wMQ+THAwZGb+UhFzL/7K26csOb57yM5bvF9xJrLEObOkAAAACMlyWPTiSJ8bs9ECkUjg2DC1oTmdr/EIQEjnvY2+n4WbwHxW5grT0/F3OC6sZUj7of0yz9kMoCs+fPoYX9znOYBt324ddloZPZy+FGzut5rBy0he1fWzeROoz1hX7/AKkE6eEvvIToJskyzOniZAzOFVkMHGJzsJJXCLo7hSCwvErztQho1tevZmAUeTfRe5FSZyHFqQ/jpP6yT0rMgq6xBQoABQJADQMACgAJA+gDAAAAAAAACwYAAQAMDw0BAQ0EAhADAAoM8EkCAAAAAAAGDhEEBQYHAgEMEAgOAA0NERIOCSBBSz9M61tbiBCX8wUAAAAAWDawzKIEAAACAAAAAAABAAH2X1ALda6e+j4vCkqMCbPEOtz1GkrPBefno7wJ+iK/iQAEDRAJFQ=="
+  },
+  {
+   "name": "site-fee-usdc",
+   "venues": [
+    "Raydium CLMM"
+   ],
+   "ask": {
+    "taker": "5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9",
+    "inputMint": "So11111111111111111111111111111111111111112",
+    "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "amount": "100000137",
+    "minOutAmount": "5662158",
+    "routerFee": {
+     "amount": "150000",
+     "feeBps": 15,
+     "mode": "inputMint",
+     "mint": "So11111111111111111111111111111111111111112",
+     "status": "charged",
+     "paidAs": "lamports",
+     "recipient": {
+      "owner": "6hbgMtJxFruCv7nRm14qQeqsLirTs9Tat5QujYVYrc4r",
+      "note": "The router fee goes to this owner: as SOL to the address itself, as any other coin to a token account owned by it. Pin the owner, not a token account."
+     }
+    },
+    "siteFee": {
+     "amount": "28453",
+     "feeBps": 50,
+     "mode": "outputMint",
+     "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+     "paidAs": "token",
+     "to": "HDwZVGHq9mSdW4bgJX9MbV2mNMMgiKzoneNpLEcuRET5"
+    }
+   },
+   "transaction": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQAGEkjAG1BZAFRV2dywxrzs3LT7Wy6rwamoK1c5K6qkDwTmDYTBcZh4nuZY/ExVoXe+VhcKeYw1s4VzwTqmZSIGHCzexN5EZPC5fF7Dn+SK+CEsx3/tGVLagUl0jVROYkvrAFSw4NQwYG+CzbYKu3nT040J9YZ+muG1VIn9VoG2kp2jq4g98Vc8bk9c1kMS2xIYtB5xrD9UKnbwb4Y3e+fjGv7sokFWYJmJ9wRiyamDTYGFxCFAcTcc2DOl2841iaFCriaOWtP+7rq4RWyCuwWE0Xf/UWmve3W2bqhYnGqk3JhyiAxpXKoUogOmUfvNv879UYE6jkJO5EHo0xTFZfTHejdZl6Uz8qn7+vfrbLWVehc2jhodZWm96/5hmQo2sxRCgrCjnCRhg13Viau/V+LtHhas+dhZtguaHL/0jOU/GXQguIow77nWPhrXTFOxtuqbD2O38GyMy+u60HzGFgWCcSUyadiQu4RQW/AJsXGEsrKQTOImy4aToMk3mGAu/f7QrwMGRm/lIRcy/+ytunLDm+e8jOW7xfcSayxDmzpAAAAAjJclj04kifG7PRApFI4NgwtaE5na/xCEBI572Nvp+FkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAbd9uHXZaGT2cvhRs7reawctIXtX1s3kTqM9YV+/wCppdXKngTPXbWQtxS6L+MssVkTP8HBkrciV/0H05ywQB7KeszODNwtUne7liBz99xuNgD9mYPLnJ/5+pnkI4w9umG2UIW99muLgMH9vMvSvuKOL8K/2tEwV845nkXhbfHsCgwABQIgvwIADAAJA0A2AAAAAAAADQYAAQATDg8BAQ4CAAEMAgAAAJmX8wUAAAAADwEBARENBgACABQODwEBDgIAAwwCAAAA8EkCAAAAAAAQEQARBAECBQYHDxUWExQICQoLKSsE7QsayR5imZfzBQAAAADz1FYAAAAAAAAAAAAAAAAAAAAAAAAAAAABDwQCFBIACgwlbwAAAAAAAAYPAwEAAAEJAfZfUAt1rp76Pi8KSowJs8Q63PUaSs8F5+ejvAn6Ir+JARwEDxALCQ=="
+  },
+  {
+   "name": "site-fee-usdc-in",
+   "venues": [
+    "Raydium CLMM"
+   ],
+   "ask": {
+    "taker": "5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9",
+    "inputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "outputMint": "So11111111111111111111111111111111111111112",
+    "amount": "10000002",
+    "minOutAmount": "171270401",
+    "routerFee": {
+     "amount": "14925",
+     "feeBps": 15,
+     "mode": "inputMint",
+     "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+     "status": "charged",
+     "paidAs": "token",
+     "recipient": {
+      "owner": "6hbgMtJxFruCv7nRm14qQeqsLirTs9Tat5QujYVYrc4r",
+      "note": "The router fee goes to this owner: as SOL to the address itself, as any other coin to a token account owned by it. Pin the owner, not a token account."
+     }
+    },
+    "siteFee": {
+     "amount": "50000",
+     "feeBps": 50,
+     "mode": "inputMint",
+     "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+     "paidAs": "token",
+     "to": "A2C1CoPHNGKEgqUE2C6Kdu8mphkS5QWRdAFgsWY5SFbU"
+    }
+   },
+   "transaction": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQAFE0jAG1BZAFRV2dywxrzs3LT7Wy6rwamoK1c5K6qkDwTmDYTBcZh4nuZY/ExVoXe+VhcKeYw1s4VzwTqmZSIGHCzexN5EZPC5fF7Dn+SK+CEsx3/tGVLagUl0jVROYkvrADOnhTfycl/YcZ2Tbh/yOQSsLr4lYlKWB8xnZtOm9MuJhgc0cS5lZzEyYJH7lkEtwF5gAstwTOi2s7T0C3j5+Y+riD3xVzxuT1zWQxLbEhi0HnGsP1QqdvBvhjd75+Ma/iaOWtP+7rq4RWyCuwWE0Xf/UWmve3W2bqhYnGqk3Jhy7KJBVmCZifcEYsmpg02BhcQhQHE3HNgzpdvONYmhQq6IDGlcqhSiA6ZR+82/zv1RgTqOQk7kQejTFMVl9Md6N1mXpTPyqfv69+tstZV6FzaOGh1lab3r/mGZCjazFEKCMmnYkLuEUFvwCbFxhLKykEziJsuGk6DJN5hgLv3+0K+4ijDvudY+GtdMU7G26psPY7fwbIzL67rQfMYWBYJxJbCjnCRhg13Viau/V+LtHhas+dhZtguaHL/0jOU/GXQgUhKheQFTSCO74ksbC57C/CAUQDlfDE8y/SnQTDAa01QDBkZv5SEXMv/srbpyw5vnvIzlu8X3EmssQ5s6QAAAAIyXJY9OJInxuz0QKRSODYMLWhOZ2v8QhASOe9jb6fhZBt324ddloZPZy+FGzut5rBy0he1fWzeROoz1hX7/AKml1cqeBM9dtZC3FLov4yyxWRM/wcGStyJX/QfTnLBAHsp6zM4M3C1Sd7uWIHP33G42AP2Zg8ucn/n6meQjjD26QMz9svfend88MhJmV1nuV/yvU0JHj1VJMl6CpgNS03sHDgAFAiC/AgAOAAkDEScAAAAAAAAPBgABABMUEAEBEAQCFQMACgxNOgAAAAAAAAYQBAIVBAAKDFDDAAAAAAAABhESABIFAgEGBwgQFhcVEwkKCwwNKSsE7QsayR5i5ZiXAAAAAAABYTUKAAAAAAAAAAAAAAAAAAAAAAAAAAABEAMBAAABCQH2X1ALda6e+j4vCkqMCbPEOtz1GkrPBefno7wJ+iK/iQAFDw0QCwk="
   }
  ],
  "bad": [

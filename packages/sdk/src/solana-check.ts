@@ -17,7 +17,7 @@ export const WSOL = 'So11111111111111111111111111111111111111112';
 export const SOLANA_ROUTER_FEE_WALLETS: readonly string[] = ['6hbgMtJxFruCv7nRm14qQeqsLirTs9Tat5QujYVYrc4r'];
 /** RouterHouse's address lookup table: append-only, so an index never changes meaning. Only the entries a check needs. */
 const TABLES: Record<string, Record<number, string>> = {
-  Hajb9G3C5FUQZKomuJBH14YQJEpPcjWsXRhkA36wjpbi: { 10: TOKEN, 11: TOKEN22, 12: ATA, 13: SYSTEM, 15: WSOL, 16: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 17: 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB', 27: '7S9b5c2vEYhiVzqijW2SehGzJ5DAio1X2KdN2fEXgykX' },
+  Hajb9G3C5FUQZKomuJBH14YQJEpPcjWsXRhkA36wjpbi: { 10: TOKEN, 11: TOKEN22, 12: ATA, 13: SYSTEM, 15: WSOL, 16: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 17: 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB', 27: '7S9b5c2vEYhiVzqijW2SehGzJ5DAio1X2KdN2fEXgykX', 28: 'HDwZVGHq9mSdW4bgJX9MbV2mNMMgiKzoneNpLEcuRET5', 29: '29VfJP7AdLtB7Y61PeGhGQQJN5ua6CSNdhrWvPYK21bn' },
 };
 
 /** One swap instruction: where the wallet, its input account and its output account sit (-1 = the wallet's own SOL), how many

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { tokenAccountOf, SOLANA_ROUTER_FEE_WALLETS } from '../dist/solana.js';
 
 export const fx = JSON.parse(readFileSync(new URL('../../../tools/stand-in/solana-answers.json', import.meta.url), 'utf8'));
-export const T = fx.taker; export const SITE = { 'sol-deep-fee': SOLANA_ROUTER_FEE_WALLETS[0], 'fee-out-sol': '7S9b5c2vEYhiVzqijW2SehGzJ5DAio1X2KdN2fEXgykX' };
+export const T = fx.taker; export const SITE = { 'sol-deep-fee': SOLANA_ROUTER_FEE_WALLETS[0], 'fee-out-sol': '7S9b5c2vEYhiVzqijW2SehGzJ5DAio1X2KdN2fEXgykX', 'site-fee-usdc': 'HDwZVGHq9mSdW4bgJX9MbV2mNMMgiKzoneNpLEcuRET5', 'site-fee-usdc-in': 'A2C1CoPHNGKEgqUE2C6Kdu8mphkS5QWRdAFgsWY5SFbU' };
 export const bytes = (o) => new Uint8Array(Buffer.from(o.transaction, 'base64'));
 export const ask = (n, over = {}) => { const o = fx.orders[n]; return { taker: T, inputMint: o.inputMint, outputMint: o.outputMint, amount: o.inAmount, minOutAmount: o.minOutAmount, routerFee: o.gullyFee, siteFee: o.platformFee ? { ...o.platformFee, to: SITE[n] } : null, ...over }; };
 export const B = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
