@@ -900,11 +900,12 @@ Everything in `WebhookEndpoint`, plus the fields below.
 | `quotedAt` | string or null |  |
 | `expiresAt` | string or null |  |
 | `requestId` | string or null |  |
-| `notes` | string[] |  |
+| `notes` | string[] | Plain lines to show a person. With a tokenised stock in the swap the first ones say who issues it and where it is not offered. |
 | `fairPrice` | FairPrice |  |
 | `safety` | Safety |  |
 | `tradable` | boolean | false when the fair-price rule refuses the route, when a stock order is refused against the stock's reference, or when stock trading is switched off on the chain. /v1/order builds no transaction then. |
 | `stockLinked` | object | Present when a token is stock-linked without a verified wrapper record (a wrapped xStock, a leveraged stock-perp token): found by address list or by a conservative pattern on the token's own symbol() and name(). With STOCK_TRADING on, a wrapped stock with a fresh Cairn perp-implied feed of the same share is judged against that feed; any other stock-linked token is refused (422 FAIR_PRICE_REFUSED); with the switch off, 422 STOCK_TRADING_CLOSED. |
+| `stockUnread` | string[] | Only when it could not be read whether these tokens are tokenised stocks. The quote is then not tradable and /v1/order answers 503 STOCK_CHECK_UNAVAILABLE: ask again in a few seconds. |
 | `tradableReason` | string or null |  |
 | `tradableCode` | `MARKET_CLOSED`, `FAIR_PRICE_REFUSED`, `STOCK_TRADING_CLOSED`, `STOCK_CHECK_UNAVAILABLE`, `STOCK_EXCLUDED`, `NOT_SUPPORTED_YET`, `ROUTER_PAUSED`, `null` | null when tradable. Else the error code /v1/order answers for this quote. MARKET_CLOSED: a wrapped stock whose Cairn price feed is market-closed (the US stock market is closed and the stock's perp trades too little to be signed); market gives the next open. The safety level is the same as before: no order is built on an old price. |
 | `market` | MarketClosed |  |
@@ -1031,7 +1032,7 @@ Everything in `Quote`, plus the fields below.
 | field | type | notes |
 |---|---|---|
 | `summary` | `risk`, `caution`, `no-red-flags`, `reference-token`, `not-checked` |  |
-| `summaryText` | string | Plain words. When any check that applied did not run, it says "Not checked:" and names them; no-red-flags is only said when every check that applied ran. |
+| `summaryText` | string | Plain words. When any check that applied gave no answer, it says "Not sure:" and names them; no-red-flags is only said when every check that applied ran. |
 | `notChecked` | object[] | Checks that applied to this trade but did not run for this quote (timed out, could not be simulated, router busy). |
 | `risks` | object[] |  |
 | `outputToken` | object |  |
@@ -1058,6 +1059,9 @@ Everything in `Quote`, plus the fields below.
 | field | type | notes |
 |---|---|---|
 | `chainId` | integer |  |
+| `listReadAt` | string or null | When this list was last read; null on Solana, where it is part of the service |
+| `listAgeSeconds` | integer | Age of the list when this was answered. Never 600 or more: an older list is answered 503. |
+| `liquidityChecked` | object or null | The last run of the liquidity check: quoteUsd, limitBps, checkedAt. null = no result file yet. |
 | `tradable` | boolean | true when stock orders are open on this chain (each order is still judged against the stock's reference and simulated from the taker) |
 | `tradableReason` | string or null |  |
 | `risk` | string | Plain-words risk line for tokenised stocks; show it next to any stock trade. |
@@ -1109,10 +1113,12 @@ Everything in `Quote`, plus the fields below.
 | `outsideVenues` | integer or null |  |
 | `pausedVenues` | integer or null | Venues set aside because a buy or a sell did not work in the venue-roundtrip check. Not counted in venues. |
 | `venuesWithoutPools` | integer or null | Venues with no pool on this chain yet. Not counted in venues. |
-| `routerFeeBps` | integer or null |  |
+| `routerFeeBps` | integer or null | The RouterHouse fee taken on this chain now, on outside venues. 0 = none is taken there: no outside venue is on, or swaps through them are paused. null = not read |
 | `gullyCorePoolFeeBps` | integer |  |
 | `fillRouter` | object or null |  |
 | `integratorFees` | object | Integrator fees on this chain. EVM: open where RouterHouse FillRouter v2 is live, up to 100 bps (platformFeeBps + integrator). Solana: open, up to 1000 bps (platformFeeBps + feeAccount). |
+| `liquidityCheck` | object or null | The chain's own $10 quote check, refreshed four times a day from real quotes: state ok \| no-liquidity \| not-checked, at (ISO time), quoteUsd, pair { sellSymbol, buySymbol }. no-liquidity = every pair asked found no route: say so next to the chain (liquidityText) and do not present it as a chain to swap on. status and ordersOpen do not change with it. null = the last run did not cover the chain. |
+| `liquidityText` | string | Only while liquidityCheck.state is no-liquidity: the sentence to show, with the pair and the time. |
 | `ordersOpen` | boolean | False on a chain served for quotes whose swaps are not open yet (Ethereum today): POST /v1/order answers 422 NOT_OPEN_YET. Also false while ordersPaused is set. |
 | `ordersPaused` | object or null | Set while swaps through outside venues are paused on this chain: the router served there is not the RouterHouse router, so /v1/order answers 422 ROUTER_PAUSED. Quotes stay on. Clears by itself when the RouterHouse router is served again. |
 
@@ -1139,6 +1145,11 @@ Everything in `Quote`, plus the fields below.
 | `venues` | SolanaVenueRow[] | Every venue the router asked, each on its own for the full amount, best first |
 | `ranking` | object |  |
 | `fairPrice` | FairPrice |  |
+| `tradable` | boolean | false when /v1/order would refuse this quote: the route is too far from the reference price, a stock has no reference or its market is closed, or stock orders are off. Read it before showing the amount as a price to trade at. |
+| `stockUnread` | string[] | Only when it could not be read whether these tokens are tokenised stocks. The quote is then not tradable and /v1/order answers 503 STOCK_CHECK_UNAVAILABLE: ask again in a few seconds. |
+| `tradableReason` | string or null |  |
+| `tradableCode` | `MARKET_CLOSED`, `FAIR_PRICE_REFUSED`, `STOCK_TRADING_CLOSED`, `STOCK_CHECK_UNAVAILABLE`, `null` | The error code /v1/order answers for this quote, or null. STOCK_CHECK_UNAVAILABLE: the stock price check could not run just now; ask again. |
+| `market` | MarketClosed |  |
 | `safety` | object | The token checks (mint and freeze authority, Token-2022 transfer fee and powers, selling straight back) of each side, in the EVM safety shape; a check still running is listed under notChecked |
 | `routePlan` | object[] |  |
 | `gullyFee` | object or null |  |
@@ -1441,7 +1452,7 @@ Everything in `SolanaQuote`, plus the fields below.
 | `supplyBlock` | integer or null | The block (Solana: slot) both supplies were read at. |
 | `liquidity` | object or null | ONE pool, named: the pool the trade uses when it was read, else the deepest pool read (basis). usd = twice what the pool holds of the coin it is traded against (on a launchpad curve: what the curve holds). thin = under $500 there, or in the pool most trades go through. For safety limits; compare two reads only when pool is the same. null = no pool was read in the last hour, never 0 |
 | `liquidityAllPools` | object or null | All pools of the coin that were read, added up: the figure to show, not a safety limit. partial = true: some pools are not in it, so it is "at least" this much. pools = how many are in the sum, poolsListed = how many are known, readAt = the oldest of the reads |
-| `volume24h` | object or null | usd is the whole volume or null (never 0) while the last 24 hours are not fully known, or when trades in the window have no dollar value (unpricedTrades = how many, unpricedSince = the time of the first of them, pricedUsd = the sum of the others). atLeastUsd = the sum of what is known, present only when some trades are left out and at least 95 % of the trades read have a dollar value: always show it with the words at least. readSince = trades from this time on are read, older ones are still coming. tooBusy = the token trades too often for every trade to be read, so there is no volume; complete says whether every trade was read and valued; newestTradeAt = time of the newest trade read; readTo (Solana) = the time up to which every trade was looked for; behindMin = minutes behind, when behind. Solana, up to 30 minutes behind: usd and trades stay as they were at readTo, complete is false and the coverage says behind |
+| `volume24h` | object or null | usd is the whole volume or null (never 0) while the last 24 hours are not fully known, or when trades in the window have no dollar value (unpricedTrades = how many, unpricedSince = the time of the first of them, pricedUsd = the sum of the others). atLeastUsd = the sum of what is known, present only when some trades are left out and at least 95 % of the trades read have a dollar value: always show it with the words at least. readSince = trades from this time on are read, older ones are still coming. tooBusy = the token trades too often for every trade to be read, so there is no volume; partial (Solana, only while usd is null because a pool is not read or late) = what the pools that are read up to the chain traded in the last 24 hours: usd, trades, pools of ofPools, tradeSharePct (their share of the token's trades a day) and text. Never show it as the volume: always as a part, with that share; complete says whether every trade was read and valued; newestTradeAt = time of the newest trade read; readTo (Solana) = the time up to which every trade was looked for; behindMin = minutes behind, when behind. Solana, up to 30 minutes behind: usd and trades stay as they were at readTo, complete is false and the coverage says behind |
 | `change24hBasis` | `trades`, `quote-samples`, `null` | What change24hPct compares: trades of the last 24 hours, or prices RouterHouse sampled 20 to 30 hours ago and now |
 | `change24hPct` | number or null |  |
 | `market` | object or null |  |
@@ -1491,12 +1502,14 @@ Everything in `SolanaQuote`, plus the fields below.
 | `newestTradeAt` | string or null | Time of the newest trade read |
 | `behind` | boolean | true = the newest trades of this token are not read yet |
 | `gaps` | object[] | Solana only. Times in which the trades of at least one pool of this token are not read yet, oldest first: between two stretches that are read (older trades are filled in pass by pass, newest first), or since a pool was last read up to the chain. What is shown inside a gap comes from the trades that are read and can miss trades; no candle is made up. Empty = no gap in the window of this answer |
+| `leftOutUnread` | integer | Solana only. Stored times left out of this answer because no trade set a price in them while the trades of a pool were not read (see gaps): the price there is not known, so no candle with a flat price and no volume is drawn. Absent when there are none |
 | `notes` | string[] |  |
 
 ### SolanaTokenFacts
 
 | field | type | notes |
 |---|---|---|
+| `liquidityCheck` | object or null | The $10 quote check of a listed stock token (refreshed four times a day from real quotes). state: ok = a route answers and its price impact is at or under limitBps; no-liquidity = no route for $10, or the price impact is over limitBps: show "No liquidity" and do not offer the token as tradable; not-checked = no judged result in the last day. null = the check does not cover this token. |
 | `chainId` | string |  |
 | `address` | string |  |
 | `symbol` | string or null |  |
@@ -1527,6 +1540,7 @@ Everything in `SolanaQuote`, plus the fields below.
 
 | field | type | notes |
 |---|---|---|
+| `liquidityCheck` | object or null | The $10 quote check of a listed stock token (refreshed four times a day from real quotes). state: ok = a route answers and its price impact is at or under limitBps; no-liquidity = no route for $10, or the price impact is over limitBps: show "No liquidity" and do not offer the token as tradable; not-checked = no judged result in the last day. null = the check does not cover this token. |
 | `parts` | object | One entry per part of the answer: price, liquidity, supply, route, chart; also curve, markets, name where they are late |
 | `pending` | boolean | true = a part is still being read: ask again after a second. Absent once everything is in |
 | `readAt` | string |  |

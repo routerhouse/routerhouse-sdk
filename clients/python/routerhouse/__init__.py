@@ -143,6 +143,7 @@ Quote = TypedDict("Quote", {
     "safety": "Safety",
     "tradable": bool,
     "stockLinked": Dict[str, Any],
+    "stockUnread": List[str],
     "tradableReason": Optional[str],
     "tradableCode": Optional[str],
     "market": "MarketClosed",
@@ -184,6 +185,7 @@ Order = TypedDict("Order", {
     "safety": "Safety",
     "tradable": bool,
     "stockLinked": Dict[str, Any],
+    "stockUnread": List[str],
     "tradableReason": Optional[str],
     "tradableCode": Optional[str],
     "market": "MarketClosed",
@@ -302,6 +304,9 @@ WrapperFacts = TypedDict("WrapperFacts", {
 
 StockList = TypedDict("StockList", {
     "chainId": int,
+    "listReadAt": Optional[str],
+    "listAgeSeconds": int,
+    "liquidityChecked": Optional[Dict[str, Any]],
     "tradable": bool,
     "tradableReason": Optional[str],
     "risk": str,
@@ -353,6 +358,8 @@ Chain = TypedDict("Chain", {
     "gullyCorePoolFeeBps": int,
     "fillRouter": Optional[Dict[str, Any]],
     "integratorFees": Dict[str, Any],
+    "liquidityCheck": Optional[Dict[str, Any]],
+    "liquidityText": str,
     "ordersOpen": bool,
     "ordersPaused": Optional[Dict[str, Any]],
 }, total=False)
@@ -375,6 +382,11 @@ SolanaQuote = TypedDict("SolanaQuote", {
     "venues": List["SolanaVenueRow"],
     "ranking": Dict[str, Any],
     "fairPrice": "FairPrice",
+    "tradable": bool,
+    "stockUnread": List[str],
+    "tradableReason": Optional[str],
+    "tradableCode": Optional[str],
+    "market": "MarketClosed",
     "safety": Dict[str, Any],
     "routePlan": List[Dict[str, Any]],
     "gullyFee": Optional[Dict[str, Any]],
@@ -397,6 +409,11 @@ SolanaOrder = TypedDict("SolanaOrder", {
     "venues": List["SolanaVenueRow"],
     "ranking": Dict[str, Any],
     "fairPrice": "FairPrice",
+    "tradable": bool,
+    "stockUnread": List[str],
+    "tradableReason": Optional[str],
+    "tradableCode": Optional[str],
+    "market": "MarketClosed",
     "safety": Dict[str, Any],
     "routePlan": List[Dict[str, Any]],
     "gullyFee": Optional[Dict[str, Any]],
@@ -702,10 +719,12 @@ LaunchpadCandles = TypedDict("LaunchpadCandles", {
     "newestTradeAt": Optional[str],
     "behind": bool,
     "gaps": List[Dict[str, Any]],
+    "leftOutUnread": int,
     "notes": List[str],
 }, total=False)
 
 SolanaTokenFacts = TypedDict("SolanaTokenFacts", {
+    "liquidityCheck": Optional[Dict[str, Any]],
     "chainId": str,
     "address": str,
     "symbol": Optional[str],
@@ -734,6 +753,7 @@ SolanaTokenFacts = TypedDict("SolanaTokenFacts", {
 }, total=False)
 
 TokenFacts = TypedDict("TokenFacts", {
+    "liquidityCheck": Optional[Dict[str, Any]],
     "parts": Dict[str, Any],
     "pending": bool,
     "readAt": str,

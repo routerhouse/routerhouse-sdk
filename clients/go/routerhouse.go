@@ -148,6 +148,7 @@ type Quote struct {
 	Safety         Safety                     `json:"safety,omitempty"`
 	Tradable       bool                       `json:"tradable,omitempty"`
 	StockLinked    map[string]json.RawMessage `json:"stockLinked,omitempty"`
+	StockUnread    []string                   `json:"stockUnread,omitempty"`
 	TradableReason *string                    `json:"tradableReason,omitempty"`
 	TradableCode   *string                    `json:"tradableCode,omitempty"`
 	Market         MarketClosed               `json:"market,omitempty"`
@@ -288,12 +289,15 @@ type WrapperFacts struct {
 
 // StockList is the StockList schema of the RouterHouse Order API.
 type StockList struct {
-	ChainID        int64                        `json:"chainId,omitempty"`
-	Tradable       bool                         `json:"tradable,omitempty"`
-	TradableReason *string                      `json:"tradableReason,omitempty"`
-	Risk           string                       `json:"risk,omitempty"`
-	Stocks         []map[string]json.RawMessage `json:"stocks,omitempty"`
-	Notes          []string                     `json:"notes,omitempty"`
+	ChainID          int64                        `json:"chainId,omitempty"`
+	ListReadAt       *string                      `json:"listReadAt,omitempty"`
+	ListAgeSeconds   int64                        `json:"listAgeSeconds,omitempty"`
+	LiquidityChecked map[string]json.RawMessage   `json:"liquidityChecked,omitempty"`
+	Tradable         bool                         `json:"tradable,omitempty"`
+	TradableReason   *string                      `json:"tradableReason,omitempty"`
+	Risk             string                       `json:"risk,omitempty"`
+	Stocks           []map[string]json.RawMessage `json:"stocks,omitempty"`
+	Notes            []string                     `json:"notes,omitempty"`
 }
 
 // StockQuote is the StockQuote schema of the RouterHouse Order API.
@@ -342,6 +346,8 @@ type Chain struct {
 	GullyCorePoolFeeBps int64                      `json:"gullyCorePoolFeeBps,omitempty"`
 	FillRouter          map[string]json.RawMessage `json:"fillRouter,omitempty"`
 	IntegratorFees      map[string]json.RawMessage `json:"integratorFees,omitempty"`
+	LiquidityCheck      map[string]json.RawMessage `json:"liquidityCheck,omitempty"`
+	LiquidityText       string                     `json:"liquidityText,omitempty"`
 	OrdersOpen          bool                       `json:"ordersOpen,omitempty"`
 	OrdersPaused        map[string]json.RawMessage `json:"ordersPaused,omitempty"`
 }
@@ -366,6 +372,11 @@ type SolanaQuote struct {
 	Venues               []SolanaVenueRow             `json:"venues,omitempty"`
 	Ranking              map[string]json.RawMessage   `json:"ranking,omitempty"`
 	FairPrice            FairPrice                    `json:"fairPrice,omitempty"`
+	Tradable             bool                         `json:"tradable,omitempty"`
+	StockUnread          []string                     `json:"stockUnread,omitempty"`
+	TradableReason       *string                      `json:"tradableReason,omitempty"`
+	TradableCode         *string                      `json:"tradableCode,omitempty"`
+	Market               MarketClosed                 `json:"market,omitempty"`
 	Safety               map[string]json.RawMessage   `json:"safety,omitempty"`
 	RoutePlan            []map[string]json.RawMessage `json:"routePlan,omitempty"`
 	GullyFee             map[string]json.RawMessage   `json:"gullyFee,omitempty"`
@@ -696,11 +707,13 @@ type LaunchpadCandles struct {
 	NewestTradeAt *string                      `json:"newestTradeAt,omitempty"`
 	Behind        bool                         `json:"behind,omitempty"`
 	Gaps          []map[string]json.RawMessage `json:"gaps,omitempty"`
+	LeftOutUnread int64                        `json:"leftOutUnread,omitempty"`
 	Notes         []string                     `json:"notes,omitempty"`
 }
 
 // SolanaTokenFacts is the SolanaTokenFacts schema of the RouterHouse Order API.
 type SolanaTokenFacts struct {
+	LiquidityCheck      map[string]json.RawMessage `json:"liquidityCheck,omitempty"`
 	ChainID             string                     `json:"chainId,omitempty"`
 	Address             string                     `json:"address,omitempty"`
 	Symbol              *string                    `json:"symbol,omitempty"`
@@ -730,6 +743,7 @@ type SolanaTokenFacts struct {
 
 // TokenFacts is the TokenFacts schema of the RouterHouse Order API.
 type TokenFacts struct {
+	LiquidityCheck      map[string]json.RawMessage `json:"liquidityCheck,omitempty"`
 	Parts               map[string]json.RawMessage `json:"parts,omitempty"`
 	Pending             bool                       `json:"pending,omitempty"`
 	ReadAt              string                     `json:"readAt,omitempty"`
