@@ -17,6 +17,7 @@ Charts, Apache-2.0) loads from the same folder when the box is on screen.
 | `layout` | `card` | `auto` (the box's own width decides: two columns from 1100 px, the card under it), `card`, `terminal`, `chart` (no swap), `swap` (no chart) |
 | `fit` | off | The box fills the height its parent gives it, so chart and buy box are in one screen; the tables scroll inside it |
 | `logos` | on | `off` draws the RouterHouse mark instead of token pictures from other hosts (for a page whose `img-src` allows only your own origin) |
+| `price-chart` | | On routerhouse.xyz the price chart is Zayden's. `classic` keeps the box's own charts there. On every other site the own charts are the only ones |
 | `theme` | `dark` | `dark`, `light`, `auto` (follows the visitor's setting) |
 | `accent` | `ember` | `ember`, `lime`, `rail`; or set `--rh-accent` |
 | `range` | `24h` | `6h`, `12h`, `24h` |

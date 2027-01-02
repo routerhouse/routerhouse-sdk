@@ -48,7 +48,7 @@ test('on routerhouse.xyz: Zayden\'s chart, in the box\'s colours, one chart only
       const u = t.asked[0]; assert.equal(u.pathname, `/embed/pro/chart/base/${AERO.address}`); assert.equal(u.searchParams.get('theme'), theme);
       assert.match(u.searchParams.get('look'), theme === 'dark' ? /bg:181611.*primary:5bc26a.*c4:ff5c73/ : /bg:fffdf8.*primary:296d2d.*c4:c81e3a/);
       assert.equal(await t.box.locator('[data-chart], [data-pro], [data-feature~="pro-open"], [data-feature~="ranges"]').count(), 0, 'no second chart and no buttons for one');
-      assert.match(await t.box.locator('.by').textContent(), /Chart: Zayden/); assert.equal(await t.box.locator('[data-live]').count(), 1);
+      assert.match(await t.box.locator('.by').textContent(), /Chart: Zayden/); assert.equal(await t.box.locator('[data-live]').count(), layout === 'terminal' ? 1 : 0, 'the chart says itself how new it is');
       await t.page.waitForTimeout(8600); assert.equal(await t.box.locator('iframe.zc').count(), 1, 'it stays after the eight seconds'); assert.equal(t.asked.length, 1, 'and is not loaded again');
       assert.deepEqual(t.errors, []);
     } finally { await t.close(); }
