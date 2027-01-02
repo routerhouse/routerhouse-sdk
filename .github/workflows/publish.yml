@@ -19,6 +19,7 @@ on:
         default: true
 permissions:
   contents: read
+defaults: { run: { shell: bash } }
 jobs:
   publish:
     if: vars.PUBLISH_ENABLED == 'true' && github.repository_owner == 'routerhouse'

@@ -13,6 +13,7 @@ permissions:
   contents: write
   pull-requests: write
 concurrency: { group: npm-state, cancel-in-progress: false }
+defaults: { run: { shell: bash } }
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -37,7 +38,7 @@ jobs:
           git checkout -b "$b"
           git add -A
           git commit -m "npm state: flags and generated text follow registry.npmjs.org" -m "$(node -p "Object.entries(require('./npm-state.json').packages).map(([k,v])=>k+' '+(v??'not on npm')).join('\n')")"
-          if gh pr list --state open --search "npm state: flags" --json number -q '.[0].number' | grep -q .; then echo "an npm-state pull request is already open"; exit 1; fi
+          if gh pr list --state open --search "npm state: flags" --json number -q '.[0].number' | grep . > /dev/null; then echo "an npm-state pull request is already open"; exit 1; fi
           git push origin "$b"
           gh pr create --base main --head "$b" --title "npm state: flags and generated text follow registry.npmjs.org" \
             --body "Opened by the hourly npm-state workflow: npm-state.json now equals registry.npmjs.org, and the README pills/lines, AGENTS.md, the starter docs line and create-routerhouse's PUBLISHED were regenerated (node tools/npm-state.mjs --write). Run CI on it (close and reopen), then merge at the tested head." \
