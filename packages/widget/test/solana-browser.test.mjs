@@ -42,6 +42,9 @@ async function open(attrs, o = {}) {
   return { t, close: async () => { await page.close(); await s.stop(); } };
 }
 const at = async (attrs, o, f) => { const x = await open(attrs, o); try { await f(x.t); await x.t.end(); } finally { await x.close(); } };
+/** A Solana node of the site's own, for coins whose decimals the box does not know by heart. */
+const node = (dec) => (u, _q, _r, j, body) => { if (u.pathname !== '/rpc') return false; const q = JSON.parse(body || '{}'); j(200, { jsonrpc: '2.0', id: 1, result: q.method === 'getTokenSupply' ? { value: { decimals: dec[q.params[0]] } } : { value: { err: null } } }); return true; };
+const nameNode = (t) => t.page.evaluate(() => { const e = document.querySelector('routerhouse-swap'); e.setAttribute('solana-rpc', `${e.getAttribute('base-url')}/rpc`); });
 const box = (sell, buy, amount, more = '') => `chain="solana" sell="${sell}" buy="${buy}" amount="${amount}" ${more}`;
 
 test('a full swap SOL to DEEP with a site fee and a referral: every fee has its line, the wallet gets exactly the checked transaction', { skip }, () => at(box('SOL', 'DEEP', '0.1', `${FEE} referral-solana="${SITE}"`), {}, async (t) => {
@@ -54,8 +57,8 @@ test('a full swap SOL to DEEP with a site fee and a referral: every fee has its 
   const q = t.calls('/v1/order')[0].query; assert.equal(q.taker, TAKER); assert.equal(q.platformFeeBps, '50'); assert.equal(q.feeAccount, SITE); assert.ok(Object.values(q).filter((v) => v === SITE).length >= 2, 'the referral wallet is on the order');
   assert.equal(Object.values(t.calls('/v1/quote')[0].query).filter((v) => v === SITE).length, 1, 'and not on the quote'); assert.equal((await t.ev()).at(-1)[0], 'done'); assert.equal((await t.ev()).at(-1)[1].status, 'success');
 }));
-for (const [n, sell, buy, amount] of [['a DEEP curve coin bought with SOL', 'SOL', WHALE, '0.01'], ['a DEEP curve coin sold', WHALE, 'SOL', '1000'], ['USDC to SOL', 'USDC', 'SOL', '10'], ['two hops, USDC to BONK', 'USDC', BONK, '100']]) test(`swaps: ${n}`, { skip }, () => at(box(sell, buy, amount), {}, async (t) => {
-  await t.quoted(); await t.connect(); await t.review(); assert.equal(await t.dlg.locator('[data-row="site-fee"]').count(), 0); await t.dlg.locator('.go').click(); await t.dlg.getByRole('heading', { name: 'Swap done' }).waitFor(); assert.equal((await t.asked()).length, 1);
+for (const [n, sell, buy, amount] of [['a DEEP curve coin bought with SOL', 'SOL', WHALE, '0.01'], ['a DEEP curve coin sold', WHALE, 'SOL', '1000'], ['USDC to SOL', 'USDC', 'SOL', '10'], ['two hops, USDC to BONK', 'USDC', BONK, '100']]) test(`swaps: ${n}`, { skip }, () => at(box(sell, buy, amount), { server: { first: node({ [WHALE]: 6, [BONK]: 5 }) } }, async (t) => {
+  await nameNode(t); await t.quoted(); await t.connect(); await t.review(); assert.equal(await t.dlg.locator('[data-row="site-fee"]').count(), 0); assert.equal(await t.dlg.locator('[data-row="deposit"]').count(), /DEEP curve/.test(n) ? 1 : 0, 'the curve routes leave a DEEP account open'); await t.dlg.locator('.go').click(); await t.dlg.getByRole('heading', { name: 'Swap done' }).waitFor(); assert.equal((await t.asked()).length, 1);
 }));
 
 const refused = (name, server, why) => test(`never reaches the wallet: ${name}`, { skip }, () => at(box('SOL', 'DEEP', '0.1', FEE), { server }, async (t) => {
@@ -85,9 +88,9 @@ test('Escape sends nothing; a no in the wallet is said as a no', { skip }, () =>
   await t.quoted(); await t.connect(); await t.review(); await t.page.keyboard.press('Escape'); await t.dlg.waitFor({ state: 'hidden' }); await t.msg.filter({ hasText: 'Nothing was sent' }).waitFor(); assert.deepEqual(await t.asked(), []);
   await t.page.evaluate(() => { window.wal.mode = 'decline'; }); await t.review(); await t.dlg.locator('.go').click(); await t.msg.filter({ hasText: 'You declined in your wallet' }).waitFor();
 }));
-test('a price impact from 15 % needs its own yes, in numbers, before the review', { skip }, () => at(box('SOL', WHALE, '0.01'), { server: { quote: (o) => ({ ...o, priceImpactBps: 3120 }),
+test('a price impact from 15 % needs its own yes, in numbers, before the review', { skip }, () => at(box('SOL', WHALE, '0.01'), { server: { first: node({ [WHALE]: 6 }), quote: (o) => ({ ...o, priceImpactBps: 3120 }),
   order: (o, u) => (Number(u.searchParams.get('acceptPriceImpactBps') ?? 0) >= 3120 ? { ...o, priceImpactBps: 3120 } : { status: 422, body: { error: { code: 'PRICE_IMPACT_CONFIRM', message: 'This trade loses 31.2 %.', details: { priceImpactBps: 3120, quote: { minOutAmount: o.minOutAmount } } } } }) } }, async (t) => {
-  await t.quoted(); assert.match(await t.card.locator('.facts').innerText(), /31\.20?%/); await t.connect(); await t.go.click(); await t.dlg.getByRole('heading', { name: 'This trade loses a lot' }).waitFor(); await t.shot('impact-390-dark');
+  await nameNode(t); await t.quoted(); assert.match(await t.card.locator('.facts').innerText(), /31\.20?%/); await t.connect(); await t.go.click(); await t.dlg.getByRole('heading', { name: 'This trade loses a lot' }).waitFor(); await t.shot('impact-390-dark');
   const yes = t.dlg.locator('.go'); assert.equal(await yes.isDisabled(), true); assert.match(await t.dlg.innerText(), /31\.2%/); await t.dlg.getByRole('button', { name: 'Go back' }).click(); await t.go.filter({ hasText: 'Review swap' }).waitFor(); assert.deepEqual(await t.asked(), []);
   await t.go.click(); await t.dlg.locator('input[type=checkbox]').check(); await yes.click(); await t.dlg.getByRole('heading', { name: 'Check your swap' }).waitFor(); assert.ok(t.calls('/v1/order').at(-1).query.acceptPriceImpactBps);
 }));
@@ -181,13 +184,16 @@ for (const [n, d, ok] of [['the same count', 6, true], ['another count', 9, fals
   await t.quoted(); await t.connect(); if (ok) { await t.review(); return; }
   await t.go.click(); await t.msg.filter({ hasText: d === 'none' ? 'This page cannot check WHALE' : d === null ? 'We could not check WHALE' : 'counted with the wrong decimals' }).waitFor(); assert.deepEqual(await t.asked(), []);
 }));
-const CC = REC.orders['coin-coin']; const node = (dec) => ({ first: (u, _q, _r, j, body) => { if (u.pathname !== '/rpc') return false; const q = JSON.parse(body || '{}'); j(200, { jsonrpc: '2.0', id: 1, result: q.method === 'getTokenSupply' ? { value: { decimals: dec[q.params[0]] } } : { value: { err: null } } }); return true; } });
-const coinCoin = (o, f) => at(box(CC.inputMint, CC.outputMint, '20'), { server: { ...node({ [CC.inputMint]: 9, [CC.outputMint]: 6 }), ...o } }, async (t) => {
-  await t.page.evaluate(([a, b]) => { const e = document.querySelector('routerhouse-swap'); e.tokens = { solana: [{ mint: a, symbol: 'ONE', decimals: 9 }, { mint: b, symbol: 'TWO', decimals: 6 }] }; e.setAttribute('solana-rpc', `${e.getAttribute('base-url')}/rpc`); }, [CC.inputMint, CC.outputMint]);
-  await t.quoted(); await t.connect(); await f(t);
+const CC = REC.orders['coin-coin'];
+const coinCoin = (o, f) => at(box(CC.inputMint, CC.outputMint, '20'), { server: { first: node({ [CC.inputMint]: 9, [CC.outputMint]: 6 }), ...o } }, async (t) => {
+  await t.page.evaluate(([a, b]) => { const e = document.querySelector('routerhouse-swap'); e.tokens = { solana: [{ mint: a, symbol: 'ONE', decimals: 9 }, { mint: b, symbol: 'TWO', decimals: 6 }] }; e.setAttribute('amount', '20.0'); }, [CC.inputMint, CC.outputMint]);
+  await nameNode(t); await t.quoted(); await t.connect(); await f(t);
 });
 test('a fee paid in the coin between the two is shown in that coin, in the quote and in the review', { skip }, () => coinCoin({}, async (t) => {
-  assert.match(await t.card.locator('.facts').innerText(), /0\.15% · 0\.0000150\d* SOL/); await t.review(); assert.match(await t.dlg.locator('[data-row="router-fee"]').innerText(), /0\.15% · 0\.0000150\d* SOL/); await t.shot('coin-coin-390-dark');
+  assert.match(await t.card.locator('.facts').innerText(), /0\.15% · 0\.000015 SOL/); await t.review(); assert.match(await t.dlg.locator('[data-row="router-fee"]').innerText(), /0\.15% · 0\.000015 SOL/); assert.equal(await t.dlg.locator('[data-row="deposit"]').count(), 0); await t.shot('coin-coin-390-dark');
+}));
+test('an account left open for the coin between the two is always said', { skip }, () => at(box('SOL', WHALE, '0.01'), { server: { first: node({ [WHALE]: 6 }), quote: () => { const { transaction: _, ...o } = REC.orders['c-buy-deep']; return o; }, order: (o) => ({ ...REC.orders['c-buy-deep'], simulation: o.simulation, signWithinSeconds: 27, hopAccounts: undefined }) } }, async (t) => {
+  await nameNode(t); await t.quoted(); await t.connect(); await t.review(); assert.match(await t.dlg.locator('[data-row="deposit"]').innerText(), /none if you have it[\s\S]*your DEEP account stays open/);
 }));
 test('a charged fee without a rate never reaches the wallet', { skip }, () => at(box('SOL', 'USDC', '0.1'), { server: { order: (o) => ({ ...o, gullyFee: { ...o.gullyFee, feeBps: undefined } }) } }, async (t) => {
   await t.quoted(); await t.connect(); await t.go.click(); await t.msg.filter({ hasText: 'has no rate' }).waitFor(); assert.deepEqual(await t.asked(), []);

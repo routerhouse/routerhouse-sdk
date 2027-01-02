@@ -190,14 +190,14 @@ export function mountSolana(c: SolHost): SolPanel {
             onStep: async ({ order }) => {
               const fresh = Date.now(); last = order.lastValidBlockHeight ?? null; const least = String((order as { minOutAmount?: string }).minOutAmount ?? order.otherAmountThreshold);
               if (order.inputMint !== s.mint || order.outputMint !== b.mint || BigInt(order.inAmount) !== raw || (to && (order.platformFee?.feeBps !== f.bps))) throw new Said('The order is not the one you asked for, so it was not sent to your wallet.', 'UNSAFE_ORDER');
-              const rf = order.gullyFee; if (rf?.status === 'charged' && !(Number.isInteger(rf.feeBps) && rf.feeBps >= 0)) throw new Said('The router fee of this order has no rate, so it was not sent to your wallet.', 'UNSAFE_ORDER'); // nothing to hold it to
+              const rf = order.gullyFee; if (rf?.status === 'charged' && !(Number.isInteger(rf.feeBps) && rf.feeBps >= 0)) throw new Said('The router fee has no rate. Nothing was sent.', 'UNSAFE_ORDER'); // nothing to hold it to
               if (!await agree(order)) throw new Said('old', 'NEW_PRICE'); // the yes took time: a new order, asked again only when it is worse
               const transaction = Uint8Array.from(atob(order.transaction as string), (x) => x.charCodeAt(0));
               const ck = await checkSolanaOrder(transaction, { taker: me, inputMint: s.mint, outputMint: b.mint, amount: raw, minOutAmount: least, routerFee: order.gullyFee?.status === 'charged' ? order.gullyFee : null, siteFee: to && order.platformFee ? { ...order.platformFee, to } : null, decimals: { input: s.decimals, output: b.decimals } });
               if (!ck.ok) throw new Said(`This swap was not sent to your wallet: ${ck.problems[0]}`, 'UNSAFE_ORDER');
               await testRun(transaction, order);
               // decimals neither built in nor checked by Solana in this order are read from the site's own node: they decide how much is really sold, so no proof = no swap
-              for (const [t, ok] of [[s, ck.decimalsProved.input], [b, ck.decimalsProved.output]] as const) if (!ok) { const n = await onChain(t.mint); if (n === null) throw new Said(at('solana-rpc') ? `We could not check ${t.symbol} on Solana. Nothing was sent to your wallet. Try again in a moment.` : `This page cannot check ${t.symbol} on Solana, so it was not sent to your wallet. You can swap it at app.routerhouse.xyz.`, 'UNCHECKED_TOKEN'); if (n !== t.decimals) throw new Said(`This swap was not sent to your wallet: the amount of ${t.symbol} is counted with the wrong decimals.`, 'UNSAFE_ORDER'); }
+              for (const [t, ok] of [[s, ck.decimalsProved.input], [b, ck.decimalsProved.output]] as const) if (!ok) { const n = await onChain(t.mint); if (n === null) throw new Said(at('solana-rpc') ? `We could not check ${t.symbol}. Nothing was sent. Try again.` : `This page cannot check ${t.symbol}: use app.routerhouse.xyz.`, 'UNCHECKED_TOKEN'); if (n !== t.decimals) throw new Said(`This swap was not sent to your wallet: the amount of ${t.symbol} is counted with the wrong decimals.`, 'UNSAFE_ORDER'); }
               await review(order, ck, raw, s, b, least, f, wasOut, fresh, wasLeast);
               track(2);
             },
@@ -269,7 +269,7 @@ export function mountSolana(c: SolHost): SolPanel {
     row('Network fee', `up to ${amt(k.networkLamports, 9, 6)} SOL`, null, 'network-fee');
     const own = o.simulation?.depositLamports; if (k.opens.includes(b.mint) && own !== '0') row('Account deposit', own == null ? 'a small amount of SOL' : `${amt(own, 9)} SOL`, `Solana keeps it while your ${b.symbol} account is open; closing the account returns it`, 'account-deposit');
     const dep = BigInt(o.hopAccounts?.depositLamports ?? 0); const mid = k.opens.filter((m) => m !== s.mint && m !== b.mint);
-    if (mid.length || dep > 0n) row('Deposit', dep > 0n ? `${amt(dep, 9)} SOL` : 'none, if you already have this account', `for your account of ${mid.map((m) => list().find((t) => t.mint === m)?.symbol ?? short(m)).join(', ') || 'a coin on the route'}, which stays open; you can take it back`, 'deposit');
+    if (mid.length) row('Deposit', dep ? `${amt(dep, 9)} SOL` : 'none if you have it', `your ${mid.map((m) => list().find((t) => t.mint === m)?.symbol ?? short(m)).join(', ')} account stays open; you can close it`, 'deposit');
     const ck = h('ul', { class: 'ck' }); const line = (cls: string, t: string) => ck.append(h('li', { class: cls }, c.icon(cls === 'ok' ? 'check' : 'x', 16), h('span', {}, t)));
     line('ok', 'Read step by step: it does only what is listed here.'); line('ok', 'Test run passed just now.');
     if (o.fairPrice?.verdict === 'warn') line('warn', o.fairPrice.text); if (o.fairPrice?.verdict === 'none' || !o.fairPrice) line('warn', 'No independent price for this pair: compare it before you sign.');
