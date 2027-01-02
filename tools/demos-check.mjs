@@ -79,7 +79,17 @@ async function review(page, w, needs = ['Router fee', 'Demo fee', 'Network fee',
   // live: since the API's funds check (2026-12-11) the empty test wallet is refused when the order is built (after the
   // click), with the same plain "does not hold enough" sentence; that is the same end state, nothing can be signed.
   const END = LIVE ? 'closed the wallet without signing|does not hold enough' : 'closed the wallet without signing';
-  await page.waitForFunction((re) => new RegExp(re).test(document.querySelector('dialog.sheet[open]')?.textContent ?? ''), END, { timeout: 15000 }).catch(() => fail(w, 'declining in the wallet did not end in the plain "nothing was sent" state'));
+  const shows = (re) => page.waitForFunction((x) => new RegExp(x).test(document.querySelector('dialog.sheet[open]')?.textContent ?? ''), re, { timeout: 15000 });
+  // The order is built again after the click. When the price fell since the review, the page shows the lower amount and asks
+  // once more, before any wallet opens (seen live 2027-01-02 at 412 and 768). That is right: accept it, then decline in the wallet.
+  const asked = () => page.evaluate(() => window.__asked ?? 0); const before = await asked();
+  await shows(`${END}|Sign at the new amounts`).catch(() => {});
+  const again = sheetOpen(page).getByText('Sign at the new amounts');
+  if (await again.count()) {
+    if ((await asked()) !== before) fail(w, 'the wallet was asked before the lower amount was accepted');
+    await again.click();
+  }
+  await shows(END).catch(() => fail(w, 'declining in the wallet did not end in the plain "nothing was sent" state'));
   await sheetOpen(page).locator('.sheet-h .ib').click();
 }
 
@@ -140,6 +150,23 @@ for (const mode of MODES) for (const width of WIDTHS) for (const theme of mode =
     } catch (e) { fail(w, String(e).split('\n').slice(0, 3).join(' ').slice(0, 400)); for (const x of errs) fail(w, `console: ${x}`); if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `FAIL-${route || 'gallery'}-${width}-${theme}-${mode}.png`) }).catch(() => {}); } }
     await page.close();
   }
+  await ctx.close();
+}
+// ---- the price falls between the review and the order: the same review() as in the live check must come to the same end ----
+if (!LIVE && MODES.includes('fixtures') && (!ONLY || ONLY.split(',').includes('swap-solana'))) for (const width of [412, 768]) {
+  const w = `/swap-solana/ price fell ${width}`; let quote = null; let orders = 0;
+  const ctx = await browser.newContext({ viewport: { width, height: 915 }, hasTouch: PHONE(width), isMobile: PHONE(width), reducedMotion: 'reduce' });
+  await ctx.addInitScript(STUB); await ctx.route('**/__events', (r) => r.abort());
+  await ctx.route('https://routerhouse.xyz/**', (r) => marks(r)); await ctx.route('https://api.routerhouse.xyz/**', (r) => api(r, 'fixtures'));
+  const json = (r, body) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+  await ctx.route('https://api.routerhouse.xyz/v1/chains/solana/height*', (r) => json(r, { chainId: 'solana', blockHeight: 900, slot: 1 }));
+  await ctx.route('https://api.routerhouse.xyz/v1/order*', (r) => { orders++; const min = String(BigInt(quote.otherAmountThreshold) - 1n); return json(r, { ...quote, otherAmountThreshold: min, minOutAmount: min, transaction: 'AQID', lastValidBlockHeight: 1000, signWithinSeconds: 28 }); });
+  const page = await ctx.newPage(); page.on('response', async (r) => { if (/\/v1\/quote\?.*solana/.test(r.url())) quote = await r.json().catch(() => quote); });
+  try {
+    await page.goto(`${BASE}/swap/?chain=solana&theme=dark`, { waitUntil: 'load' }); await FLOWS['swap-solana'](page, w);
+    if (orders !== 1) fail(w, `${orders} orders were built, not one`);
+    if ((await page.evaluate(() => window.__asked ?? 0)) !== 1) fail(w, 'the wallet was not asked exactly once');
+  } catch (e) { fail(w, String(e).split('\n').slice(0, 3).join(' ').slice(0, 300)); }
   await ctx.close();
 }
 // ---- signing on Solana: a lower amount is shown before it is signed; a wallet that gives no clear answer never leads to a second swap ----
