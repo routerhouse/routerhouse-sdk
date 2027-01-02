@@ -190,3 +190,16 @@ test('the version the server reports is the package version (server card, /healt
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   assert.equal(VERSION, pkg.version);
 });
+
+test('a tokenised stock: quote, explain_route and build_order tell the agent issuer and countries first', async () => {
+  const STOCK = 'NVDAx is a tokenised stock issued by Backpack Securities. Not offered in the US, Canada or the UK.'; const told = [`Tell the user before they sign: ${STOCK}`];
+  const { f } = fakeFetch({ ...quote, notes: ['Quotes move.', STOCK], taker: TAKER, recipient: TAKER, deadline: 1, approvals: [], simulated: true, next: 'sign', transaction: { chainId: 8453, to: FILL, data: '0xdeadbeef', value: '10000000000000000' } });
+  const sol = { chain: 'solana', inputMint: 'So11111111111111111111111111111111111111112', outputMint: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', inAmount: '10', outAmount: '5', otherAmountThreshold: '4', slippageBps: 50, routePlan: [], gullyFee: null, platformFee: null, notes: [STOCK], tradable: false, tradableReason: 'Ask again in a few seconds.', transaction: 'AQ==' };
+  const fetch = (url, init) => { const u = new URL(String(url)); const s = /solana|So1111/.test(u.search); if (/^\/v1\/(quote|order)$/.test(u.pathname) && (s || u.pathname === '/v1/quote')) return Promise.resolve(new Response(JSON.stringify(s ? sol : { ...quote, notes: ['Quotes move.', STOCK] }), { status: 200, headers: { 'content-type': 'application/json' } })); return f(url, init); };
+  const ctx = makeCtx({ fetch, baseUrl: 'https://api.example' }); const evm = { chain: 8453, inputToken: 'native', outputToken: USDC, amountRaw: '10000000000000000' }; const sl = { chain: 'solana', inputToken: 'SOL', outputToken: 'USDC', amount: '0.01' };
+  for (const [name, args] of [['quote', evm], ['explain_route', evm], ['build_order', { ...evm, taker: TAKER }], ['quote', sl], ['build_order', { ...sl, taker: 'BXcKbgkXR3KmWW1xqfY3aRXwMHuGVvVK7AEJe3QcFxjM' }]]) {
+    const { isError, body } = await call(ctx, name, args); assert.equal(isError, false, JSON.stringify(body)); assert.deepEqual(body.notes.slice(0, 1), told, name);
+    if (args.chain === 'solana') { assert.equal(body.data.tradable, false); assert.match(body.data.tradableReason, /Ask again/); }
+  }
+  const plain = await call(makeCtx({ fetch: fakeFetch().f, baseUrl: 'https://api.example' }), 'quote', evm); assert.ok(!plain.body.notes.some((n) => /Tell the user/.test(n)));
+});

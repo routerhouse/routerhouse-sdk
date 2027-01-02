@@ -353,3 +353,9 @@ test('Solana: quote/order with chainId "solana" send base58 mints, dexes, taker;
   assert.equal(resolveSolanaToken('deep').decimals, 6);
   assert.ok(FALLBACK_CHAINS.every((c) => typeof c.chainId === 'number'));
 });
+
+test('stockNotes: only the lines that say a token is a tokenised stock', async () => {
+  const { stockNotes } = await import('../dist/index.js');
+  const l = ['COIN is a tokenised stock issued by Coinbase. Country limits are not recorded here.', 'X is a tokenised stock; its issuer is not known to us.', 'Y follows a stock price; its issuer is not known to us.'];
+  assert.deepEqual(stockNotes({ notes: ['Quotes move.', ...l, 'Stock orders follow the market hours.'] }), l); assert.deepEqual(stockNotes({}), []);
+});

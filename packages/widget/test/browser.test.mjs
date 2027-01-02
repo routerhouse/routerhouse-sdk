@@ -14,6 +14,7 @@ for (const id of ['playwright', 'playwright-core']) {
 const USDC = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913';
 const QUOTE = { chainId: 8453, inputToken: '0x0000000000000000000000000000000000000000', outputToken: USDC, inAmount: '10000000000000000', outAmount: '14531027', minOutAmount: '14487434', slippageBps: 30, slippageMode: 'auto', priceImpactBps: 0, route: { venue: 'UNISWAP_V3', via: 'fill-router', contract: '0x7577aEcB9862a7a6022Dcf1D3a3623ED91EdD9c6', legs: [] }, venues: [{ venue: 'UNISWAP_V3', name: 'Uniswap v3', via: 'fill-router', outAmount: '14531027', netOutAmount: '14528434', gasCostInOutputToken: '2593', chosen: true, vsChosenBps: 0 }, { venue: 'AERODROME_SLIPSTREAM', name: 'Aerodrome Slipstream', via: 'fill-router', outAmount: '14530236', netOutAmount: '14526758', gasCostInOutputToken: '3478', chosen: false, vsChosenBps: -1 }], routerFee: { bps: 15, amount: '1', token: '0x0000000000000000000000000000000000000000', readFrom: null, note: '' }, platformFee: { supported: false, note: '' }, gas: {}, notes: [], fairPrice: { verdict: 'ok', code: 'within-band', deviationBps: 14, text: 'Within 0.14 % of the independent price.' }, safety: { summary: 'reference-token', summaryText: 'A widely priced token: the transfer and sell-back checks are not needed.', risks: [], outputToken: { stock: false }, inputToken: { stock: false } }, tradable: true, tradableReason: null };
 const REFUSED = { ...QUOTE, fairPrice: { verdict: 'refuse', code: 'gap-refuse', deviationBps: 900, text: 'The route gives 9 % less than the independent price.' }, tradable: false, tradableReason: 'Refused by the fair-price rule.' };
+const STOCK = 'NVDAx is a tokenised stock issued by Backpack Securities. Not offered in the US, Canada or the UK.';
 
 test('widget: quote, venue list, Gully Wallet first, swap signed by the wallet', { skip: !chromium && 'playwright not found' }, async () => {
   const js = readFileSync(new URL('../dist/routerhouse-widget.js', import.meta.url), 'utf8');
@@ -21,6 +22,7 @@ test('widget: quote, venue list, Gully Wallet first, swap signed by the wallet',
     const u = new URL(req.url, 'http://x');
     const j = (b) => { res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' }); res.end(JSON.stringify(b)); };
     if (u.pathname === '/w.js') { res.writeHead(200, { 'content-type': 'text/javascript' }); return res.end(js); }
+    if (u.pathname === '/v1/quote' && String(req.headers.referer || '').includes('stock=1')) return j({ ...QUOTE, notes: ['Quotes move.', STOCK] });
     if (u.pathname === '/v1/quote') return j(String(req.headers.referer || '').includes('refused=1') ? REFUSED : QUOTE);
     if (u.pathname === '/v1/order') return j({ ...QUOTE, taker: u.searchParams.get('taker'), approvals: [], transaction: { chainId: 8453, to: '0x7577aEcB9862a7a6022Dcf1D3a3623ED91EdD9c6', data: '0xabcdef01', value: '10000000000000000' }, simulated: true, next: '' });
     if (u.pathname.startsWith('/v1/status/')) return j({ status: 'success' });
@@ -51,6 +53,11 @@ window.addEventListener('eip6963:requestProvider', () => {
     assert.match(await w.locator('.facts').textContent(), /At least14\.487434 USDC/);
     assert.match(await w.locator('[data-check="fair-price"]').textContent(), /Fair price Within 0\.14 %/);
     assert.match(await w.locator('[data-check="safety"]').textContent(), /widely priced token/);
+    assert.equal(await w.locator('[data-check="stock"]').count(), 0, 'no stock, no line');
+    // a tokenised stock: issuer and countries show with the quote, before a wallet is asked
+    const ps = await browser.newPage({ viewport: { width: 390, height: 844 } }); await ps.goto(base + '?stock=1'); const ws = ps.locator('routerhouse-swap'); await ws.locator('input').fill('0.01');
+    await ws.locator('[data-check="stock"]').waitFor(); assert.deepEqual(await ws.locator('[data-check="stock"]').allTextContents(), [STOCK]); assert.equal(await ws.locator('.go').textContent(), 'Connect wallet');
+    assert.ok(await ps.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await ps.close();
     await w.locator('.go').click();
     const first = w.locator('.wallets button').first();
     await first.waitFor();

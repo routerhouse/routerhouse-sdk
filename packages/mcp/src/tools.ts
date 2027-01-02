@@ -10,6 +10,7 @@
  */
 import { z } from 'zod';
 import {
+  stockNotes,
   RouterHouse, isRouterHouseError, resolveToken, resolveSolanaToken, parseUnits, formatUnits, chainName,
   type Chain, type Quote, type Order, type SolanaQuote, type SolanaOrder, type VenueList, type Hex, type Address,
 } from '@routerhouse/sdk';
@@ -220,6 +221,9 @@ export function quoteView(q: Quote, p: Prepared) {
   };
 }
 
+/** A tokenised stock in the swap: its issuer and where it is not offered, first in the tool's notes so the agent passes it on. */
+const tellUser = (q: { notes?: string[] | null }) => stockNotes(q).map((n) => `Tell the user before they sign: ${n}`);
+
 function solanaView(q: SolanaQuote, p: Prepared) {
   const leg0 = q.routePlan?.[0] as { inputMintDecimals?: number } | undefined;
   const legN = q.routePlan?.[q.routePlan.length - 1] as { outputMintDecimals?: number } | undefined;
@@ -232,6 +236,7 @@ function solanaView(q: SolanaQuote, p: Prepared) {
     route: (q.routePlan ?? []).map((l) => ({ venue: l.venue ?? l.swapInfo?.label ?? null, inAmount: l.inAmount ?? null, outAmount: l.outAmount ?? null })),
     priceImpactPct: q.priceImpactPct ?? null, slippageBps: q.slippageBps,
     routerFee: q.gullyFee, platformFee: q.platformFee, requestId: q.requestId ?? null, apiNotes: q.notes,
+    tradable: q.tradable ?? true, tradableReason: q.tradableReason ?? null,
   };
 }
 
@@ -337,9 +342,9 @@ export const TOOLS: Tool[] = [
     async run(ctx, a) {
       const p = await prepare(ctx, a);
       try {
-        if (p.chain.id === 'solana') return { data: solanaView(await ctx.client.quote(solParams(p, a)), p) };
+        if (p.chain.id === 'solana') { const s = await ctx.client.quote(solParams(p, a)); return { data: solanaView(s, p), notes: tellUser(s) }; }
         const q = await ctx.client.quote(evmParams(p, a));
-        return { data: quoteView(q, p), notes: ["The route was picked by the router's fixed rules, not by AI. A quote is information, not advice."] };
+        return { data: quoteView(q, p), notes: [...tellUser(q), "The route was picked by the router's fixed rules, not by AI. A quote is information, not advice."] };
       } catch (e) { throw apiError(e); }
     },
   },
@@ -353,7 +358,7 @@ export const TOOLS: Tool[] = [
       if (p.chain.id === 'solana') throw new ToolError('not_available', 'explain_route covers EVM chains; on Solana, call quote (it lists each leg and both fees).');
       let q: Quote;
       try { q = await ctx.client.quote(evmParams(p, a)); } catch (e) { throw apiError(e); }
-      return { data: { explanation: explainQuote(q, p.chain.name, p.tin, p.tout), quote: quoteView(q, p) } };
+      return { data: { explanation: [...explainQuote(q, p.chain.name, p.tin, p.tout), ...stockNotes(q)], quote: quoteView(q, p) }, notes: tellUser(q) };
     },
   },
   {
@@ -374,7 +379,7 @@ export const TOOLS: Tool[] = [
         try { o = await ctx.client.order({ ...solParams(p, a), taker: a.taker }); } catch (e) { throw apiError(e); }
         return {
           data: { ...solanaView(o, p), taker: a.taker, transaction: o.transaction, transactionEncoding: 'base64 versioned transaction', lastValidBlockHeight: o.lastValidBlockHeight ?? null },
-          notes: [UNSIGNED, 'The Solana transaction was built and simulated by the RouterHouse Solana router; both fees are inside it and shown above.'],
+          notes: [...tellUser(o), UNSIGNED, 'The Solana transaction was built and simulated by the RouterHouse Solana router; both fees are inside it and shown above.'],
         };
       }
       if (!/^0x[0-9a-fA-F]{40}$/.test(a.taker)) throw new ToolError('bad_input', 'On an EVM chain the taker is a 0x address.');
@@ -405,7 +410,7 @@ export const TOOLS: Tool[] = [
           orderId: o.orderId ?? null,
           next: o.next,
         },
-        notes: [UNSIGNED, ...(o.transaction === null && !o.batch ? ['Send the approvals first, then call build_order again for the swap.'] : [])],
+        notes: [...tellUser(o), UNSIGNED, ...(o.transaction === null && !o.batch ? ['Send the approvals first, then call build_order again for the swap.'] : [])],
       };
     },
   },

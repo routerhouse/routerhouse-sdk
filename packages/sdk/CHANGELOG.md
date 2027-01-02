@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/sdk
 
+## 0.4.8
+
+- New: `stockNotes(quote)` gives the lines of a quote or order that say a token is a tokenised stock: who issues it and where it is not offered. `SolanaQuote` has `tradable` and `tradableReason`.
+
 ## 0.4.7
 
 The first version after 0.4.5 on npm: 0.4.6 was only hosted on routerhouse.xyz, so this release also brings everything under 0.4.6.

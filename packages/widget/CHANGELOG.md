@@ -1,5 +1,9 @@
 # Changelog: @routerhouse/widget
 
+## 0.4.8
+
+- Swap box and route viewer: when a token is a tokenised stock, its issuer and the countries where it is not offered show with the quote, before a wallet is asked.
+
 ## 0.4.7
 
 - Swap box: when no route is found for a coin whose launchpad is not listed, the line is shorter: "Its launchpad is not listed yet."
