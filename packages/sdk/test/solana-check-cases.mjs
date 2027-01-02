@@ -79,3 +79,20 @@ const keepWrapped = (b) => dropStep(b, TOKEN, walk(b).steps.filter((x) => x.key?
 bad('SOL is bought and stays wrapped: the wallet shows no new SOL', 'usdc-sol', keepWrapped, {}, /wrapped SOL/);
 bad('the account for the SOL that is sold stays open', 'sol-usdc', keepWrapped, {}, /wrapped SOL/);
 bad('bytes after a SOL payment', 'sol-usdc', (b) => redo(b, SYS, (d) => Buffer.concat([d, Buffer.from([0])])), {}, /does not know/);
+/** The same order with one more step: it opens the wallet's own, empty account for `mint` (a real step, only not part of this swap). */
+export const openToo = async (tx, mint) => {
+  const w = walk(tx); const s = stepOf(w, ATA, 0); const acc = [un58(await tokenAccountOf(T, mint)), un58(mint)];
+  const at = 1 + 64 * w.b[0] + (w.b[1 + 64 * w.b[0]] & 128 ? 1 : 0); const n = w.b[at + 3]; const end = at + 4 + 32 * n; const up = (k) => (k >= n ? k + 2 : k);
+  const step = (x, as) => Buffer.concat([Buffer.from([up(w.b[x.from]), x.acc, ...as]), w.b.subarray(x.dataAt, x.end)]); const list = (x) => [...w.b.subarray(x.accs, x.accs + x.acc)].map(up);
+  const more = list(s); more[1] = n; more[3] = n + 1;
+  return new Uint8Array(Buffer.concat([w.b.subarray(0, at + 2), Buffer.from([w.b[at + 2] + 2, n + 2]), w.b.subarray(at + 4, end), ...acc, w.b.subarray(end, end + 32), Buffer.from([w.count + 1]), step(s, more), ...w.steps.map((x) => step(x, list(x))), w.b.subarray(w.steps.at(-1).end)]));
+};
+const MORE = ['mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So', '7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs', THIEF];
+for (const [n, k] of [['sol-usdc', 1], ['usdc-sol', 1], ['sol-usdc', 3], ['hop', 2]]) { let b = bytes(fx.orders[n]); for (const m of MORE.filter((x) => x !== fx.orders[n].outputMint).slice(0, k)) b = await openToo(b, m); bad(`${k} empty account(s) more, each with a deposit: ${n}`, n, () => b, {}, /opens an account for a coin that is not in this swap/); }
+const rate = (n, over) => ({ routerFee: { ...fx.orders[n].gullyFee, ...over } });
+bad('the fee is above the rate it is shown with, paid from the coin that is sold', 'usdc-sol', same, rate('usdc-sol', { feeBps: 14 }), /higher than the rate/);
+bad('the fee is above the rate it is shown with, paid from the coin that is bought', 'c-sell-deep', same, rate('c-sell-deep', { feeBps: 14 }), /higher than the rate/);
+bad('the fee is above the rate it is shown with, paid from a coin the route passes through', 'coin-coin', same, rate('coin-coin', { feeBps: 14 }), /higher than the rate/);
+bad('the fee is paid in a coin no step of this swap pays out', 'coin-coin', same, rate('coin-coin', { mint: THIEF }), /not in the review/);
+bad('a fee rate that is no number', 'usdc-sol', same, rate('usdc-sol', { feeBps: '15' }), /higher than the rate/);
+bad('a fee rate of 0 and a fee', 'sol-usdc', same, rate('sol-usdc', { feeBps: 0 }), /higher than the rate/);
