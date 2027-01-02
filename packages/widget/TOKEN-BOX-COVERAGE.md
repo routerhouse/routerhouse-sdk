@@ -1,6 +1,6 @@
 # Token box coverage
 
-One row per feature. `built` rows must have a matching `data-feature` in `src/token/{element,dom,pro}.ts` (test: `test/token-coverage.test.mjs`). The number of Soon rows may only shrink (now 20; 56 of 76 are built).
+One row per feature. `built` rows must have a matching `data-feature` in `src/token/{element,dom,pro}.ts` (test: `test/token-coverage.test.mjs`). The number of Soon rows may only shrink (now 17; 58 of 76 are built).
 
 Chart engines
 - Card, chart and swap layouts: TradingView Lightweight Charts 5.4.0, Apache-2.0 (LICENSE read in the package; attribution kept in the bundle), lazy chunk 60.5 kB gz (budget 64).
@@ -44,7 +44,7 @@ Chart engines
 | slippage | Slippage (auto, price protection shown) | quote: slippageBps, slippageMode | yes | yes | built |
 | exact-out | Exact output | (swap widget has none) | - | - | Soon / API work: The 0.3.0 swap widget has no exact-output mode; not added here |
 | wallet-connect | Wallet connect: EIP-6963, Gully Wallet first, phone wallets | swap widget | yes | yes | built |
-| wallet-solana | Solana wallets | swap widget: opens the app on Solana | yes | yes | Soon / API work: The widget signs EVM only; Solana opens the RouterHouse app (same as the swap widget) |
+| wallet-solana | Solana wallets | swap widget, Solana part | yes | yes | built |
 | simulate | Simulation before the wallet prompt; plain review | quote: safety, fairPrice, tradable | yes | yes | built |
 | approvals | Exact-amount approvals | executeOrder | yes | yes | built |
 | fair-price | Fair-price guard (refuse blocks the button) | quote: fairPrice | yes | yes | built |

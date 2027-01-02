@@ -45,7 +45,7 @@ function server(opts = {}) {
     if (u.pathname === '/v1/quote') return j(404, { error: { code: 'NO_ROUTE', message: 'no route' } });
     const attrs = u.searchParams.get('attrs') || `chain="base" token="${AERO.address}"`;
     const base = `http://127.0.0.1:${srv.address().port}`;
-    res.writeHead(200, { 'content-type': 'text/html', 'content-security-policy': `default-src 'none'; script-src 'self' 'nonce-t3st'; style-src 'none'; connect-src ${base}; img-src data: https:` });
+    res.writeHead(200, { 'content-type': 'text/html', 'content-security-policy': `default-src 'none'; script-src 'self' 'nonce-t3st'; style-src 'none'; connect-src ${base}; img-src ${base} data: https:` });
     res.end(`<!doctype html><meta name=viewport content="width=device-width"><body>
 <routerhouse-token ${attrs} base-url="${base}"></routerhouse-token>
 <script nonce="t3st">window.csp = []; document.addEventListener('securitypolicyviolation', (e) => window.csp.push(e.violatedDirective + ' ' + e.blockedURI));</script>

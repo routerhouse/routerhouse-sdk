@@ -28,8 +28,8 @@ input, button { font: inherit; color: inherit; }
 .sheet .x { width: 44px; height: 44px; border: 0; background: none; border-radius: 8px; cursor: pointer; display: grid; place-items: center; color: var(--rh-muted); }
 .sheet input { height: 44px; border-radius: 8px; border: 1px solid var(--rh-line); background: var(--rh-surface-2); padding: 0 12px; font-size: 16px; width: 100%; outline-offset: 2px; }
 .rows { display: grid; align-content: start; gap: 4px; overflow: auto; min-height: 0; }
-.rows button, .rows .rowl { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid transparent; border-radius: 8px; background: none; cursor: pointer; text-align: left; color: inherit; text-decoration: none; }
-.rows button:hover, .rows button.on, .rows .rowl:hover { background: var(--rh-surface-2); border-color: var(--rh-line); }
+.rows button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid transparent; border-radius: 8px; background: none; cursor: pointer; text-align: left; color: inherit; text-decoration: none; }
+.rows button:hover, .rows button.on { background: var(--rh-surface-2); border-color: var(--rh-line); }
 .mk { border-radius: 999px; object-fit: contain; flex: none; }
 .rows .sub { font-size: 12px; color: var(--rh-muted); }
 .rows .lb { font-weight: 600; flex: 1; min-width: 0; }
@@ -66,7 +66,8 @@ input, button { font: inherit; color: inherit; }
 .ok { font-size: 13px; color: var(--rh-up); }
 /* the status line keeps its one line, empty or not: "Finding a route…" coming and going must not move the card (2026-12-13) */
 [role="status"], [role="status"].err, [role="status"].ok, [role="status"].muted { min-height: 20px; font-size: 13px; line-height: 20px; }
-.go { height: 44px; border-radius: 12px; border: 0; background: var(--rh-accent); color: var(--rh-on-accent); font-weight: 600; cursor: pointer; }
+.go { height: 44px; border-radius: 12px; border: 0; background: var(--rh-accent); color: var(--rh-on-accent); font-weight: 600; cursor: pointer; line-height: 44px; text-align: center; text-decoration: none; }
+.solwait { min-height: 148px; align-content: center; justify-items: center; color: var(--rh-muted); }
 .go[disabled] { opacity: .5; cursor: default; }
 .wallets { display: grid; gap: 8px; }
 .wallets button { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--rh-line); background: var(--rh-surface-2); cursor: pointer; text-align: left; }

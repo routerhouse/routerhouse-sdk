@@ -326,11 +326,11 @@
  {
   "id": "wallet-solana",
   "feature": "Solana wallets",
-  "source": "swap widget: opens the app on Solana",
+  "source": "swap widget, Solana part",
   "terminal": "y",
   "card": "y",
-  "state": "soon",
-  "note": "The widget signs EVM only; Solana opens the RouterHouse app (same as the swap widget)"
+  "state": "built",
+  "note": ""
  },
  {
   "id": "simulate",

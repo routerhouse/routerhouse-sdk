@@ -6,16 +6,19 @@ import {
   type Quote, type TokenInfo, type Address, type ChainIdentity,
 } from '@routerhouse/sdk';
 import { CSS } from './styles.js';
-import { phoneWallets } from './phone.js';
+import { phoneLinks } from './phone-links.js';
+import { loadMarks } from './marks-load.js';
 import { routerHouseChainMark } from './marks.js';
 import { readFacts, type CoinFacts } from './facts.js';
 import { loadFactsUi } from './facts-load.js';
+import { loadSolana } from './solana-load.js';
+import type { SolPanel } from './solana/box.js';
 
 interface Eip1193 { request(a: { method: string; params?: unknown[] }): Promise<unknown> }
 interface WalletEntry { name: string; icon: string | null; rdns: string; provider: Eip1193 }
 
 const GULLY_RDNS = 'xyz.gullyid.wallet';
-/** The RouterHouse app's swap on Solana (the widget itself signs EVM transactions only). */
+/** Where a visitor goes when the Solana part of the box cannot be loaded. */
 const SOLANA_APP = 'https://app.routerhouse.xyz/?chain=solana';
 const ZERO = '0x0000000000000000000000000000000000000000';
 const isAddr = (v: string | null): v is string => !!v && /^0x[0-9a-fA-F]{40}$/.test(v);
@@ -111,7 +114,7 @@ const Base: typeof HTMLElement = typeof HTMLElement !== 'undefined' ? HTMLElemen
 
 export class RouterHouseSwapElement extends Base {
   // theme and accent are CSS only (:host([theme])), referral is read at the swap: a change needs no redraw, so they are not listed
-  static observedAttributes = ['chain', 'sell', 'buy', 'amount', 'api-key', 'base-url', 'lock', 'facts', 'fee-bps', 'fee-recipient', 'share', 'compact'];
+  static observedAttributes = ['chain', 'sell', 'buy', 'amount', 'api-key', 'base-url', 'lock', 'facts', 'fee-bps', 'fee-recipient', 'fee-recipient-solana', 'share', 'compact'];
   /** Extra tokens per chain id, merged with the defaults. */
   tokens: Record<number, TokenInfo[]> = {};
   private root: ShadowRoot;
@@ -130,33 +133,44 @@ export class RouterHouseSwapElement extends Base {
   private resolving = new Set<string>();
   private facts: CoinFacts | null = null;
   private factsFor = '';
+  /** The Solana side of the box (its own module, loaded the first time a box is on Solana). */
+  private panel: SolPanel | null = null;
+  private solMax = 1000;
+  private loading: object | null = null;
 
   constructor() {
     super();
     this.root = this.attachShadow({ mode: 'open' });
   }
 
+  /** Moved on the page (taken out and put back at once, as a redraw around it does), the box stays as it is: amount, wallet, open review, running swap. */
+  private live = false;
   connectedCallback() {
+    if (this.live) return; this.live = true;
     this.connect();
+    this.loadChains();
+    if (this.sol) { this.openSolana(); return; }
     this.render();
     this.ask();
     this.loadFacts();
-    this.loadChains();
   }
   private connect() { this.client = new RouterHouse({ apiKey: this.apiKey() ?? undefined, baseUrl: this.getAttribute('base-url') ?? undefined }); }
   private loadChains() {
     this.client.getChains().then((c) => {
+      this.solMax = (c.find((x) => String(x.chainId) === 'solana') as { integratorFees?: { maxBps?: number } } | undefined)?.integratorFees?.maxBps ?? 1000;
       const next = c.filter(isEvmChain).filter((x) => x.family === 'evm' && x.status !== 'unavailable');
       const key = (l: readonly ChainIdentity[]) => l.map((x) => `${x.chainId}:${x.name}`).join(',');
       if (!next.length || key(next) === key(this.chains)) return;
       this.chains = next;
-      if (this.ui) { this.render(); this.ask(); }
+      if (this.ui && !this.sol) { this.render(); this.ask(); }
     }).catch(() => { /* keep the built-in list */ });
   }
-  disconnectedCallback() { this.ac?.abort(); clearTimeout(this.timer); }
+  disconnectedCallback() { queueMicrotask(() => { if (this.isConnected || !this.live) return; this.live = false; this.ac?.abort(); clearTimeout(this.timer); this.closeSolana(); }); }
   attributeChangedCallback(name: string) {
     if (!this.ui) return;
     if (name === 'api-key' || name === 'base-url') { this.connect(); this.loadChains(); }
+    if (this.sol) { if (!this.panel || name === 'chain') { clearTimeout(this.timer); this.ac?.abort(); this.openSolana(); } else this.panel.changed(name); return; }
+    this.closeSolana();
     if (/^(fee|share|facts)/.test(name)) { this.render(); this.loadFacts(); return; }
     if (name === 'amount') {
       const i = this.ui.amount as HTMLInputElement;
@@ -167,6 +181,31 @@ export class RouterHouseSwapElement extends Base {
     if (name === 'chain' || name === 'buy' || name === 'lock') this.loadFacts();
   }
 
+  private get sol(): boolean { return /^sol/i.test(this.getAttribute('chain') ?? ''); }
+  private closeSolana() { this.panel?.stop(); this.panel = null; }
+  /** Solana: the same card, drawn by its own module. A site on other chains never downloads it. */
+  private openSolana() {
+    this.closeSolana();
+    const shell = el('div', { class: 'sheet', hidden: true, role: 'dialog', 'aria-modal': 'true' });
+    const wait = el('div', { class: 'card', part: 'card' }, el('div', { class: 'top' }, el('div', { class: 'brand' }, 'Swap'), this.chainButton()), el('div', { class: 'side solwait', role: 'status' }, 'Loading Solana…'), shell);
+    this.ui = { sheet: shell }; this.paint(wait);
+    const mine = this.loading = {};
+    loadSolana().then((m) => {
+      if (!this.sol || !this.isConnected || this.panel || this.loading !== mine) return;
+      const coin = el('div', { class: 'coinbox', hidden: true });
+      const p = m.mountSolana({
+        node: this, api: () => this.client, h: el as never, icon, mark, coin, chainMark: routerHouseChainMark('solana'), chainButton: () => this.chainButton(),
+        phoneMarks: loadMarks, maxFeeBps: () => this.solMax, moreTokens: () => (this.tokens as Record<string, never>).solana ?? [],
+        coinCard: (f) => { this.ui.coin = coin; this.facts = f; this.paintFacts(); if (f) this.emit('facts', f); },
+      });
+      this.panel = p; this.ui = { sheet: p.sheet, coin }; this.paint(p.card, p.css);
+    }).catch(() => {
+      if (!this.sol || this.panel) return;
+      const q = (k: string, a: string) => { const v = this.getAttribute(a); return v ? `&${k}=${encodeURIComponent(v)}` : ''; };
+      (wait.querySelector('.solwait') as HTMLElement).replaceChildren('The Solana part of this box could not be loaded.');
+      shell.before(el('a', { class: 'go', href: SOLANA_APP + q('in', 'sell') + q('out', 'buy') + q('amount', 'amount'), target: '_blank', rel: 'noopener noreferrer' }, 'Swap in the RouterHouse app'));
+    });
+  }
   get chainId(): number {
     const n = Number(this.getAttribute('chain') ?? 8453);
     return this.chains.some((c) => c.chainId === n) ? n : (this.chains.find((c) => c.chainId === 8453) ?? this.chains[0])?.chainId ?? 8453;
@@ -230,7 +269,7 @@ export class RouterHouseSwapElement extends Base {
     if (!factsCss) { factsCss = m.FACTS_CSS; if (shared) shared.replaceSync(CSS + factsCss); else this.root.querySelector('style')?.append(factsCss); }
     const box = this.ui?.coin; if (!box || this.facts !== f) return;
     box.replaceChildren(); box.hidden = false;
-    box.append(m.factsCard(el, f, this.getAttribute('share') !== 'off' ? { share: () => this.share(f) } : {}));
+    box.append(m.factsCard(el, f, !this.sol && this.getAttribute('share') !== 'off' ? { share: () => this.share(f) } : {}));
   }
   private async share(f: CoinFacts): Promise<string> {
     const url = (await loadFactsUi()).shareUrl(this.client.baseUrl, this.chainId, f.address, this.lock ?? 'buy');
@@ -240,19 +279,35 @@ export class RouterHouseSwapElement extends Base {
     try { await navigator.clipboard.writeText(url); return 'Link copied'; } catch { return url; }
   }
 
+  private chainButton(): HTMLElement {
+    const lock = this.lock; const nm = this.sol ? 'Solana' : chainName(this.chainId, this.chains);
+    return el('button', { class: 'pick', type: 'button', 'aria-haspopup': 'dialog', disabled: lock !== null, title: lock ? 'Set by this site' : undefined, 'aria-label': `Chain: ${nm}. ${lock ? 'Set by this site' : 'Change'}`,
+      onclick: () => this.openSheet('Chain', [
+        ...this.chains.map((c) => ({ key: String(c.chainId), label: c.name, on: !this.sol && c.chainId === this.chainId, icon: routerHouseChainMark(c.chainId) })),
+        { key: 'solana', label: 'Solana', on: this.sol, icon: routerHouseChainMark('solana') },
+      ], (k) => { this.setAttribute('chain', k); this.removeAttribute('sell'); this.removeAttribute('buy'); }) },
+      el('span', {}, nm), lock ? null : icon('down', 14));
+  }
+
+  /** Put a card in the shadow root. A constructed stylesheet works under a strict Content-Security-Policy (no 'unsafe-inline'
+   *  for styles); a <style> element is the fallback for browsers without adoptedStyleSheets. */
+  private paint(card: HTMLElement, more = '') {
+    const s = sheet();
+    if (s) {
+      const list = [s]; if (more) { const x = new CSSStyleSheet(); x.replaceSync(more); list.push(x); }
+      this.root.adoptedStyleSheets = list; this.root.replaceChildren(card);
+    } else {
+      const style = document.createElement('style'); style.textContent = CSS + factsCss + more;
+      this.root.replaceChildren(style, card);
+    }
+  }
+
   private render() {
     const sell = this.pick('sell', 0);
     const buy = this.pick('buy', 1);
     const lock = this.lock;
     // Pickers are buttons that open a list inside the card (a sheet over the card, with a search box): no native
     // <select>, so they look the same in every browser and are easy to hit on a phone. A site lock keeps them fixed.
-    const chainSel = el('button', { class: 'pick', type: 'button', 'aria-haspopup': 'dialog', disabled: lock !== null, title: lock ? 'Set by this site' : undefined, 'aria-label': `Chain: ${chainName(this.chainId, this.chains)}. ${lock ? 'Set by this site' : 'Change'}`,
-      onclick: () => this.openSheet('Chain', [
-        ...this.chains.map((c) => ({ key: String(c.chainId), label: c.name, on: c.chainId === this.chainId, icon: routerHouseChainMark(c.chainId) })),
-        // This box signs EVM transactions only; Solana swaps open in the RouterHouse app (a new tab), said in the row.
-        { key: 'solana', label: 'Solana', sub: 'opens the RouterHouse app', on: false, icon: routerHouseChainMark('solana'), href: SOLANA_APP },
-      ], (k) => { this.setAttribute('chain', k); this.removeAttribute('sell'); this.removeAttribute('buy'); }) },
-      el('span', {}, chainName(this.chainId, this.chains)), lock ? null : icon('down', 14));
     const locked = (which: 'sell' | 'buy') => lock === 'pair' || (lock === 'buy' && which === 'buy');
     const tokSel = (which: 'sell' | 'buy', cur: TokenInfo) => locked(which) ? this.lockedToken(which, cur) : el('button', { class: 'pick tok', type: 'button', 'aria-haspopup': 'dialog', 'aria-label': `${which === 'sell' ? 'Token you sell' : 'Token you buy'}: ${cur.symbol}. Change`,
       onclick: () => this.openSheet(which === 'sell' ? 'Token you sell' : 'Token you buy', this.list().map((t) => ({ key: t.address, label: t.symbol, sub: /^0x0{40}$/.test(t.address) ? 'native coin' : `${t.address.slice(0, 6)}…${t.address.slice(-4)}`, on: t.address === cur.address })), (k) => this.setAttribute(which, k), true) },
@@ -272,9 +327,10 @@ export class RouterHouseSwapElement extends Base {
     const coin = el('div', { class: 'coinbox', hidden: true });
     const flip = el('button', { class: 'flip', type: 'button', hidden: lock !== null, 'aria-label': 'Swap sell and buy', onclick: () => { this.setAttribute('sell', buy.address); this.setAttribute('buy', sell.address); } }, icon('flip', 16));
     const sheetBox = el('div', { class: 'sheet', hidden: true, role: 'dialog', 'aria-modal': 'true' });
+    const was = this.ui?.msg; if (was && this.busy) { msg.className = was.className; msg.textContent = was.textContent; } // a running swap keeps its words through a redraw
     this.ui = { amount, out, facts, venues, msg, go, wallets, coin, sheet: sheetBox };
     const card = el('div', { class: 'card', part: 'card' },
-      el('div', { class: 'top' }, el('div', { class: 'brand' }, lock ? `Buy $${buy.symbol}` : 'Swap'), chainSel),
+      el('div', { class: 'top' }, el('div', { class: 'brand' }, lock ? `Buy $${buy.symbol}` : 'Swap'), this.chainButton()),
       coin,
       el('div', { class: 'side' }, el('label', {}, lock ? 'You pay' : 'You sell'), el('div', { class: 'row' }, amount, tokSel('sell', sell))),
       flip,
@@ -283,16 +339,7 @@ export class RouterHouseSwapElement extends Base {
       el('div', { class: 'note' }, 'Routed by RouterHouse. Your own wallet signs every step.'),
       el('a', { class: 'docs', href: 'https://docs.routerhouse.xyz/', target: '_blank', rel: 'noopener noreferrer' }, icon('book', 16), el('span', {}, 'RouterHouse docs'), icon('out', 14)),
       sheetBox);
-    // A constructed stylesheet works under a strict Content-Security-Policy (no 'unsafe-inline' for styles); a <style>
-    // element is the fallback for browsers without adoptedStyleSheets.
-    if (sheet()) {
-      this.root.adoptedStyleSheets = [sheet()!];
-      this.root.replaceChildren(card);
-    } else {
-      const style = document.createElement('style');
-      style.textContent = CSS + factsCss;
-      this.root.replaceChildren(style, card);
-    }
+    this.paint(card);
     this.updateButton();
     this.paintFacts();
   }
@@ -303,15 +350,13 @@ export class RouterHouseSwapElement extends Base {
   }
 
   /** A list to pick from, over the card: rows are buttons, Escape or the close button dismisses it. */
-  private openSheet(title: string, rows: Array<{ key: string; label: string; sub?: string; on: boolean; icon?: string | null; href?: string }>, choose: (key: string) => void, search = false) {
+  private openSheet(title: string, rows: Array<{ key: string; label: string; sub?: string; on: boolean; icon?: string | null }>, choose: (key: string) => void, search = false) {
     const box = this.ui.sheet;
     const close = () => { box.hidden = true; box.replaceChildren(); };
     const list = el('div', { class: 'rows' });
     const paint = (f: string) => {
       const hit = rows.filter((r) => !f || r.label.toLowerCase().includes(f) || r.key.toLowerCase() === f);
-      list.replaceChildren(...(hit.length ? hit.map((r) => r.href
-        ? el('a', { class: 'rowl', href: r.href, target: '_blank', rel: 'noopener', onclick: () => close() }, mark(r.icon, 24), el('span', { class: 'lb' }, r.label), r.sub ? el('span', { class: 'sub' }, r.sub) : null, icon('out', 16))
-        : el('button', { type: 'button', class: r.on ? 'on' : '', onclick: () => { close(); if (!r.on) choose(r.key); } },
+      list.replaceChildren(...(hit.length ? hit.map((r) => el('button', { type: 'button', class: r.on ? 'on' : '', onclick: () => { close(); if (!r.on) choose(r.key); } },
           mark(r.icon, 24), el('span', { class: 'lb' }, r.label), r.sub ? el('span', { class: 'muted' }, r.sub) : null, r.on ? icon('check', 16) : null)) : [el('div', { class: 'muted none' }, 'Nothing matches.')]));
     };
     const find = search && rows.length > 5 ? el('input', { type: 'search', placeholder: 'Search', 'aria-label': `Search: ${title}`, autocomplete: 'off', oninput: (e: Event) => paint((e.target as HTMLInputElement).value.trim().toLowerCase()) }) : null;
@@ -445,8 +490,9 @@ export class RouterHouseSwapElement extends Base {
     const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
     if (coarse || !list.some((w) => w.rdns !== GULLY_RDNS)) {
       const url = location.href; const grid = el('div', { class: 'phone-g' });
-      for (const p of phoneWallets(this.chainId, url)) {
-        const img = el('img', { src: p.mark, alt: '' });
+      const marks = loadMarks();
+      for (const p of phoneLinks(this.chainId, url)) {
+        const img = el('img', { alt: '' }); marks.then((m) => { img.src = m[p.id]; }, () => img.remove());
         if (p.href) grid.append(el('a', { class: 'pw', href: p.href, rel: 'noopener' }, img, p.name));
         else { const t = el('span', {}, `${p.name}: copy link`); grid.append(el('button', { type: 'button', class: 'pw', onclick: async () => { try { await navigator.clipboard.writeText(url); t.textContent = `Copied. Paste it in ${p.name}.`; } catch { t.textContent = `Open this page in ${p.name}.`; } } }, img, t)); }
       }

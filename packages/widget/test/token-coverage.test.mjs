@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { readdirSync } from 'node:fs';
 
-const MAX_SOON = 18;
+const MAX_SOON = 17;
 const rows = JSON.parse(readFileSync(new URL('../token-box-coverage.json', import.meta.url), 'utf8'));
 const src = ['element', 'dom', 'pro'].map((f) => readFileSync(new URL(`../src/token/${f}.ts`, import.meta.url), 'utf8')).join('\n');
 const feats = new Set([...src.matchAll(/(?:'data-feature': |STAT_FEATURES = |PRO_FEATURES = )'([^']+)'/g)].flatMap((m) => m[1].split(/\s+/)));
@@ -35,6 +35,7 @@ test('size budget: script <= 34 kB gzip, Card chart chunk <= 64 kB gzip (Lightwe
   const chart = files.filter((f) => f !== main && f !== pro).map((f) => ({ f, n: gz(f) })).sort((a, b) => b.n - a.n)[0];
   assert.ok(pro, 'a chunk holds the pro chart');
   assert.ok(gz(main) <= 34 * 1024, `script ${gz(main)} B`);
+  const sol = files.find((f) => f === 'routerhouse-token-solana.js'); assert.ok(sol, 'the Solana part is a file of its own'); assert.ok(gz(sol) <= 20.5 * 1000, `Solana part ${gz(sol)} B`);
   assert.ok(chart.n <= 64 * 1024, `chart chunk ${chart.n} B`);
   assert.ok(gz(pro) <= 76 * 1024, `pro chunk ${gz(pro)} B`);
   assert.ok(!/https?:\/\/(cdn|unpkg|cdnjs|jsdelivr)/i.test(text(main)), 'no third-party CDN');

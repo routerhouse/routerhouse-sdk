@@ -23,7 +23,7 @@ test('bare routerhouse shows the welcome screen (mark, what it does, every link)
   const a = capture();
   assert.equal(await run([], { out: a.out, env: { ROUTERHOUSE_CONFIG: cfg() }, isTTY: false }), 0);
   assert.match(a.text(), /RouterHouse by Gully Core/);
-  assert.match(a.text(), /every venue on a chain compared/);
+  assert.match(a.text(), /every venue we route on a chain/); // never "every venue on a chain": venues we do not route are not compared
   for (const u of ['https://routerhouse.xyz', 'https://docs.routerhouse.xyz/', 'https://blog.routerhouse.xyz/', 'https://status.routerhouse.xyz', 'https://x.com/RouterHouse', 'https://discord.gg/nN5ZBJpZVm', 'https://t.me/Router_House', 'https://t.me/routerhousebot', 'https://github.com/routerhouse', 'https://www.youtube.com/@Router_House', 'https://linktr.ee/routerhouse']) assert.ok(a.text().includes(u), u);
   assert.doesNotMatch(a.text(), /\x1b\[/); // plain without a TTY
   const h = capture();
@@ -191,4 +191,13 @@ test('--help: site and docs always; the mark only on a colour terminal', async (
   await run(['--help'], { out: t.out, env, isTTY: true });
   const plain = t.text().replace(/\x1b\[[0-9;]*m/g, '');
   assert.ok(plain.includes('    .+@@+.') && plain.includes(`by Gully Core · v${VERSION}`) && plain.includes('quote   --chain base'));
+});
+
+test('order --chain solana: 15 % impact or more is not printed until --accept-impact covers it (2026-12-27)', async () => {
+  const seen = []; const rh = new RouterHouse({ fetch: async (u) => { seen.push(new URL(u).searchParams.get('acceptPriceImpactBps')); return new Response(JSON.stringify({ chain: 'solana', inAmount: '800000000000', outAmount: '100', otherAmountThreshold: '99', slippageBps: 50, priceImpactBps: 8977.97, gullyFee: null, platformFee: null, routePlan: [], notes: [], transaction: 'QUJD' }), { status: 200, headers: { 'content-type': 'application/json' } }); } });
+  const go = async (...x) => { const lines = []; const code = await run(['order', '--chain', 'solana', '--in', 'SOL', '--out', 'DEEP', '--amount', '800', '--taker', 'US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx', '--dry-run', ...x], { out: (l) => lines.push(l), env: { ROUTERHOUSE_CONFIG: cfg() }, isTTY: false, client: rh }); return { code, text: lines.join('\n') }; };
+  const no = await go(); assert.notEqual(no.code, 0); assert.match(no.text, /89\.78/); assert.doesNotMatch(no.text, /QUJD/);
+  const json = await go('--json'); assert.notEqual(json.code, 0); assert.doesNotMatch(json.text, /QUJD/);
+  const low = await go('--accept-impact', '50'); assert.notEqual(low.code, 0); assert.doesNotMatch(low.text, /QUJD/);
+  const yes = await go('--accept-impact', '90'); assert.equal(yes.code, 0); assert.match(yes.text, /QUJD/); assert.equal(seen.at(-1), '9000');
 });

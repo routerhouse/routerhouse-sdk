@@ -219,7 +219,7 @@ export function button(b, mode) {
 // ---------- how it works ----------
 const STEPS = [
   { icon: 'search', title: 'Quote', body: ['Your app asks', 'api.routerhouse.xyz'] },
-  { icon: 'git-compare-arrows', title: 'Compare', body: ['Every venue on the chain,', 'ranked after fees'] },
+  { icon: 'git-compare-arrows', title: 'Compare', body: ['Every venue we route,', 'ranked after fees'] },
   { icon: 'file-check', title: 'One order', body: ['An unsigned transaction,', 'simulated first'] },
   { icon: 'wallet', title: 'You sign', body: ['In your own wallet.', 'RouterHouse holds no key'] },
 ];
@@ -249,7 +249,7 @@ export function howItWorks(mode, narrow = false) {
     }
   });
   const style = narrow ? '' : `.dot{opacity:0;animation:dot 1.8s ease-in-out infinite}@keyframes dot{0%{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(var(--dx));opacity:0}}@media (prefers-reduced-motion:reduce){.dot{animation:none;opacity:0}}`;
-  return svg(W, H, 'How RouterHouse works: 1 your app asks for a quote, 2 RouterHouse compares every venue on the chain ranked after fees, 3 you get one unsigned order simulated first, 4 your user signs in their own wallet.', parts.join(''), style);
+  return svg(W, H, 'How RouterHouse works: 1 your app asks for a quote, 2 RouterHouse compares every venue we route on a chain, ranked after fees, 3 you get one unsigned order simulated first, 4 your user signs in their own wallet.', parts.join(''), style);
 }
 
 // ---------- chains ----------

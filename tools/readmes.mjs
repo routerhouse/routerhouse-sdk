@@ -38,7 +38,7 @@ export function buttons(indent = '') {
 /** How it works, chains and features (repo and organization READMEs). */
 export function art() {
   return [
-    picture('how-it-works', 'How RouterHouse works: 1 your app asks for a quote, 2 RouterHouse compares every venue on the chain ranked after fees, 3 you get one unsigned order simulated first, 4 your user signs in their own wallet.'),
+    picture('how-it-works', 'How RouterHouse works: 1 your app asks for a quote, 2 RouterHouse compares every venue we route on a chain, ranked after fees, 3 you get one unsigned order simulated first, 4 your user signs in their own wallet.'),
     '',
     picture('chains', 'Chains RouterHouse serves: Base, BNB Chain, Robinhood Chain, Kinetiq Elysium, Solana; Anubis is connected and waits for its first pool.'),
     '',

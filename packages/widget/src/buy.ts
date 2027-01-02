@@ -5,7 +5,7 @@ import { readFacts } from './facts.js';
 import { defineRouterHouseSwap } from './element.js';
 
 const Base: typeof HTMLElement = typeof HTMLElement !== 'undefined' ? HTMLElement : (class {} as unknown as typeof HTMLElement);
-const PASS = ['chain', 'buy', 'sell', 'amount', 'api-key', 'base-url', 'theme', 'accent', 'fee-bps', 'fee-recipient', 'share', 'referral'] as const;
+const PASS = ['chain', 'buy', 'sell', 'amount', 'api-key', 'base-url', 'theme', 'accent', 'fee-bps', 'fee-recipient', 'fee-recipient-solana', 'solana-rpc', 'share', 'referral', 'referral-solana'] as const;
 
 const CSS = `
 :host { all: initial; display: inline-block; font-family: var(--rh-text, "Geist", system-ui, -apple-system, "Segoe UI", sans-serif);
@@ -53,10 +53,10 @@ export class RouterHouseBuyElement extends Base {
     this.label();
   }
 
-  private chainId(): number { return Number(this.getAttribute('chain') ?? 8453) || 8453; }
+  private chainId(): number | 'solana' { const c = this.getAttribute('chain') ?? '8453'; return /^sol/i.test(c) ? 'solana' : Number(c) || 8453; }
   private load() {
     const buy = this.getAttribute('buy') ?? '';
-    if (!/^0x[0-9a-fA-F]{40}$/.test(buy)) { this.symbol = buy || null; this.label(); return; }
+    if (!(this.chainId() === 'solana' ? /^[1-9A-HJ-NP-Za-km-z]{32,44}$/ : /^0x[0-9a-fA-F]{40}$/).test(buy)) { this.symbol = buy || null; this.label(); return; }
     const base = this.getAttribute('base-url') ?? 'https://api.routerhouse.xyz';
     readFacts(base, this.getAttribute('api-key'), this.chainId(), buy).then((f) => {
       if (!f) return;
@@ -95,7 +95,7 @@ export class RouterHouseBuyElement extends Base {
     const dlg = this.dlg; if (!dlg) return;
     const swap = document.createElement('routerhouse-swap');
     for (const a of PASS) { const v = this.getAttribute(a); if (v !== null) swap.setAttribute(a, v); }
-    if (!swap.hasAttribute('sell')) swap.setAttribute('sell', '0x0000000000000000000000000000000000000000');
+    if (!swap.hasAttribute('sell')) swap.setAttribute('sell', this.chainId() === 'solana' ? 'SOL' : '0x0000000000000000000000000000000000000000');
     swap.setAttribute('lock', 'pair');
     const close = document.createElement('button');
     close.type = 'button'; close.className = 'close'; close.setAttribute('aria-label', 'Close'); close.textContent = '×';

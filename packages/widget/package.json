@@ -131,7 +131,7 @@
   ],
   "scripts": {
     "prepack": "node ../../scripts/domain-sweep.mjs --rules ../../scripts/domain-rules.json --pkg .",
-    "build": "tsup --format esm,cjs --dts --clean --target es2020 --no-splitting src/index.ts src/react.ts src/theme.ts src/kit.ts src/kit-react.ts src/token-icons.ts src/token.ts && node scripts/bundle.mjs",
+    "build": "tsup --format esm,cjs --dts --clean --target es2020 --no-splitting src/index.ts src/react.ts src/theme.ts src/kit.ts src/kit-react.ts src/token-icons.ts src/token.ts src/solana-box.ts --external ./solana-box.js && node scripts/bundle.mjs",
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {

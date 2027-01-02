@@ -53,10 +53,7 @@ export const quoteQuery = (p: QuoteParams): string => query(p);
 
 function solanaQuery(p: SolanaQuoteParams & Partial<SolanaOrderParams>): string {
   const q = new URLSearchParams();
-  q.set('chainId', 'solana');
-  put(q, p, 'inputMint', 'outputMint', 'amount', 'slippageBps', 'dexes', 'excludeDexes', 'platformFeeBps', 'feeAccount', 'platformFeeMode', 'taker');
-  if (p.taker && p.closeInputAccount) q.set('closeInputAccount', String(p.closeInputAccount));
-  put(q, p.taker ? p : {}, 'simulate');
+  put(q, p, 'chainId', 'inputMint', 'outputMint', 'amount', 'slippageBps', 'dexes', 'excludeDexes', 'platformFeeBps', 'feeAccount', 'platformFeeMode', 'taker', ...(p.taker ? ['acceptPriceImpactBps', 'simulate', p.closeInputAccount ? 'closeInputAccount' : ''] : []));
   if (p.private) q.set('private', '1');
   return q.toString();
 }
@@ -584,7 +581,7 @@ export interface ExecuteOptions extends ExecuteHooks {
 
 const ERC20_APPROVE = '0x095ea7b3';
 const PERMIT2_APPROVE = '0x87517c45';
-const MAX_UINT160 = (1n << 160n) - 1n;
+const MAX_UINT160 = /* @__PURE__ */ (() => (1n << 160n) - 1n)();
 const word = (data: Hex, i: number) => BigInt('0x' + data.slice(10 + i * 64, 10 + (i + 1) * 64));
 const addrWord = (data: Hex, i: number) => ('0x' + data.slice(10 + i * 64 + 24, 10 + (i + 1) * 64)).toLowerCase();
 const pad = (v: bigint) => v.toString(16).padStart(64, '0');
