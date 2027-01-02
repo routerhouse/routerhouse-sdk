@@ -178,8 +178,19 @@ test('decimals: the built-in ones win over the API and over the page', { skip },
 for (const [n, d, ok] of [['the same count', 6, true], ['another count', 9, false], ['no answer', null, null], ['no node named', 'none', null]]) test(`decimals of another coin, read from the site's own node: ${n}`, { skip }, () => at(box('SOL', WHALE, '0.01'), { server: { first: (u, _q, _r, j, body) => {
   if (u.pathname !== '/rpc') return false; const q = JSON.parse(body || '{}'); j(200, { jsonrpc: '2.0', id: 1, result: q.method === 'getTokenSupply' ? (d === null ? null : { value: { decimals: d } }) : { value: { err: null } } }); return true; } } }, async (t) => {
   if (d !== 'none') await t.page.evaluate(() => { const e = document.querySelector('routerhouse-swap'); e.setAttribute('solana-rpc', `${e.getAttribute('base-url')}/rpc`); });
-  await t.quoted(); await t.connect(); if (ok === false) { await t.go.click(); await t.msg.filter({ hasText: 'counted with the wrong decimals' }).waitFor(); assert.deepEqual(await t.asked(), []); return; }
-  await t.review(); assert.equal(/decimals of WHALE come from RouterHouse only/.test(await t.dlg.innerText()), ok === null);
+  await t.quoted(); await t.connect(); if (ok) { await t.review(); return; }
+  await t.go.click(); await t.msg.filter({ hasText: d === 'none' ? 'This page cannot check WHALE' : d === null ? 'We could not check WHALE' : 'counted with the wrong decimals' }).waitFor(); assert.deepEqual(await t.asked(), []);
+}));
+const CC = REC.orders['coin-coin']; const node = (dec) => ({ first: (u, _q, _r, j, body) => { if (u.pathname !== '/rpc') return false; const q = JSON.parse(body || '{}'); j(200, { jsonrpc: '2.0', id: 1, result: q.method === 'getTokenSupply' ? { value: { decimals: dec[q.params[0]] } } : { value: { err: null } } }); return true; } });
+const coinCoin = (o, f) => at(box(CC.inputMint, CC.outputMint, '20'), { server: { ...node({ [CC.inputMint]: 9, [CC.outputMint]: 6 }), ...o } }, async (t) => {
+  await t.page.evaluate(([a, b]) => { const e = document.querySelector('routerhouse-swap'); e.tokens = { solana: [{ mint: a, symbol: 'ONE', decimals: 9 }, { mint: b, symbol: 'TWO', decimals: 6 }] }; e.setAttribute('solana-rpc', `${e.getAttribute('base-url')}/rpc`); }, [CC.inputMint, CC.outputMint]);
+  await t.quoted(); await t.connect(); await f(t);
+});
+test('a fee paid in the coin between the two is shown in that coin, in the quote and in the review', { skip }, () => coinCoin({}, async (t) => {
+  assert.match(await t.card.locator('.facts').innerText(), /0\.15% · 0\.0000150\d* SOL/); await t.review(); assert.match(await t.dlg.locator('[data-row="router-fee"]').innerText(), /0\.15% · 0\.0000150\d* SOL/); await t.shot('coin-coin-390-dark');
+}));
+test('a charged fee without a rate never reaches the wallet', { skip }, () => at(box('SOL', 'USDC', '0.1'), { server: { order: (o) => ({ ...o, gullyFee: { ...o.gullyFee, feeBps: undefined } }) } }, async (t) => {
+  await t.quoted(); await t.connect(); await t.go.click(); await t.msg.filter({ hasText: 'has no rate' }).waitFor(); assert.deepEqual(await t.asked(), []);
 }));
 test('a lowered minimum and an unknown price impact are said; with no outside price either, the person says yes first', { skip }, () => at(box('SOL', 'DEEP', '0.1', FEE), { server: { quote: (o) => ({ ...o, otherAmountThreshold: String(BigInt(o.otherAmountThreshold) * 103n / 100n) }), order: (o) => ({ ...o, priceImpactBps: null }) } }, async (t) => {
   await t.quoted(); await t.connect(); await t.go.click(); await t.dlg.getByRole('heading', { name: 'The price could not be checked' }).waitFor(); await t.shot('unknown-390-dark'); assert.equal(await t.dlg.locator('.go').isDisabled(), true); await t.dlg.locator('input[type=checkbox]').check(); await t.dlg.locator('.go').click();

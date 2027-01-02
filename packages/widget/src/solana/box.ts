@@ -111,7 +111,9 @@ export function mountSolana(c: SolHost): SolPanel {
     if ((e as { code?: string }).code !== 'INVALID_FEE_ACCOUNT' || fee().state !== 'ok') return false;
     feeOff = `${side('sell').t.mint}:${side('buy').t.mint}`; paintFee(); event('fee-skipped', { chainId: 'solana', reason: 'INVALID_FEE_ACCOUNT', mint: side('sell').t.mint }); return true;
   };
-  const feeLine = (f: { amount: string; mint?: string; mode?: string } | null | undefined): string => { if (!f) return ''; const t = f.mode === 'outputMint' ? side('buy').t : side('sell').t; return `${amt(f.amount, t.decimals)} ${t.symbol}`; };
+  /** An amount in its own coin. A fee can be paid in the coin in the middle of a route: with no known decimals the amount is not guessed, the coin is named. */
+  const coinAmt = (x: { amount: bigint | string; mint: string }): string => { const t = list().find((y) => y.mint === x.mint); return t ? `${amt(x.amount, t.decimals)} ${t.symbol}` : `in the coin ${short(x.mint)}`; };
+  const feeLine = (f: { amount: string; mint?: string; mode?: string }): string => coinAmt({ amount: f.amount, mint: f.mint ?? side(f.mode === 'outputMint' ? 'buy' : 'sell').t.mint });
   const route = (o: SolanaQuote) => [...new Set((o.routePlan ?? []).map((l) => String(l.venue ?? l.swapInfo?.label ?? '')).filter(Boolean))];
   const venueList = (o: SolanaQuote) => h('span', { class: 'vn' }, ...route(o).flatMap((n) => [c.mark(routerHouseVenueMark(n), 16), n]));
   function paintFee() { const f = fee(); feeRow.hidden = f.state === 'none'; feeRow.dataset.fee = f.state; feeRow.replaceChildren(h('span', {}, f.text)); }
@@ -188,14 +190,15 @@ export function mountSolana(c: SolHost): SolPanel {
             onStep: async ({ order }) => {
               const fresh = Date.now(); last = order.lastValidBlockHeight ?? null; const least = String((order as { minOutAmount?: string }).minOutAmount ?? order.otherAmountThreshold);
               if (order.inputMint !== s.mint || order.outputMint !== b.mint || BigInt(order.inAmount) !== raw || (to && (order.platformFee?.feeBps !== f.bps))) throw new Said('The order is not the one you asked for, so it was not sent to your wallet.', 'UNSAFE_ORDER');
+              const rf = order.gullyFee; if (rf?.status === 'charged' && !(Number.isInteger(rf.feeBps) && rf.feeBps >= 0)) throw new Said('The router fee of this order has no rate, so it was not sent to your wallet.', 'UNSAFE_ORDER'); // nothing to hold it to
               if (!await agree(order)) throw new Said('old', 'NEW_PRICE'); // the yes took time: a new order, asked again only when it is worse
               const transaction = Uint8Array.from(atob(order.transaction as string), (x) => x.charCodeAt(0));
               const ck = await checkSolanaOrder(transaction, { taker: me, inputMint: s.mint, outputMint: b.mint, amount: raw, minOutAmount: least, routerFee: order.gullyFee?.status === 'charged' ? order.gullyFee : null, siteFee: to && order.platformFee ? { ...order.platformFee, to } : null, decimals: { input: s.decimals, output: b.decimals } });
               if (!ck.ok) throw new Said(`This swap was not sent to your wallet: ${ck.problems[0]}`, 'UNSAFE_ORDER');
               await testRun(transaction, order);
-              const unproved: string[] = []; // decimals neither built in nor checked by Solana in this order: read from the site's own node, or said as not checked
-              for (const [t, ok] of [[s, ck.decimalsProved.input], [b, ck.decimalsProved.output]] as const) if (!ok) { const n = await onChain(t.mint); if (n === null) unproved.push(t.symbol); else if (n !== t.decimals) throw new Said(`This swap was not sent to your wallet: the amount of ${t.symbol} is counted with the wrong decimals.`, 'UNSAFE_ORDER'); }
-              await review(order, ck, raw, s, b, least, f, wasOut, fresh, wasLeast, unproved);
+              // decimals neither built in nor checked by Solana in this order are read from the site's own node: they decide how much is really sold, so no proof = no swap
+              for (const [t, ok] of [[s, ck.decimalsProved.input], [b, ck.decimalsProved.output]] as const) if (!ok) { const n = await onChain(t.mint); if (n === null) throw new Said(at('solana-rpc') ? `We could not check ${t.symbol} on Solana. Nothing was sent to your wallet. Try again in a moment.` : `This page cannot check ${t.symbol} on Solana, so it was not sent to your wallet. You can swap it at app.routerhouse.xyz.`, 'UNCHECKED_TOKEN'); if (n !== t.decimals) throw new Said(`This swap was not sent to your wallet: the amount of ${t.symbol} is counted with the wrong decimals.`, 'UNSAFE_ORDER'); }
+              await review(order, ck, raw, s, b, least, f, wasOut, fresh, wasLeast);
               track(2);
             },
             options: { preflightCommitment: 'confirmed' } as never,
@@ -256,23 +259,23 @@ export function mountSolana(c: SolHost): SolPanel {
     if (!v || !('err' in v)) throw new Said(none, 'SIMULATION_FAILED'); if (v.err) throw new Said(simWords(v.err), 'SIMULATION_FAILED');
   }
 
-  async function review(o: SolanaOrder, k: SolanaCheck, raw: bigint, s: SolToken, b: SolToken, least: string, f: SolFee, was: bigint, fresh: number, wasLeast: bigint, unproved: string[]): Promise<void> {
+  async function review(o: SolanaOrder, k: SolanaCheck, raw: bigint, s: SolToken, b: SolToken, least: string, f: SolFee, was: bigint, fresh: number, wasLeast: bigint): Promise<void> {
     const kv = h('dl', { class: 'kv' }); const row = (a: string, v: Kid, sub?: string | null, id?: string) => kv.append(h('div', { 'data-row': id }, h('dt', {}, a), h('dd', {}, v, sub ? h('small', {}, sub) : null)));
-    const name = (m: string) => (m === s.mint ? s : m === b.mint ? b : null); const money = (x: { amount: bigint; mint: string }) => { const t = name(x.mint); return t ? `${amt(x.amount, t.decimals)} ${t.symbol}` : `${x.amount}`; };
+    
     row('Goes to', `your own wallet ${short(acc as string)}`); row('Route', venueList(o)); const im = impactOf(o as never); row('Price impact', h('span', { class: im.level }, im.text));
-    row('Router fee', k.routerFee ? `${pc(o.gullyFee?.feeBps ?? 0)} · ${money(k.routerFee)}` : 'none', k.routerFee?.to ? `to RouterHouse, ${short(k.routerFee.to)}` : null, 'router-fee');
-    if (k.siteFee && f.to) row('Site fee', `${pc(f.bps)} · ${money(k.siteFee)}`, `to this site, ${short(f.to)}`, 'site-fee');
+    row('Router fee', k.routerFee ? `${pc(o.gullyFee?.feeBps as number)} · ${coinAmt(k.routerFee)}` : 'none', k.routerFee?.to ? `to RouterHouse, ${short(k.routerFee.to)}` : null, 'router-fee');
+    if (k.siteFee && f.to) row('Site fee', `${pc(f.bps)} · ${coinAmt(k.siteFee)}`, `to this site, ${short(f.to)}`, 'site-fee');
     const ref = solRef(); if (ref) row('Referral', 'costs you nothing extra', `part of the router fee, to ${short(ref)}`, 'referral');
     row('Network fee', `up to ${amt(k.networkLamports, 9, 6)} SOL`, null, 'network-fee');
     const own = o.simulation?.depositLamports; if (k.opens.includes(b.mint) && own !== '0') row('Account deposit', own == null ? 'a small amount of SOL' : `${amt(own, 9)} SOL`, `Solana keeps it while your ${b.symbol} account is open; closing the account returns it`, 'account-deposit');
-    const dep = BigInt(o.hopAccounts?.depositLamports ?? 0); if (dep > 0n) row('Deposit', `${amt(dep, 9)} SOL`, 'for token accounts this route opens; you can take it back', 'deposit');
+    const dep = BigInt(o.hopAccounts?.depositLamports ?? 0); const mid = k.opens.filter((m) => m !== s.mint && m !== b.mint);
+    if (mid.length || dep > 0n) row('Deposit', dep > 0n ? `${amt(dep, 9)} SOL` : 'none, if you already have this account', `for your account of ${mid.map((m) => list().find((t) => t.mint === m)?.symbol ?? short(m)).join(', ') || 'a coin on the route'}, which stays open; you can take it back`, 'deposit');
     const ck = h('ul', { class: 'ck' }); const line = (cls: string, t: string) => ck.append(h('li', { class: cls }, c.icon(cls === 'ok' ? 'check' : 'x', 16), h('span', {}, t)));
     line('ok', 'Read step by step: it does only what is listed here.'); line('ok', 'Test run passed just now.');
     if (o.fairPrice?.verdict === 'warn') line('warn', o.fairPrice.text); if (o.fairPrice?.verdict === 'none' || !o.fairPrice) line('warn', 'No independent price for this pair: compare it before you sign.');
     for (const r of (o.safety?.risks ?? []).slice(0, 3)) line(r.level === 'risk' ? 'bad' : 'warn', r.text);
     if (BigInt(o.outAmount) * 100n < was * 99n || BigInt(least) * 100n < wasLeast * 99n) line('warn', `You get less than your quote said: at least ${amt(least, b.decimals)} ${b.symbol}, it was ${amt(wasLeast, b.decimals)}.`);
     if (im.bps === null) line('warn', 'How far this trade moves the price is not known.');
-    for (const n of unproved) line('warn', `The decimals of ${n} come from RouterHouse only. Compare the amount your wallet shows.`);
     const time = reviewMs(o.signWithinSeconds); const left = Math.max(0, time - (Date.now() - fresh)); const bar = h('i'); bar.style.setProperty('--t', `${left}ms`); let old = false;
     const yes = h('button', { class: 'go', type: 'button' }, `Swap in ${wal?.name ?? 'your wallet'}`) as HTMLButtonElement; const note = h('p', { class: 'muted', role: 'status' });
     const clock = setTimeout(() => { old = true; yes.textContent = 'Get a new price'; note.textContent = 'This price is too old to sign.'; }, left);

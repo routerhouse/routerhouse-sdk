@@ -100,7 +100,7 @@ React: `import { RouterHouseSwap } from '@routerhouse/widget/react'`.
 | `referral` | | Your 0x wallet. 10 % of RouterHouse's own router fee on each swap made in the box is booked to it and paid with the developer payouts once they open (not open yet). The visitor pays nothing extra: quote, fee and transaction are the same without it. No share on Gully Core pools (no router fee) or on swaps from your own wallet. Anything that is not a 0x address is not sent. |
 | `referral-solana` | | The same on Solana: your Solana wallet |
 | `fee-recipient-solana` | | Your Solana wallet for the site fee. On Solana the fee of `fee-bps` is taken only when this is set (or `fee-recipient` itself is a Solana wallet) |
-| `solana-rpc` | | Your own Solana node (https). The box then test-runs each swap there too, and reads the decimals of coins it does not know by heart. Without it both come from RouterHouse, and the box says so. Visitors can read the address in your page: use a key limited to your domain |
+| `solana-rpc` | | Your own Solana node (https). The box then test-runs each swap there too, and reads the decimals of coins it does not know by heart. Without it RouterHouse does the test run, and a swap of a coin whose decimals neither the box nor the transaction proves is stopped before the wallet: set it when you sell such a coin. Visitors can read the address in your page: use a key limited to your domain |
 
 `sell` and `buy` also take any token address (symbol, decimals and logo are read from the API). React:
 `RouterHouseBuy` from `@routerhouse/widget/react`. A hosted page for chat apps and Telegram:

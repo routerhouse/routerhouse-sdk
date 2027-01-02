@@ -26,7 +26,7 @@ Charts, Apache-2.0) loads from the same folder when the box is on screen.
 | `referral` | | Your 0x wallet. 10 % of RouterHouse's own router fee on swaps in the box, and on the "Open in the RouterHouse app" link, is booked to it and paid with the developer payouts once they open (not open yet). The visitor pays nothing extra |
 | `referral-solana` | | The same for a Solana token: your Solana wallet, sent with the swaps made in the box and on the app link. Without it nothing is sent for Solana and no share is booked there |
 | `fee-recipient-solana` | | Your Solana wallet for the site fee. On Solana the fee of `fee-bps` is taken only when this is set (or `fee-recipient` itself is a Solana wallet) |
-| `solana-rpc` | | Your own Solana node (https). The box then test-runs each swap there too, and reads the decimals of coins it does not know by heart. Without it both come from RouterHouse, and the box says so. Visitors can read the address in your page: use a key limited to your domain |
+| `solana-rpc` | | Your own Solana node (https). The box then test-runs each swap there too, and reads the decimals of coins it does not know by heart. Without it RouterHouse does the test run, and a swap of a coin whose decimals neither the box nor the transaction proves is stopped before the wallet: set it when you sell such a coin. Visitors can read the address in your page: use a key limited to your domain |
 | `swap` | closed (card) | `open` starts the Card with the swap box expanded |
 | `api-key`, `base-url` | | As the swap widget |
 
